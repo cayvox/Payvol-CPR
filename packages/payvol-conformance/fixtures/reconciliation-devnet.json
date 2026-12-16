@@ -1,0 +1,39 @@
+{
+  "provenance": {
+    "network": "DevNet",
+    "method": "via SSH tunnel to the validator JSON Ledger API (Host json-ledger-api.localhost); scan calls direct HTTPS to scan.sv.dev.global.canton.network.digitalasset.com",
+    "script": "examples/static-devnet (dist/demo.js --live)",
+    "parties": "dedicated demo parties only (payvol-demo-payer, payvol-demo-recipient)",
+    "capturedUtc": "2026-08-01T13:03:22.648Z",
+    "note": "payee-side match of the incoming TransferInstruction by reference inside the reason metadata key"
+  },
+  "reference": "PAYVOL-DEMO-2026-08-01",
+  "matches": [
+    {
+      "templateId": "23f47481dab6b1ec01339d6e14494d85bb2844c25f45b26fc5c9ef4cd4942d1f:Splice.AmuletTransferInstruction:AmuletTransferInstruction",
+      "contractId": "00291af6da1a896d1b65223ff7c5c9660cf53342f617f8c0d9e7af7fe3e91f3210ca121220671189e53f9682666602932dd5537ff3fec689549ab5489bdf8edb0d41158eb2",
+      "createArgument": {
+        "lockedAmulet": "00e4bdfb1c326a2044be9851fa5d873b7d0081f1e89b68bbbe7446c68973a8e505ca121220f765c3a5bf6123c59a1cf1f3cab592020b24eb4c5cd03de53a85a5ecab2d69ee",
+        "transfer": {
+          "sender": "payvol-demo-payer::1220e404020f1a5c565610773a1ef0fb10a642151ba6bedc5d31965ae18b921093c9",
+          "receiver": "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5",
+          "amount": "1.5000000000",
+          "instrumentId": {
+            "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+            "id": "Amulet"
+          },
+          "requestedAt": "2026-08-01T13:03:13.66Z",
+          "executeBefore": "2026-08-02T01:03:13.66Z",
+          "inputHoldingCids": [
+            "00e4bdfb1c326a2044be9851fa5d873b7d0081f1e89b68bbbe7446c68973a8e505ca121220f765c3a5bf6123c59a1cf1f3cab592020b24eb4c5cd03de53a85a5ecab2d69ee"
+          ],
+          "meta": {
+            "values": {
+              "splice.lfdecentralizedtrust.org/reason": "Payvol demo invoice PAYVOL-DEMO-2026-08-01"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

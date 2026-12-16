@@ -1,0 +1,31 @@
+---
+/**
+ * Requirements declared once and referenced per option.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/05-product-route.html, 16-solution-treasury.html
+ * under the heading "Declared once, referenced per option".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <text class="mut" x="14" y="20">declared once</text>
+    <rect class="acf" x="14" y="28" width="150" height="26" rx="6"/><text class="lb on" x="26" y="45">req-01 preapproval</text>
+    <rect class="acf" x="14" y="60" width="150" height="26" rx="6"/><text class="lb on" x="26" y="77">req-02 instrument live</text>
+    <rect class="acf" x="14" y="92" width="150" height="26" rx="6"/><text class="lb on" x="26" y="109">req-03 account eligible</text>
+  
+    <text class="mut" x="212" y="20">referenced per option</text>
+    <rect class="sf" x="212" y="28" width="134" height="46" rx="7"/>
+    <text class="lb" x="224" y="46">direct</text><text class="mut" x="224" y="60">needs 01 · 02 · 03</text>
+    <rect class="sf" x="212" y="82" width="134" height="46" rx="7"/>
+    <text class="lb" x="224" y="100">conversion</text><text class="mut" x="224" y="114">needs 02 · 03</text>
+  
+    <path class="st draw" d="M164 41 H210"/>
+    <path class="st draw d2" d="M164 73 C186 73 186 52 210 52"/>
+    <path class="st draw d3" d="M164 105 C186 105 186 62 210 62"/>
+    <path class="st draw d3" d="M164 73 C190 73 190 100 210 100"/>
+  
+    <text class="mut" x="14" y="150">an unresolved reference is a rejection, not a warning</text>
+  </svg>

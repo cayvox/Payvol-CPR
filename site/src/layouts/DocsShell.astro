@@ -1,0 +1,105 @@
+---
+/**
+ * The three column documentation shell: sidebar tree, content at a ~74ch
+ * measure, right rail with on-page anchors and the three page tools.
+ *
+ * THE SIDEBAR SHOWS THE WHOLE TREE, and links only the pages that exist. An
+ * unwritten page renders as dimmed text with a "soon" marker rather than an
+ * anchor, because the shape of the documentation is useful information and a
+ * link that goes nowhere is not.
+ *
+ * THE ANCHORS ARE BUILT FROM THE HEADINGS the page passes in, rather than
+ * scraped from the DOM at runtime, so they are present with JavaScript off. The
+ * scroll tracking is the only part that needs a script, and without it the rail
+ * is still a working table of contents.
+ */
+import Base from './Base.astro';
+import { DOC_SECTIONS } from '../lib/docs/nav';
+
+export interface Anchor {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  /** Shown above the h1. */
+  eyebrow: string;
+  /** On-page anchors for the right rail. */
+  anchors?: readonly Anchor[];
+  /** The route this page is at, so the sidebar can mark it current. */
+  current: string;
+}
+
+const { eyebrow, anchors = [], current } = Astro.props;
+
+/* The markdown affordance: every documentation URL also serves its source when
+   `.md` is appended. Built here so every docs page carries it without asking. */
+const markdownHref = `${current}.md`;
+---
+
+<Base>
+  <div class="pv-doc-shell">
+    <nav class="pv-doc-side" aria-label="Documentation">
+      {
+        DOC_SECTIONS.map((section) => (
+          <div class="pv-doc-grp">
+            <p class="pv-doc-grp-t">{section.title}</p>
+            <ul>
+              {section.pages.map((page) =>
+                page.written ? (
+                  <li>
+                    <a href={page.href} aria-current={page.href === current ? 'page' : undefined}>
+                      {page.title}
+                    </a>
+                  </li>
+                ) : (
+                  <li>
+                    <span class="pv-doc-soon">
+                      {page.title}
+                      <em>soon</em>
+                    </span>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        ))
+      }
+    </nav>
+
+    <main class="pv-doc-main" id="main">
+      <p class="pv-doc-crumb">{eyebrow}</p>
+      <slot />
+    </main>
+
+    <aside class="pv-doc-rail" aria-label="On this page">
+      {
+        anchors.length > 0 && (
+          <>
+            <p class="pv-doc-rail-t">On this page</p>
+            <ul class="pv-doc-toc">
+              {anchors.map((a) => (
+                <li>
+                  <a href={`#${a.id}`} data-doc-anchor={a.id}>
+                    {a.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+
+      <p class="pv-doc-rail-t mt-8">Page tools</p>
+      <ul class="pv-doc-tools">
+        <li><a href={markdownHref}>View as Markdown</a></li>
+        <li><a href="/llms.txt">llms.txt for this site</a></li>
+      </ul>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import { initDocAnchors } from '../lib/docs/anchors';
+  initDocAnchors();
+</script>

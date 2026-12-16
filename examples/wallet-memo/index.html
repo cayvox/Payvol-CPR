@@ -1,0 +1,211 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Payvol: what does a wallet do with a memo</title>
+<link rel="icon" href="data:," />
+<style>
+  body {
+    font:
+      14px/1.6 ui-sans-serif,
+      system-ui,
+      sans-serif;
+    max-width: 44rem;
+    margin: 3rem auto;
+    padding: 0 1.25rem;
+    color: #141a2c;
+  }
+  h1 {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+  button {
+    font: inherit;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 1px solid #2f51ed;
+    background: #2f51ed;
+    color: #fff;
+    cursor: pointer;
+  }
+  button[disabled] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  button.alt {
+    background: #fff;
+    color: #141a2c;
+    border-color: #cfd6e6;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  pre {
+    background: #f4f6fb;
+    padding: 12px 14px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 12px;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 18px 0;
+    flex-wrap: wrap;
+  }
+  .note {
+    color: #636d88;
+    font-size: 13px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    margin: 14px 0;
+    font-size: 13px;
+  }
+  dt {
+    color: #636d88;
+  }
+  .field {
+    display: block;
+    margin: 18px 0 6px;
+  }
+  .field span {
+    display: block;
+    font-size: 13px;
+    color: #636d88;
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 11px;
+    font:
+      13px/1.5 ui-monospace,
+      monospace;
+    border: 1px solid #cbd2e2;
+    border-radius: 7px;
+  }
+  .field input:invalid {
+    border-color: #c2410c;
+  }
+  .restored {
+    margin: 16px 0 0;
+    padding: 9px 12px;
+    border-left: 3px solid #b45309;
+    background: #fff7ed;
+    color: #7c2d12;
+    font-size: 13px;
+    border-radius: 0 6px 6px 0;
+  }
+  dd {
+    margin: 0;
+    font-family: ui-monospace, monospace;
+    word-break: break-all;
+  }
+</style>
+<h1>What does a wallet do with a memo?</h1>
+<p class="note">
+  One transfer carrying <code>meta: { memo }</code>, the single shape Console, Nightly and Loop all
+  accept. Nothing here changes what Payvol sends: this page observes a wallet, it does not make a
+  Payvol request pass.
+</p>
+
+<!--
+  THE RECIPIENT IS TYPED, AND HAS NO DEFAULT.
+
+  A self-transfer proves the mechanism and nothing about a counterparty. This
+  run pays a different party, so the party id is pasted rather than defaulted:
+  a pre-filled recipient is a value nobody checked, and the last one of those
+  cost four runs (ADR-0071). The button stays disabled until what is pasted
+  looks like a complete party id.
+-->
+<label class="field">
+  <span>recipient party id</span>
+  <input
+    id="to"
+    type="text"
+    spellcheck="false"
+    autocomplete="off"
+    placeholder="paste the receiving party id — no default, nothing is assumed"
+  />
+</label>
+<p class="note" id="to-note">
+  A party id is a name, then <code>::</code>, then a 68-character fingerprint. Nothing is sent until
+  this one is complete.
+</p>
+
+<dl>
+  <dt>memo</dt>
+  <dd id="v-memo">…</dd>
+  <dt>to</dt>
+  <dd id="v-to">…</dd>
+  <!-- Settles now, or lands as an offer the payee must accept. Which one is a
+       property of the RECIPIENT's preapproval, not of anything we send. -->
+  <dt>settlement</dt>
+  <dd id="v-settle">depends on the recipient — see below</dd>
+  <dt>amount</dt>
+  <dd id="v-amount">…</dd>
+  <dt>instrument</dt>
+  <dd id="v-instrument">…</dd>
+  <!-- The comparison this run exists to make: what we send against what the
+       connected wallet says its own party holds. Its own row, because a second
+       value crammed into the row above would read as a correction to it. -->
+  <dt>wallet holds</dt>
+  <dd id="v-holds">not asked yet</dd>
+  <dt>wallet</dt>
+  <dd id="v-wallet">looking…</dd>
+</dl>
+
+<div class="row">
+  <button id="go" disabled>Checking for a wallet…</button>
+</div>
+<div class="row" id="alts"></div>
+<!-- Hidden until a transfer actually goes through: a copy button for a capture
+     that does not exist is a control that promises something. -->
+<!-- Walley reads for a transfer it did not send: an updateId is a ledger fact and
+     any party to it may ask. Its own button, because a second wallet popup nobody
+     pressed for is the selection-is-authorisation defect wearing a new hat. -->
+<!-- The payee's own question, which is Match's job: did it arrive, and does it
+     carry the reference? Uses active-contracts, which Walley's proxy permits. -->
+<div class="row">
+  <button id="recv" class="alt" hidden>ask Walley what the recipient now holds</button>
+</div>
+<!-- The untried half of Match: can it FIND payments, or only read ones it is
+     handed? Asked before anything is wired on the answer. -->
+<div class="row">
+  <button id="discover" class="alt" hidden>can Match discover payments? (probe)</button>
+</div>
+<div class="row">
+  <button id="walley" class="alt" hidden>also ask Walley to read it from the ledger</button>
+</div>
+<!-- Two ways out, because the clipboard is one slot and the next copy wins.
+     A completed capture has been lost to that twice. -->
+<div class="row">
+  <button id="download" class="alt" hidden>download wallet-memo-devnet.json</button>
+  <button id="copy" class="alt" hidden>copy fixture JSON</button>
+</div>
+
+<!-- A restored run must never read as a fresh one. This banner names which run
+     is on screen and when it happened, and is hidden entirely when nothing has
+     been restored. -->
+<p id="restored" class="restored" hidden></p>
+
+<pre id="out">not started</pre>
+<p class="note">
+  Everything except the recipient is prefilled. The two things left are pasting the party id above
+  and approving the transfer in the wallet, which is the wallet's whole purpose and is not
+  automated.
+</p>
+<p class="note">
+  <strong>It pays whatever party id you paste.</strong> There is no default and nothing is assumed:
+  the field above stays incomplete, and the button stays disabled, until the fingerprint is a full
+  68 hex characters. Paying <em>your own</em> party is one option and is what the early runs did,
+  because a round trip to yourself needs no second party to exist anywhere. It proves the mechanism
+  and not the payment, which is why the recipient is now typed.
+</p>
+<p class="note">
+  <strong>The last completed run is kept in this browser</strong> and restored on reload, along with
+  its copy and read-back buttons. The fixture is the deliverable, and a page that forgets it on
+  refresh throws away the thing it exists to produce.
+</p>
+<script type="module" src="/src/main.ts"></script>

@@ -1,0 +1,95 @@
+---
+/**
+ * Documentation home.
+ *
+ * Ported from docs/design/mocks/13-docs.html. Five sections, following the four
+ * documentation modes plus an operations section: learning, task, information,
+ * understanding, and running it afterwards.
+ *
+ * THREE OF THE TWENTY-FOUR PAGES ARE WRITTEN. The rest render as text with a
+ * marker rather than as links, because the shape of the documentation is useful
+ * to a reader deciding whether to build on this, and a link that goes nowhere is
+ * not. Whether a page is written comes from the routes registry (`lib/docs/nav.ts`).
+ */
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/ds/SectionHead.astro';
+import Button from '../../components/ds/Button.astro';
+import { DOC_SECTIONS, WRITTEN_PAGES, ALL_PAGES } from '../../lib/docs/nav';
+---
+
+<Base>
+  <section class="pv-ds-vh">
+    <span class="orb o1" aria-hidden="true"></span>
+    <span class="orb o2" aria-hidden="true"></span>
+    <span class="mesh" aria-hidden="true"></span>
+    <span class="fade" aria-hidden="true"></span>
+    <div class="pv-container">
+      <p class="pv-ds-eyebrow">Documentation</p>
+      <h1 class="mt-4">Build against the profile.</h1>
+      <p class="pv-ds-lead mt-5" style="max-width:60ch">
+        No account, no key, and no service of ours. Everything here runs on your own machine
+        against packages you can read.
+      </p>
+      <p class="pv-ds-cta mt-7">
+        <Button href="/docs/quickstart" primary>Your first request</Button>
+      </p>
+    </div>
+  </section>
+
+  <section class="pv-ds-sec">
+    <div class="pv-container">
+      <SectionHead
+        eyebrow="What is here"
+        title={`${WRITTEN_PAGES.length} pages written, ${ALL_PAGES.length - WRITTEN_PAGES.length} planned.`}
+        lead="The tree below is the whole plan. A page that is written is a link; a page that is not is plain text with a marker, so you can see the shape without following anything that goes nowhere."
+      />
+
+      <div class="pv-doc-home mt-12">
+        {
+          DOC_SECTIONS.map((section) => (
+            <div class="pv-ds-card pv-reveal">
+              <h2 class="pv-doc-home-t">{section.title}</h2>
+              <p class="pv-doc-home-p">{section.purpose}</p>
+              <ul class="pv-doc-home-l">
+                {section.pages.map((page) =>
+                  page.written ? (
+                    <li>
+                      <a href={page.href}>
+                        <b>{page.title}</b>
+                        <span>{page.blurb}</span>
+                      </a>
+                    </li>
+                  ) : (
+                    <li>
+                      <span class="pv-doc-home-soon">
+                        <b>
+                          {page.title}
+                          <em>soon</em>
+                        </b>
+                        <span>{page.blurb}</span>
+                      </span>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="pv-ds-sec soft">
+    <div class="pv-container pv-ds-close">
+      <h2 class="pv-ds-title pv-reveal">Every page is also Markdown.</h2>
+      <p class="pv-ds-lead pv-reveal mt-5">
+        Append <code>.md</code> to any documentation URL to get its source, and read
+        <a href="/llms.txt">llms.txt</a> for the whole site in one file.
+      </p>
+      <p class="pv-ds-cta mt-7">
+        <Button href="/docs/quickstart" primary>Start here</Button>
+        <Button href="/app">Open the app</Button>
+      </p>
+    </div>
+  </section>
+</Base>

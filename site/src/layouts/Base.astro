@@ -1,0 +1,155 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { seoForPath, ogUrl, ORIGIN } from '../lib/seo/routes';
+import { graphFor } from '../lib/seo/jsonld';
+
+/**
+ * TITLE AND DESCRIPTION ARE NOT PROPS ANY MORE. They come from
+ * `lib/seo/routes.ts`, keyed on this page's own path.
+ *
+ * They were literals in nineteen page files, which meant nothing could check
+ * that two pages did not share a description, or that the set covered the
+ * routes that actually build. A search result is the first thing most readers
+ * ever see of this site and it was the only surface with no single source. A
+ * page missing from the registry now fails the build by name rather than
+ * shipping Astro's empty string.
+ */
+interface Props {
+  /** Passed through to the header: float over this page's hero, do not sit on it. */
+  overMedia?: boolean;
+  /**
+   * An image this page paints FIRST, preloaded so it is not discovered late.
+   *
+   * A video poster is found only when the parser reaches the `<video>`, which on
+   * the landing is after the whole header. Measured: the poster is this page's
+   * largest contentful element, so its discovery time IS the LCP.
+   */
+  preloadImage?: string;
+}
+
+const { overMedia = false, preloadImage } = Astro.props;
+
+const seo = seoForPath(Astro.url.pathname);
+const { title, description } = seo;
+/* Canonical from the REGISTRY route, not from the request path: a page reached
+   at `/products/request/` must not canonicalise to a URL the site never emits. */
+const canonical = seo.route === '/' ? `${ORIGIN}/` : `${ORIGIN}${seo.route}`;
+const ogImage = ogUrl(seo);
+const jsonLd = graphFor(seo);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <!-- Favicon set and webmanifest come from the kit via scripts/sync-brand.mjs -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#2F51ED" />
+
+    <!-- Preload only the two faces the first screen needs -->
+    <link
+      rel="preload"
+      href="/fonts/BricolageGrotesque-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadImage && <link rel="preload" href={preloadImage} as="image" fetchpriority="high" />}
+
+    <!--
+      Open Graph and Twitter, with an image PER ROUTE rather than one template.
+      A single shared card means every link to this site previews identically,
+      which is the same as previewing nothing. `og:image` must be absolute:
+      relative URLs are resolved by some crawlers and silently dropped by
+      others, and the one that drops it is the one that matters.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Payvol" />
+    <meta property="og:locale" content="en" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={title} />
+  </head>
+
+  <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-white focus:px-3 focus:py-2"
+      >Skip to content</a
+    >
+    <Header overMedia={overMedia} />
+    <main id="main" class="pt-[72px]">
+      <slot />
+    </main>
+    <Footer />
+
+    <!--
+      STRUCTURED DATA AT THE END OF THE BODY, NOT IN THE HEAD.
+
+      The reason is modest and worth stating as such: `astro.config.mjs` inlines
+      the whole stylesheet into the head because that took mobile performance
+      from 85 to 97, and a 1.7 KB script block placed before it pushes every
+      byte of that critical CSS later in the stream for no benefit. Google reads
+      JSON-LD anywhere in the document, so the head buys nothing here.
+
+      AN EARLIER VERSION OF THIS COMMENT CLAIMED MORE, AND WAS WRONG. It said
+      the hero contrast gate failed six desktop elements with the tag in the
+      head and passed with it moved. That measurement was taken against a stale
+      `astro dev` server on port 4321, not against the built output: the
+      experiment edited `dist/index.html`, which a dev server never serves, so
+      it was measuring nothing and the correlation was noise. Re-run against
+      `astro preview`, the gate passes with the tag in EITHER position.
+
+      Kept here anyway on the render-blocking argument above, and the false
+      claim is recorded rather than deleted because the trap it fell into is the
+      one `scripts/dev-guard.mjs` exists to catch.
+    -->
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
+
+    <script>
+      import { initGlobe } from '../lib/globe';
+      import { initReceipt } from '../lib/hero-receipt';
+      import { initNav } from '../lib/nav';
+      import { initReveals, initFigures, initSpotlight } from '../lib/motion';
+      import { initHeroArtifact } from '../lib/hero-artifact';
+      import { initHowItWorks, verifyRequestFigure } from '../lib/how-it-works';
+      import { initSurface } from '../lib/surface';
+      import { initRail } from '../lib/rail';
+      import { initGallery } from '../lib/gallery';
+      import { initAnywhere } from '../lib/anywhere';
+      initNav();
+      initGlobe(initReceipt());
+      initReveals();
+      initFigures();
+      initSpotlight();
+      void initHeroArtifact();
+      initHowItWorks();
+      void verifyRequestFigure();
+      initSurface();
+      initRail();
+      void initGallery();
+      initAnywhere();
+    </script>
+  </body>
+</html>

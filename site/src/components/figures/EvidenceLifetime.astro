@@ -1,0 +1,36 @@
+---
+/**
+ * Settled, observed, pruned, and the record that persists past the window.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/06-product-observe.html
+ * under the heading "Evidence has a lifetime".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <path class="st" d="M20 96 H344"/>
+    <circle class="acf" cx="60" cy="96" r="5"/>
+    <circle class="acf" cx="150" cy="96" r="5"/>
+    <circle class="sf" cx="280" cy="96" r="5"/>
+    <text class="mut" x="40" y="118">settled</text>
+    <text class="mut" x="126" y="118">observed</text>
+    <text class="mut" x="256" y="118">pruned</text>
+  
+    <path class="ac draw" d="M60 96 H150"/>
+    <path class="st dsh" d="M150 96 H280"/>
+  
+    <rect class="acf" x="96" y="34" width="120" height="40" rx="8"/>
+    <text class="lb on" x="108" y="52">record persisted</text>
+    <text x="108" y="65">while the window is open</text>
+    <path class="ac" d="M150 74 V90"/>
+  
+    <rect class="sf" x="248" y="34" width="98" height="40" rx="8" style="stroke-dasharray:4 5"/>
+    <text class="lb" x="260" y="52">started later</text>
+    <text class="mut" x="260" y="65">missing evidence</text>
+    <path class="st dsh" d="M290 74 V90"/>
+  
+    <text class="mut" x="20" y="150">missing evidence and unmatched are different</text>
+  </svg>

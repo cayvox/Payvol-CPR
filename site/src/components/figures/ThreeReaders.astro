@@ -1,0 +1,34 @@
+---
+/**
+ * The payer, the payee and the registry reading the identifier, and nobody else, on Canton Coin.
+ * Other registries can add readers of their own (SPEC §8.2), so the caption scopes it.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/06-product-observe.html
+ * under the heading "Three parties can read it, and no more".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <rect class="acf" x="118" y="60" width="124" height="46" rx="9"/>
+    <text class="lb on" x="132" y="80">the settlement</text>
+    <text x="132" y="94">identifier in metadata</text>
+  
+    <path class="ok draw" style="stroke-width:1.8;fill:none" d="M118 74 C90 74 80 34 52 34"/>
+    <rect class="sf" x="14" y="20" width="88" height="28" rx="7"/><text class="lb" x="26" y="38">the payer</text>
+    <path class="ok draw d2" style="stroke-width:1.8;fill:none" d="M242 74 C270 74 280 34 308 34"/>
+    <rect class="sf" x="272" y="20" width="74" height="28" rx="7"/><text class="lb" x="284" y="38">the payee</text>
+    <path class="ok draw d3" style="stroke-width:1.8;fill:none" d="M180 106 V134"/>
+    <rect class="sf" x="118" y="134" width="124" height="26" rx="7"/><text class="lb" x="130" y="151">the registry</text>
+  
+    <rect class="sf" x="14" y="112" width="88" height="30" rx="7" style="stroke-dasharray:4 5"/>
+    <text class="mut" x="26" y="131">anyone else</text>
+    <path class="miss dsh" style="stroke-width:1.6" d="M104 122 H116"/>
+    <text class="mut" x="14" y="158">sees nothing (Canton Coin)</text>
+  
+    <text class="mut" x="272" y="94">structural to the</text>
+    <text class="mut" x="272" y="106">Splice template,</text>
+    <text class="mut" x="346" y="118" text-anchor="end">not a choice of ours</text>
+  </svg>

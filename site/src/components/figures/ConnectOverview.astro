@@ -1,0 +1,41 @@
+---
+/**
+ * One reconciliation record and the adapters that carry it onward.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/08-product-connect.html
+ * under the heading "The last mile of a payment is somebody's existing system.".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 520 300">
+    <rect class="acf" x="18" y="106" width="150" height="86" rx="10"/>
+    <text class="lb on" x="34" y="132">reconciliation record</text>
+    <text x="34" y="150">one shape, every payment</text>
+    <text class="mut" x="34" y="168">amount · timing · readiness</text>
+    <text class="mut" x="34" y="182">and the identifier it came from</text>
+  
+    <path class="ac draw" d="M168 149 H214"/>
+    <circle class="acf" cx="214" cy="149" r="6"/>
+    <text class="mut" x="196" y="176">adapters</text>
+  
+    <path class="st draw d2" d="M214 149 V44 H286"/>
+    <path class="st draw d2" d="M214 149 V112 H286"/>
+    <path class="st draw d3" d="M214 149 V186 H286"/>
+    <path class="st draw d3" d="M214 149 V254 H286"/>
+  
+    <rect class="sf" x="290" y="24" width="212" height="42" rx="9"/>
+    <text class="lb" x="306" y="44">ERP posting</text><text class="mut" x="306" y="58">a journal line in their format</text>
+    <rect class="sf" x="290" y="92" width="212" height="42" rx="9"/>
+    <text class="lb" x="306" y="112">treasury view</text><text class="mut" x="306" y="126">outstanding by asset, by counterparty</text>
+    <rect class="sf" x="290" y="166" width="212" height="42" rx="9"/>
+    <text class="lb" x="306" y="186">message standards</text><text class="mut" x="306" y="200">a statement their bank software reads</text>
+    <rect class="sf" x="290" y="234" width="212" height="42" rx="9"/>
+    <text class="lb" x="306" y="254">registries and custody</text><text class="mut" x="306" y="268">whatever the counterparty already runs</text>
+  
+    <path class="st dsh" d="M18 224 H168"/>
+    <text class="mut" x="18" y="244">the record never changes</text>
+    <text class="mut" x="18" y="258">shape to suit a target</text>
+  </svg>

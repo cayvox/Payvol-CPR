@@ -1,0 +1,119 @@
+---
+/**
+ * What a module gives you: n cards, one idea each.
+ *
+ * `Rail.astro` and `Institutions.astro` each build their own version of this
+ * today, with their own numbering, their own card and their own grid. Neither
+ * is ported here, because both sit on painted grounds and carry section-specific
+ * stages inside their cells; porting them would be a redesign wearing a
+ * refactor's clothes. This is the light-ground form the product pages use, built
+ * on the shared panel standard so it inherits the site's hairline box rather
+ * than inventing a third card.
+ *
+ * ELEVATION. `.pv-panel` (global.css:262-267) is a 1px hairline with no shadow,
+ * which is DESIGN-CONTRACT rule 3.2 for a container on a flat light ground.
+ * These cards do not lift, so they get no shadow.
+ *
+ * The `note` line is where a card carries a derived value. It is mono, because
+ * mono is for machine output (rule 1.4), and it is optional because most cards
+ * are prose.
+ */
+import Icon from '../../lib/Icon.astro';
+
+export interface Feature {
+  /** Two-digit ordinal or a short label. Mono, uppercase. */
+  eyebrow?: string;
+  title: string;
+  line: string;
+  /** A name from brand/icons. Throws at build time if unknown. */
+  icon?: string;
+  /** A derived value, rendered mono. Never a typed number. */
+  note?: string;
+  /**
+   * A schematic for the top of the card, in the site's own figure vocabulary.
+   *
+   * OPTIONAL, AND THE DEFAULT IS STILL THE ICON. Every existing caller passes
+   * `icon` and keeps rendering exactly what it rendered, which is what lets this
+   * land without touching six product pages. A card that has a figure drops the
+   * icon chip rather than stacking both: two marks at the top of one card is
+   * two things competing to be read first.
+   *
+   * The type is Astro's component shape, which is why it is not an import of a
+   * specific figure. `astro check` still catches a non-component here.
+   */
+  figure?: (props: Record<string, unknown>) => unknown;
+}
+
+interface Props {
+  /**
+   * The section's id, and it is REQUIRED rather than defaulted.
+   *
+   * This used to be hardcoded as "features" on the element below. The landing
+   * mounts this component three times, so the built page carried id="features"
+   * three times: invalid HTML, and it blinded the section guard, which keyed a
+   * Map by id and compared four of the landing's eleven top-level sections
+   * while reporting a pass. A default would let that return the moment a fourth
+   * instance is added, so the caller has to name it.
+   */
+  id: string;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  items: Feature[];
+  /** Cards per row at desktop width. */
+  columns?: 2 | 3 | 4;
+}
+
+const { id, eyebrow, title, lead, items, columns = 3 } = Astro.props;
+
+if (items.length === 0) {
+  throw new Error('a feature grid was given no items, so it would render an empty promise');
+}
+
+if (!id) {
+  throw new Error('a feature grid was given no id, and two of them would collide in the document');
+}
+---
+
+<section id={id} class="pv-fg">
+  <div class="pv-container pv-fg-inner">
+    {
+      (eyebrow || title || lead) && (
+        <header class="pv-fg-head">
+          {eyebrow && <p class="pv-eyebrow pv-reveal">{eyebrow}</p>}
+          {title && <h2 class="pv-h2 pv-reveal mt-4">{title}</h2>}
+          {lead && <p class="pv-fg-lead pv-reveal">{lead}</p>}
+        </header>
+      )
+    }
+
+    <div class="pv-fg-grid" data-cols={columns}>
+      {
+        items.map((item) => (
+          <article
+            class:list={['pv-panel', 'pv-fg-card', 'pv-reveal', item.figure && 'pv-fg-figured']}
+          >
+            {item.figure ? (
+              /* No `<Figure>` wrapper: these carry their own stage, the way the
+                 gallery's do. Wrapping a vignette in the schematic frame would
+                 put a hairline box around a composition that already has one. */
+              <item.figure />
+            ) : (
+              item.icon && (
+                <span class="pv-fg-icon">
+                  <Icon name={item.icon} class="h-[18px] w-[18px]" />
+                </span>
+              )
+            )}
+            {item.eyebrow && <p class="pv-fg-num">{item.eyebrow}</p>}
+            <h3 class="pv-fg-title">{item.title}</h3>
+            <p class="pv-fg-line">{item.line}</p>
+            {item.note && <p class="pv-fg-note">{item.note}</p>}
+          </article>
+        ))
+      }
+    </div>
+
+    <slot />
+  </div>
+</section>

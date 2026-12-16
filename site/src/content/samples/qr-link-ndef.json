@@ -1,0 +1,13 @@
+{
+  "id": "qr-link-ndef",
+  "code": "// One request, three carriers: QR text, a link, and an NFC NDEF record.\nimport { encode } from '@payvol/core';\nimport {\n  qrPayload,\n  linkPayload,\n  normalizeToUri,\n  ndefUriRecord,\n  parseNdefUriRecord,\n} from '@payvol/qr';\n\nconst request = {\n  version: '0.1',\n  type: 'transfer',\n  recipient: 'payee::1220aabbcc',\n  instrument: 'DSO::1220be58/Amulet',\n  amount: '1.00',\n};\n\nconst uri = encode(request);\nconsole.log('uri          ', uri);\nconsole.log('qr payload   ', qrPayload(request) === uri, '(the same string; QR carries the URI)');\nconsole.log('web link     ', linkPayload(request, { scheme: 'web+canton' }).slice(0, 24), '…');\nconsole.log(\n  'normalised   ',\n  normalizeToUri(linkPayload(request, { scheme: 'web+canton' })) === uri,\n);\n\nconst record = ndefUriRecord(request);\nconsole.log('ndef bytes   ', record.length);\nconsole.log('ndef header  ', '0x' + record[0].toString(16));\nconsole.log('ndef reads   ', parseNdefUriRecord(record) === uri);\n\n// The reader refuses what no writer produces.\ntry {\n  parseNdefUriRecord(new Uint8Array([...record, 0x00]));\n} catch (error) {\n  console.log('trailing byte', error.code, '-', error.message.slice(0, 44));\n}",
+  "output": "uri           canton:payee%3A%3A1220aabbcc?instrument=DSO%3A%3A1220be58%2FAmulet&amount=1.00\nqr payload    true (the same string; QR carries the URI)\nweb link      web+canton:payee%3A%3A12 …\nnormalised    true\nndef bytes    83\nndef header   0xd1\nndef reads    true\ntrailing byte MALFORMED - NDEF: 1 trailing byte(s) after the record",
+  "version": "0.4.0",
+  "capturedAt": "2026-10-18",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

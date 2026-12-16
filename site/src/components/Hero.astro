@@ -1,0 +1,74 @@
+---
+/**
+ * Hero: a CENTERED composition, a centred stack over a globe.
+ *
+ * TOP     the type block, centred, alone. Nothing overlaps it: the world
+ *         starts below it, so the rule is structural rather than tuned.
+ * MIDDLE  the receipt, the front layer, floating on the world's upper area.
+ * BOTTOM  the world, centred and large, cropped by the hero's own end so it
+ *         reads as an upper-hemisphere horizon rising under the content.
+ *
+ * The two latent defects fixed in hero-final-2 are carried forward here: the
+ * shrink-to-fit hero container and the mobile card's min-width. Both predate
+ * that pass and are unrelated to this composition.
+ */
+import HeroArtifact from './HeroArtifact.astro';
+import HeroGlobe from './HeroGlobe.astro';
+---
+
+<section id="hero" class="pv-hero relative overflow-hidden">
+  <div class="pv-dotfield" aria-hidden="true"></div>
+
+  <div class="pv-container pv-hero-head relative">
+    <p class="pv-eyebrow" data-enter style="--pv-enter-delay:0ms">
+      The payment request standard for the Canton Network
+    </p>
+
+    <!-- One line wherever it fits, two BALANCED lines where it does not, and
+         never a mid-word break: `balance` chooses the split, `hyphens:none`
+         and `word-break:normal` forbid the engine from inventing one. -->
+    <h1 class="pv-h1 pv-nobreak mt-5" data-enter style="--pv-enter-delay:90ms">
+      Ask. Sign. Settled.
+    </h1>
+
+    <p class="pv-hero-sub mt-6 text-[17px] leading-relaxed text-pv-ink-600" data-enter style="--pv-enter-delay:220ms">
+      Create a request once. Get paid from any wallet. Settled in seconds, on-chain, and it
+      matches itself.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-4" data-enter style="--pv-enter-delay:320ms">
+      <a href="/app" class="pv-btn-primary">
+        Launch app
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M5,12 h13 M13,6.5 L18.5,12 L13,17.5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </a>
+      <a
+        href="/docs"
+        class="pv-underline px-1 py-3 text-[15px] font-medium text-pv-ink-700 hover:text-pv-blue-600"
+      >
+        Read the docs
+      </a>
+    </div>
+  </div>
+
+  <!-- The stage takes whatever height the type block leaves. The world's top
+       IS the stage's top, so "the text never sits on the world" is guaranteed
+       by the box model rather than by a tuned offset. The card comes FIRST in
+       the DOM so that on mobile, where both become flow elements, the order
+       stays text, then receipt, then world. -->
+  <div class="pv-hero-stage">
+    <div class="pv-card-slot" data-enter style="--pv-enter-delay:460ms">
+      <div class="pv-artifact-float">
+        <HeroArtifact />
+      </div>
+    </div>
+
+    <HeroGlobe />
+  </div>
+</section>

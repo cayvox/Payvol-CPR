@@ -1,0 +1,73 @@
+{
+  "update": {
+    "Transaction": {
+      "value": {
+        "updateId": "1220b8afc91de77fb298e974ad83f2408f43aa936f3c5cbaf8ccdccfa66f345a3c60",
+        "commandId": "",
+        "workflowId": "",
+        "effectiveAt": "2026-09-12T11:52:28.945642Z",
+        "events": [
+          {
+            "CreatedEvent": {
+              "offset": 45,
+              "nodeId": 10,
+              "contractId": "0074480122413e40e02221c0eb20673491f97a91e69092d97f0c52789646aff48cca1212201c00651319193f80e1af27e61e00a9f613a2908201ab4ce303b4978b0d240381",
+              "templateId": "73e9ffdb6b0bc19a5f67372b118103926da11547ab9109eccae47e4e4cc35d6f:Splice.AmuletTransferInstruction:AmuletTransferInstruction",
+              "contractKey": null,
+              "contractKeyHash": "",
+              "createArgument": {
+                "lockedAmulet": "0003ecd7d19b5fde8ed9e567b8cd144615916e1052473ff4d37204570ba0d72b67ca1212205ff89aa45b7fb0c53ff86a2dd6a003ffc23d3297c1470244330a6fa022dfc32d",
+                "transfer": {
+                  "sender": "payvol-20260912-payer::12203400d351ad6b63ebddfb3590dc7136dc4dd6c7ed21bb68b3e942e54e0470632f",
+                  "receiver": "payvol-20260912-payee::12206afc292f63f9980952435091dd93459ce83ec7678ea0963e7e34b2ede8c9b8c2",
+                  "amount": "1.5000000000",
+                  "instrumentId": {
+                    "admin": "DSO::122086df036fb76a071da1dcfc8650fb07f8aa2ab27ddefcc334248b9e567433aa04",
+                    "id": "Amulet"
+                  },
+                  "requestedAt": "2026-09-12T11:51:28.725Z",
+                  "executeBefore": "2026-09-13T11:52:28.725Z",
+                  "inputHoldingCids": [
+                    "0003ecd7d19b5fde8ed9e567b8cd144615916e1052473ff4d37204570ba0d72b67ca1212205ff89aa45b7fb0c53ff86a2dd6a003ffc23d3297c1470244330a6fa022dfc32d"
+                  ],
+                  "meta": {
+                    "values": {
+                      "payvol.digest": "154f4af3dad49472fdc3960f9eb0a643aee539af03fc80002125e465d42a0a0b",
+                      "payvol.profile": "0.2-draft",
+                      "splice.lfdecentralizedtrust.org/reason": ""
+                    }
+                  }
+                }
+              },
+              "createdEventBlob": "CgMyLjESwAkKRQB0SAEiQT5A4CIhwOsgZzSR+XqR5pCS2X8MUniWRq/0jMoSEiAcAGUTGRk/gOGvJ+YeAKn2E6KQggGrTOMDtJeLDSQDgRINc3BsaWNlLWFtdWxldBqAAQpANzNlOWZmZGI2YjBiYzE5YTVmNjczNzJiMTE4MTAzOTI2ZGExMTU0N2FiOTEwOWVjY2FlNDdlNGU0Y2MzNWQ2ZhIGU3BsaWNlEhlBbXVsZXRUcmFuc2Zlckluc3RydWN0aW9uGhlBbXVsZXRUcmFuc2Zlckluc3RydWN0aW9uIqoFaqcFCkkKR0pFAAPs19GbX96O2eVnuM0URhWRbhBSRz/003IEVwug1ytnyhISIF/4mqRbf7DFP/hqLdagA//CPTKXwUcCRDMKb6Ai38MtCtkECtYEatMECl8KXTpbcGF5dm9sLTIwMjYwOTEyLXBheWVyOjoxMjIwMzQwMGQzNTFhZDZiNjNlYmRkZmIzNTkwZGM3MTM2ZGM0ZGQ2YzdlZDIxYmI2OGIzZTk0MmU1NGUwNDcwNjMyZgpfCl06W3BheXZvbC0yMDI2MDkxMi1wYXllZTo6MTIyMDZhZmMyOTJmNjNmOTk4MDk1MjQzNTA5MWRkOTM0NTljZTgzZWM3Njc4ZWEwOTYzZTdlMzRiMmVkZThjOWI4YzIKEAoOMgwxLjUwMDAwMDAwMDAKXwpdalsKTQpLOklEU086OjEyMjA4NmRmMDM2ZmI3NmEwNzFkYTFkY2ZjODY1MGZiMDdmOGFhMmFiMjdkZGVmY2MzMzQyNDhiOWU1Njc0MzNhYTA0CgoKCEIGQW11bGV0CgsKCSkIwEPSR1sGAAoLCgkpCKeu81tbBgAKTQpLWkkKR0pFAAPs19GbX96O2eVnuM0URhWRbhBSRz/003IEVwug1ytnyhISIF/4mqRbf7DFP/hqLdagA//CPTKXwUcCRDMKb6Ai38MtCrIBCq8BaqwBCqkBCqYBggGiAQpTCg1wYXl2b2wuZGlnZXN0EkJCQDE1NGY0YWYzZGFkNDk0NzJmZGMzOTYwZjllYjBhNjQzYWVlNTM5YWYwM2ZjODAwMDIxMjVlNDY1ZDQyYTBhMGIKHQoOcGF5dm9sLnByb2ZpbGUSC0IJMC4yLWRyYWZ0CiwKJnNwbGljZS5sZmRlY2VudHJhbGl6ZWR0cnVzdC5vcmcvcmVhc29uEgJCACpJRFNPOjoxMjIwODZkZjAzNmZiNzZhMDcxZGExZGNmYzg2NTBmYjA3ZjhhYTJhYjI3ZGRlZmNjMzM0MjQ4YjllNTY3NDMzYWEwNCpbcGF5dm9sLTIwMjYwOTEyLXBheWVyOjoxMjIwMzQwMGQzNTFhZDZiNjNlYmRkZmIzNTkwZGM3MTM2ZGM0ZGQ2YzdlZDIxYmI2OGIzZTk0MmU1NGUwNDcwNjMyZjJbcGF5dm9sLTIwMjYwOTEyLXBheWVlOjoxMjIwNmFmYzI5MmY2M2Y5OTgwOTUyNDM1MDkxZGQ5MzQ1OWNlODNlYzc2NzhlYTA5NjNlN2UzNGIyZWRlOGM5YjhjMjnqpNrVR1sGAEIqCiYKJAgBEiALO8C1oJlDfsOpRtY5QMcno08PX51JbaYyHSocTHk0URAe",
+              "interfaceViews": [],
+              "witnessParties": [
+                "payvol-20260912-payee::12206afc292f63f9980952435091dd93459ce83ec7678ea0963e7e34b2ede8c9b8c2"
+              ],
+              "signatories": [
+                "DSO::122086df036fb76a071da1dcfc8650fb07f8aa2ab27ddefcc334248b9e567433aa04",
+                "payvol-20260912-payer::12203400d351ad6b63ebddfb3590dc7136dc4dd6c7ed21bb68b3e942e54e0470632f"
+              ],
+              "observers": [
+                "payvol-20260912-payee::12206afc292f63f9980952435091dd93459ce83ec7678ea0963e7e34b2ede8c9b8c2"
+              ],
+              "createdAt": "2026-09-12T11:52:28.945642Z",
+              "packageName": "splice-amulet",
+              "representativePackageId": "73e9ffdb6b0bc19a5f67372b118103926da11547ab9109eccae47e4e4cc35d6f",
+              "acsDelta": true
+            }
+          }
+        ],
+        "offset": 45,
+        "synchronizerId": "global-domain::122086df036fb76a071da1dcfc8650fb07f8aa2ab27ddefcc334248b9e567433aa04",
+        "traceContext": {
+          "traceparent": "00-cd6a936e07300c19c0280f18d023edc8-ee099d131e6d22dc-03",
+          "tracestate": null
+        },
+        "recordTime": "2026-09-12T11:52:29.036643Z",
+        "externalTransactionHash": "452be48f3ca4554f806fce4eee124c1474a7bce1f31c13079324f949afff7b8a",
+        "paidTrafficCost": null
+      }
+    }
+  }
+}

@@ -1,0 +1,262 @@
+---
+/**
+ * The module index: how the six fit together.
+ *
+ * Ported from docs/design/mocks/02-products.html.
+ *
+ * ONE CELL OF THE MOCK'S TABLE IS CORRECTED. Its "Who sees your payments" row
+ * reads "You and the counterparty" in the Payvol column, which implies TWO
+ * readers. The measurement records three: the payer, the payee and the
+ * instrument registry. `CLAIMS.visibility.why` states the rule directly, that
+ * any wording implying two readers is wrong, and it exists because payee-only
+ * privacy was disproven by measurement. The cell now names all three.
+ *
+ * The bento reads MODULES, so a status cannot drift from a module's own page,
+ * and the spans are the mock's: 4+2, then 3+3, then 3+3.
+ */
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/ds/SectionHead.astro';
+import Button from '../components/ds/Button.astro';
+import Chip from '../components/ds/Chip.astro';
+import Bento from '../components/ds/Bento.astro';
+import BentoCell from '../components/ds/BentoCell.astro';
+import Figure from '../components/ds/Figure.astro';
+import CodeBlock from '../components/ds/CodeBlock.astro';
+import ResponsibilityTable from '../components/ds/ResponsibilityTable.astro';
+
+import RequestAnatomy from '../components/figures/RequestAnatomy.astro';
+import RouteExpression from '../components/figures/RouteExpression.astro';
+import NodeVisibility from '../components/figures/NodeVisibility.astro';
+import VerdictDisagreement from '../components/figures/VerdictDisagreement.astro';
+import RecordHandover from '../components/figures/RecordHandover.astro';
+
+import { MODULES, isBuilt, NOT_BUILT, moduleById } from '../lib/product/modules';
+import { CLAIMS } from '../lib/product/claims';
+
+/* No stage on a card (ADR-0122): only a module that is not built says so. */
+const notBuilt = (id: string) => !isBuilt(moduleById(id));
+
+const columns: readonly [string, string, string] = [
+  'Build it yourself',
+  "One vendor's stack",
+  'Payvol',
+];
+
+const rows = [
+  {
+    responsibility: 'Request format',
+    cells: [
+      { text: 'Yours to invent', verdict: 'no' as const },
+      { text: 'Theirs, closed', verdict: 'no' as const },
+      { text: 'Open profile', verdict: 'yes' as const },
+    ] as const,
+  },
+  {
+    responsibility: 'Wallet compatibility',
+    cells: [
+      { text: 'One wallet at a time', verdict: 'no' as const },
+      { text: 'Their wallet', verdict: 'no' as const },
+      { text: 'Any conforming wallet', verdict: 'yes' as const },
+    ] as const,
+  },
+  {
+    responsibility: 'Settlement',
+    cells: [
+      { text: 'Token Standard' },
+      { text: 'Through them', verdict: 'no' as const },
+      { text: 'Token Standard, directly', verdict: 'yes' as const },
+    ] as const,
+  },
+  {
+    responsibility: 'Who sees your payments',
+    cells: [
+      { text: 'You' },
+      { text: 'You and them', verdict: 'no' as const },
+      /*
+       * The mock says "You and the counterparty". That implies two readers and
+       * the measurement records three. Corrected rather than ported.
+       */
+      { text: 'Payer, payee and the instrument registry', verdict: 'yes' as const },
+    ] as const,
+  },
+  {
+    responsibility: 'Reconciliation rules',
+    cells: [
+      { text: 'Written twice, differently', verdict: 'no' as const },
+      { text: 'Opaque', verdict: 'no' as const },
+      { text: 'Fixtures you can read', verdict: 'yes' as const },
+    ] as const,
+  },
+  {
+    responsibility: 'If you leave',
+    cells: [
+      { text: 'Nothing to leave' },
+      { text: 'Rewrite', verdict: 'no' as const },
+      { text: 'Keep the format', verdict: 'yes' as const },
+    ] as const,
+  },
+];
+
+const sample = `import { encode } from '@payvol/core'
+import { payloadDigest } from '@payvol/core/draft02'
+
+// the same bytes, whoever produced them
+const uri = encode(request)
+const identifier = payloadDigest(payload)
+
+// every module downstream reads that identifier and no other`;
+---
+
+<Base>
+  <section class="pv-ds-vh">
+    <span class="orb o1" aria-hidden="true"></span>
+    <span class="orb o2" aria-hidden="true"></span>
+    <span class="mesh" aria-hidden="true"></span>
+    <span class="fade" aria-hidden="true"></span>
+    <div class="pv-container">
+      <p class="pv-ds-eyebrow">The platform</p>
+      <h1 class="mt-4">Six modules that carry a payment all the way.</h1>
+      <p class="pv-ds-lead mt-5" style="max-width:64ch">
+        Most payment tooling stops at the transfer. Payvol covers what comes before it and what
+        comes after: the ask, the check, the path, the sighting, and the record that closes the
+        loop.
+      </p>
+      <p class="pv-ds-cta mt-7">
+        <Button href="/app" primary>Start building</Button>
+        <Button href="/docs">Read the docs</Button>
+      </p>
+    </div>
+  </section>
+
+  <section class="pv-ds-sec">
+    <div class="pv-container">
+      <SectionHead
+        eyebrow="Pick what you need"
+        title="Each one stands alone. Together they close the loop."
+        lead="Adopt the request format and nothing else. Or skip straight to reconciliation over settlements you already have. Nothing forces the whole stack."
+      />
+
+      <Bento class="mt-12">
+        <BentoCell
+          span={4}
+          title="Request"
+          line={moduleById('request').line}
+          icon="request"
+          href="/products/request"
+          go="Explore Request"
+        >
+          {notBuilt('request') && <Chip tone="dashed">{NOT_BUILT}</Chip>}
+          <Figure><RequestAnatomy /></Figure>
+        </BentoCell>
+
+        <BentoCell
+          span={2}
+          title="Verify"
+          line={moduleById('verify').line}
+          icon="sign"
+          href="/products/verify"
+          go="Explore Verify"
+          dark
+        >
+          {notBuilt('verify') && <Chip tone="dashed">{NOT_BUILT}</Chip>}
+        </BentoCell>
+
+        <BentoCell
+          span={3}
+          title="Route"
+          line={moduleById('route').line}
+          icon="route"
+          href="/products/route"
+          go="Explore Route"
+        >
+          {notBuilt('route') && <Chip tone="dashed">{NOT_BUILT}</Chip>}
+          <Figure><RouteExpression /></Figure>
+        </BentoCell>
+
+        <BentoCell
+          span={3}
+          title="Observe"
+          line={moduleById('observe').line}
+          icon="ledger"
+          href="/products/observe"
+          go="Explore Observe"
+        >
+          {notBuilt('observe') && <Chip tone="dashed">{NOT_BUILT}</Chip>}
+          <Figure><NodeVisibility /></Figure>
+        </BentoCell>
+
+        <BentoCell
+          span={3}
+          title="Reconcile"
+          line={moduleById('reconcile').line}
+          icon="reconcile"
+          href="/products/reconcile"
+          go="Explore Reconcile"
+        >
+          {notBuilt('reconcile') && <Chip tone="dashed">{NOT_BUILT}</Chip>}
+          <Figure><VerdictDisagreement /></Figure>
+        </BentoCell>
+
+        <BentoCell
+          span={3}
+          title="Connect"
+          line={moduleById('connect').line}
+          icon="bridge"
+          href="/products/connect"
+          go="Explore Connect"
+        >
+          {notBuilt('connect') && <Chip tone="dashed">{NOT_BUILT}</Chip>}
+          <Figure><RecordHandover /></Figure>
+        </BentoCell>
+      </Bento>
+    </div>
+  </section>
+
+  <section class="pv-ds-sec soft">
+    <div class="pv-container">
+      <SectionHead
+        eyebrow="Where the work goes"
+        title="Three ways to get a payment closed on Canton."
+        lead="The transfer is the easy part. This table is about everything else, and who ends up owning it."
+      />
+      <ResponsibilityTable columns={columns} rows={rows} />
+      <p class="pv-ds-status-note mt-6">{CLAIMS.visibility.text}</p>
+    </div>
+  </section>
+
+  <section class="pv-ds-sec">
+    <div class="pv-container pv-ds-split">
+      <div>
+        <p class="pv-ds-eyebrow pv-reveal">Underneath</p>
+        <h2 class="pv-ds-title pv-reveal mt-4">One profile, or none of this works.</h2>
+        <p class="pv-ds-lead pv-reveal mt-5">
+          Every module reads the same canonical bytes and the same identifier. That is what lets
+          one team adopt Request, another adopt Reconcile, and their systems still agree about what
+          a payment was.
+        </p>
+        <p class="pv-ds-lead pv-reveal mt-5">
+          The format and the conformance suite are open. Build your own implementation and check it
+          against the same vectors we run.
+        </p>
+        <p class="pv-ds-cta mt-7">
+          <Button href="/docs" primary>Read the docs</Button>
+        </p>
+      </div>
+      <CodeBlock code={sample} label="One identifier, read by every module" />
+    </div>
+  </section>
+
+  <section class="pv-ds-sec soft">
+    <div class="pv-container pv-ds-close">
+      <h2 class="pv-ds-title pv-reveal">Start with one module.</h2>
+      <p class="pv-ds-lead pv-reveal mt-5">
+        Request is the natural first one, because it changes nothing else about how you work. The
+        modules are stages of one payment, not a stack you have to buy.
+      </p>
+      <p class="pv-ds-cta mt-7">
+        <Button href="/products/request" primary>Explore Request</Button>
+        <Button href="/app">Launch the app</Button>
+      </p>
+    </div>
+  </section>
+</Base>

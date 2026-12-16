@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Weekly, on main, with no change pushed. A fixed expiry in a sample stopped
+  # main building on 2026-09-20, and nothing ran to notice until a PR did.
+  # Mondays 06:17 UTC: GitHub runs a schedule on the default branch only, and
+  # delays or drops queued runs under load, which peaks at the start of the hour.
+  # In a PUBLIC repository it disables a schedule after 60 days with no activity
+  # (docs.github.com, "Events that trigger workflows", schedule, read 2026-10-18).
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm version is read from the root package.json "packageManager" field.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format
+
+      - name: Packaged documentation matches its source
+        # A12: the conformance README quoted a vector count the tarball no
+        # longer had, and core's SPEC copy was six lines behind the root one.
+        # Both were hand-maintained duplicates with nothing checking them.
+        run: pnpm docs:packaged:check
+
+      - name: Committed evidence matches its manifest
+        # R05: sha256.json was written and then Prettier reformatted the files
+        # it covered, so all seven hashes and byte counts disagreed with what
+        # shipped. This reads bytes and never re-serialises.
+        run: pnpm fixtures:manifest:check
+
+      - name: Build
+        # build:dev, not build. `build` is the SAFE default and includes the
+        # release check, which refuses while a claim on the site is not yet
+        # backed. CI verifies that the tree compiles, which build:dev does
+        # identically; `release-gate.test.ts` is what proves the check itself
+        # still works.
+        run: pnpm build:dev
+
+      # After Build, not before: `astro check` resolves @payvol/* through the
+      # workspace links, and those packages expose their types from `dist`,
+      # which only exists once the packages have been built.
+      - name: Typecheck site
+        run: pnpm check:site
+
+      # The browser test drives Chrome through the chromedriver site/package.json pins.
+      # It used the runner image's own Chrome, and when the image moved to 155 every
+      # run failed with "This version of ChromeDriver only supports Chrome version
+      # 152". The browser is pinned to the driver's major here, so the image cannot
+      # move it again; `chrome-pin.test.ts` fails if the two majors ever differ.
+      - name: Chrome for the pinned chromedriver
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
+        with:
+          chrome-version: 152
+
+      - name: Unit tests
+        run: pnpm test
+        env:
+          PAYVOL_CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+      # The coverage floor is a ratchet (vitest.config.ts). It fails a change
+      # that covers less than main does; a change that covers more rewrites the
+      # floor upward, and that edit is committed with the work that earned it.
+      - name: Coverage floor
+        run: pnpm coverage
+        env:
+          PAYVOL_CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+
+      - name: Conformance vectors
+        run: pnpm conformance

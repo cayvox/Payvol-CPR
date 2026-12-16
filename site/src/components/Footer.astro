@@ -1,0 +1,118 @@
+---
+/**
+ * Section 7: the footer.
+ *
+ * PORTED from docs/design/payvol-developers-footer-reference.html. It shares
+ * the developers section's ground on purpose: the scrim above resolves into
+ * this colour, so the two read as one dark run rather than two stacked blocks.
+ *
+ * SIMPLIFIED BY ANIL'S DECISION: no status paragraph. The block that used to
+ * sit here carried the network sentence and the asterisk that pointed at it.
+ * Both are gone. The network is not gone with them: the settlement evidence
+ * card names it, read from `provenance.network` in the capture it quotes, and
+ * that is asserted in the verification harness rather than left to a comment.
+ * Two claims the old block carried are NOT restated anywhere and are dropped
+ * knowingly: the CIP being in preparation, and the hand-updated date.
+ *
+ * IA RULE, inherited from the header: only real destinations. Every href below
+ * resolves to a section that exists on this page or to /app. The reference's
+ * third column listed Brand kit, Licenses and Contact, none of which have a
+ * destination yet; the column is the header's own third grouping instead, so
+ * the footer and the navbar agree and nothing points at nothing.
+ */
+const columns = [
+  {
+    title: 'Standard',
+    links: [
+      { href: '/how-it-works', label: 'How it works' },
+      { href: '/products/request#surface', label: 'The request artifact' },
+      { href: '/products/request#institutions', label: 'ISO 20022 bridge' },
+    ],
+  },
+  {
+    title: 'Developers',
+    links: [
+      { href: '/products/request#developers', label: 'Quickstart' },
+      { href: '/app', label: 'Playground' },
+    ],
+  },
+  {
+    /*
+     * B11 CLOSED. This column promised "brand kit", "licenses" and a contact and
+     * had destinations for none of them, so it carried the page's own third
+     * grouping instead: the header's IA rule is that a link points at something
+     * that exists. The three now exist, so the column says what it always meant
+     * to say.
+     */
+    title: 'Project',
+    links: [
+      { href: '/brand', label: 'Brand' },
+      { href: '/licenses', label: 'Licenses' },
+      { href: 'mailto:anil@cayvox.com', label: 'Contact' },
+    ],
+  },
+];
+---
+
+<footer class="pv-foot">
+  <!-- The footer is on EVERY page, including /app, where the surface section
+       that used to own this filter does not exist. It defines its own. -->
+  <svg class="pv-foot-defs" width="0" height="0" aria-hidden="true">
+    <filter id="pv-foot-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4"></feTurbulence>
+      <feColorMatrix type="saturate" values="0"></feColorMatrix>
+    </filter>
+  </svg>
+  <svg class="pv-foot-grain" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="100%" height="100%" filter="url(#pv-foot-grain)"></rect>
+  </svg>
+
+  <div class="pv-container pv-foot-wrap">
+    <div class="pv-foot-grid">
+      <div>
+        <div class="pv-foot-lockup">
+          <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true">
+            <rect width="100" height="100" rx="26" fill="#2F51ED"></rect>
+            <path
+              d="M26,30 L50,62 L74,30"
+              fill="none"
+              stroke="#fff"
+              stroke-width="12"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <rect x="43" y="57" width="14" height="14" rx="4.5" fill="#2F51ED"></rect>
+            <rect x="46.5" y="60.5" width="7" height="7" rx="2.5" fill="#fff"></rect>
+          </svg>
+          <span class="pv-foot-word">payvol</span>
+        </div>
+        <p class="pv-foot-line">The open payment request standard for the Canton Network.</p>
+        <p class="pv-foot-by">Built by Cayvox Labs</p>
+      </div>
+
+      {
+        columns.map((column) => (
+          <nav class="pv-foot-col" aria-label={column.title}>
+            <p class="pv-foot-colhead">{column.title}</p>
+            {column.links.map((link) => (
+              <a href={link.href}>{link.label}</a>
+            ))}
+          </nav>
+        ))
+      }
+    </div>
+
+    <!-- The wordmark is clipped at the baseline by a shorter frame, so the
+         letters run off the bottom edge rather than sitting on it, and it
+         fades from the top down. It is decoration: the accessible name is the
+         lockup above. -->
+    <div class="pv-foot-wmwrap" aria-hidden="true">
+      <div class="pv-foot-wm">payvol</div>
+    </div>
+
+    <div class="pv-foot-legal">
+      <span>Specification CC0</span>
+      <span>Code Apache-2.0</span>
+      <span class="pv-foot-domain">payvol.xyz</span>
+    </div>
+  </div>
+</footer>

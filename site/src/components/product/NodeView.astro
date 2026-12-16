@@ -1,0 +1,88 @@
+---
+/**
+ * Observe's hero object: settlements arriving on your own participant.
+ *
+ * DRAWN FROM THE THING IT DESCRIBES, which is a visibility shape rather than a
+ * dashboard. The argument is that Payvol has no index to scan: what a payee
+ * sees is what its own participant already holds, and the rest of the network
+ * sees nothing. So the object is a single participant boundary with rows inside
+ * it and an explicit empty outside.
+ *
+ * THE READER SET IS THREE, NOT TWO. Measured on devnet 2026-08-27
+ * (docs/spike/04-VISIBILITY.md): the payer, the payee AND the instrument
+ * registry all read a settlement, because the registry admin is a signatory of
+ * the Splice template that carries it. A party that took no part gets
+ * UPDATE_NOT_FOUND. This figure used to claim two parties and nobody else,
+ * which was wrong, so the registry is now drawn inside the boundary rather than
+ * left out of it.
+ *
+ * THE FRAME IS THE POINT. A drawing of a feed would say "here are payments".
+ * This says "here are payments, and this line is where the network stops".
+ * The line is drawn, labelled, and the outside is populated with nothing on
+ * purpose.
+ *
+ * NO MEASUREMENT. Observe is planned. The rows carry no amounts, no times and
+ * no counts: they carry the SHAPE of an arrival, which is a reference, a state
+ * and a party. Nothing here reads as a reading.
+ *
+ * SERVER RENDERED COMPLETE, no script.
+ */
+
+interface Arrival {
+  reference: string;
+  counterparty: string;
+  state: 'settled' | 'signing' | 'open';
+}
+
+/*
+ * Three states, because the middle one is the interesting one: a signature has
+ * arrived and the ledger has not answered yet. That gap is the moment a payee
+ * most wants to see and the moment a public explorer cannot show them.
+ */
+const ARRIVALS: Arrival[] = [
+  { reference: 'INV-2026-0045', counterparty: 'a design studio', state: 'settled' },
+  { reference: 'INV-2026-0044', counterparty: 'a freight forwarder', state: 'signing' },
+  { reference: 'INV-2026-0046', counterparty: 'a logistics operator', state: 'open' },
+];
+
+const LABEL: Record<Arrival['state'], string> = {
+  settled: 'Recorded',
+  signing: 'Signed, not yet recorded',
+  open: 'Waiting',
+};
+---
+
+<figure class="pv-panel pv-nv" aria-label="Settlements visible on your own participant, and nothing outside it">
+  <figcaption class="pv-nv-head">
+    <span class="pv-nv-title">Your participant</span>
+    <span class="pv-nv-sub">what this node holds</span>
+  </figcaption>
+
+  <ul class="pv-nv-rows">
+    {
+      ARRIVALS.map((arrival) => (
+        <li class="pv-nv-row" data-state={arrival.state}>
+          <span class="pv-nv-dot" aria-hidden="true" />
+          <span class="pv-nv-body">
+            <span class="pv-nv-ref">{arrival.reference}</span>
+            <span class="pv-nv-who">{arrival.counterparty}</span>
+          </span>
+          <span class="pv-nv-state">{LABEL[arrival.state]}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <!-- The boundary, drawn rather than described. Everything above is inside the
+       payee's own node; everything below is the rest of the network. -->
+  <div class="pv-nv-edge" aria-hidden="true"><span>the network</span></div>
+
+  <div class="pv-nv-outside">
+    <p class="pv-nv-nothing">Nothing</p>
+    <p class="pv-nv-line">
+      No index to scan, no relay holding a copy. A settlement is visible to the payer, the payee and
+      the instrument registry, and to nobody outside that set, so there is no view to build for the
+      rest of the network.
+    </p>
+  </div>
+</figure>

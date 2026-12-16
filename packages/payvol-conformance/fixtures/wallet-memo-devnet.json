@@ -1,0 +1,1073 @@
+{
+  "provenance": {
+    "what": "Where a wallet puts a single unkeyed memo string in a Canton Token Standard transfer.",
+    "capturedUtc": "2026-09-05T08:29:43.669Z",
+    "network": "devnet",
+    "wallet": "loop",
+    "capturedBy": "examples/wallet-memo, in a browser, against the wallet the operator connected",
+    "approvedBy": "a human, in the wallet, manually \u2014 the approval is never automated",
+    "isNot": "Both halves present: the command observed before submission (see `sent`), AND the ledger transaction tree for the same updateId (see `readBack`). Each read-back names the wallet and the channel it came through.",
+    "is": "The first evidence in this repository of a wallet\u2019s own handling of a memo. Every other capture here was produced by our own script against our own validator.",
+    "redaction": "The wallet's account-pairing responses were captured verbatim and carried an account record that is incidental to what this fixture is evidence of. Removed before the repository went public: email, public_key, onboarded, onboarding_status, is_multi_hosted, has_preapproval, utility_preapproval_admins, has_merge_delegation, usdc_bridge_access. `party_id` is KEPT, because the payer party is the evidence: it is the party that signed the transfer this fixture records, and it appears throughout the settlement below. Nothing else in the capture was touched, and no value the memo evidence rests on was removed."
+  },
+  "question": "Does a wallet\u2019s single `memo` string reach the key Payvol reads?",
+  "memoAsked": "PAYVOL-TEST-202609050828",
+  "keyPayvolReads": "splice.lfdecentralizedtrust.org/reason",
+  "sent": {
+    "intent": {
+      "receiver": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+      "amount": "0.1000000000",
+      "instrumentId": {
+        "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+        "id": "Amulet"
+      },
+      "meta": {
+        "memo": "PAYVOL-TEST-202609050828"
+      },
+      "executeBefore": "2026-09-05T09:29:09.356Z"
+    },
+    "instrument": {
+      "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+      "id": "Amulet"
+    },
+    "payerParty": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+    "recipient": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87"
+  },
+  "returned": {
+    "updateId": "122006ea150641520d7f893cd5e49e322b54cfcba5c3e12334f99664be108f990b89",
+    "commandId": "loopsdk-dadt5r0i2gmc73b6f1og"
+  },
+  "observed": {
+    "http": [
+      {
+        "at": 1788596928238,
+        "kind": "fetch",
+        "category": "wallet",
+        "detail": {
+          "url": "https://devnet.cantonloop.com/api/v1/.connect/pair/account",
+          "method": "GET",
+          "status": 200,
+          "statusText": "",
+          "requestBody": null,
+          "responseBody": {
+            "party_id": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+            "_redacted": "account record fields removed before the repository went public: email, public_key, onboarded, onboarding_status, is_multi_hosted, has_preapproval, utility_preapproval_admins, has_merge_delegation, usdc_bridge_access"
+          }
+        }
+      },
+      {
+        "at": 1788596948877,
+        "kind": "fetch",
+        "category": "other",
+        "detail": {
+          "url": "https://registry.partylayer.xyz/v1/stable/registry.json",
+          "method": "GET",
+          "status": 304,
+          "statusText": "",
+          "requestBody": null,
+          "responseBody": ""
+        }
+      },
+      {
+        "at": 1788596949072,
+        "kind": "fetch",
+        "category": "other",
+        "detail": {
+          "url": "https://registry.partylayer.xyz/v1/stable/registry.json",
+          "method": "GET",
+          "status": 304,
+          "statusText": "",
+          "requestBody": null,
+          "responseBody": ""
+        }
+      },
+      {
+        "at": 1788596949128,
+        "kind": "fetch",
+        "category": "wallet",
+        "detail": {
+          "url": "https://devnet.cantonloop.com/api/v1/.connect/pair/account",
+          "method": "GET",
+          "status": 200,
+          "statusText": "",
+          "requestBody": null,
+          "responseBody": {
+            "party_id": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+            "_redacted": "account record fields removed before the repository went public: email, public_key, onboarded, onboarding_status, is_multi_hosted, has_preapproval, utility_preapproval_admins, has_merge_delegation, usdc_bridge_access"
+          }
+        }
+      },
+      {
+        "at": 1788596949354,
+        "kind": "fetch",
+        "category": "wallet",
+        "detail": {
+          "url": "https://devnet.cantonloop.com/api/v1/.connect/pair/account/active-contracts?templateId=%23splice-amulet%3ASplice.Amulet%3AAmulet",
+          "method": "GET",
+          "status": 200,
+          "statusText": "",
+          "requestBody": null,
+          "responseBody": [
+            {
+              "workflowId": "",
+              "contractEntry": {
+                "JsActiveContract": {
+                  "createdEvent": {
+                    "offset": 0,
+                    "nodeId": 0,
+                    "contractId": "008d2f68a7f3e76891b8e3f80f7f81ba258934c2d3efbcc45e7eec11059e34a34eca121220c229b4cb125e42f754fff007cb61e6ff283741744a4000489e67afab5d69835b",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.Amulet:Amulet",
+                    "createdEventBlob": "",
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    ],
+                    "signatories": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    ],
+                    "observers": [],
+                    "createdAt": "2026-09-05T07:42:01.902881Z",
+                    "packageName": "splice-amulet",
+                    "createArgument": {
+                      "amount": {
+                        "createdAt": {
+                          "number": "59793"
+                        },
+                        "ratePerRound": {
+                          "rate": "0.0001794473"
+                        },
+                        "initialAmount": "9.8749588886"
+                      },
+                      "dso": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "owner": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    }
+                  },
+                  "synchronizerId": "",
+                  "reassignmentCounter": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "at": 1788596950205,
+        "kind": "fetch",
+        "category": "wallet",
+        "detail": {
+          "url": "https://devnet.cantonloop.com/api/v1/.connect/pair/transfer",
+          "method": "POST",
+          "status": 200,
+          "statusText": "",
+          "requestBody": {
+            "recipient": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+            "amount": "0.1000000000",
+            "instrument_admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+            "instrument_id": "Amulet",
+            "requested_at": "2026-09-05T08:29:09.357Z",
+            "execute_before": "2026-09-05T09:29:09.356Z",
+            "memo": "PAYVOL-TEST-202609050828"
+          },
+          "responseBody": {
+            "payload": {
+              "actAs": [
+                "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+              ],
+              "readAs": [
+                "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+              ],
+              "userId": "",
+              "commandId": "",
+              "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+              "commands": [
+                {
+                  "ExerciseCommand": {
+                    "templateId": "#splice-api-token-transfer-instruction-v1:Splice.Api.Token.TransferInstructionV1:TransferFactory",
+                    "contractId": "009f00e5bf00640118d849080aaf22bc963a8458d322585cebf1119cb7bf37a955ca11122065b775fb8a4199904ed32fa9277fd9c0e82bb82319a7151249df124182072381",
+                    "choice": "TransferFactory_Transfer",
+                    "choiceArgument": {
+                      "expectedAdmin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "extraArgs": {
+                        "context": {
+                          "values": {
+                            "amulet-rules": {
+                              "tag": "AV_ContractId",
+                              "value": "006896b182554281b1134edaaf8a6612aa77bd248878507d7b69a5eb37681328aeca1212200668831a3b16e4a983c88a4e5ee6fcae416ed7f1a0cf376af992235e95f674d4"
+                            },
+                            "external-party-config-state": {
+                              "tag": "AV_ContractId",
+                              "value": "00538ba26cac91435c20350d966483319762b796c76ed104cf114b35e5f739b8c8ca12122002e20c152b4106d2cd3a90baa4804db9b9ab3278438977297e4fd4e6a28c0298"
+                            },
+                            "open-round": {
+                              "tag": "AV_ContractId",
+                              "value": "00854ff312baeae0d8ce2c83b3b8169cd60f421ad1d05cd431208ba63d3f0fee8fca121220a11c266efdecdfb8210a3b77a2a86ec49d8561d77c5b3d177eb1a4df925b1b86"
+                            },
+                            "transfer-preapproval": {
+                              "tag": "AV_ContractId",
+                              "value": "0070a1dabd3c211c5f198fe84df29f1a8e7afd9a3c52d21e5f5a2a59518b6161daca1212200fede2d09ca63d3904390d57cc0032426b767189c54c8ae328ff1311fb18eee3"
+                            }
+                          }
+                        },
+                        "meta": {
+                          "values": {}
+                        }
+                      },
+                      "transfer": {
+                        "amount": "0.1000000000",
+                        "executeBefore": "2026-09-05T09:29:09.356Z",
+                        "inputHoldingCids": [
+                          "008d2f68a7f3e76891b8e3f80f7f81ba258934c2d3efbcc45e7eec11059e34a34eca121220c229b4cb125e42f754fff007cb61e6ff283741744a4000489e67afab5d69835b"
+                        ],
+                        "instrumentId": {
+                          "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                          "id": "Amulet"
+                        },
+                        "lock": null,
+                        "meta": {
+                          "values": {
+                            "splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828"
+                          }
+                        },
+                        "receiver": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                        "requestedAt": "2026-09-05T08:29:09.357Z",
+                        "sender": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                      }
+                    }
+                  }
+                }
+              ],
+              "disclosedContracts": [
+                {
+                  "templateId": "73e9ffdb6b0bc19a5f67372b118103926da11547ab9109eccae47e4e4cc35d6f:Splice.AmuletRules:AmuletRules",
+                  "contractId": "006896b182554281b1134edaaf8a6612aa77bd248878507d7b69a5eb37681328aeca1212200668831a3b16e4a983c88a4e5ee6fcae416ed7f1a0cf376af992235e95f674d4",
+                  "createdEventBlob": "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",
+                  "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                },
+                {
+                  "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.Round:OpenMiningRound",
+                  "contractId": "00854ff312baeae0d8ce2c83b3b8169cd60f421ad1d05cd431208ba63d3f0fee8fca121220a11c266efdecdfb8210a3b77a2a86ec49d8561d77c5b3d177eb1a4df925b1b86",
+                  "createdEventBlob": "CgMyLjESlgcKRQCFT/MSuurg2M4sg7O4FpzWD0Ia0dBc1DEgi6Y9Pw/uj8oSEiChHCZu/ezfuCEKO3eiqG7EnYVh13xbPRd+saTfklsbhhINc3BsaWNlLWFtdWxldBpiCkBmYjEwNDMzYTQ4YzI0ZjMwMDc2YTdhZWUwM2EzZTMxNGI3YWIwMmZlOWEyMmUyMDY5ZTNhZjkyZDJiNmFjODhhEgZTcGxpY2USBVJvdW5kGg9PcGVuTWluaW5nUm91bmQi2QRq1gQKTQpLOklEU086OjEyMjBiZTU4YzI5ZTY1ZGU0MGJmMjczYmUxZGMyYjI2NmQ0M2E5YTAwMmVhNWIxODk1NWFlZWY3YWFjODgxYmI0NzFhCgwKCmoICgYKBBiwpwcKEAoOMgwwLjEwODMzMTAwMDAKCwoJKQFhhA24WgYACgsKCSkB7QpVuFoGAAoQCg5qDAoKCggYgMDI99yqEAqSAQqPAWqMAQoWChRqEgoQCg4yDDAuMDAwMDAwMDAwMAoWChRqEgoQCg4yDDAuMDAwMDE5MDI1OQocChpqGAoQCg4yDDAuMDAwMDAwMDAwMAoECgJaAAoWChRqEgoQCg4yDDAuMDAwMDAwMDAwMAoQCg4yDDEuMDAwMDAwMDAwMAoFCgMYyAEKBQoDGMgBCgQKAhhkCpYBCpMBapABChoKGDIWMjAwMDAwMDAwMDAuMDAwMDAwMDAwMAoQCg4yDDAuMTIwMDAwMDAwMAoQCg4yDDAuNDAwMDAwMDAwMAoQCg4yDDAuMjAwMDAwMDAwMAoUChIyEDIwMDAwLjAwMDAwMDAwMDAKEAoOMgwwLjYwMDAwMDAwMDAKFAoSUhAKDjIMMC4wMDAwMDAwMDAwCg4KDGoKCggKBhiAmJq8BAoVChNSEQoPMg02MC4wMDAwMDAwMDAwCmQKYlJgCl5qXAoqCih6JgokUmV3YXJkVmVyc2lvbl9UcmFmZmljQmFzZWRBcHBSZXdhcmRzCgQKAlIACgUKAxjIAQoPCg1qCwoJCgcYgMCYzMUHChAKDjIMMC41MDAwMDAwMDAwKklEU086OjEyMjBiZTU4YzI5ZTY1ZGU0MGJmMjczYmUxZGMyYjI2NmQ0M2E5YTAwMmVhNWIxODk1NWFlZWY3YWFjODgxYmI0NzFhOQEbwem3WgYAQioKJgokCAESICMg7NeAzIA8/dhjOFGGwJw7RkS+9DyF3cQWJaTl+SWzEB4=",
+                  "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                },
+                {
+                  "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.ExternalPartyConfigState:ExternalPartyConfigState",
+                  "contractId": "00538ba26cac91435c20350d966483319762b796c76ed104cf114b35e5f739b8c8ca12122002e20c152b4106d2cd3a90baa4804db9b9ab3278438977297e4fd4e6a28c0298",
+                  "createdEventBlob": "CgMyLjESugQKRQBTi6JsrJFDXCA1DZZkgzGXYreWx27RBM8RSzXl9zm4yMoSEiAC4gwVK0EG0s06kLqkgE25uasyeEOJdyl+T9TmoowCmBINc3BsaWNlLWFtdWxldBp+CkBmYjEwNDMzYTQ4YzI0ZjMwMDc2YTdhZWUwM2EzZTMxNGI3YWIwMmZlOWEyMmUyMDY5ZTNhZjkyZDJiNmFjODhhEgZTcGxpY2USGEV4dGVybmFsUGFydHlDb25maWdTdGF0ZRoYRXh0ZXJuYWxQYXJ0eUNvbmZpZ1N0YXRlIuEBat4BCk0KSzpJRFNPOjoxMjIwYmU1OGMyOWU2NWRlNDBiZjI3M2JlMWRjMmIyNjZkNDNhOWEwMDJlYTViMTg5NTVhZWVmN2FhYzg4MWJiNDcxYQoMCgpqCAoGCgQYoqYHChAKDjIMMC4xMDYwMjUwMDAwCjAKLmosChYKFGoSChAKDjIMMC4wMDAwMTkwMjU5CgUKAxjIAQoFCgMYyAEKBAoCGGQKCwoJKbXMjkXWWgYACi4KLFIqCih6JgokUmV3YXJkVmVyc2lvbl9UcmFmZmljQmFzZWRBcHBSZXdhcmRzKklEU086OjEyMjBiZTU4YzI5ZTY1ZGU0MGJmMjczYmUxZGMyYjI2NmQ0M2E5YTAwMmVhNWIxODk1NWFlZWY3YWFjODgxYmI0NzFhObUM4AmuWgYAQioKJgokCAESINC25u10QjnOBNpIBGN1ZMjVhuWLCmSt2y3zki7+/EM5EB4=",
+                  "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                },
+                {
+                  "templateId": "23f47481dab6b1ec01339d6e14494d85bb2844c25f45b26fc5c9ef4cd4942d1f:Splice.Amulet:FeaturedAppRight",
+                  "contractId": "009b88e8f87ffcf5ccfaf2ed98e7512d86949d27fd741f002561f3cb59d916e2feca121220c1ccaa975429bd5b68002fc879f36162b6b1b6df910fafac7a508568d7035e22",
+                  "createdEventBlob": "CgMyLjESsQQKRQCbiOj4f/z1zPry7ZjnUS2GlJ0n/XQfACVh88tZ2Rbi/soSEiDBzKqXVCm9W2gAL8h582FitrG235EPr6x6UIVo1wNeIhINc3BsaWNlLWFtdWxldBpkCkAyM2Y0NzQ4MWRhYjZiMWVjMDEzMzlkNmUxNDQ5NGQ4NWJiMjg0NGMyNWY0NWIyNmZjNWM5ZWY0Y2Q0OTQyZDFmEgZTcGxpY2USBkFtdWxldBoQRmVhdHVyZWRBcHBSaWdodCKkAWqhAQpNCks6SURTTzo6MTIyMGJlNThjMjllNjVkZTQwYmYyNzNiZTFkYzJiMjY2ZDQzYTlhMDAyZWE1YjE4OTU1YWVlZjdhYWM4ODFiYjQ3MWEKUApOOkx3YWxsZXk6OjEyMjBmZWIwZjA0Y2Q1ZjE5Y2JmNTcxMDk4MmNkMmUyYzBmMDc4OWFmZDJmYTA3NTY4NGE1NjRmODA5NzYwMDIwYjcyKklEU086OjEyMjBiZTU4YzI5ZTY1ZGU0MGJmMjczYmUxZGMyYjI2NmQ0M2E5YTAwMmVhNWIxODk1NWFlZWY3YWFjODgxYmI0NzFhMkx3YWxsZXk6OjEyMjBmZWIwZjA0Y2Q1ZjE5Y2JmNTcxMDk4MmNkMmUyYzBmMDc4OWFmZDJmYTA3NTY4NGE1NjRmODA5NzYwMDIwYjcyOSSH5NvtVQYAQioKJgokCAESINMC7/A4MFHvtFFHWkKkinM0wTLNCpYrJuSlhcAIvPXoEB4=",
+                  "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                },
+                {
+                  "templateId": "a31be0483f3175647053f28965a4e6d97e3dbc433ea2338be303fae69bbcff6a:Splice.AmuletRules:TransferPreapproval",
+                  "contractId": "0070a1dabd3c211c5f198fe84df29f1a8e7afd9a3c52d21e5f5a2a59518b6161daca1212200fede2d09ca63d3904390d57cc0032426b767189c54c8ae328ff1311fb18eee3",
+                  "createdEventBlob": "CgMyLjESigYKRQBwodq9PCEcXxmP6E3ynxqOev2aPFLSHl9aKllRi2Fh2soSEiAP7eLQnKY9OQQ5DVfMADJCa3ZxicVMiuMo/xMR+xju4xINc3BsaWNlLWFtdWxldBpsCkBhMzFiZTA0ODNmMzE3NTY0NzA1M2YyODk2NWE0ZTZkOTdlM2RiYzQzM2VhMjMzOGJlMzAzZmFlNjliYmNmZjZhEgZTcGxpY2USC0FtdWxldFJ1bGVzGhNUcmFuc2ZlclByZWFwcHJvdmFsIqICap8CCk0KSzpJRFNPOjoxMjIwYmU1OGMyOWU2NWRlNDBiZjI3M2JlMWRjMmIyNjZkNDNhOWEwMDJlYTViMTg5NTVhZWVmN2FhYzg4MWJiNDcxYQpVClM6UXdhbGxleS1hbmlsOjoxMjIwYzA1NDc5M2EyMmY3ZmVhMmNkZGE2MzVlM2FhMTMzOTFkNDI5OTMyZDYyZjUzZDhkODI0ZDI4ZGM3MTA3ZWE4NwpQCk46THdhbGxleTo6MTIyMGZlYjBmMDRjZDVmMTljYmY1NzEwOTgyY2QyZTJjMGYwNzg5YWZkMmZhMDc1Njg0YTU2NGY4MDk3NjAwMjBiNzIKCwoJKRLgThIeVAYACgsKCSkS4E4SHlQGAAoLCgkpVJrsjzBbBgAqSURTTzo6MTIyMGJlNThjMjllNjVkZTQwYmYyNzNiZTFkYzJiMjY2ZDQzYTlhMDAyZWE1YjE4OTU1YWVlZjdhYWM4ODFiYjQ3MWEqUXdhbGxleS1hbmlsOjoxMjIwYzA1NDc5M2EyMmY3ZmVhMmNkZGE2MzVlM2FhMTMzOTFkNDI5OTMyZDYyZjUzZDhkODI0ZDI4ZGM3MTA3ZWE4NypMd2FsbGV5OjoxMjIwZmViMGYwNGNkNWYxOWNiZjU3MTA5ODJjZDJlMmMwZjA3ODlhZmQyZmEwNzU2ODRhNTY0ZjgwOTc2MDAyMGI3MjkS4E4SHlQGAEIqCiYKJAgBEiAAvrcOmt/vmIEnR0bK7+VF6Spwj/YHioSls05WeNFW+hAe",
+                  "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                },
+                {
+                  "templateId": "a5b055492fb8f08b2e7bc0fc94da6da50c39c2e1d7f24cd5ea8db12fc87c1332:Splice.ExternalPartyAmuletRules:ExternalPartyAmuletRules",
+                  "contractId": "009f00e5bf00640118d849080aaf22bc963a8458d322585cebf1119cb7bf37a955ca11122065b775fb8a4199904ed32fa9277fd9c0e82bb82319a7151249df124182072381",
+                  "createdEventBlob": "CgMyLjESqQMKRQCfAOW/AGQBGNhJCAqvIryWOoRY0yJYXOvxEZy3vzepVcoREiBlt3X7ikGZkE7TL6knf9nA6Cu4IxmnFRJJ3xJBggcjgRINc3BsaWNlLWFtdWxldBp+CkBhNWIwNTU0OTJmYjhmMDhiMmU3YmMwZmM5NGRhNmRhNTBjMzljMmUxZDdmMjRjZDVlYThkYjEyZmM4N2MxMzMyEgZTcGxpY2USGEV4dGVybmFsUGFydHlBbXVsZXRSdWxlcxoYRXh0ZXJuYWxQYXJ0eUFtdWxldFJ1bGVzIlFqTwpNCks6SURTTzo6MTIyMGJlNThjMjllNjVkZTQwYmYyNzNiZTFkYzJiMjY2ZDQzYTlhMDAyZWE1YjE4OTU1YWVlZjdhYWM4ODFiYjQ3MWEqSURTTzo6MTIyMGJlNThjMjllNjVkZTQwYmYyNzNiZTFkYzJiMjY2ZDQzYTlhMDAyZWE1YjE4OTU1YWVlZjdhYWM4ODFiYjQ3MWE5ONYb/PE4BgBCKgomCiQIARIgg6XaQb6Ove2ZeEETfGZZCQBZC/+uO0vA1Vrm1nkOd7oQHg==",
+                  "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                }
+              ],
+              "verboseHashing": false,
+              "packageIdSelectionPreference": []
+            }
+          }
+        }
+      }
+    ],
+    "messages": [
+      {
+        "at": 1788596927606,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "sent",
+          "message": {
+            "type": "GET_STATUS",
+            "target": "consoleWalletPixelplex",
+            "sdkVersion": "2.2.6",
+            "id": "0da1db34-331d-49a5-a4a1-3838a6e72cdc",
+            "fromOrigin": "http://localhost:4500",
+            "capability": "Canton"
+          }
+        }
+      },
+      {
+        "at": 1788596927606,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "received",
+          "message": {
+            "type": "GET_STATUS",
+            "target": "consoleWalletPixelplex",
+            "sdkVersion": "2.2.6",
+            "id": "0da1db34-331d-49a5-a4a1-3838a6e72cdc",
+            "fromOrigin": "http://localhost:4500",
+            "capability": "Canton"
+          }
+        }
+      },
+      {
+        "at": 1788596927943,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "received",
+          "message": {
+            "type": "GET_STATUS_RESPONSE",
+            "target": "consoleWalletPixelplex",
+            "id": "0da1db34-331d-49a5-a4a1-3838a6e72cdc",
+            "data": {
+              "connection": {
+                "isConnected": true,
+                "isNetworkConnected": true
+              },
+              "provider": {
+                "id": "lpnfhpbpmlobjlgkdmnjieeihjmihhjd",
+                "version": "1.12.2",
+                "providerType": "browser"
+              }
+            }
+          }
+        }
+      },
+      {
+        "at": 1788596927946,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "sent",
+          "message": {
+            "type": "GET_VERSION",
+            "target": "consoleWalletPixelplex",
+            "sdkVersion": "2.2.6",
+            "id": "d597e262-1b85-4898-ba79-9a151128ffcb",
+            "fromOrigin": "http://localhost:4500",
+            "capability": "Canton"
+          }
+        }
+      },
+      {
+        "at": 1788596927946,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "received",
+          "message": {
+            "type": "GET_VERSION",
+            "target": "consoleWalletPixelplex",
+            "sdkVersion": "2.2.6",
+            "id": "d597e262-1b85-4898-ba79-9a151128ffcb",
+            "fromOrigin": "http://localhost:4500",
+            "capability": "Canton"
+          }
+        }
+      },
+      {
+        "at": 1788596927948,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "received",
+          "message": {
+            "type": "GET_VERSION_RESPONSE",
+            "target": "consoleWalletPixelplex",
+            "id": "d597e262-1b85-4898-ba79-9a151128ffcb",
+            "data": "1.12.2"
+          }
+        }
+      },
+      {
+        "at": 1788596948786,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "sent",
+          "message": {
+            "type": "GET_STATUS",
+            "target": "consoleWalletPixelplex",
+            "sdkVersion": "2.2.6",
+            "id": "223b10ac-7cc5-4eb6-8349-0d560601a49e",
+            "fromOrigin": "http://localhost:4500",
+            "capability": "Canton"
+          }
+        }
+      },
+      {
+        "at": 1788596948788,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "received",
+          "message": {
+            "type": "GET_STATUS",
+            "target": "consoleWalletPixelplex",
+            "sdkVersion": "2.2.6",
+            "id": "223b10ac-7cc5-4eb6-8349-0d560601a49e",
+            "fromOrigin": "http://localhost:4500",
+            "capability": "Canton"
+          }
+        }
+      },
+      {
+        "at": 1788596948897,
+        "kind": "postMessage",
+        "category": "wallet",
+        "detail": {
+          "direction": "received",
+          "message": {
+            "type": "GET_STATUS_RESPONSE",
+            "target": "consoleWalletPixelplex",
+            "id": "223b10ac-7cc5-4eb6-8349-0d560601a49e",
+            "data": {
+              "connection": {
+                "isConnected": true,
+                "isNetworkConnected": true
+              },
+              "provider": {
+                "id": "lpnfhpbpmlobjlgkdmnjieeihjmihhjd",
+                "version": "1.12.2",
+                "providerType": "browser"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "liveHoldings": {
+    "instruments": [],
+    "parties": [
+      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677  (68 hex)",
+      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a  (68 hex)"
+    ],
+    "answeredBy": "package-name form, as Loop's own error hint documents it",
+    "attempts": [
+      {
+        "label": "package-name form, as Loop's own error hint documents it",
+        "templateId": "#splice-amulet:Splice.Amulet:Amulet",
+        "asked": true,
+        "instruments": [],
+        "parties": [
+          "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677  (68 hex)",
+          "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a  (68 hex)"
+        ],
+        "raw": {
+          "activeContracts": [
+            {
+              "workflowId": "",
+              "contractEntry": {
+                "JsActiveContract": {
+                  "createdEvent": {
+                    "offset": 0,
+                    "nodeId": 0,
+                    "contractId": "008d2f68a7f3e76891b8e3f80f7f81ba258934c2d3efbcc45e7eec11059e34a34eca121220c229b4cb125e42f754fff007cb61e6ff283741744a4000489e67afab5d69835b",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.Amulet:Amulet",
+                    "createdEventBlob": "",
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    ],
+                    "signatories": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    ],
+                    "observers": [],
+                    "createdAt": "2026-09-05T07:42:01.902881Z",
+                    "packageName": "splice-amulet",
+                    "createArgument": {
+                      "amount": {
+                        "createdAt": {
+                          "number": "59793"
+                        },
+                        "ratePerRound": {
+                          "rate": "0.0001794473"
+                        },
+                        "initialAmount": "9.8749588886"
+                      },
+                      "dso": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "owner": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    }
+                  },
+                  "synchronizerId": "",
+                  "reassignmentCounter": 0
+                }
+              }
+            }
+          ],
+          "workflowId": ""
+        }
+      }
+    ]
+  },
+  "readBack": {
+    "loop/websocket": {
+      "wallet": "loop",
+      "channel": "websocket TRANSACTION_COMPLETED push, correlated by update_id/command_id",
+      "what": "Loop\u2019s own push at completion. `update_data` is documented by Loop as the ledger transaction tree, so this is ledger-derived, but it reaches us through the wallet rather than from a ledger read we made.",
+      "askedAt": "2026-09-05T08:29:43.670Z",
+      "ok": true,
+      "correlatedOn": "update_id",
+      "metadataFound": {
+        "value.eventsById.0.ExercisedTreeEvent.value.choiceArgument.transfer.meta.values.cantonloop.fee_role": "user",
+        "value.eventsById.0.ExercisedTreeEvent.value.choiceArgument.transfer.meta.values.cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+        "value.eventsById.0.ExercisedTreeEvent.value.choiceArgument.transfer.meta.values.splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828",
+        "value.eventsById.0.ExercisedTreeEvent.value.exerciseResult.meta.values.cantonloop.fee_role": "user",
+        "value.eventsById.0.ExercisedTreeEvent.value.exerciseResult.meta.values.cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+        "value.eventsById.0.ExercisedTreeEvent.value.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828",
+        "value.eventsById.0.ExercisedTreeEvent.value.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/sender": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+        "value.eventsById.0.ExercisedTreeEvent.value.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/tx-kind": "transfer",
+        "value.eventsById.5.ExercisedTreeEvent.value.choiceArgument.meta.values.cantonloop.fee_role": "user",
+        "value.eventsById.5.ExercisedTreeEvent.value.choiceArgument.meta.values.cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+        "value.eventsById.5.ExercisedTreeEvent.value.choiceArgument.meta.values.splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828",
+        "value.eventsById.5.ExercisedTreeEvent.value.exerciseResult.meta.values.cantonloop.fee_role": "user",
+        "value.eventsById.5.ExercisedTreeEvent.value.exerciseResult.meta.values.cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+        "value.eventsById.5.ExercisedTreeEvent.value.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828",
+        "value.eventsById.5.ExercisedTreeEvent.value.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/sender": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+        "value.eventsById.5.ExercisedTreeEvent.value.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/tx-kind": "transfer",
+        "value.eventsById.11.ExercisedTreeEvent.value.choiceArgument.transferLegSides.0.meta.values.cantonloop.fee_role": "user",
+        "value.eventsById.11.ExercisedTreeEvent.value.choiceArgument.transferLegSides.0.meta.values.cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+        "value.eventsById.11.ExercisedTreeEvent.value.choiceArgument.transferLegSides.0.meta.values.splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828",
+        "value.eventsById.12.ExercisedTreeEvent.value.choiceArgument.transferLegSides.0.meta.values.cantonloop.fee_role": "user",
+        "value.eventsById.12.ExercisedTreeEvent.value.choiceArgument.transferLegSides.0.meta.values.cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+        "value.eventsById.12.ExercisedTreeEvent.value.choiceArgument.transferLegSides.0.meta.values.splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828"
+      },
+      "payload": {
+        "command_id": "loopsdk-dadt5r0i2gmc73b6f1og",
+        "estimated_traffic": {
+          "estimationTimestamp": "2026-09-05T08:29:29.741905Z",
+          "confirmationRequestTrafficCostEstimation": 21771,
+          "totalTrafficCostEstimation": 21771
+        },
+        "update_data": {
+          "value": {
+            "offset": 3238078,
+            "updateId": "122006ea150641520d7f893cd5e49e322b54cfcba5c3e12334f99664be108f990b89",
+            "commandId": "loopsdk-dadt5r0i2gmc73b6f1og",
+            "eventsById": {
+              "0": {
+                "ExercisedTreeEvent": {
+                  "value": {
+                    "offset": 3238078,
+                    "nodeId": 0,
+                    "contractId": "009f00e5bf00640118d849080aaf22bc963a8458d322585cebf1119cb7bf37a955ca11122065b775fb8a4199904ed32fa9277fd9c0e82bb82319a7151249df124182072381",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.ExternalPartyAmuletRules:ExternalPartyAmuletRules",
+                    "interfaceId": "55ba4deb0ad4662c4168b39859738a0e91388d252286480c7331b3f71a517281:Splice.Api.Token.TransferInstructionV1:TransferFactory",
+                    "choice": "TransferFactory_Transfer",
+                    "choiceArgument": {
+                      "expectedAdmin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "transfer": {
+                        "sender": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                        "receiver": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                        "amount": "0.1000000000",
+                        "instrumentId": {
+                          "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                          "id": "Amulet"
+                        },
+                        "requestedAt": "2026-09-05T08:29:09.357Z",
+                        "executeBefore": "2026-09-05T09:29:09.356Z",
+                        "inputHoldingCids": [
+                          "008d2f68a7f3e76891b8e3f80f7f81ba258934c2d3efbcc45e7eec11059e34a34eca121220c229b4cb125e42f754fff007cb61e6ff283741744a4000489e67afab5d69835b"
+                        ],
+                        "meta": {
+                          "values": {
+                            "cantonloop.fee_role": "user",
+                            "cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+                            "splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828"
+                          }
+                        }
+                      },
+                      "extraArgs": {
+                        "context": {
+                          "values": {
+                            "amulet-rules": {
+                              "tag": "AV_ContractId",
+                              "value": "006896b182554281b1134edaaf8a6612aa77bd248878507d7b69a5eb37681328aeca1212200668831a3b16e4a983c88a4e5ee6fcae416ed7f1a0cf376af992235e95f674d4"
+                            },
+                            "external-party-config-state": {
+                              "tag": "AV_ContractId",
+                              "value": "00538ba26cac91435c20350d966483319762b796c76ed104cf114b35e5f739b8c8ca12122002e20c152b4106d2cd3a90baa4804db9b9ab3278438977297e4fd4e6a28c0298"
+                            },
+                            "open-round": {
+                              "tag": "AV_ContractId",
+                              "value": "00854ff312baeae0d8ce2c83b3b8169cd60f421ad1d05cd431208ba63d3f0fee8fca121220a11c266efdecdfb8210a3b77a2a86ec49d8561d77c5b3d177eb1a4df925b1b86"
+                            },
+                            "transfer-preapproval": {
+                              "tag": "AV_ContractId",
+                              "value": "0070a1dabd3c211c5f198fe84df29f1a8e7afd9a3c52d21e5f5a2a59518b6161daca1212200fede2d09ca63d3904390d57cc0032426b767189c54c8ae328ff1311fb18eee3"
+                            }
+                          }
+                        },
+                        "meta": {
+                          "values": {}
+                        }
+                      }
+                    },
+                    "meta": {
+                      "values": null
+                    },
+                    "actingParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    ],
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                    ],
+                    "exerciseResult": {
+                      "output": {
+                        "tag": "TransferInstructionResult_Completed",
+                        "value": {
+                          "receiverHoldingCids": [
+                            "00462e0ed0ec1d48638f5dd5b63fd9fc02e892f20c10f6840f2d9ae2a73fa8c03bca1212201fc6dca923915b9edbed3fb6371f28ecb03ca9afcda7fb36d2762e32e10e6834"
+                          ]
+                        }
+                      },
+                      "senderChangeCids": [
+                        "000e52e1050e932bee3711fab8ef3b3673ecbe7b271834aa8257360557e4ec0059ca121220139b54ed99ea3a063a66ef76f2f8464e3fe957bca38c194cb1bae5af1013b780"
+                      ],
+                      "meta": {
+                        "values": {
+                          "cantonloop.fee_role": "user",
+                          "cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+                          "splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828",
+                          "splice.lfdecentralizedtrust.org/sender": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                          "splice.lfdecentralizedtrust.org/tx-kind": "transfer"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "5": {
+                "ExercisedTreeEvent": {
+                  "value": {
+                    "offset": 3238078,
+                    "nodeId": 5,
+                    "contractId": "0070a1dabd3c211c5f198fe84df29f1a8e7afd9a3c52d21e5f5a2a59518b6161daca1212200fede2d09ca63d3904390d57cc0032426b767189c54c8ae328ff1311fb18eee3",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.AmuletRules:TransferPreapproval",
+                    "choice": "TransferPreapproval_SendV2",
+                    "choiceArgument": {
+                      "context": {
+                        "externalPartyConfigState": "00538ba26cac91435c20350d966483319762b796c76ed104cf114b35e5f739b8c8ca12122002e20c152b4106d2cd3a90baa4804db9b9ab3278438977297e4fd4e6a28c0298"
+                      },
+                      "inputs": [
+                        {
+                          "tag": "InputAmulet",
+                          "value": "008d2f68a7f3e76891b8e3f80f7f81ba258934c2d3efbcc45e7eec11059e34a34eca121220c229b4cb125e42f754fff007cb61e6ff283741744a4000489e67afab5d69835b"
+                        }
+                      ],
+                      "amount": "0.1000000000",
+                      "sender": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "description": "PAYVOL-TEST-202609050828",
+                      "meta": {
+                        "values": {
+                          "cantonloop.fee_role": "user",
+                          "cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+                          "splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "values": null
+                    },
+                    "actingParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                    ],
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                      "walley::1220feb0f04cd5f19cbf5710982cd2e2c0f0789afd2fa075684a564f809760020b72"
+                    ],
+                    "exerciseResult": {
+                      "result": {
+                        "round": {
+                          "number": "59793"
+                        },
+                        "summary": {
+                          "inputAppRewardAmount": "0.0000000000",
+                          "inputValidatorRewardAmount": "0.0000000000",
+                          "inputSvRewardAmount": "0.0000000000",
+                          "inputAmuletAmount": "9.8749588886",
+                          "balanceChanges": [
+                            [
+                              "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                              {
+                                "changeToInitialAmountAsOfRoundZero": "-0.1000000000",
+                                "changeToHoldingFeesRate": "0.0000000000"
+                              }
+                            ],
+                            [
+                              "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                              {
+                                "changeToInitialAmountAsOfRoundZero": "10.8296924089",
+                                "changeToHoldingFeesRate": "0.0001794473"
+                              }
+                            ]
+                          ],
+                          "holdingFees": "0.0000000000",
+                          "outputFees": ["0.0000000000"],
+                          "senderChangeFee": "0.0000000000",
+                          "senderChangeAmount": "9.7749588886",
+                          "amuletPrice": "0.1060250000",
+                          "inputValidatorFaucetAmount": "0.0000000000",
+                          "inputUnclaimedActivityRecordAmount": "0.0000000000",
+                          "inputDevelopmentFundAmount": "0.0000000000"
+                        },
+                        "createdAmulets": [
+                          {
+                            "tag": "TransferResultAmulet",
+                            "value": "00462e0ed0ec1d48638f5dd5b63fd9fc02e892f20c10f6840f2d9ae2a73fa8c03bca1212201fc6dca923915b9edbed3fb6371f28ecb03ca9afcda7fb36d2762e32e10e6834"
+                          }
+                        ],
+                        "senderChangeAmulet": "000e52e1050e932bee3711fab8ef3b3673ecbe7b271834aa8257360557e4ec0059ca121220139b54ed99ea3a063a66ef76f2f8464e3fe957bca38c194cb1bae5af1013b780"
+                      },
+                      "output": {
+                        "tag": "",
+                        "value": null
+                      },
+                      "meta": {
+                        "values": {
+                          "cantonloop.fee_role": "user",
+                          "cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+                          "splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828",
+                          "splice.lfdecentralizedtrust.org/sender": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                          "splice.lfdecentralizedtrust.org/tx-kind": "transfer"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "8": {
+                "ExercisedTreeEvent": {
+                  "value": {
+                    "offset": 3238078,
+                    "nodeId": 8,
+                    "contractId": "008d2f68a7f3e76891b8e3f80f7f81ba258934c2d3efbcc45e7eec11059e34a34eca121220c229b4cb125e42f754fff007cb61e6ff283741744a4000489e67afab5d69835b",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.Amulet:Amulet",
+                    "choice": "Archive",
+                    "choiceArgument": {},
+                    "meta": {
+                      "values": null
+                    },
+                    "actingParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                    ],
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                      "walley::1220feb0f04cd5f19cbf5710982cd2e2c0f0789afd2fa075684a564f809760020b72"
+                    ],
+                    "consuming": true,
+                    "exerciseResult": {
+                      "output": {
+                        "tag": "",
+                        "value": null
+                      },
+                      "meta": {
+                        "values": null
+                      }
+                    }
+                  }
+                }
+              },
+              "9": {
+                "CreatedTreeEvent": {
+                  "value": {
+                    "offset": 3238078,
+                    "nodeId": 9,
+                    "contractId": "00462e0ed0ec1d48638f5dd5b63fd9fc02e892f20c10f6840f2d9ae2a73fa8c03bca1212201fc6dca923915b9edbed3fb6371f28ecb03ca9afcda7fb36d2762e32e10e6834",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.Amulet:Amulet",
+                    "createArgument": {
+                      "dso": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "owner": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                      "amount": {
+                        "initialAmount": "0.1000000000",
+                        "createdAt": {
+                          "number": "59793"
+                        },
+                        "ratePerRound": {
+                          "rate": "0.0001794473"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "values": null
+                    },
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                      "walley::1220feb0f04cd5f19cbf5710982cd2e2c0f0789afd2fa075684a564f809760020b72"
+                    ],
+                    "createdAt": "2026-09-05T08:29:39.006795Z"
+                  }
+                }
+              },
+              "10": {
+                "CreatedTreeEvent": {
+                  "value": {
+                    "offset": 3238078,
+                    "nodeId": 10,
+                    "contractId": "000e52e1050e932bee3711fab8ef3b3673ecbe7b271834aa8257360557e4ec0059ca121220139b54ed99ea3a063a66ef76f2f8464e3fe957bca38c194cb1bae5af1013b780",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.Amulet:Amulet",
+                    "createArgument": {
+                      "dso": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "owner": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "amount": {
+                        "initialAmount": "9.7749588886",
+                        "createdAt": {
+                          "number": "59793"
+                        },
+                        "ratePerRound": {
+                          "rate": "0.0001794473"
+                        }
+                      }
+                    },
+                    "meta": {
+                      "values": null
+                    },
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                      "walley::1220feb0f04cd5f19cbf5710982cd2e2c0f0789afd2fa075684a564f809760020b72"
+                    ],
+                    "createdAt": "2026-09-05T08:29:39.006795Z"
+                  }
+                }
+              },
+              "11": {
+                "ExercisedTreeEvent": {
+                  "value": {
+                    "offset": 3238078,
+                    "nodeId": 11,
+                    "contractId": "00538ba26cac91435c20350d966483319762b796c76ed104cf114b35e5f739b8c8ca12122002e20c152b4106d2cd3a90baa4804db9b9ab3278438977297e4fd4e6a28c0298",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.ExternalPartyConfigState:ExternalPartyConfigState",
+                    "interfaceId": "5c1097a9bad0af4bcfe6d3fb0fe55112d3d11f18eae57ddfb14c20836fee226c:Splice.Api.Token.TransferEventsV2:EventLog",
+                    "choice": "EventLog_HoldingsChange",
+                    "choiceArgument": {
+                      "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "account": {
+                        "owner": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                        "provider": null,
+                        "id": ""
+                      },
+                      "inputHoldingCids": [
+                        "008d2f68a7f3e76891b8e3f80f7f81ba258934c2d3efbcc45e7eec11059e34a34eca121220c229b4cb125e42f754fff007cb61e6ff283741744a4000489e67afab5d69835b"
+                      ],
+                      "transferLegSides": [
+                        {
+                          "transferLegId": "leg0",
+                          "side": "SenderSide",
+                          "otherside": {
+                            "owner": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                            "provider": null,
+                            "id": ""
+                          },
+                          "amount": "0.1000000000",
+                          "instrumentId": "Amulet",
+                          "meta": {
+                            "values": {
+                              "cantonloop.fee_role": "user",
+                              "cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+                              "splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828"
+                            }
+                          }
+                        }
+                      ],
+                      "outputHoldingCids": [
+                        "000e52e1050e932bee3711fab8ef3b3673ecbe7b271834aa8257360557e4ec0059ca121220139b54ed99ea3a063a66ef76f2f8464e3fe957bca38c194cb1bae5af1013b780"
+                      ],
+                      "observers": [
+                        "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677"
+                      ],
+                      "extraArgs": {
+                        "context": {
+                          "values": {}
+                        },
+                        "meta": {
+                          "values": {}
+                        }
+                      }
+                    },
+                    "meta": {
+                      "values": null
+                    },
+                    "actingParties": [
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                    ],
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                      "walley::1220feb0f04cd5f19cbf5710982cd2e2c0f0789afd2fa075684a564f809760020b72"
+                    ],
+                    "exerciseResult": {
+                      "output": {
+                        "tag": "",
+                        "value": null
+                      },
+                      "meta": {
+                        "values": null
+                      }
+                    }
+                  }
+                }
+              },
+              "12": {
+                "ExercisedTreeEvent": {
+                  "value": {
+                    "offset": 3238078,
+                    "nodeId": 12,
+                    "contractId": "00538ba26cac91435c20350d966483319762b796c76ed104cf114b35e5f739b8c8ca12122002e20c152b4106d2cd3a90baa4804db9b9ab3278438977297e4fd4e6a28c0298",
+                    "templateId": "fb10433a48c24f30076a7aee03a3e314b7ab02fe9a22e2069e3af92d2b6ac88a:Splice.ExternalPartyConfigState:ExternalPartyConfigState",
+                    "interfaceId": "5c1097a9bad0af4bcfe6d3fb0fe55112d3d11f18eae57ddfb14c20836fee226c:Splice.Api.Token.TransferEventsV2:EventLog",
+                    "choice": "EventLog_HoldingsChange",
+                    "choiceArgument": {
+                      "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "account": {
+                        "owner": "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                        "provider": null,
+                        "id": ""
+                      },
+                      "inputHoldingCids": [],
+                      "transferLegSides": [
+                        {
+                          "transferLegId": "leg0",
+                          "side": "ReceiverSide",
+                          "otherside": {
+                            "owner": "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                            "provider": null,
+                            "id": ""
+                          },
+                          "amount": "0.1000000000",
+                          "instrumentId": "Amulet",
+                          "meta": {
+                            "values": {
+                              "cantonloop.fee_role": "user",
+                              "cantonloop.fee_tracking_id": "dadt5n0i2gmc73b6f1o0",
+                              "splice.lfdecentralizedtrust.org/reason": "PAYVOL-TEST-202609050828"
+                            }
+                          }
+                        }
+                      ],
+                      "outputHoldingCids": [
+                        "00462e0ed0ec1d48638f5dd5b63fd9fc02e892f20c10f6840f2d9ae2a73fa8c03bca1212201fc6dca923915b9edbed3fb6371f28ecb03ca9afcda7fb36d2762e32e10e6834"
+                      ],
+                      "observers": [
+                        "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87"
+                      ],
+                      "extraArgs": {
+                        "context": {
+                          "values": {}
+                        },
+                        "meta": {
+                          "values": {}
+                        }
+                      }
+                    },
+                    "meta": {
+                      "values": null
+                    },
+                    "actingParties": [
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+                    ],
+                    "witnessParties": [
+                      "13d2e6005f9e09f8828b88fe04445be4::1220ef91948df3e442bfd4515f9fa825005f9767974a05af92b126068c7866210677",
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "walley-anil::1220c054793a22f7fea2cdda635e3aa13391d429932d62f53d8d824d28dc7107ea87",
+                      "walley::1220feb0f04cd5f19cbf5710982cd2e2c0f0789afd2fa075684a564f809760020b72"
+                    ],
+                    "exerciseResult": {
+                      "output": {
+                        "tag": "",
+                        "value": null
+                      },
+                      "meta": {
+                        "values": null
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "workflowId": "",
+            "effectiveAt": "2026-09-05T08:29:39.006795Z"
+          }
+        },
+        "update_id": "122006ea150641520d7f893cd5e49e322b54cfcba5c3e12334f99664be108f990b89",
+        "status": "succeeded"
+      }
+    },
+    "loop/ledger-api": {
+      "wallet": "loop",
+      "channel": "PartyLayer client.ledgerApi \u2192 /v2/updates/update-by-id",
+      "what": "Asked of the sending wallet. A refusal here means the wallet proxies no such route.",
+      "askedAt": "2026-09-05T08:29:43.672Z",
+      "ok": false,
+      "failure": {
+        "serverAnswer": null,
+        "rawError": {
+          "constructor": "CapabilityNotSupportedError",
+          "message": "Wallet \"loop\" does not support capability \"ledgerApi endpoint \"POST /v2/updates/update-by-id\" is not supported by Loop wallet. Supported: POST /v2/state/acs, GET /v2/state/acs/active-contracts, POST /v2/commands/submit, POST /v2/commands/submit-and-wait. For full Ledger API access, use Console or Nightly wallet.\"",
+          "stack": [
+            "CapabilityNotSupportedError: Wallet \"loop\" does not support capability \"ledgerApi endpoint \"POST /v2/updates/update-by-id\" is not supported by Loop wallet. Supported: POST /v2/state/acs, GET /v2/state/acs/active-contracts, POST /v2/commands/submit, POST /v2/commands/submit-and-wait. For full Ledger API access, use Console or Nightly wallet.\"",
+            "    at new CapabilityNotSupportedError (http://localhost:4500/node_modules/.vite/deps/chunk-7C3WTAIG.js?v=c01e2fc8:133:5)",
+            "    at LoopAdapter.ledgerApi (http://localhost:4500/node_modules/.vite/deps/@partylayer_sdk.js?v=c01e2fc8:5574:13)",
+            "    at PartyLayerClient.ledgerApi (http://localhost:4500/node_modules/.vite/deps/@partylayer_sdk.js?v=c01e2fc8:9199:28)"
+          ],
+          "code": "CAPABILITY_NOT_SUPPORTED",
+          "details": {
+            "walletId": "loop",
+            "capability": "ledgerApi endpoint \"POST /v2/updates/update-by-id\" is not supported by Loop wallet. Supported: POST /v2/state/acs, GET /v2/state/acs/active-contracts, POST /v2/commands/submit, POST /v2/commands/submit-and-wait. For full Ledger API access, use Console or Nightly wallet."
+          },
+          "isOperational": true,
+          "name": "CapabilityNotSupportedError"
+        }
+      }
+    },
+    "walley/recipient-holdings": {
+      "wallet": "walley",
+      "channel": "provider.ledgerApi \u2192 /v1/proxy/v2/state/active-contracts (payee side) @ https://dev.walley.cc",
+      "what": "What the RECIPIENT holds after the transfer, and whether anything on it carries the reference. This is the Match screen\u2019s question, asked of a real transfer.",
+      "askedAt": "2026-09-05T08:30:18.926Z",
+      "ok": false,
+      "metadataFound": {},
+      "payload": {
+        "instrumentsSeen": [],
+        "partiesSeen": [],
+        "note": "Holdings read, and none carries the reference. Expected when the transfer settled immediately: a settled Amulet carries dso/owner/amount and no memo, and the reference lives in the update history and the standard\u2019s event log, which this route does not reach. On the offer path the instruction itself carries it.",
+        "raw": []
+      }
+    },
+    "walley/ledger-proxy": {
+      "wallet": "walley",
+      "channel": "provider.ledgerApi \u2192 /v1/proxy/v2/updates/update-by-id @ https://dev.walley.cc",
+      "what": "The ledger\u2019s own account, fetched by us through Walley\u2019s authenticated read-only proxy. This is the strongest form of the answer.",
+      "askedAt": "2026-09-05T08:30:46.742Z",
+      "ok": false,
+      "failure": {
+        "serverAnswer": null,
+        "rawError": {
+          "constructor": "JsonRpcError",
+          "message": "ledger proxy 403  \u2014 {\"code\":\"NA\",\"cause\":\"A security-sensitive error has been received\",\"correlationId\":\"e23503f3299f874325554ccb8b8f0c76\",\"traceId\":\"e23503f3299f874325554ccb8b8f0c76\",\"context\":{},\"resources\":[],\"errorCategory\":-1,\"grpcCodeValue\":7,\"retryInfo\":null,\"definiteAnswer\":null}",
+          "stack": [
+            "Error: ledger proxy 403  \u2014 {\"code\":\"NA\",\"cause\":\"A security-sensitive error has been received\",\"correlationId\":\"e23503f3299f874325554ccb8b8f0c76\",\"traceId\":\"e23503f3299f874325554ccb8b8f0c76\",\"context\":{},\"resources\":[],\"errorCategory\":-1,\"grpcCodeValue\":7,\"retryInfo\":null,\"definiteAnswer\":null}",
+            "    at getJsonRpcError (http://localhost:4500/node_modules/.vite/deps/@k2flabs_walley-dapp-sdk.js?v=c01e2fc8:13101:10)",
+            "    at Object.internal (http://localhost:4500/node_modules/.vite/deps/@k2flabs_walley-dapp-sdk.js?v=c01e2fc8:12974:22)",
+            "    at fe (http://localhost:4500/node_modules/.vite/deps/@k2flabs_walley-dapp-sdk.js?v=c01e2fc8:13967:21)"
+          ],
+          "code": -32603
+        }
+      }
+    }
+  }
+}

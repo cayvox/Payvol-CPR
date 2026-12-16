@@ -1,0 +1,128 @@
+---
+/**
+ * The last section of every product page: one install line, one real sample,
+ * two links.
+ *
+ * A SIXTH COMPONENT, and the count matters, so here is why. The audit named
+ * five components missing for a product page TEMPLATE. It did not analyse the
+ * page spine the build brief later fixed, which mandates a "Get started"
+ * section on every module page. Boundaries needed nothing new: it is a
+ * FeatureGrid with a different eyebrow, which is what FeatureGrid is for. This
+ * one does need markup of its own, because a code sample is not a card.
+ *
+ * THE SAMPLE IS PASSED IN, NOT WRITTEN HERE. Callers derive it, so a page can
+ * show the URI its own artifact produced rather than a plausible looking
+ * string. `code` is rendered verbatim in a <pre>, mono, because it is machine
+ * output (DESIGN-CONTRACT rule 1.4).
+ */
+
+interface Link {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  /**
+   * The install line, e.g. `npm i @payvol/core`. Omit when nothing installs yet.
+   * Shown in the sample's header when there is a sample, and on its own line
+   * when there is not, so a solution page can say what to install without
+   * inventing a sample.
+   */
+  install?: string;
+  /**
+   * Each package to install with its manifest version, from `versionsFor()`,
+   * written `@payvol/core version 0.4.0` so the edge's email obfuscation cannot
+   * read it as an address. Shown beside the install line.
+   */
+  version?: string;
+  /** Language label shown on the code card. */
+  language?: string;
+  /**
+   * The sample. Derived by the caller wherever it contains a value.
+   *
+   * OMITTED ON A PLANNED MODULE, and that is the point: an API that is not
+   * written cannot have a signature (CONTRIBUTING.md, "Never fabricate"). Without it this
+   * section is a lead and some links, which is all a page can honestly offer
+   * for code that does not exist. `module-status.test.ts` fails a planned page
+   * that passes one.
+   */
+  code?: string;
+  /** What the sample returns, if showing it helps. Derived, never typed. */
+  returns?: string;
+  links?: Link[];
+}
+
+const {
+  eyebrow = 'Get started',
+  title,
+  lead,
+  install,
+  version,
+  language = 'TypeScript',
+  code,
+  returns,
+  links = [],
+} = Astro.props;
+
+if (code !== undefined && code.trim() === '') {
+  throw new Error('the get-started section was given an empty code sample');
+}
+if (returns !== undefined && code === undefined) {
+  throw new Error('the get-started section was given a "returns" with nothing that returns it');
+}
+---
+
+<section id="get-started" class="pv-gs">
+  <div class="pv-container pv-gs-inner">
+    <header class="pv-gs-head">
+      <p class="pv-eyebrow pv-reveal">{eyebrow}</p>
+      <h2 class="pv-h2 pv-reveal mt-4">{title}</h2>
+      {lead && <p class="pv-gs-lead pv-reveal">{lead}</p>}
+    </header>
+
+    {
+      code !== undefined && (
+        <div class="pv-gs-card pv-panel pv-reveal">
+          <div class="pv-gs-bar">
+            <span class="pv-gs-pkg">
+              <code class="pv-gs-install">{install}</code>
+              {version && <span class="pv-gs-version" data-version>{version}</span>}
+            </span>
+            <span class="pv-gs-lang">{language}</span>
+          </div>
+          <pre class="pv-gs-code"><code>{code}</code></pre>
+          {returns && (
+            <div class="pv-gs-returns">
+              <p class="pv-gs-rlbl">Returns</p>
+              <p class="pv-gs-rval">{returns}</p>
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    {
+      code === undefined && install !== undefined && (
+        <p class="pv-gs-install-only pv-reveal">
+          <code class="pv-gs-install">{install}</code>
+          {version && <span class="pv-gs-version" data-version>{version}</span>}
+        </p>
+      )
+    }
+
+    {
+      links.length > 0 && (
+        <p class="pv-gs-links pv-reveal">
+          {links.map((l) => (
+            <a class="pv-underline" href={l.href}>
+              {l.label}
+            </a>
+          ))}
+        </p>
+      )
+    }
+  </div>
+</section>

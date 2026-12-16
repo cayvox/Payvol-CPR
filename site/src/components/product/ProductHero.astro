@@ -1,0 +1,130 @@
+---
+/**
+ * The hero every product page opens with.
+ *
+ * Extracted from `Hero.astro` by removing the request-specific parts: the
+ * eyebrow, headline and lead become props, and the two things the landing hero
+ * hardcodes in its stage (the artifact card and the globe) become one slot. The
+ * result renders byte-identical markup for the request page, which is what
+ * `scripts/compare-sections.mjs` checks.
+ *
+ * WHAT IS FIXED AND WHY. The entrance delays are not props. 0, 90, 220, 320 and
+ * 460ms are the landing's own ladder (`Hero.astro:24-67`) and they are what
+ * makes the section read as one movement rather than five. A page that wants a
+ * different rhythm is a page that has stopped matching the site.
+ *
+ * ANIMATES FROM READABLE (DESIGN-CONTRACT rule 5.1). `[data-enter]` only does
+ * anything inside `prefers-reduced-motion: no-preference`
+ * (`global.css:452`), and the finished state is the CSS default, so a visitor
+ * with no script or with reduced motion sees the completed hero.
+ */
+
+import BuiltOn from './BuiltOn.astro';
+import HeroMedia from './HeroMedia.astro';
+import type { Standard } from '../../lib/product/standards';
+
+interface Cta {
+  href: string;
+  label: string;
+}
+
+interface HeroMediaProps {
+  poster: string;
+  sources: { src: string; type: string }[];
+}
+
+interface Props {
+  /** Mono, uppercase, blue. Says what this module is. */
+  eyebrow: string;
+  /**
+   * When given, the hero is full-bleed footage behind white type instead of the
+   * dot field. Optional, and absent means the markup is unchanged: the request
+   * page and every module page must keep rendering exactly what they rendered,
+   * which `scripts/compare-sections.mjs` is there to prove.
+   */
+  media?: HeroMediaProps;
+  /**
+   * The standards strip under the actions. Optional, and absent means the markup
+   * is unchanged, which is what keeps `/products/request` byte identical.
+   */
+  builtOn?: readonly Standard[];
+  /** The one sentence a reader could repeat from memory. */
+  title: string;
+  /** Two lines at most. What the module is for. */
+  lead: string;
+  /** Filled button. */
+  primary: Cta;
+  /** Text link with the shared underline. */
+  secondary: Cta;
+}
+
+const { eyebrow, title, lead, primary, secondary, media, builtOn } = Astro.props;
+---
+
+<section id="hero" class:list={['pv-hero relative overflow-hidden', media && 'pv-hero-media']}
+  >{media && <HeroMedia poster={media.poster} sources={media.sources} />}
+  <div class="pv-dotfield" aria-hidden="true"></div>
+
+  <div class="pv-container pv-hero-head relative">
+    <p class="pv-eyebrow" data-enter style="--pv-enter-delay:0ms">{eyebrow}</p>
+
+    <!-- One line wherever it fits, two BALANCED lines where it does not, and
+         never a mid-word break: `balance` chooses the split, `hyphens:none`
+         and `word-break:normal` forbid the engine from inventing one. -->
+    <h1 class="pv-h1 pv-nobreak mt-5" data-enter style="--pv-enter-delay:90ms">{title}</h1>
+
+    <p
+      class="pv-hero-sub mt-6 text-[17px] leading-relaxed text-pv-ink-600"
+      data-enter
+      style="--pv-enter-delay:220ms"
+    >
+      {lead}
+    </p>
+
+    <div
+      class="mt-8 flex flex-wrap items-center justify-center gap-4"
+      data-enter
+      style="--pv-enter-delay:320ms"
+    >
+      <a href={primary.href} class="pv-btn-primary">
+        {primary.label}
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M5,12 h13 M13,6.5 L18.5,12 L13,17.5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </a>
+      <a
+        href={secondary.href}
+        class="pv-underline px-1 py-3 text-[15px] font-medium text-pv-ink-700 hover:text-pv-blue-600"
+      >
+        {secondary.label}
+      </a>
+    </div>
+    {builtOn && <BuiltOn items={builtOn} reverse={Boolean(media)} />}
+  </div>
+
+  <!-- The stage takes whatever height the type block leaves, so "the text never
+       sits on the object" is guaranteed by the box model rather than by a tuned
+       offset. Every module fills it with its own visual object.
+
+       RENDERED ONLY WHEN SOMETHING FILLS IT. `.pv-hero-stage` carries `flex: 1`,
+       so an empty one still claims every pixel the type block leaves -- which is
+       why the landing's centred hero came out top-heavy on the first attempt:
+       the head WAS centred, inside a box that stopped halfway down. A CSS
+       `:empty` guard does not help, because the slot leaves whitespace behind
+       and whitespace is not empty. Asking the component whether the slot was
+       passed is the question actually being asked. Pages that pass an artifact
+       render exactly what they rendered, which is what
+       `scripts/compare-sections.mjs` checks. -->
+  {
+    Astro.slots.has('artifact') && (
+      <div class="pv-hero-stage">
+        <slot name="artifact" />
+      </div>
+    )
+  }
+</section>

@@ -1,0 +1,193 @@
+---
+/**
+ * Reconcile: what it does, who it is for, how to start, which package to install.
+ *
+ * THE SAMPLE WAS WRONG, and that is the defect this rewrite fixed first. It read
+ * `record.amount // 'short'` and `record.closureReadiness // 'requiresReview'`.
+ * The record has no `amount` (the verdict is `record.status.amount`), no amount
+ * verdict is called `short`, and the readiness value is `'requires-review'`. The
+ * sample is now `lib/product/samples/reconcile.ts`, typechecked against the
+ * package, so a field that does not exist fails the build.
+ *
+ * WHAT IT DOES IS WHAT `reconcile()` DOES. "Find the requests they could belong
+ * to" and "Export a statement when the period closes" were in the columns; the
+ * function is given one request and its observations, and exports nothing. The
+ * columns now describe the call.
+ *
+ * No stage is stated (ADR-0122). `CLAIMS.reconcileBoundary` stays,
+ * word for word, under the scope.
+ */
+import Base from '../../layouts/Base.astro';
+import ModuleHero from '../../components/ds/ModuleHero.astro';
+import SectionHead from '../../components/ds/SectionHead.astro';
+import Bento from '../../components/ds/Bento.astro';
+import BentoCell from '../../components/ds/BentoCell.astro';
+import Figure from '../../components/ds/Figure.astro';
+import ThreeColumn from '../../components/ds/ThreeColumn.astro';
+import Boundaries from '../../components/ds/Boundaries.astro';
+import UsedBy from '../../components/product/UsedBy.astro';
+import GetStarted from '../../components/product/GetStarted.astro';
+
+import ReconcileOverview from '../../components/figures/ReconcileOverview.astro';
+import SeveralThingsAtOnce from '../../components/figures/SeveralThingsAtOnce.astro';
+import LateOnLedger from '../../components/figures/LateOnLedger.astro';
+import TwoStablecoins from '../../components/figures/TwoStablecoins.astro';
+import AppendNeverEdit from '../../components/figures/AppendNeverEdit.astro';
+
+import { moduleById, installLine, versionsFor } from '../../lib/product/modules';
+import { CLAIMS } from '../../lib/product/claims';
+import { sampleFor } from '../../lib/product/samples';
+
+const module = moduleById('reconcile');
+const install = installLine([module]);
+const version = versionsFor([module]);
+
+const how = [
+  {
+    n: '01',
+    title: 'Gather',
+    points: [
+      'Settled records from Observe, as settlement observations',
+      'The request they answer, and its digest',
+      'Your policy: partial payments, accepted conversions, the window your history covers',
+    ],
+  },
+  {
+    n: '02',
+    title: 'Weigh',
+    points: [
+      'Amount, against what the request asked for',
+      "Timing, from the settlement's own effective time",
+      'Instrument and receiver, against what was declared',
+      'Policy, against the evidence you pass in',
+      'Flags for duplicates, malformed metadata and missing evidence',
+    ],
+  },
+  {
+    n: '03',
+    title: 'Hand over',
+    points: [
+      'A readiness state, not a decision',
+      'A later record supersedes the earlier one rather than editing it',
+      'Your accounting system decides what closing means',
+    ],
+  },
+];
+
+const boundaries = [
+  {
+    title: 'It does not close the invoice',
+    line: 'Readiness is an input to your accounting system, not a replacement for it. The system of record stays the system of record.',
+  },
+  {
+    title: 'It does not decide about a late payment',
+    line: 'Whether to accept money that arrived after the due date is a commercial decision. Reconcile states the fact and stops there.',
+  },
+  {
+    title: 'It does not price or value anything',
+    line: 'No rates and no valuation. Amounts stay in the asset they arrived in, and a total across assets needs a conversion you accepted.',
+  },
+  {
+    title: 'It does not declare a duplicate',
+    line: 'Two identical payments may both be real. Reconcile flags the possibility and leaves the call to somebody who knows the customer.',
+  },
+];
+---
+
+<Base>
+  <ModuleHero
+    module={module}
+    title="Money met an invoice. Say precisely how well."
+    lead="Reconcile weighs what arrived against what was asked and answers on five independent axes. It never collapses them into one word, and it never closes anything."
+    primary={{ href: '#get-started', label: 'Weigh a payment' }}
+    secondary={{ href: '/app/match', label: 'Try it in the app' }}
+    chips={['@payvol/core/draft02', 'five axes', 'append only']}
+  >
+    <Figure><ReconcileOverview /></Figure>
+  </ModuleHero>
+
+  <section class="pv-ds-sec">
+    <div class="pv-container">
+      <SectionHead
+        eyebrow="What it does"
+        title="Most reconciliation software answers a question nobody asked."
+        lead="It reports matched or unmatched, and then a person opens the record anyway, because what they needed to know was whether the amount was right, whether it came late, whether it came in the asset they expected, and whether accepting it breaks a policy. Those are four different questions with four different answers."
+      />
+
+      <Bento class="mt-12">
+        <BentoCell span={3} title="A payment can be several things at once" icon="reconcile">
+          <p class="pv-ds-kicker">Why one field fails</p>
+          <p>
+            Exact and late. Complete but into the wrong account. Correct in every way except the
+            policy that forbids partials. One status field has to pick a winner, and the answers it
+            drops are the ones an operator wanted.
+          </p>
+          <Figure><SeveralThingsAtOnce /></Figure>
+        </BentoCell>
+
+        <BentoCell span={3} title="Late means late on the ledger" icon="ledger">
+          <p class="pv-ds-kicker">One timestamp decides</p>
+          <p>
+            The only timestamp that decides lateness is the one the settlement carries. When a
+            reader restarts, or a backlog clears at midnight, nothing becomes overdue that was not
+            already overdue.
+          </p>
+          <Figure><LateOnLedger /></Figure>
+        </BentoCell>
+
+        <BentoCell span={3} title="Two stablecoins are not one currency" icon="settle">
+          <p class="pv-ds-kicker">No assumed rate</p>
+          <p>
+            Payments in the same asset aggregate. Payments in different assets do not, because
+            adding them would mean assuming a rate, an issuer risk and a redemption right. A total
+            across assets needs a conversion you accepted, or it does not happen.
+          </p>
+          <Figure><TwoStablecoins /></Figure>
+        </BentoCell>
+
+        <BentoCell span={3} title="A record is added, never edited" icon="invoice" dark>
+          <p class="pv-ds-kicker">Append only</p>
+          <p>
+            When a second payment arrives and the picture changes, a new record supersedes the old
+            one and the old one stays. Months later an auditor can see not just the conclusion but
+            the order in which it was reached.
+          </p>
+          <Figure><AppendNeverEdit /></Figure>
+        </BentoCell>
+      </Bento>
+    </div>
+  </section>
+
+  <section class="pv-ds-sec soft">
+    <div class="pv-container">
+      <SectionHead eyebrow="How it works" title="Gather, weigh, hand over." />
+      <ThreeColumn columns={how} />
+    </div>
+  </section>
+
+  <section class="pv-ds-sec">
+    <div class="pv-container">
+      <SectionHead eyebrow="Scope" title="What Reconcile leaves to your accounts." />
+      <Boundaries items={boundaries} />
+      <p class="pv-ds-lead pv-reveal mt-8">{CLAIMS.reconcileBoundary.text}</p>
+    </div>
+  </section>
+
+  <UsedBy
+    module={module.id}
+    audience="Finance and operations teams who match incoming payments to what asked for them, and the developers who feed their accounting systems."
+  />
+
+  <GetStarted
+    title="Weigh a payment against its request."
+    lead="Install the package and pass the request, its digest, the settled observations and your policy. The same input always produces the same record."
+    install={install ?? undefined}
+    version={version ?? undefined}
+    code={sampleFor('reconcile')}
+    links={[
+      { href: '/docs/guides/observe', label: 'Observe settlements and reconcile them' },
+      { href: '/app/match', label: 'Match payments in the app' },
+      { href: '/products/observe', label: 'Where settled records come from' },
+    ]}
+  />
+</Base>

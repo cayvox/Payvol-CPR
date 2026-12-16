@@ -1,0 +1,77 @@
+---
+/**
+ * The Request module.
+ *
+ * THIS IS A MOVE, NOT A REWRITE. Every section below is the same component the
+ * landing composed before this commit, in the same order, with the same motion
+ * and the same artifact card. `scripts/compare-sections.mjs` proves it: run
+ * against the landing built at the previous commit, all eight sections hash
+ * identical.
+ *
+ * What legitimately differs is page level and nothing else:
+ *
+ *   - the <title> and <meta name="description">, which now name the module
+ *     rather than the whole product
+ *   - the canonical URL, which Base.astro derives from Astro.url, so it follows
+ *     the move on its own
+ *   - the header's active state, which now marks Products
+ *
+ * WHAT DELIBERATELY DID NOT CHANGE YET. The hero's eyebrow still reads "The
+ * payment request standard for the Canton Network", which positions this page
+ * as the whole product rather than as one module. Changing it needs a hero that
+ * takes its copy as props, and that component is ProductHero, which the next
+ * commit extracts. Doing half the extraction here would mean inventing the same
+ * props API twice, and it would break the section-by-section comparison that is
+ * this commit's whole acceptance criterion. It moves with ProductHero.
+ */
+import Base from '../../layouts/Base.astro';
+import ProductHero from '../../components/product/ProductHero.astro';
+import HeroArtifact from '../../components/HeroArtifact.astro';
+import HeroGlobe from '../../components/HeroGlobe.astro';
+import Rail from '../../components/Rail.astro';
+import Scenarios from '../../components/Scenarios.astro';
+import HowItWorks from '../../components/HowItWorks.astro';
+import Surface from '../../components/Surface.astro';
+import Institutions from '../../components/Institutions.astro';
+import Developers from '../../components/Developers.astro';
+import Anywhere from '../../components/Anywhere.astro';
+import UsedBy from '../../components/product/UsedBy.astro';
+
+/*
+ * Who it is for is the UsedBy heading; how to start, what to install and at
+ * which version are the developers section (ADR-0122). No stage is stated.
+ */
+---
+
+<Base>
+  <ProductHero
+    eyebrow="Payvol Request"
+    title="Ask. Sign. Settled."
+    lead="Create a request once. Get paid from any wallet. Settled in seconds, on-chain, and it matches itself."
+    primary={{ href: '/app', label: 'Launch app' }}
+    secondary={{ href: '#developers', label: 'Install the packages' }}
+  >
+    <Fragment slot="artifact">
+      <div class="pv-card-slot" data-enter style="--pv-enter-delay:460ms">
+        <div class="pv-artifact-float">
+          <HeroArtifact />
+        </div>
+      </div>
+      <HeroGlobe />
+    </Fragment>
+  </ProductHero>
+  <Rail />
+  <Scenarios />
+  <HowItWorks />
+  <Surface />
+  <Institutions />
+  <Developers />
+
+
+  <UsedBy
+    module="request"
+    audience="Anyone who asks to be paid on Canton: a business sending an invoice, a counter showing a code, a service billing another service."
+  />
+
+  <Anywhere />
+</Base>

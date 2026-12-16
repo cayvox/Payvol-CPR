@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payvol: an open payment request standard for the Canton Network</title>
+    <meta
+      name="description"
+      content="Create, decode, and validate Payvol payment requests entirely in your browser. No backend, no keys, no tracking."
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Payvol</h1>
+      <p class="subtitle">An open payment request standard for the Canton Network</p>
+      <p class="tagline">
+        A portable, session-less request-to-pay artifact: created once, payable from any conforming
+        wallet, settled on Canton. Everything on this page runs in your browser. No backend, no
+        keys, no data leaves this tab.
+      </p>
+    </header>
+
+    <main>
+      <section id="create">
+        <h2>Create a request</h2>
+        <p class="hint">
+          Build a static transfer request. Only recipient and instrument are required; everything
+          else is optional. The URI, canonical JSON, hash, and QR update as you type.
+        </p>
+        <form id="create-form" autocomplete="off">
+          <div class="grid">
+            <label>
+              Recipient party <span class="req">required</span>
+              <input id="f-recipient" type="text" placeholder="your-party-id" />
+              <small>A Canton party identifier. Placeholder text only, not a real party.</small>
+            </label>
+            <label>
+              Instrument <span class="req">required</span>
+              <input id="f-instrument" type="text" placeholder="your-instrument-id" />
+              <small class="note">
+                Free text. A real captured identity is available:
+                <button id="fill-devnet-cc" type="button" class="inline">
+                  use devnet Canton Coin
+                </button>
+                (from the Q4 registry capture, devnet only; packed as admin/id in one field per the
+                v0.1 opaque carriage, ADR-0011).
+              </small>
+            </label>
+            <label>
+              Amount
+              <input id="f-amount" type="text" inputmode="decimal" placeholder="125.00" />
+              <small
+                >Decimal string with a dot separator. Leave empty to let the payer enter it.</small
+              >
+            </label>
+            <label>
+              Reason
+              <input id="f-reason" type="text" placeholder="Invoice 2026-0042" />
+              <small>Written to the Token Standard reason metadata key on settlement.</small>
+            </label>
+            <label>
+              Reference
+              <input id="f-reference" type="text" placeholder="INV-2026-0042" />
+              <small>Correlation id for private reconciliation.</small>
+            </label>
+            <label>
+              Expiry
+              <input id="f-expiry" type="text" placeholder="2026-12-31T00:00:00Z" />
+              <small>RFC 3339 timestamp. Wallets should reject expired requests.</small>
+            </label>
+            <label>
+              Due date
+              <input id="f-dueDate" type="text" placeholder="2026-12-31" />
+              <small>Settle-by date (display and scheduling).</small>
+            </label>
+            <label>
+              Label
+              <input id="f-label" type="text" placeholder="Acme Ltd" />
+              <small>Who is requesting (shown by wallets).</small>
+            </label>
+            <label class="wide">
+              Message
+              <input id="f-message" type="text" placeholder="Thanks for your business" />
+              <small>Free-text note (shown by wallets).</small>
+            </label>
+          </div>
+        </form>
+
+        <div id="create-status" class="status" role="status"></div>
+
+        <div class="outputs">
+          <div class="output">
+            <h3>canton: URI</h3>
+            <p class="fieldnote">
+              Scheme placeholder per ADR-0002; the final scheme form is a community decision.
+            </p>
+            <pre id="out-uri" class="selectable"></pre>
+            <button id="copy-uri" type="button">Copy URI</button>
+          </div>
+          <div class="output">
+            <h3>QR</h3>
+            <canvas
+              id="out-qr"
+              width="0"
+              height="0"
+              aria-label="QR code for the request URI"
+            ></canvas>
+          </div>
+          <div class="output">
+            <h3>Canonical JSON (JCS, RFC 8785)</h3>
+            <pre id="out-canonical" class="selectable"></pre>
+          </div>
+          <div class="output">
+            <h3>SHA-256 of the canonical JSON</h3>
+            <pre id="out-sha256" class="selectable"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="decode">
+        <h2>Decode and validate</h2>
+        <p class="hint">
+          Paste any Payvol artifact: a <code>canton:</code> or <code>web+canton:</code> URI, or the
+          JSON form. Input is treated as untrusted and validated with stable reason codes.
+        </p>
+        <textarea
+          id="decode-input"
+          rows="4"
+          spellcheck="false"
+          placeholder="canton:your-party-id?instrument=your-instrument-id&amp;amount=125.00"
+        ></textarea>
+        <div id="decode-status" class="status" role="status"></div>
+        <div class="output">
+          <h3>Parsed fields</h3>
+          <pre id="decode-output" class="selectable"></pre>
+        </div>
+      </section>
+
+      <section id="settlement">
+        <h2>Live settlement proof</h2>
+        <p>
+          A real Payvol request settled on Canton devnet on <strong>2026-08-01</strong>: built as a
+          static request, shared as URI and QR, decoded and validated, prepared through the Ledger
+          API, signed by the payer's own external key, executed, and reconciled by the payee via the
+          reference inside the reason metadata. Ledger update id:
+        </p>
+        <pre class="selectable">
+122097838979b331f7dd0ec33c940fe0c61dcde275b76e26b1ad6b3d36ff06a0162d</pre
+        >
+        <p>
+          <strong>Why there is no explorer link:</strong> Canton keeps transaction details private
+          to the involved parties (sub-transaction privacy), and the devnet Scan explorer is not
+          publicly reachable (checked 2026-08-01: its UI and update endpoints answer 403 to the
+          public internet; only registry metadata is public). The verifiable evidence is instead the
+          captured ledger responses with provenance and the reproducible script:
+        </p>
+        <ul>
+          <li>
+            Captured prepare/execute/reconcile fixtures:
+            <code>packages/payvol-conformance/fixtures/*-devnet.json</code>
+          </li>
+          <li>Reproducible script + runbook: <code>examples/static-devnet</code></li>
+          <li>Recording of the run: coming with the maintainer's screen capture (slot reserved)</li>
+        </ul>
+      </section>
+
+      <section id="about">
+        <h2>About</h2>
+        <p>
+          Payvol (formerly CPR, Canton Payment Request) is the Canton equivalent of BIP-21, EIP-681,
+          SEP-7, and Solana Pay, and the on-chain analogue of ISO 20022 Request-to-Pay. The page you
+          are reading runs the reference implementation packages
+          <code>@payvol/core</code> and <code>@payvol/qr</code> as browser ESM bundles, which
+          doubles as the SDK's browser-safety proof. Visitor-triggered on-chain transactions are
+          deliberately out of scope for this page (ADR-0012 layer 3, post-M0): only your wallet
+          should ever sign anything.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Payvol by Cayvox Labs. Code Apache-2.0, specification CC0-1.0. This page makes no network
+        calls beyond loading its own static assets.
+      </p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+---
+/**
+ * Observe and reconcile, together, because splitting them would make two pages
+ * that each need the other's example to say anything.
+ */
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Sample from '../../../components/ds/Sample.astro';
+
+const anchors = [
+  { id: 'shape', label: 'What an observation is' },
+  { id: 'reconcile', label: 'Asking what it settles' },
+  { id: 'axes', label: 'Five axes, not one verdict' },
+  { id: 'malformed', label: 'When the evidence is bad' },
+  { id: 'limits', label: 'What it will not decide' },
+];
+---
+
+<DocsShell eyebrow="Guides" current="/docs/guides/observe" anchors={anchors}>
+  <h1>Observe settlements on your node</h1>
+  <p class="pv-lede">
+    Reading payments off your own participant and asking what they settle. Payvol indexes
+    nothing: everything here runs against a ledger response you already have.
+  </p>
+
+  <h2 id="shape">What an observation is</h2>
+  <p>
+    <code>recordFromUpdate</code> takes a raw Ledger API update response and produces a durable
+    record: the update id, the transfer contract id, the digest and profile from the settlement
+    metadata, the instrument, amount, receiver and the time the offer was made, plus a hash of the
+    source response so the record can be traced back to what produced it.
+  </p>
+
+  <h2 id="lifecycle">An offer is not a payment</h2>
+  <p>
+    Creating a <code>TransferInstruction</code> is an <strong>offer</strong> awaiting the
+    receiver's decision. Every record says which it is in <code>lifecycle</code>, and only
+    <code>settled</code> is evidence that value moved. An offer, a rejection and a withdrawal are
+    correlation evidence: they tell you which request a transfer belongs to and nothing about
+    whether it completed.
+  </p>
+  <p>
+    <code>resolveOffer</code> combines an offer record with the update that ended it. A settlement
+    needs all three of a <strong>consuming exercise</strong> on that offer's own contract, a choice
+    your policy names as an <strong>accept</strong>, and a result carrying the completed tag and
+    naming holdings <strong>created in that same update</strong>. A consuming event alone is not
+    an acceptance — <code>Archive</code> consumes too.
+  </p>
+  <p>
+    <code>toSettlementObservation</code> refuses anything that is not settled, so a record you
+    persisted before the outcome was known cannot become a payment after a restart. An observation
+    that does not state a <code>lifecycle</code> reads as <strong>unknown</strong>, never as
+    settled: a record written before 0.4.0 has no such field, and reading its absence as a
+    settlement is how a persisted offer that a ledger had rejected reconciled as paid again.
+    <code>migrateLegacyRecord</code> rebuilds such a record against the updates.
+  </p>
+
+  <h2 id="credited">What proves the value arrived</h2>
+  <p>
+    A settlement needs the holdings the acceptance credited, and a contract id in a list is not
+    evidence about them. Every id the result names must be created in that same update and carry a
+    <strong>Holding interface view</strong> — the token standard's own
+    <code>&#123;owner, instrumentId, amount&#125;</code>, the same shape for every registry, rather
+    than one registry's private payload. The owner must be the offer's receiver and the instrument
+    the offered one, or the update is not a coherent resolution of that offer. A short amount is
+    not: it settles, and reconciliation decides partial.
+  </p>
+  <p>
+    <strong>The Ledger API returns that view only when your query asks for the interface.</strong>
+    A wildcard filter alone comes back with <code>interfaceViews: []</code> and no settlement can be
+    verified from it. Add the interface filter, with a package <em>name</em> and a leading
+    <code>#</code>:
+  </p>
+  <pre><code>&#123; identifierFilter: &#123; InterfaceFilter: &#123; value: &#123;
+  interfaceId: '#splice-api-token-holding-v1:Splice.Api.Token.HoldingV1:Holding',
+  includeInterfaceView: true,
+&#125; &#125; &#125; &#125;</code></pre>
+
+  <h2 id="resolution">What changed the record</h2>
+  <p>
+    Every resolved record carries <code>resolution</code>: the update, the contract, the choice, the
+    ledger time and a content hash of the raw response. So a record whose lifecycle changed can say
+    which event changed it after the source history is pruned. The hash detects a changed copy; it
+    does not prove where the response came from, which is your participant's authentication.
+  </p>
+
+  <h2 id="trust">Trust is your configuration</h2>
+  <p>
+    A <code>TransferTrustPolicy</code> says which package, module and entity you accept as a
+    transfer instruction, which interfaces the resolving exercise may be reported through, what
+    each choice name proves, and which result tag means completed. It comes from your application
+    configuration — never from the artifact, and never from the update being examined.
+  </p>
+  <p>
+    <strong>This library ships no default and no package ids.</strong> Which packages a network
+    runs is an external fact that differs between networks, and core cannot discover it. Without a
+    policy, <code>recordFromUpdate</code> produces no record at all: no trust configuration means
+    no trusted settlement. <a href="/docs/guides/localnet">The LocalNet guide</a> shows a policy
+    read off a real network, with the update ids it came from.
+  </p>
+  <p>
+    It reads the <strong>created contract</strong> inside the update, never the submitted payload.
+    A value present in a transaction you sent can be absent from the contract it creates, so
+    verification that stops at what was sent is not verification.
+  </p>
+  <p>
+    It returns <code>&#123;ok: false, missing&#125;</code> rather than a partial record. A record
+    missing a required field, or carrying one that cannot be parsed, would store a false sense of
+    evidence.
+  </p>
+
+  <h2 id="reconcile">Asking what it settles</h2>
+  <Sample id="observe-reconcile" label="Observations, and what reconcile makes of them" />
+
+  <h2 id="axes">Five axes, not one verdict</h2>
+  <p>
+    <code>reconcile</code> answers separately on amount, timing, instrument, receiver and policy,
+    and only then reports a <code>closureReadiness</code>. Any axis it cannot decide is
+    <code>unknown</code>, never a guess.
+  </p>
+  <ul>
+    <li><code>eligible-for-closure</code> — every axis agreed and no flag was raised.</li>
+    <li><code>requires-review</code> — something wants a person: a flag, an overpayment, lateness, an unknown axis.</li>
+    <li><code>not-satisfied</code> — a hard disagreement: wrong receiver, wrong instrument, short total, or an amount it could not compute.</li>
+  </ul>
+  <p>
+    <code>allowPartial: false</code> means an incomplete <strong>total</strong> does not satisfy
+    the request. Several payments that together reach the amount do satisfy it. A one-payment-only
+    rule is a separate requirement this field does not express.
+  </p>
+
+  <h2 id="malformed">When the evidence is bad</h2>
+  <p>
+    Observations come from adapters reading ledgers, so they are untrusted input and the function
+    is total over them. A field that is absent, null, the wrong type or present-but-unreadable
+    marks that observation malformed with the failing field named, degrades the axis it fed to
+    <code>unknown</code>, and makes <code>eligible-for-closure</code> unreachable while anything
+    in the set is malformed. Nothing throws.
+  </p>
+  <p>
+    This behaviour is in <strong>0.3.1</strong> and later. On earlier versions a present-but-invalid
+    settlement time could be vouched for by a valid sibling observation and reach closure.
+  </p>
+
+  <h2 id="limits">What it will not decide</h2>
+  <ul>
+    <li>Whether to close an invoice. That is a policy decision; this is the evidence for it.</li>
+    <li>Which of two observations of the same update is the real one. Duplicates are flagged, not resolved.</li>
+    <li>Anything about payments your party cannot see. Payvol reads your view, and your view is not the network.</li>
+  </ul>
+</DocsShell>

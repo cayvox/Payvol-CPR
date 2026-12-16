@@ -1,0 +1,31 @@
+---
+/**
+ * 0.1 shipped and deprecated with its vectors still running, beside 0.2 draft.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/12-spec.html
+ * under the heading "A version is a promise, not a label".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <rect class="sf" x="14" y="26" width="150" height="60" rx="9"/>
+    <text class="lb" x="28" y="46">profile 0.1</text>
+    <text class="mut" x="28" y="62">shipped, deprecated</text>
+    <text class="mut" x="28" y="76">its vectors still run</text>
+  
+    <rect class="acf" x="196" y="26" width="150" height="60" rx="9"/>
+    <text class="lb on" x="210" y="46">profile 0.2</text>
+    <text x="210" y="62">draft, not frozen</text>
+    <text class="mut" x="210" y="76">its own vector set</text>
+  
+    <path class="miss dsh" style="stroke-width:1.8" d="M164 44 H194"/>
+    <path class="miss dsh" style="stroke-width:1.8" d="M194 68 H164"/>
+    <path class="miss" style="stroke-width:1.8" d="M172 50 l14 12 M186 50 l-14 12"/>
+  
+    <rect class="sf" x="14" y="108" width="332" height="44" rx="9"/>
+    <text class="lb" x="28" y="128">a reader of one refuses the other, by name</text>
+    <text class="mut" x="28" y="142">unknown version is a rejection with a reason code</text>
+  </svg>

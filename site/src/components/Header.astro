@@ -1,0 +1,296 @@
+---
+/**
+ * Header.
+ *
+ * Fixed 72px, paper at rest with the hairline always present; translucency,
+ * blur, and a faint shadow appear only once the page scrolls. Two mega
+ * dropdowns and one direct link. The mobile bar is solid at all times.
+ *
+ * Dropdown anatomy: a white mega panel with items in columns and stroke icons
+ * in tinted rounded squares.
+ *
+ * IA rule: only real destinations. Every href below resolves to an anchor
+ * that exists on this site or to /app. The open-source entry carries no
+ * link until the site links the public repository.
+ */
+import Icon from '../lib/Icon.astro';
+import { MENUS } from '../lib/nav-data';
+
+/*
+ * THE PRODUCTS MENU IS DATA, NOT A MECHANISM.
+ *
+ * `lib/nav.ts` is a generic `[data-nav-item]` / `[data-nav-button]` /
+ * `[data-nav-panel]` disclosure with hover intent, Escape, outside-click and
+ * focus-out. The menus themselves are data in `lib/nav-data.ts`, derived from
+ * the module and solution registries, so adding a module adds a menu entry
+ * without a second edit. Adding a menu is one entry in that file.
+ *
+ * Every icon name is resolved by `lib/Icon.astro`, which throws at build time
+ * on a name the brand kit does not have, so this list cannot ship a blank
+ * square.
+ */
+/*
+ * THE ACTIVE STATE.
+ *
+ * Read from the URL at build time rather than from script, so it is correct at
+ * first paint and with JavaScript off. `Astro.url.pathname` carries no trailing
+ * slash here because astro.config sets `trailingSlash: 'never'`.
+ *
+ * A menu is marked when the current path is inside its section. A link inside
+ * the open panel is marked when it IS the current page, which is the one that
+ * gets `aria-current="page"`; the menu button gets `data-active`, because a
+ * button that opens a panel is not itself a page.
+ */
+interface Props {
+  /**
+   * The page opens with a full-bleed dark hero, so the bar floats over it:
+   * no background, no hairline, white marks, until the first scroll.
+   *
+   * A PROP RATHER THAN A PATH CHECK. The header could test for `/` itself, and
+   * then the second page to get a media hero would render a dark bar over a
+   * white one and nobody would know which file to look in. The page that has
+   * the hero is the page that knows.
+   */
+  overMedia?: boolean;
+}
+
+const { overMedia = false } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActiveMenu = (match: string | null): boolean =>
+  match !== null && (pathname === match || pathname.startsWith(`${match}/`));
+---
+
+<header
+  data-header
+  data-scrolled="false"
+  data-over-media={overMedia ? 'true' : undefined}
+  class="pv-header fixed inset-x-0 top-0 z-50 border-b border-pv-ink-100"
+>
+  <div class="pv-container flex h-[72px] items-center justify-between">
+    <a href="/" class="flex items-center" aria-label="Payvol home">
+      {/* Two files, not one filtered one. The kit already ships a lockup whose
+          wordmark is white and whose mark keeps its blue, so the bar over
+          footage uses the asset that was drawn for it. Which one is visible is
+          CSS, keyed off the same `data-scrolled` the solid state uses, so the
+          swap and the background land on the same frame. */}
+      <img
+        src="/logo/payvol-lockup-horizontal.svg"
+        alt="Payvol"
+        width="152"
+        height="32"
+        class="pv-header-lockup h-8 w-auto"
+      />
+      {
+        overMedia && (
+          <img
+            src="/logo/payvol-lockup-horizontal-dark.svg"
+            alt=""
+            width="152"
+            height="32"
+            class="pv-header-lockup-light h-8 w-auto"
+            aria-hidden="true"
+          />
+        )
+      }
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+      {
+        MENUS.map((menu) =>
+          menu.soon ? (
+            /* NOT A DISABLED BUTTON. A disabled control still reads as a control
+               that failed; a span with a chip reads as a section that has not
+               arrived, which is the true statement. It is also out of the tab
+               order by construction rather than by an aria attribute. */
+            <span class="pv-nav-soon flex items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-pv-ink-500">
+              {menu.label}
+              <span class="pv-nav-soon-chip">soon</span>
+            </span>
+          ) : (
+          <div data-nav-item class="relative">
+            <button
+              type="button"
+              data-nav-button
+              data-active={isActiveMenu(menu.match) ? 'true' : undefined}
+              aria-expanded="false"
+              aria-controls={`nav-panel-${menu.id}`}
+              class="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[15px] text-pv-ink-600 hover:text-pv-ink-900"
+            >
+              {menu.label}
+              <svg class="pv-chev h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M6,9.5 L12,15 L18,9.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+
+            <div
+              id={`nav-panel-${menu.id}`}
+              data-nav-panel
+              data-open="false"
+              class={`pv-panel-menu absolute left-0 top-full mt-2 ${menu.rail ? 'w-[min(94vw,46rem)] pv-panel-railed' : 'w-[min(92vw,34rem)]'}`}
+            >
+              <ul class="grid list-none grid-cols-2 gap-1 p-2">
+                {menu.links.map((link) => (
+                  <li>
+                    <a
+                      href={link.href}
+                      class="pv-menu-item group flex gap-3 rounded-xl p-3"
+                      aria-current={pathname === link.href ? 'page' : undefined}
+                    >
+                      <span class="pv-menu-icon grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-pv-blue-50 text-pv-blue-600">
+                        <Icon name={link.icon} class="h-[18px] w-[18px]" />
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block text-[14px] font-semibold text-pv-ink-900 group-hover:text-pv-blue-600">
+                          {link.label}
+                        </span>
+                        <span class="mt-0.5 block text-[12.5px] leading-snug text-pv-ink-500">
+                          {link.desc}
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+                {menu.id === 'developers' && (
+                  <li>
+                    <span
+                      class="flex cursor-default gap-3 rounded-xl p-3 opacity-70"
+                      aria-disabled="true"
+                    >
+                      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-pv-ink-50 text-pv-ink-400">
+                        <Icon name="privacy" class="h-[18px] w-[18px]" />
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block text-[14px] font-semibold text-pv-ink-500">
+                          Open source
+                          <span class="ml-1.5 rounded bg-pv-ink-100 px-1.5 py-0.5 font-mono text-[10px] font-normal uppercase tracking-wider text-pv-ink-500">
+                            at launch
+                          </span>
+                        </span>
+                        <span class="mt-0.5 block text-[12.5px] leading-snug text-pv-ink-400">
+                          Apache-2.0 code, CC0 specification
+                        </span>
+                      </span>
+                    </span>
+                  </li>
+                )}
+              </ul>
+
+              {
+                menu.rail && (
+                  <a class="pv-menu-rail" href={menu.rail.href}>
+                    <span class="pv-menu-rail-label">{menu.rail.label}</span>
+                    <span class="pv-menu-rail-desc">{menu.rail.desc}</span>
+                  </a>
+                )
+              }
+            </div>
+          </div>
+          ),
+        )
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="/app" class="pv-btn-primary hidden md:inline-flex">
+        Launch app
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M5,12 h13 M13,6.5 L18.5,12 L13,17.5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </a>
+
+      <button
+        type="button"
+        data-sheet-toggle
+        aria-expanded="false"
+        aria-controls="nav-sheet"
+        aria-label="Open menu"
+        class="grid h-10 w-10 place-items-center rounded-lg text-pv-ink-700 md:hidden"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4,7.5 h16 M4,12 h16 M4,16.5 h16"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile sheet -->
+<div id="nav-sheet" data-sheet data-open="false" class="pv-sheet md:hidden">
+  <div class="flex h-[72px] items-center justify-between px-6">
+    <img src="/logo/payvol-lockup-horizontal.svg" alt="Payvol" width="152" height="32" class="h-8 w-auto" />
+    <button
+      type="button"
+      data-sheet-close
+      aria-label="Close menu"
+      class="grid h-10 w-10 place-items-center rounded-lg text-pv-ink-700"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M6,6 L18,18 M18,6 L6,18"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="space-y-8 overflow-y-auto px-6 pb-24 pt-4">
+    {
+      MENUS.map((menu) => (
+        <section>
+          <p class="pv-eyebrow">
+            {menu.label}
+            {menu.soon && <span class="pv-nav-soon-chip ml-2">soon</span>}
+          </p>
+          <ul class="mt-3 list-none space-y-1 p-0">
+            {menu.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="pv-menu-item flex gap-3 rounded-xl p-3"
+                  aria-current={pathname === link.href ? 'page' : undefined}
+                >
+                  <span class="pv-menu-icon grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-pv-blue-50 text-pv-blue-600">
+                    <Icon name={link.icon} class="h-[18px] w-[18px]" />
+                  </span>
+                  <span>
+                    <span class="block text-[15px] font-semibold text-pv-ink-900">{link.label}</span>
+                    <span class="mt-0.5 block text-[13px] text-pv-ink-500">{link.desc}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <a href="/app" class="pv-btn-primary w-full justify-center">
+      Launch app
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M5,12 h13 M13,6.5 L18.5,12 L13,17.5"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </a>
+  </div>
+</div>

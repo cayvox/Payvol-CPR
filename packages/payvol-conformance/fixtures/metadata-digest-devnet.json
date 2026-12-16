@@ -1,0 +1,116 @@
+{
+  "provenance": {
+    "network": "DevNet",
+    "method": "via SSH tunnel to the validator JSON Ledger API; scan calls direct HTTPS to scan.sv.dev.global.canton.network.digitalasset.com",
+    "script": "docs/spike/probe/11-matrix-execute.mjs + 12-accept-and-fixtures.mjs",
+    "parties": "dedicated demo parties only (payvol-demo-payer, payvol-demo-recipient)",
+    "capturedUtc": "2026-08-27T08:01:57.975Z",
+    "profile": "0.2-draft",
+    "note": "On-ledger metadata carries a request digest and a profile identifier only. No business reference is written to the ledger (ADR-0046). The digest is the domain-separated payload digest of the request in `request`, and can be recomputed from it. `onLedgerEvent.createArgument` is the payee-side read of the settlement, verbatim."
+  },
+  "request": {
+    "version": "0.2-draft",
+    "type": "transfer",
+    "executionScope": {
+      "network": "canton-devnet",
+      "synchronizerPolicy": "pinned",
+      "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+    },
+    "payee": {
+      "party": "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5",
+      "displayName": "Payvol M0 demo payee"
+    },
+    "requestedReceive": {
+      "instrument": {
+        "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+        "id": "Amulet"
+      },
+      "amount": "0.1",
+      "destination": {
+        "owner": "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5",
+        "provider": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+        "id": ""
+      }
+    },
+    "securityRequirement": {
+      "mode": "unsignedAllowed",
+      "allowedSuites": ["ed25519-raw"]
+    },
+    "reference": "PAYVOL-SPIKE-2026-08-27",
+    "label": "Payvol M0 metadata spike"
+  },
+  "digest": "96454e12c84bc20ab931e4bf3fbcf917c5d1afb35338d0928ae4b09c2eb7bd70",
+  "metadataKeys": {
+    "digest": "xyz.payvol/request-digest",
+    "profile": "xyz.payvol/profile"
+  },
+  "settlement": {
+    "updateId": "1220178721b2d9160a6365630cd212550309952d939ece19f42416b6be0b21dcd361",
+    "acceptUpdateId": "12205f5e9146aa57e0ee697828d45d51d0aeeaac58539a6d7fb1c1eb784b4e529972",
+    "instructionContractId": "00edce6efba2791bda661bce11017c1e707faf3583458a7ee7e0e0a71abf2f335dca12122083ebdbe2b6f4c7316283b19f6fb2f670df7fbd723c8e6fec37bea4b95adf2fe8",
+    "transferKind": "offer",
+    "effectiveAt": "2026-08-27T08:00:19.208818Z",
+    "recordTime": "2026-08-27T08:00:20.956745Z",
+    "onLedgerMeta": {
+      "xyz.payvol/request-digest": "96454e12c84bc20ab931e4bf3fbcf917c5d1afb35338d0928ae4b09c2eb7bd70",
+      "xyz.payvol/profile": "0.2-draft"
+    }
+  },
+  "payeeRead": {
+    "calls": 2,
+    "bytes": 3595,
+    "detail": [
+      {
+        "label": "ledger-end (payee)",
+        "status": 200,
+        "bytes": 17
+      },
+      {
+        "label": "active-contracts (payee)",
+        "status": 200,
+        "bytes": 3578
+      }
+    ]
+  },
+  "onLedgerEvent": {
+    "contractId": "00edce6efba2791bda661bce11017c1e707faf3583458a7ee7e0e0a71abf2f335dca12122083ebdbe2b6f4c7316283b19f6fb2f670df7fbd723c8e6fec37bea4b95adf2fe8",
+    "templateId": "23f47481dab6b1ec01339d6e14494d85bb2844c25f45b26fc5c9ef4cd4942d1f:Splice.AmuletTransferInstruction:AmuletTransferInstruction",
+    "witnessParties": [
+      "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5"
+    ],
+    "createArgument": {
+      "lockedAmulet": "00bafac9fae77af349a60e79fd1d6d65c0034cb02b7833a0d298ffa06adac28fd2ca1212208b621c9399485f769aea213447884d75dfcb72911ff511c05b6a5cd39de047af",
+      "transfer": {
+        "sender": "payvol-demo-payer::1220e404020f1a5c565610773a1ef0fb10a642151ba6bedc5d31965ae18b921093c9",
+        "receiver": "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5",
+        "amount": "0.1000000000",
+        "instrumentId": {
+          "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+          "id": "Amulet"
+        },
+        "requestedAt": "2026-08-27T08:00:18.169Z",
+        "executeBefore": "2026-08-27T20:00:18.169Z",
+        "inputHoldingCids": [
+          "00bafac9fae77af349a60e79fd1d6d65c0034cb02b7833a0d298ffa06adac28fd2ca1212208b621c9399485f769aea213447884d75dfcb72911ff511c05b6a5cd39de047af"
+        ],
+        "meta": {
+          "values": {
+            "xyz.payvol/profile": "0.2-draft",
+            "xyz.payvol/request-digest": "96454e12c84bc20ab931e4bf3fbcf917c5d1afb35338d0928ae4b09c2eb7bd70"
+          }
+        }
+      }
+    }
+  },
+  "payeeReadByUpdateId": {
+    "calls": 1,
+    "bytes": 2521,
+    "detail": [
+      {
+        "label": "update-by-id (payee, by update id)",
+        "status": 200,
+        "bytes": 2521
+      }
+    ]
+  }
+}

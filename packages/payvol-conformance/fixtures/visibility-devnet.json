@@ -1,0 +1,116 @@
+{
+  "provenance": {
+    "network": "DevNet",
+    "capturedUtc": "2026-08-27T08:43:42.199Z",
+    "method": "each row fetched AS that party via filtersByParty on /v2/updates/update-by-id and /v2/state/active-contracts; no disclosure rule was reasoned about",
+    "settlementUpdateId": "1220178721b2d9160a6365630cd212550309952d939ece19f42416b6be0b21dcd361",
+    "note": "An empty response is a recorded result, not a missing measurement.",
+    "stakeholderNote": "signatories/observers are the Daml-level disclosure set and do not depend on which participant is asked; witnessParties in a SINGLE-party filtered read reports only that party, which is why all three are filtered together here."
+  },
+  "digest": "96454e12c84bc20ab931e4bf3fbcf917c5d1afb35338d0928ae4b09c2eb7bd70",
+  "rows": [
+    {
+      "role": "sender",
+      "tookPart": true,
+      "transferUpdate": {
+        "status": 200,
+        "bytes": 5670,
+        "carriesDigest": true,
+        "empty": false
+      },
+      "acceptUpdate": {
+        "status": 200,
+        "bytes": 1509,
+        "carriesDigest": false,
+        "empty": false
+      },
+      "activeContracts": {
+        "status": 200,
+        "contracts": 3,
+        "carriesDigest": false
+      }
+    },
+    {
+      "role": "payee",
+      "tookPart": true,
+      "transferUpdate": {
+        "status": 200,
+        "bytes": 2521,
+        "carriesDigest": true,
+        "empty": false
+      },
+      "acceptUpdate": {
+        "status": 200,
+        "bytes": 2288,
+        "carriesDigest": false,
+        "empty": false
+      },
+      "activeContracts": {
+        "status": 200,
+        "contracts": 2,
+        "carriesDigest": false
+      }
+    },
+    {
+      "role": "instrument admin / registry (DSO)",
+      "tookPart": true,
+      "transferUpdate": {
+        "status": 200,
+        "bytes": 5565,
+        "carriesDigest": true,
+        "empty": false
+      },
+      "acceptUpdate": {
+        "status": 200,
+        "bytes": 2656,
+        "carriesDigest": false,
+        "empty": false
+      },
+      "activeContracts": {
+        "status": 200,
+        "contracts": 42,
+        "carriesDigest": false
+      }
+    },
+    {
+      "role": "uninvolved party (took no part)",
+      "tookPart": false,
+      "transferUpdate": {
+        "status": 404,
+        "bytes": 450,
+        "carriesDigest": false,
+        "empty": true
+      },
+      "acceptUpdate": {
+        "status": 404,
+        "bytes": 450,
+        "carriesDigest": false,
+        "empty": true
+      },
+      "activeContracts": {
+        "status": 200,
+        "contracts": 0,
+        "carriesDigest": false
+      }
+    }
+  ],
+  "stakeholders": {
+    "templateId": "23f47481dab6b1ec01339d6e14494d85bb2844c25f45b26fc5c9ef4cd4942d1f:Splice.AmuletTransferInstruction:AmuletTransferInstruction",
+    "signatories": [
+      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+      "payvol-demo-payer::1220e404020f1a5c565610773a1ef0fb10a642151ba6bedc5d31965ae18b921093c9"
+    ],
+    "observers": [
+      "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5"
+    ],
+    "witnessParties": [
+      "payvol-demo-payer::1220e404020f1a5c565610773a1ef0fb10a642151ba6bedc5d31965ae18b921093c9",
+      "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5",
+      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a"
+    ],
+    "metaValues": {
+      "xyz.payvol/profile": "0.2-draft",
+      "xyz.payvol/request-digest": "96454e12c84bc20ab931e4bf3fbcf917c5d1afb35338d0928ae4b09c2eb7bd70"
+    }
+  }
+}

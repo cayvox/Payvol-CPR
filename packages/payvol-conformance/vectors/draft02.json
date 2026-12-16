@@ -1,0 +1,1415 @@
+[
+  {
+    "id": "draft02-canonical-0001",
+    "category": "draft02-canonical",
+    "description": "JCS over the whole payload; digest is domain-separated (ADR-0039,0040)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "1.5",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        }
+      }
+    },
+    "expect": {
+      "canonical": "{\"executionScope\":{\"network\":\"canton-devnet\",\"synchronizerPolicy\":\"any\"},\"payee\":{\"displayName\":\"Acme\",\"party\":\"payvol-demo-recipient::1220ffff\"},\"requestedReceive\":{\"amount\":\"1.5\",\"destination\":{\"id\":\"\",\"owner\":\"payvol-demo-recipient::1220ffff\",\"provider\":\"DSO::1220be58\"},\"instrument\":{\"admin\":\"DSO::1220be58\",\"id\":\"Amulet\"}},\"securityRequirement\":{\"allowedSuites\":[\"ed25519-raw\"],\"mode\":\"unsignedAllowed\"},\"type\":\"transfer\",\"version\":\"0.2-draft\"}",
+      "digest": "bf38fe5d50bead6ba1349eb09a3bd98a71957052445b37779def7628a9e8cb03"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-canonical-0002",
+    "category": "draft02-canonical",
+    "description": "a commercial amount in another unit is inside the digest (ADR-0044)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "1.5",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "commercialAmount": {
+          "value": "100.00",
+          "currency": "EUR"
+        }
+      }
+    },
+    "expect": {
+      "canonical": "{\"commercialAmount\":{\"currency\":\"EUR\",\"value\":\"100.00\"},\"executionScope\":{\"network\":\"canton-devnet\",\"synchronizerPolicy\":\"any\"},\"payee\":{\"displayName\":\"Acme\",\"party\":\"payvol-demo-recipient::1220ffff\"},\"requestedReceive\":{\"amount\":\"1.5\",\"destination\":{\"id\":\"\",\"owner\":\"payvol-demo-recipient::1220ffff\",\"provider\":\"DSO::1220be58\"},\"instrument\":{\"admin\":\"DSO::1220be58\",\"id\":\"Amulet\"}},\"securityRequirement\":{\"allowedSuites\":[\"ed25519-raw\"],\"mode\":\"unsignedAllowed\"},\"type\":\"transfer\",\"version\":\"0.2-draft\"}",
+      "digest": "e289461c6ea98d91a55a56fc48a67db71c7807e69d29768b5da8de4d799cc66d"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-canonical-0003",
+    "category": "draft02-canonical",
+    "description": "a pinned executionScope is inside the signed bytes (ADR-0042)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "pinned",
+          "synchronizerId": "global-domain::1220be58"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "1.5",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        }
+      }
+    },
+    "expect": {
+      "canonical": "{\"executionScope\":{\"network\":\"canton-devnet\",\"synchronizerId\":\"global-domain::1220be58\",\"synchronizerPolicy\":\"pinned\"},\"payee\":{\"displayName\":\"Acme\",\"party\":\"payvol-demo-recipient::1220ffff\"},\"requestedReceive\":{\"amount\":\"1.5\",\"destination\":{\"id\":\"\",\"owner\":\"payvol-demo-recipient::1220ffff\",\"provider\":\"DSO::1220be58\"},\"instrument\":{\"admin\":\"DSO::1220be58\",\"id\":\"Amulet\"}},\"securityRequirement\":{\"allowedSuites\":[\"ed25519-raw\"],\"mode\":\"unsignedAllowed\"},\"type\":\"transfer\",\"version\":\"0.2-draft\"}",
+      "digest": "5ac791c4048949c0b17e7392e2ea226da4889b4e10552f87fa44298de81b9a28"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-digest-0001",
+    "category": "draft02-digest",
+    "description": "the payload digest of an UNSIGNED request (ADR-0038)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "1.5",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "signatureRequired",
+          "allowedSuites": ["ed25519-raw"]
+        }
+      }
+    },
+    "expect": {
+      "digest": "04b6a3417d38bf2b1596abe94bffd1800fef1689b52f1c1c80a685b5152200a9"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-digest-0002",
+    "category": "draft02-digest",
+    "description": "the SAME digest for the same payload that will be signed — the split property (ADR-0038)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "1.5",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "signatureRequired",
+          "allowedSuites": ["ed25519-raw"]
+        }
+      }
+    },
+    "expect": {
+      "digest": "04b6a3417d38bf2b1596abe94bffd1800fef1689b52f1c1c80a685b5152200a9"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-signature-input-0001",
+    "category": "draft02-signature-input",
+    "description": "signature input binds envelope context to payload digest (ADR-0039)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "context": {
+        "signer": "payvol-demo-recipient::1220ffff",
+        "signedAt": "2026-08-27T00:00:00Z"
+      },
+      "digest": "04b6a3417d38bf2b1596abe94bffd1800fef1689b52f1c1c80a685b5152200a9"
+    },
+    "expect": {
+      "hex": "00000024706179766f6c2e7369676e61747572652e656e76656c6f70652e76302e322d64726166740000004e7b227369676e65644174223a22323032362d30382d32375430303a30303a30305a222c227369676e6572223a22706179766f6c2d64656d6f2d726563697069656e743a3a3132323066666666227d0000004030346236613334313764333862663262313539366162653934626666643138303066656631363839623532663163316338306136383562353135323230306139"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-signature-input-0002",
+    "category": "draft02-signature-input",
+    "description": "a different key id produces a different signature input (ADR-0039)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "context": {
+        "signer": "payvol-demo-recipient::1220ffff",
+        "signedAt": "2026-08-27T00:00:00Z",
+        "keyId": "key-1"
+      },
+      "digest": "04b6a3417d38bf2b1596abe94bffd1800fef1689b52f1c1c80a685b5152200a9"
+    },
+    "expect": {
+      "hex": "00000024706179766f6c2e7369676e61747572652e656e76656c6f70652e76302e322d64726166740000005e7b226b65794964223a226b65792d31222c227369676e65644174223a22323032362d30382d32375430303a30303a30305a222c227369676e6572223a22706179766f6c2d64656d6f2d726563697069656e743a3a3132323066666666227d0000004030346236613334313764333862663262313539366162653934626666643138303066656631363839623532663163316338306136383562353135323230306139"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0001",
+    "category": "draft02-validate",
+    "description": "a well-formed unsigned payload is accepted",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0002",
+    "category": "draft02-validate",
+    "description": "a payload requiring a signature with a matching envelope is accepted",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "signatureRequired",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        },
+        "envelope": {
+          "suite": "ed25519-raw",
+          "context": {
+            "signer": "payvol-demo-recipient::1220ffff",
+            "signedAt": "2026-08-27T00:00:00Z"
+          },
+          "signature": "c2lnLWlnbm9yZWQ="
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0003",
+    "category": "draft02-validate",
+    "description": "requirement defs with resolving option references are accepted (ADR-0045)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "requirementDefs": [
+            {
+              "id": "kyc",
+              "kind": "attestation"
+            }
+          ],
+          "options": [
+            {
+              "id": "standard",
+              "requirementRefs": ["kyc"]
+            }
+          ],
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0004",
+    "category": "draft02-validate",
+    "description": "an unknown key is rejected, so the digest is a content pin (ADR-0040)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "evil": 1,
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNKNOWN_FIELD"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0005",
+    "category": "draft02-validate",
+    "description": "an unknown key NESTED in a sub-object is rejected too (ADR-0040)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            },
+            "evil": 1
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNKNOWN_FIELD"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0006",
+    "category": "draft02-validate",
+    "description": "a payload requiring a signature and arriving without one is a hard reject (ADR-0041)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "signatureRequired",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "MISSING_ENVELOPE"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0007",
+    "category": "draft02-validate",
+    "description": "an envelope whose suite is not allowed is rejected (ADR-0041)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "signatureRequired",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        },
+        "envelope": {
+          "suite": "other-suite",
+          "context": {
+            "signer": "payvol-demo-recipient::1220ffff",
+            "signedAt": "2026-08-27T00:00:00Z"
+          },
+          "signature": "c2lnLWlnbm9yZWQ="
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNSUPPORTED_SUITE"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0008",
+    "category": "draft02-validate",
+    "description": "executionScope is required (ADR-0042)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "BAD_EXECUTION_SCOPE"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0009",
+    "category": "draft02-validate",
+    "description": "a pinned scope with nothing to pin is rejected (ADR-0042)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "pinned"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "BAD_EXECUTION_SCOPE"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0010",
+    "category": "draft02-validate",
+    "description": "a non-basic account is rejected with a named reason (ADR-0043)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": "sub-1"
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "NON_BASIC_ACCOUNT"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0011",
+    "category": "draft02-validate",
+    "description": "a commercial amount without a currency could be read as the settlement amount (ADR-0044)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "commercialAmount": {
+            "value": "100.00"
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0012",
+    "category": "draft02-validate",
+    "description": "a duplicate requirement id is rejected (ADR-0045)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "requirementDefs": [
+            {
+              "id": "kyc",
+              "kind": "a"
+            },
+            {
+              "id": "kyc",
+              "kind": "b"
+            }
+          ],
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "DUPLICATE_REQUIREMENT_ID"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0013",
+    "category": "draft02-validate",
+    "description": "an option reference that resolves to nothing is rejected (ADR-0045)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "requirementDefs": [
+            {
+              "id": "kyc",
+              "kind": "a"
+            }
+          ],
+          "options": [
+            {
+              "id": "o",
+              "requirementRefs": ["nope"]
+            }
+          ],
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNRESOLVED_REQUIREMENT_REF"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0014",
+    "category": "draft02-validate",
+    "description": "a requirement def carries no STATE: satisfied is not a field (ADR-0045)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "requirementDefs": [
+            {
+              "id": "kyc",
+              "kind": "a",
+              "satisfied": true
+            }
+          ],
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNKNOWN_FIELD"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0015",
+    "category": "draft02-validate",
+    "description": "an envelope signature must be standard base64 (ADR-0034 carried forward)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "signatureRequired",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        },
+        "envelope": {
+          "suite": "ed25519-raw",
+          "context": {
+            "signer": "payvol-demo-recipient::1220ffff",
+            "signedAt": "2026-08-27T00:00:00Z"
+          },
+          "signature": "!!!"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "BAD_SIGNATURE"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0016",
+    "category": "draft02-validate",
+    "description": "expiry is strict RFC 3339 with an offset (ADR-0036 carried forward)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "March 5, 2027"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0017",
+    "category": "draft02-validate",
+    "description": "a past expiry reports EXPIRED",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2020-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "EXPIRED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "cross-profile-0001",
+    "category": "cross-profile",
+    "description": "a 0.1 reader rejects a 0.2 payload with a named reason (ADR-0037)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "reader": "0.1",
+      "artifact": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "1.5",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNKNOWN_VERSION"
+    },
+    "unverified": false
+  },
+  {
+    "id": "cross-profile-0002",
+    "category": "cross-profile",
+    "description": "a 0.2 reader rejects a 0.1 artifact with a named reason (ADR-0037)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "reader": "0.2-draft",
+      "artifact": {
+        "payload": {
+          "version": "0.1",
+          "type": "transfer",
+          "recipient": "payee::1220aabbcc",
+          "instrument": "coin-xyz",
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNKNOWN_VERSION"
+    },
+    "unverified": false
+  },
+  {
+    "id": "cross-profile-0003",
+    "category": "cross-profile",
+    "description": "the 0.2 profile gate fires before field checks, so the code names the profile",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "reader": "0.2-draft",
+      "artifact": {
+        "payload": {
+          "version": "0.1",
+          "type": "transfer",
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "UNKNOWN_VERSION"
+    },
+    "unverified": false
+  },
+  {
+    "id": "cross-profile-0004",
+    "category": "cross-profile",
+    "description": "a 0.1 reader still accepts a 0.1 artifact — no regression (rule 4)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "reader": "0.1",
+      "artifact": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz"
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0018",
+    "category": "draft02-validate",
+    "description": "a Unicode format character in a field is refused (ADR-0051). U+200B is invisible, so two requests that render identically to a payer would otherwise carry two different identifiers: 23 code points against 24 produced 96454e12... and 52a922a2...",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "​payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "INVISIBLE_CHARACTER"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0019",
+    "category": "draft02-validate",
+    "description": "international text is NOT refused by ADR-0051. The rule targets Unicode Cc and Cf, which are invisible; letters and marks from any script remain valid, and a rule that rejected them would be a different and much worse rule.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme Ltd, Zurich, cafe, 東京, Ünïcøde"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z"
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0020",
+    "category": "draft02-validate",
+    "description": "a payload with no expiry is rejected: a request with no deadline stays payable forever (ADR-0055)",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          }
+        }
+      },
+      "now": "2026-08-27T00:00:00Z"
+    },
+    "expect": {
+      "error": "MISSING_EXPIRY"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-n04",
+    "category": "draft02-validate",
+    "description": "Lifted from the September 2026 second review (tools/audit-2026-09-b, N04). Hour 24 is not a time in the draft profile either: both profiles now share one RFC 3339 parser, so a bound fixed in one cannot be missing from the other.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff",
+            "displayName": "Acme"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "1.5",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-07-01T24:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-validate-0021",
+    "category": "draft02-validate",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A06). Both profiles read the well-formed-Unicode rule from one place, so the draft cannot drift from 0.1 the way its date parser did (N04).",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "artifact": {
+        "payload": {
+          "version": "0.2-draft",
+          "type": "transfer",
+          "executionScope": {
+            "network": "canton-devnet",
+            "synchronizerPolicy": "any"
+          },
+          "payee": {
+            "party": "payvol-demo-recipient::1220ffff"
+          },
+          "requestedReceive": {
+            "instrument": {
+              "admin": "DSO::1220be58",
+              "id": "Amulet"
+            },
+            "amount": "100",
+            "destination": {
+              "owner": "payvol-demo-recipient::1220ffff",
+              "provider": "DSO::1220be58",
+              "id": ""
+            }
+          },
+          "securityRequirement": {
+            "mode": "unsignedAllowed",
+            "allowedSuites": ["ed25519-raw"]
+          },
+          "expiry": "2027-01-01T00:00:00Z",
+          "reference": "\ud800"
+        }
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  }
+]

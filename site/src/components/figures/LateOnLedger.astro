@@ -1,0 +1,29 @@
+---
+/**
+ * Late computed from ledger effective time, not from when an adapter noticed.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/07-product-reconcile.html
+ * under the heading "Late means late on the ledger".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <rect class="sf" x="14" y="26" width="332" height="52" rx="9"/>
+    <text class="lb" x="28" y="46">settlement effective time</text>
+    <text x="28" y="62">what the ledger says happened, and when</text>
+    <circle class="acf" cx="316" cy="52" r="12"/>
+    <path class="ac" d="M316 45 V52 L321 56"/>
+  
+    <rect class="sf" x="14" y="90" width="332" height="52" rx="9" style="stroke-dasharray:4 5"/>
+    <text class="lb mut" x="28" y="110">the moment your adapter noticed</text>
+    <text class="mut" x="28" y="126">a restart, a backlog, a slow night</text>
+    <circle class="sf" cx="316" cy="116" r="12"/>
+    <path class="miss" style="stroke-width:1.6" d="M316 109 V116 L322 121"/>
+  
+    <path class="ac draw" d="M180 78 V88"/>
+    <text class="on" x="192" y="86">late is computed from the first</text>
+    <text class="mut" x="14" y="160">never from the second, or a busy Monday becomes an overdue invoice</text>
+  </svg>

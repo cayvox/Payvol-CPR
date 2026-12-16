@@ -1,0 +1,242 @@
+/* Payvol playground: minimal, standards-project styling. Light and dark. */
+
+:root {
+  --bg: #ffffff;
+  --fg: #1a1d21;
+  --muted: #5b6472;
+  --line: #d9dee5;
+  --panel: #f6f8fa;
+  --accent: #0b57d0;
+  --ok: #146c2e;
+  --error: #a8071a;
+  --note-bg: #fff8e6;
+  --note-line: #e6c96b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101418;
+    --fg: #e6e9ec;
+    --muted: #9aa4b0;
+    --line: #2c333b;
+    --panel: #171c22;
+    --accent: #7cacf8;
+    --ok: #6dd58c;
+    --error: #ff8389;
+    --note-bg: #26221a;
+    --note-line: #6b5d2e;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  max-width: 60rem;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    16px/1.55 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tagline {
+  color: var(--muted);
+  max-width: 44rem;
+}
+
+section {
+  margin-top: 2.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+
+h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+label small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+label .req {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+input,
+textarea {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+textarea {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+small.note {
+  background: var(--note-bg);
+  border: 1px solid var(--note-line);
+  border-radius: 6px;
+  padding: 0.4rem 0.55rem;
+}
+
+.status {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.9rem;
+  min-height: 1.4em;
+}
+
+.status[data-kind='ok'] {
+  color: var(--ok);
+}
+
+.status[data-kind='error'] {
+  color: var(--error);
+}
+
+.status[data-kind='empty'] {
+  color: var(--muted);
+}
+
+.outputs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+pre {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font:
+    0.85rem/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  min-height: 2.4em;
+}
+
+button {
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+canvas {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.placeholder-box {
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 1rem;
+  color: var(--muted);
+}
+
+.fieldnote {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+footer {
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+code {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 0.25em;
+  font-size: 0.9em;
+}
+
+button.inline {
+  margin-top: 0;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.8rem;
+}

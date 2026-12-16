@@ -1,0 +1,50 @@
+{
+  "provenance": {
+    "network": "DevNet",
+    "capturedUtc": "2026-08-27T08:01:57.975Z",
+    "method": "one devnet session; phase A = prepare only, phase B = one execute, phase C = accept",
+    "note": "Rows are derived from live responses. A dropped surface is a result, not a failure."
+  },
+  "rows": [
+    {
+      "surface": "transfer.meta.values",
+      "writtenBy": "sender (choice arguments)",
+      "reachedPreparedTransaction": true,
+      "survivedToLedger": true,
+      "readableByPayee": true,
+      "payeeReadCalls": 2,
+      "payeeReadBytes": 3595
+    },
+    {
+      "surface": "extraArgs.meta.values",
+      "writtenBy": "sender/application (choice arguments)",
+      "reachedPreparedTransaction": true,
+      "survivedToLedger": false,
+      "readableByPayee": false,
+      "payeeReadCalls": null,
+      "payeeReadBytes": null
+    },
+    {
+      "surface": "extraArgs.context.values",
+      "writtenBy": "registry (returned by transfer-factory, echoed back)",
+      "reachedPreparedTransaction": true,
+      "survivedToLedger": null,
+      "readableByPayee": null,
+      "note": "not a caller write surface: the registry produces it and the caller echoes it verbatim"
+    },
+    {
+      "surface": "SettlementInfo.meta",
+      "writtenBy": "executor (allocation flow)",
+      "reachedPreparedTransaction": null,
+      "survivedToLedger": null,
+      "readableByPayee": null,
+      "note": "exists (allocation-instruction/v2 settlement: [executors, id, cid, meta]) but belongs to the allocation flow, which Payvol does not use; out of reach without adopting allocations"
+    }
+  ],
+  "postAccept": {
+    "digestStillVisibleInPayeeAcs": false,
+    "updateByIdCarriesDigest": true,
+    "updateByIdCarriesExtraArgsMarker": false,
+    "templates": ["Splice.Amulet:Amulet", "Splice.Amulet:Amulet"]
+  }
+}

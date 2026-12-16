@@ -1,0 +1,58 @@
+---
+/**
+ * What was asked beside what arrived, and the distance between them.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/07-product-reconcile.html
+ * under the heading "Money met an invoice. Say precisely how well.".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 520 300">
+    <text class="mut" x="18" y="22">what was asked</text>
+    <rect class="sf" x="18" y="30" width="132" height="56" rx="9"/>
+    <text class="lb" x="32" y="50">INV-2026-0115</text>
+    <text x="32" y="65">6,000.00 USD1</text>
+    <text class="mut" x="32" y="78">due 12 September</text>
+  
+    <text class="mut" x="370" y="22">what arrived</text>
+    <rect class="sf" x="370" y="30" width="132" height="26" rx="7"/>
+    <text x="382" y="47">3,400.00 · 14 Sep</text>
+    <rect class="sf" x="370" y="60" width="132" height="26" rx="7"/>
+    <text x="382" y="77">2,600.00 · 15 Sep</text>
+  
+    <path class="ac draw" d="M150 58 H186"/><path class="ac" d="M180 54 l7 4 -7 4"/>
+    <path class="ac draw d2" d="M368 43 H334"/><path class="ac" d="M340 39 l-7 4 7 4"/>
+    <path class="ac draw d2" d="M368 73 H334"/><path class="ac" d="M340 69 l-7 4 7 4"/>
+  
+    <rect class="acf" x="190" y="30" width="140" height="200" rx="10"/>
+    <text class="lb on" x="204" y="50">five verdicts</text>
+  
+    <rect class="sf" x="204" y="60" width="112" height="26" rx="6"/>
+    <text x="214" y="77">amount</text><text class="on" x="300" y="77" text-anchor="end">exact</text>
+    <rect class="sf" x="204" y="92" width="112" height="26" rx="6"/>
+    <text x="214" y="109">timing</text><text x="300" y="109" text-anchor="end" fill="#D9A441">late</text>
+    <rect class="sf" x="204" y="124" width="112" height="26" rx="6"/>
+    <text x="214" y="141">instrument</text><text class="on" x="300" y="141" text-anchor="end">match</text>
+    <rect class="sf" x="204" y="156" width="112" height="26" rx="6"/>
+    <text x="214" y="173">receiver</text><text class="on" x="300" y="173" text-anchor="end">match</text>
+    <rect class="sf" x="204" y="188" width="112" height="26" rx="6"/>
+    <text x="214" y="205">policy</text><text class="on" x="300" y="205" text-anchor="end">compliant</text>
+  
+    <path class="ac draw d3" d="M260 230 V254"/><path class="ac" d="M256 248 l4 7 4 -7"/>
+    <rect class="acf" x="150" y="258" width="220" height="32" rx="8"/>
+    <text class="lb on" x="164" y="278">closure readiness: requires review</text>
+  
+    <text class="mut" x="18" y="118">two payments,</text>
+    <text class="mut" x="18" y="132">one invoice,</text>
+    <text class="mut" x="18" y="146">aggregated in order</text>
+  
+    <text class="mut" x="392" y="118">the second one</text>
+    <text class="mut" x="392" y="132">arrived after</text>
+    <text class="mut" x="392" y="146">the due date</text>
+  
+    <text class="mut" x="18" y="278">Payvol classifies</text>
+    <text class="mut" x="392" y="278">your ERP closes</text>
+  </svg>

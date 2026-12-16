@@ -1,0 +1,110 @@
+---
+/**
+ * The app's drawn icon set.
+ *
+ * Every glyph here is traced from the approved sources in `docs/design/app` and
+ * every one of them reuses the mark's own geometry: the descending chevron, the
+ * settling block, and the artifact rectangle. Create is a chevron entering the
+ * artifact; verify is the same chevron closed into a check; proof is two blocks
+ * with the value crossing between them.
+ *
+ * No icon library is used and none may be introduced, not even for search or a
+ * plain chevron. A borrowed icon set is the single fastest way to make this look
+ * like every other dashboard, which is the opposite of the point.
+ *
+ * Unknown names throw at build time, so a typo cannot ship as a missing glyph.
+ * That is the same contract as the landing's `src/lib/Icon.astro`.
+ */
+
+// prettier-ignore
+const GLYPHS: Record<string, string> = {
+  // --- navigation: workspace ---
+  overview: '<rect x="3.4" y="3.4" width="7.6" height="7.6" rx="2.4"/><rect x="13" y="3.4" width="7.6" height="7.6" rx="2.4"/><rect x="3.4" y="13" width="7.6" height="7.6" rx="2.4"/><path d="M14.2,16.8 l2.6,2.8 l2.6,-2.8"/>',
+  requests: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M8,9.4 l4,4.4 l4,-4.4"/>',
+  activity: '<path d="M3,14.6 l4.4,-5.2 l3.6,3.2 l4,-6 l6,8.2"/>',
+  reconciliation: '<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3.4"/><path d="M7.4,12 l2.6,2.7 l6.6,-6.4"/>',
+
+  // --- navigation: tools ---
+  create: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M8,9 l4,4.4 l4,-4.4"/><path d="M12,13.4 v3.1"/>',
+  verify: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M7.6,12.2 l3,3.1 L16.6,8.9"/>',
+  proof: '<rect x="2.8" y="8.4" width="7.2" height="7.2" rx="2.2"/><rect x="14" y="8.4" width="7.2" height="7.2" rx="2.2" fill="currentColor" stroke="none" opacity=".92"/><path d="M10.6,12 h2.8"/>',
+  spec: '<rect x="4.5" y="3.5" width="15" height="17" rx="3.2"/><path d="M8.4,9 h7.2 M8.4,12.6 h7.2 M8.4,16.2 h4"/>',
+
+  // --- state ---
+  'check-square': '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.4"/><path d="M7.8,12.2 l2.9,3 L16.4,8.8"/>',
+  'x-square': '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.4"/><path d="M9,9 l6,6 M15,9 l-6,6"/>',
+  clock: '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.4"/><path d="M12,7.6 v4.7 l3,1.9"/>',
+  reason: '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.4"/><path d="M8,14.6 c1.1,-3.6 3.2,-5 5.4,-3.2 c1.6,1.3 -.6,3.4 -1.9,2 c-1.1,-1.2 .4,-3.4 2.3,-3.4 h2.2"/>',
+  alert: '<path d="M12,7 v6 M12,17 v.01"/>',
+  check: '<path d="M20,6 L9,17 l-5,-5"/>',
+  'check-heavy': '<path d="M6,12.5 l4,4 L18,7.5"/>',
+  lock: '<rect x="4.6" y="10.4" width="14.8" height="9.6" rx="3.2"/><path d="M8.4,10.4 V7.6 a3.6,3.6 0 0 1 7.2,0 v2.8"/>',
+
+  // --- actions ---
+  copy: '<rect x="8.6" y="8.6" width="11.4" height="11.4" rx="3"/><path d="M4.6,15 V6.4 a2.2,2.2 0 0 1 2.2,-2.2 H15"/>',
+  scan: '<path d="M4,8.4 V6 a2,2 0 0 1 2,-2 h2.4 M15.6,4 H18 a2,2 0 0 1 2,2 v2.4 M20,15.6 V18 a2,2 0 0 1 -2,2 h-2.4 M8.4,20 H6 a2,2 0 0 1 -2,-2 v-2.4"/><path d="M4,12 h16"/>',
+  download: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.5"/><path d="M8.2,10.4 l3.8,4.1 l3.8,-4.1"/><path d="M8.6,17 h6.8"/>',
+  'download-square': '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.4"/><path d="M8.2,10.4 l3.8,4.1 l3.8,-4.1"/>',
+  search: '<circle cx="11" cy="11" r="6.6"/><path d="M16,16 l4,4"/>',
+  filter: '<path d="M4,6.4 h16 l-6.2,7.2 v5.2 l-3.6,1.8 v-7 z"/>',
+  link: '<path d="M9.5,13 a4.8,4.8 0 0 0 7.2,.5 l2.6,-2.6 a4.8,4.8 0 0 0 -6.8,-6.8 l-1.5,1.5"/><path d="M14.5,11 a4.8,4.8 0 0 0 -7.2,-.5 l-2.6,2.6 a4.8,4.8 0 0 0 6.8,6.8 l1.5,-1.5"/>',
+  play: '<circle cx="12" cy="12" r="8.6"/><path d="M10.4,8.9 l5.2,3.1 l-5.2,3.1 z" fill="currentColor" stroke="none"/>',
+  send: '<path d="M20.4,3.6 L10.8,13.2"/><path d="M20.4,3.6 L14.4,20.4 l-3.6,-7.2 l-7.2,-3.6 z"/>',
+  plus: '<path d="M12,5 v14 M5,12 h14"/>',
+  'plus-heavy': '<path d="M12,5.6 v12.8 M5.6,12 h12.8"/>',
+
+  // --- objects ---
+  wallet: '<rect x="3.2" y="5.6" width="17.6" height="13.2" rx="3.4"/><path d="M15.4,10.6 h5.4 v3.4 h-5.4 a1.7,1.7 0 0 1 0,-3.4 z"/><path d="M3.2,9.4 h11"/>',
+  qr: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2.2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2.2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2.2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2.2"/>',
+  invoice: '<path d="M6.5,3.5 h11 v17 l-2.75,-1.8 l-2.75,1.8 l-2.75,-1.8 l-2.75,1.8 z"/><path d="M9.5,8.5 h5"/><path d="M9.5,12 h5"/>',
+  bell: '<path d="M6.4,16.6 V11 a5.6,5.6 0 0 1 11.2,0 v5.6 l1.6,2.2 H4.8 z"/><path d="M10,20.4 a2.2,2.2 0 0 0 4,0"/>',
+  settings: '<circle cx="12" cy="12" r="4.4"/><path d="M12,2.5 v2.4 M12,19.1 v2.4 M2.5,12 h2.4 M19.1,12 h2.4 M5.2,5.2 l1.7,1.7 M17.1,17.1 l1.7,1.7 M18.8,5.2 l-1.7,1.7 M6.9,17.1 l-1.7,1.7"/>',
+
+  // --- chrome ---
+  help: '<circle cx="12" cy="12" r="8.6"/><path d="M9.4,10.2 l2.6,2.9 l2.6,-2.9"/><path d="M12,13.1 v2.4"/>',
+  theme: '<circle cx="12" cy="12" r="8.2"/><path d="M12,3.8 a8.2,8.2 0 0 1 0,16.4 z" fill="currentColor" stroke="none"/>',
+  'arrow-right': '<path d="M5,12 h13 m-5,-5 l5,5 l-5,5"/>',
+  'chevron-right': '<path d="M9,6 l6,6 l-6,6"/>',
+  'chevron-left': '<path d="M14,6 l-6,6 l6,6"/>',
+  'chevron-down': '<path d="M6,9 l6,6 l6,-6"/>',
+};
+
+export type AppIconName = keyof typeof GLYPHS;
+
+interface Props {
+  name: string;
+  size?: number;
+  /** Stroke weight. The set is drawn on a 24 grid at 1.9; 2 for small sizes. */
+  stroke?: number;
+  class?: string;
+  /** Give a title only when the icon is the sole label for a control. */
+  title?: string;
+}
+
+const { name, size = 19, stroke = 1.9, class: cls, title } = Astro.props;
+
+const glyph = GLYPHS[name];
+if (glyph === undefined) {
+  throw new Error(
+    `AppIcon: unknown glyph "${name}". Known: ${Object.keys(GLYPHS).sort().join(', ')}. ` +
+      `Draw it from the mark in docs/design/app rather than importing an icon library.`,
+  );
+}
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={cls}
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+  set:html={title ? `<title>${title}</title>${glyph}` : glyph}
+/>

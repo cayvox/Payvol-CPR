@@ -1,0 +1,89 @@
+---
+/**
+ * A code sample and the output it actually produced.
+ *
+ * THE RULE. Every sample in the documentation is executed against the packages
+ * as published on the registry, in a clean directory outside this workspace,
+ * and the output stored here is what that run printed. Nothing on this page is
+ * written from what the code ought to do.
+ *
+ * WHY IT MATTERS ENOUGH TO BUILD A HARNESS FOR. Output typed by hand is a second
+ * implementation of the library maintained by a person, and it drifts silently:
+ * the quickstart said "52 conformance vectors" for as long as it took an outside
+ * audit to notice the number had moved. A document an AI can quote is a document
+ * whose claims were true when it was built and are re-checked when they change,
+ * which is `scripts/capture-samples.mjs --check`.
+ *
+ * The version and the date are rendered beside the output rather than left in a
+ * commit message, so a reader can see how old the answer is without leaving the
+ * page. This is the rule the packages' own READMEs already follow.
+ */
+import CodeBlock from './CodeBlock.astro';
+
+interface Props {
+  /** A file in `src/content/samples`, without the extension. */
+  id: string;
+  /** What the reader should take from it. */
+  label?: string;
+}
+
+const { id, label } = Astro.props;
+
+const samples = import.meta.glob<{ default: SampleRecord }>('../../content/samples/*.json', {
+  eager: true,
+});
+
+interface SampleRecord {
+  id: string;
+  code: string;
+  output: string;
+  version: string;
+  capturedAt: string;
+}
+
+const record = samples[`../../content/samples/${id}.json`]?.default;
+if (!record) {
+  throw new Error(
+    `Sample "${id}" has no captured run in src/content/samples. Run ` +
+      `\`node scripts/capture-samples.mjs\` so the page shows an output that happened.`,
+  );
+}
+---
+
+<figure class="pv-sample">
+  <CodeBlock code={record.code} label={label ?? `Sample: ${id}`} />
+  <figcaption class="pv-sample-cap">Output, captured from a real run</figcaption>
+  <CodeBlock code={record.output} label={`Output of ${id}`} class="pv-sample-out" />
+  <p class="pv-sample-prov">
+    {/*
+      THE VERSION IS NOT WRITTEN NEXT TO THE PACKAGE NAME WITH AN `@`.
+      `@payvol/core@0.3.1` looks like an email address to Cloudflare's email
+      obfuscation, which rewrote it at the edge into a `[email protected]` link
+      to /cdn-cgi/l/email-protection. The built HTML was correct and the live
+      page was not, on all seven documents, so the provenance a reader needs was
+      the one part the CDN removed. Separating the name from the version costs
+      nothing and does not depend on a CDN setting staying the way it is.
+    */}
+    Output from <code>@payvol/core</code> version <code>{record.version}</code> and its sibling
+    packages, installed from npm, on {record.capturedAt}.
+  </p>
+</figure>
+
+<style>
+  .pv-sample {
+    margin: 24px 0;
+  }
+  .pv-sample-cap {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--pv-muted, #667);
+    margin: 10px 0 6px;
+  }
+  .pv-sample-prov {
+    font-size: 13px;
+    color: var(--pv-muted, #667);
+    margin: 8px 0 0;
+    line-height: 1.6;
+  }
+</style>

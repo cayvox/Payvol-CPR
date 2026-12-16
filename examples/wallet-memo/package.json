@@ -1,0 +1,24 @@
+{
+  "name": "@payvol/example-wallet-memo",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "One experiment: send a wallet transfer carrying a memo, then read back what the ledger stored.",
+  "scripts": {
+    "click": "vite --port 4500 --open /",
+    "readback": "tsc -p tsconfig.node.json && node dist/readback.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
+    "probe": "tsc -p tsconfig.node.json && node dist/probe.js"
+  },
+  "dependencies": {
+    "@partylayer/sdk": "^0.24.1",
+    "@partylayer/core": "^0.18.0",
+    "@partylayer/adapter-console": "^0.5.5",
+    "@partylayer/adapter-nightly": "^0.3.5",
+    "@k2flabs/walley-dapp-sdk": "^1.2.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.14"
+  }
+}

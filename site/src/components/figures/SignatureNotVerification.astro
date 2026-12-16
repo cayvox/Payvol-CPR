@@ -1,0 +1,30 @@
+---
+/**
+ * A valid signature proving the bytes and not the meaning.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/03-product-verify.html
+ * under the heading "A valid signature is not a verified merchant".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 150">
+    <rect class="sf" x="12" y="30" width="146" height="88" rx="9"/>
+    <text class="lb" x="26" y="52">signature</text>
+    <path class="ok draw" style="stroke-width:2;fill:none" d="M26 72 l9 9 18 -20"/>
+    <text x="62" y="78">valid under</text>
+    <text x="26" y="98">key 4c1a…</text>
+    <text class="mut" x="26" y="110">proves the bytes</text>
+  
+    <text x="180" y="80" text-anchor="middle" font-size="15" fill="#B6BDD2">≠</text>
+  
+    <rect class="st dsh" x="202" y="30" width="146" height="88" rx="9" fill="none"/>
+    <text class="lb" x="216" y="52">whose key is it</text>
+    <circle cx="222" cy="72" r="7" fill="none" stroke="#C2C8DA" stroke-width="1.5"/>
+    <text x="219" y="75" fill="#A9B0C6">?</text>
+    <text x="240" y="76">not established</text>
+    <text class="mut" x="216" y="98">needs a registry,</text>
+    <text class="mut" x="216" y="110">a credential, or the payer</text>
+  </svg>

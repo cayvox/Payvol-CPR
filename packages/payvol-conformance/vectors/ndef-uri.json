@@ -1,0 +1,100 @@
+[
+  {
+    "id": "ndef-uri-0001",
+    "category": "ndef-uri",
+    "description": "minimal transfer URI as a single short NDEF record: 0xD1 header (MB|ME|SR|TNF=0x01), type U, identifier code 0x00 (canton: has no abbreviation), UTF-8 URI; hex hand-derived from NFCForum-TS-RTD_URI_1.0 Table 2/3 + NFCForum-TS-NDEF_1.0 3.2",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:p%3A%3A1?instrument=i"
+    },
+    "expect": {
+      "hex": "d1011d550063616e746f6e3a70253341253341313f696e737472756d656e743d69"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "ndef-uri-0002",
+    "category": "ndef-uri",
+    "description": "web+canton: input is normalized to the native canton: form before NDEF encoding (ADR-0010/ADR-0015); payload carries the normalized URI",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "web+canton:payee%3A%3A1220aabbcc?instrument=coin-xyz&amount=125.00"
+    },
+    "expect": {
+      "hex": "d1013f550063616e746f6e3a7061796565253341253341313232306161626263633f696e737472756d656e743d636f696e2d78797a26616d6f756e743d3132352e3030"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "ndef-uri-0003",
+    "category": "ndef-uri",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F06). Bytes after the record were ignored: only the runs-past-the-end direction was checked.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "hex": "d10131550063616e746f6e3a7061796565253341253341313232306161626263633f696e737472756d656e743d636f696e2d78797a00"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "ndef-uri-0004",
+    "category": "ndef-uri",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F06). A record with MB unset announces itself as not the first of a message, and was read as the whole message.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "hex": "510131550063616e746f6e3a7061796565253341253341313232306161626263633f696e737472756d656e743d636f696e2d78797a"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "ndef-uri-0005",
+    "category": "ndef-uri",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F06). A NUL inside the URI was accepted and handed back; RFC 3986 admits no unescaped control character.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "hex": "d10131550063616e746f6e3a7061796565253341253341313232306161626263633f696e737472756d656e743d636f696e2d787900"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "ndef-uri-0006",
+    "category": "ndef-uri",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F06). Invalid UTF-8 surfaced as a native ERR_ENCODING_INVALID_ENCODED_DATA rather than the parser own MALFORMED contract.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "hex": "d10131550063616e746f6e3a7061796565253341253341313232306161626263633f696e737472756d656e743d636f696e2d7879ff"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "ndef-uri-0007",
+    "category": "ndef-uri",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A09). The parser refuses 0x00..0x1f and 0x7f; the encoder checked only <= 0x1f, so a URI carrying a DEL was written into a record this package could not read back. One rule, both directions.",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:https://pay.example.com/ab"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  }
+]

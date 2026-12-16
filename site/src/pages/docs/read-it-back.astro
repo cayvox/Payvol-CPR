@@ -1,0 +1,70 @@
+---
+/**
+ * Read and validate.
+ *
+ * The captured output carries two warnings, because the sample recipient is not
+ * a real party id. That is left exactly as it ran: it is the most common thing
+ * a first request gets wrong, and a page showing a clean result would teach the
+ * reader that `valid: true` is the whole answer.
+ */
+import DocsShell from '../../layouts/DocsShell.astro';
+import Sample from '../../components/ds/Sample.astro';
+
+const anchors = [
+  { id: 'decode', label: 'Decode, then validate' },
+  { id: 'three-answers', label: 'Three separate answers' },
+  { id: 'warnings', label: 'Well formed, not payable' },
+  { id: 'refusals', label: 'How it refuses' },
+];
+---
+
+<DocsShell eyebrow="Get started" current="/docs/read-it-back" anchors={anchors}>
+  <h1>Read it back</h1>
+  <p class="pv-lede">
+    Someone sends you a <code>canton:</code> URI. This is how to find out what it asks for, and
+    what the answer does not cover.
+  </p>
+
+  <h2 id="decode">Decode, then validate</h2>
+  <Sample id="read-and-validate" label="Decoding and validating a request" />
+
+  <h2 id="three-answers">Three separate answers, and they are not the same question</h2>
+  <ul>
+    <li><strong><code>valid</code></strong> — is it well formed against the profile? Structure only.</li>
+    <li>
+      <strong><code>warnings</code></strong> — would a real network recognise the things it names?
+      A request can be perfectly valid and unpayable.
+    </li>
+    <li>
+      <strong><code>signatureVerified</code></strong> — was a signature checked? The value
+      <code>not-checked</code> means the signature's shape was accepted and no cryptography was
+      verified. <strong>It is not a pass.</strong> <code>absent</code> means there was no signature
+      to check.
+    </li>
+  </ul>
+  <p>
+    Collapsing the three into one boolean is the mistake this API is shaped to prevent. A wallet
+    that treats <code>valid: true</code> as "safe to pay" has skipped the other two.
+  </p>
+
+  <h2 id="warnings">Well formed, and not payable</h2>
+  <p>
+    The output above carries two warnings, and they are worth reading rather than skipping: the
+    sample's recipient is not a Canton party id, and its instrument names no registry admin. The
+    request encodes, decodes and validates. No wallet could pay it.
+  </p>
+  <p>
+    A party id is <code>name::fingerprint</code>, where the fingerprint is 68 hex characters
+    beginning <code>1220</code>. An instrument is <code>admin/id</code>, where the admin is the
+    party id of the registry that issues it. Both come from the network you are on; the packages
+    cannot look them up and do not pretend to.
+  </p>
+
+  <h2 id="refusals">How it refuses</h2>
+  <p>
+    A refusal names its reason rather than throwing something generic, and the same reason codes
+    appear in the conformance vectors, so every one is pinned by a case you can run.
+    <a href="/docs/reference/reason-codes">Reason codes</a> lists them with an input that triggers
+    each.
+  </p>
+</DocsShell>

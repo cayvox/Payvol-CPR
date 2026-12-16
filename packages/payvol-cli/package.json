@@ -1,0 +1,65 @@
+{
+  "name": "@payvol/cli",
+  "version": "0.4.0",
+  "description": "Canton payment requests from the command line: encode, decode, inspect, conformance.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "payvol": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean"
+  },
+  "dependencies": {
+    "@payvol/conformance": "workspace:*",
+    "@payvol/core": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cayvox/Payvol-CPR.git",
+    "directory": "packages/payvol-cli"
+  },
+  "homepage": "https://payvol.xyz",
+  "bugs": {
+    "url": "https://github.com/cayvox/Payvol-CPR/issues"
+  },
+  "keywords": [
+    "canton",
+    "canton network",
+    "payment request",
+    "payment",
+    "request to pay",
+    "invoice",
+    "qr code",
+    "reconciliation",
+    "token standard",
+    "payvol",
+    "web3 payments",
+    "cli",
+    "command line",
+    "encode",
+    "decode",
+    "inspect",
+    "developer tools",
+    "conformance"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "sideEffects": false
+}

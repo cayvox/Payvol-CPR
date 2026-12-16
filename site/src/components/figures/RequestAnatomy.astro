@@ -1,0 +1,36 @@
+---
+/**
+ * A request becoming canonical bytes, then an identifier carried in settlement metadata.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/02-products.html, 11-solution-b2b.html
+ * under the heading "A payment request anyone can read".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <rect class="sf" x="16" y="20" width="126" height="130" rx="7"/>
+    <path class="st" d="M16 44h126"/>
+    <rect class="barb" x="28" y="29" width="34" height="6" rx="3"/>
+    <rect class="bar" x="28" y="58" width="72" height="5" rx="2.5"/>
+    <rect class="bar" x="28" y="72" width="96" height="5" rx="2.5"/>
+    <rect class="bar" x="28" y="86" width="58" height="5" rx="2.5"/>
+    <rect class="bar" x="28" y="100" width="84" height="5" rx="2.5"/>
+    <rect class="acf" x="28" y="118" width="102" height="20" rx="5"/>
+    <text x="36" y="132">envelope · signature</text>
+  
+    <path class="ac draw" d="M142 78 H188"/>
+    <path class="ac draw d2" d="M142 128 H188"/>
+  
+    <rect class="acf" x="188" y="60" width="152" height="36" rx="8"/>
+    <text class="lb" x="200" y="76">canonical bytes</text>
+    <text x="200" y="88">→ identifier 9f2c…41a7</text>
+  
+    <rect class="sf" x="188" y="112" width="152" height="34" rx="8"/>
+    <text class="lb" x="200" y="127">carried in metadata</text>
+    <text x="200" y="139">at settlement time</text>
+  
+    <text class="mut" x="16" y="162">off ledger until paid</text>
+  </svg>

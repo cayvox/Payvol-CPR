@@ -1,0 +1,29 @@
+---
+/**
+ * The same bytes as a QR, a link and a tap.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/15-solution-pos.html, 18-solution-validator.html
+ * under the heading "One code, whoever the customer banks with".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <rect class="acf" x="118" y="18" width="124" height="34" rx="8"/>
+    <text class="lb on" x="132" y="39">the same bytes</text>
+  
+    <path class="st draw" d="M150 52 V78 H62 V96"/>
+    <path class="st draw d2" d="M180 52 V96"/>
+    <path class="st draw d3" d="M210 52 V78 H298 V96"/>
+  
+    <rect class="sf" x="14" y="100" width="96" height="52" rx="8"/>
+    <text class="lb" x="26" y="120">QR</text><text class="mut" x="26" y="136">printed, scanned</text>
+    <rect class="sf" x="132" y="100" width="96" height="52" rx="8"/>
+    <text class="lb" x="144" y="120">link</text><text class="mut" x="144" y="136">emailed, clicked</text>
+    <rect class="sf" x="250" y="100" width="96" height="52" rx="8"/>
+    <text class="lb" x="262" y="120">pointer</text><text class="mut" x="262" y="136">fetched, pinned</text>
+  
+    <text class="mut" x="14" y="166">the channel is not part of what is signed</text>
+  </svg>

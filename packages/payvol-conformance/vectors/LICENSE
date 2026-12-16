@@ -1,0 +1,12 @@
+The Payvol conformance test vectors in this directory (*.json) are dedicated to
+the public domain under the Creative Commons CC0 1.0 Universal Public Domain
+Dedication (CC0-1.0).
+
+To the extent possible under law, Cayvox Labs has waived all copyright and
+related or neighboring rights to these vectors. You can copy, modify and
+distribute them, even for commercial purposes, without asking permission.
+
+Full legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+The source code of the @payvol/conformance package that runs these vectors is
+licensed separately under Apache-2.0; see LICENSE in the package directory.

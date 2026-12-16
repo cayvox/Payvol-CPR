@@ -1,0 +1,92 @@
+---
+/**
+ * Install and packages.
+ *
+ * The smoke sample here is the whole point of the page: four packages, one
+ * install, and an output captured from that install rather than described. If a
+ * reader copies it and gets something else, one of us is wrong and it is
+ * checkable which.
+ */
+import DocsShell from '../../layouts/DocsShell.astro';
+import CodeBlock from '../../components/ds/CodeBlock.astro';
+import Sample from '../../components/ds/Sample.astro';
+import { SHIPPED_PROFILE, DRAFT_PROFILE } from '../../lib/product/profiles';
+
+const anchors = [
+  { id: 'packages', label: 'The four packages' },
+  { id: 'install', label: 'Installing' },
+  { id: 'smoke', label: 'Proving the install' },
+  { id: 'node', label: 'Node and the browser' },
+  { id: 'versions', label: 'Which version is which' },
+];
+---
+
+<DocsShell eyebrow="Get started" current="/docs/install" anchors={anchors}>
+  <h1>Install</h1>
+  <p class="pv-lede">
+    Four packages, all Apache-2.0, all published to npm. None of them opens a network
+    connection, holds a key, or needs a server.
+  </p>
+
+  <h2 id="packages">The four packages</h2>
+  <table class="pv-table">
+    <thead><tr><th>Package</th><th>What it is for</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>@payvol/core</code></td>
+        <td>
+          The data model: encode and decode the <code>canton:</code> URI, validate a request,
+          canonicalise it and hash it. A <code>/draft02</code> subpath carries the newer profile,
+          its observation adapter and the reconciler.
+        </td>
+      </tr>
+      <tr>
+        <td><code>@payvol/qr</code></td>
+        <td>
+          The carriers: QR payload text, <code>web+canton</code> links, and NFC NDEF records.
+          Drawing the QR image and writing the tag are your renderer's job, not this package's.
+        </td>
+      </tr>
+      <tr>
+        <td><code>@payvol/conformance</code></td>
+        <td>The vectors and the runner, so an independent implementation can be checked rather than trusted.</td>
+      </tr>
+      <tr><td><code>@payvol/cli</code></td><td>The same operations from a terminal, and the conformance runner as a command.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="install">Installing</h2>
+  <CodeBlock label="Install" code={`npm install @payvol/core @payvol/qr
+
+# the conformance suite, when you are checking an implementation
+npm install --save-dev @payvol/conformance
+
+# the CLI needs no install at all
+npx @payvol/cli conformance`} />
+
+  <h2 id="smoke">Proving the install</h2>
+  <p>Everything below ran in an empty directory against the published packages.</p>
+  <Sample id="install-smoke" label="One request through all four packages" />
+
+  <h2 id="node">Node and the browser</h2>
+  <p>
+    <code>engines.node</code> is <code>&gt;=20.19.0</code> on all four, which is what the resolved
+    <code>@noble/hashes</code> requires. Below that an engine-strict install refuses.
+  </p>
+  <p>
+    <code>@payvol/core</code> and <code>@payvol/qr</code> are dependency-light and run unchanged in
+    a browser: no <code>node:crypto</code>, no filesystem. <code>@payvol/conformance</code> splits
+    deliberately — the root entry takes vectors as data and runs anywhere, while
+    <code>@payvol/conformance/node</code> carries the file loaders and needs Node.
+  </p>
+
+  <h2 id="versions">Which version is which</h2>
+  <p>
+    The npm version and the profile version are different numbers and move independently. The
+    packages are on one npm version; the shipped data profile is
+    <strong>{SHIPPED_PROFILE.version}</strong> and the profile under development is
+    <strong>{DRAFT_PROFILE.version}</strong>. A recent package writing a
+    <code>{SHIPPED_PROFILE.version}</code> artifact is normal.
+    <a href="/docs/operate/versioning">Versioning and deprecation</a> has the full account.
+  </p>
+</DocsShell>

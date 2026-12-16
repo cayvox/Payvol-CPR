@@ -1,0 +1,30 @@
+# Keeps PartyLayer current (ADR-0129). Only @partylayer/* is allowed, so every
+# other dependency stays where it is pinned. CI runs the gates that matter for
+# a kit upgrade on these PRs: csp.test.ts (any new host the bundle names) and
+# recommended-wallet.test.ts (the kit DOM the app reads). A red PR is a finding
+# to read, not a gate to relax. Merging stays the maintainer's decision (ADR-0019).
+#
+# The two workspace packages are listed by directory. GitHub's options
+# reference does not say whether directory "/" covers pnpm workspace packages
+# (ROADMAP Q20); the first run is the measurement.
+version: 2
+updates:
+  - package-ecosystem: 'npm'
+    directories:
+      - '/site'
+      - '/examples/wallet-memo'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '06:00'
+      timezone: 'Europe/Istanbul'
+    allow:
+      - dependency-name: '@partylayer/*'
+    groups:
+      partylayer:
+        patterns:
+          - '@partylayer/*'
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'

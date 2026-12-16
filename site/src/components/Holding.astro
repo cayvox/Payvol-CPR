@@ -1,0 +1,119 @@
+---
+/**
+ * The holding page: a curtain, not a preview.
+ *
+ * DELIBERATELY EMPTY OF PRODUCT INFORMATION. The maintainer's instruction is that the
+ * live site says nothing while the build continues locally, so this page
+ * carries the identity and the motion and no claim of any kind: no
+ * positioning sentence, no network name, no devnet mention, no status block,
+ * no navigation, no links. Nothing here can go stale, and nothing here needs
+ * to pass the claims allowlist because it makes no claims.
+ *
+ * The animation is the brand's OWN motion grammar rather than a new one: the
+ * Route Block stroke loop from BRAND-GUIDELINES section 6, the same loop the
+ * receipt card uses, and the world from the hero in ambient mode. Its static
+ * end state is the finished mark, so reduced motion and a failed script both
+ * land on a complete logo.
+ *
+ * ---------------------------------------------------------------------------
+ * THE MODULE VARIANT
+ *
+ * A product module that is not built yet still needs a route, because a
+ * products index that links to nothing is worse than one that says "planned".
+ * Passing `name` turns this into that page: the mark and the world are
+ * unchanged, and the note becomes the module's name plus one sentence about
+ * what it will do.
+ *
+ * The sentence is written in the future tense and checked by
+ * `module-curtains.test.ts`, which fails on present-tense verbs. That is the
+ * claims discipline applied to the one page most likely to overstate: a curtain
+ * for something that does not exist. "Route will express how a request may be
+ * settled" is allowed; "Route expresses" is not.
+ *
+ * With no `name`, nothing below changes and the curtain says exactly what it
+ * said before: the identity, the motion, and "Coming soon".
+ */
+import HeroGlobe from './HeroGlobe.astro';
+
+interface Props {
+  /** Module name. Omit for the site-wide curtain, which says nothing by design. */
+  name?: string;
+  /** One sentence, future tense, about what the module will do. */
+  intent?: string;
+  /** Where "back" goes. Only rendered in the module variant. */
+  backHref?: string;
+}
+
+const { name, intent, backHref = '/products' } = Astro.props;
+
+if (name !== undefined && (intent === undefined || intent.trim() === '')) {
+  throw new Error(
+    `the "${name}" curtain has a name but no intent sentence, so it would name a module and say nothing about it`,
+  );
+}
+---
+
+<section class="pv-holding">
+  <div class="pv-holding-inner">
+    <svg
+      class="pv-route pv-holding-mark"
+      viewBox="0 0 100 100"
+      fill="none"
+      role="img"
+      aria-label="Payvol"
+    >
+      <path
+        class="pv-route-leg"
+        d="M26,30 L50,62 L74,30"
+        stroke="currentColor"
+        stroke-width="12"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+      <rect class="pv-route-block" x="43" y="57" width="14" height="14" rx="4.5" fill="currentColor"
+      ></rect>
+      <rect
+        class="pv-route-hole"
+        x="46.5"
+        y="60.5"
+        width="7"
+        height="7"
+        rx="2.5"
+        fill="var(--pv-paper)"></rect>
+    </svg>
+
+    <img
+      src="/logo/payvol-wordmark-ink.svg"
+      alt="Payvol"
+      width="180"
+      height="40"
+      class="pv-holding-wordmark"
+    />
+
+    {
+      name === undefined ? (
+        <p class="pv-holding-note">Coming soon</p>
+      ) : (
+        <div class="pv-holding-module">
+          <p class="pv-holding-name">{name}</p>
+          <p class="pv-holding-intent">{intent}</p>
+          <p class="pv-holding-state">Planned. Not built yet.</p>
+          <a class="pv-holding-back" href={backHref}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M15,5 l-7,7 l7,7"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            All products
+          </a>
+        </div>
+      )
+    }
+  </div>
+
+  <!-- The world, turning and nothing else: no city chips, no corridors. -->
+  <HeroGlobe chips={false} />
+</section>

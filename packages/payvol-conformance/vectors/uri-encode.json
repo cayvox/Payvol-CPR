@@ -1,0 +1,133 @@
+[
+  {
+    "id": "uri-encode-0001",
+    "category": "uri-encode",
+    "description": "static transfer with amount, reference, expiry, label; field order + colon/space encoding pinned",
+    "specVersion": "0.1",
+    "input": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz",
+      "amount": "125.00",
+      "reference": "INV-2026-0042",
+      "expiry": "2026-07-01T00:00:00Z",
+      "label": "Acme Ltd"
+    },
+    "expect": {
+      "uri": "canton:payee%3A%3A1220aabbcc?instrument=coin-xyz&amount=125.00&reference=INV-2026-0042&expiry=2026-07-01T00%3A00%3A00Z&label=Acme%20Ltd"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-encode-0002",
+    "category": "uri-encode",
+    "description": "reserved characters and unicode in reason/message are strictly percent-encoded",
+    "specVersion": "0.1",
+    "input": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz",
+      "amount": "10",
+      "reason": "Café & Bar 100%",
+      "message": "a=b&c?d#e"
+    },
+    "expect": {
+      "uri": "canton:payee%3A%3A1220aabbcc?instrument=coin-xyz&amount=10&reason=Caf%C3%A9%20%26%20Bar%20100%25&message=a%3Db%26c%3Fd%23e"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-encode-0003",
+    "category": "uri-encode",
+    "description": "dynamic transaction emits the https URL verbatim after the scheme",
+    "specVersion": "0.1",
+    "input": {
+      "version": "0.1",
+      "type": "transaction",
+      "url": "https://pay.example.com/cpr/abc123"
+    },
+    "expect": {
+      "uri": "canton:https://pay.example.com/cpr/abc123"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-encode-0004",
+    "category": "uri-encode",
+    "description": "amountless transfer (payer enters amount) with dueDate; absent optionals omitted",
+    "specVersion": "0.1",
+    "input": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz",
+      "reference": "INV-9",
+      "dueDate": "2026-07-01"
+    },
+    "expect": {
+      "uri": "canton:payee%3A%3A1220aabbcc?instrument=coin-xyz&reference=INV-9&dueDate=2026-07-01"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-encode-0005",
+    "category": "uri-encode",
+    "description": "a leading U+FEFF is percent-encoded as %EF%BB%BF rather than dropped; the encoder was always correct here and this pins it so the pair round-trips",
+    "specVersion": "0.1",
+    "input": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": " ",
+      "instrument": " ",
+      "message": "﻿"
+    },
+    "expect": {
+      "uri": "canton:%20?instrument=%20&message=%EF%BB%BF"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-encode-0006",
+    "category": "uri-encode",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F04). A request that validates can still exceed what a canton: URI carries; the encoder refused nothing and produced a URI its own decoder rejects with INPUT_TOO_LARGE.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz",
+      "message": "漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢漢"
+    },
+    "expect": {
+      "error": "INPUT_TOO_LARGE"
+    },
+    "unverified": false
+  },
+  {
+    "id": "uri-encode-0007",
+    "category": "uri-encode",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A06-b). percentEncode handed the string to TextEncoder, which substitutes U+FFFD for an unpaired surrogate, so encode() produced %EF%BF%BD and decode(encode(x)) came back a DIFFERENT artifact with a different digest — silently. The same corruption F02 fixed on the decode side. Refuse, never replace.",
+    "specVersion": "0.1",
+    "input": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz",
+      "amount": "125.00",
+      "message": "\ud800"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  }
+]

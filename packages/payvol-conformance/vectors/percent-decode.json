@@ -1,0 +1,44 @@
+[
+  {
+    "id": "percent-decode-0001",
+    "category": "percent-decode",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F02). A raw astral character was walked one UTF-16 code unit at a time, so each surrogate half was UTF-8 encoded alone and came back as a replacement character.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "text": "😀"
+    },
+    "expect": {
+      "text": "😀"
+    },
+    "unverified": false
+  },
+  {
+    "id": "percent-decode-0002",
+    "category": "percent-decode",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F02). The percent-encoded spelling of the same character always worked, and must keep working: those bytes never take the raw branch.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "text": "%F0%9F%98%80"
+    },
+    "expect": {
+      "text": "😀"
+    },
+    "unverified": false
+  },
+  {
+    "id": "percent-decode-0003",
+    "category": "percent-decode",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F02). A genuinely unpaired surrogate has no UTF-8 encoding and is refused rather than silently replaced, the rule the canonicalizer already applies (RFC 8785 3.2.2.2).",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "text": "\ud800"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  }
+]

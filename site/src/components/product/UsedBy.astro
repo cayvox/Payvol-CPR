@@ -1,0 +1,53 @@
+---
+/**
+ * Who a module is for: the people, in a sentence, and the situations they are in.
+ *
+ * THE IA GAP THIS CLOSES. Solutions link down to modules; nothing linked back
+ * up. A reader who arrives on a module page from search learns what Observe
+ * does and has no route to the question they actually have, which is whether it
+ * helps with the thing they are doing.
+ *
+ * The situations are derived from `solutions.ts`, so a module page cannot claim
+ * a situation the case pages do not describe, and adding a case makes it appear
+ * here without a second edit. The heading is the page's own sentence about its
+ * audience. It used to be "N of the six situations reach X", which read as a
+ * template and told a visitor a count rather than who the module serves.
+ */
+import { SOLUTIONS } from '../../lib/product/solutions';
+import { moduleById } from '../../lib/product/modules';
+
+interface Props {
+  /** Module id from the registry. */
+  module: string;
+  /** Who uses this module, as one sentence a visitor recognises themselves in. */
+  audience: string;
+}
+
+const { module: moduleId, audience } = Astro.props;
+const mod = moduleById(moduleId);
+const cases = SOLUTIONS.filter((c) => c.modules.includes(moduleId));
+---
+
+<section id="used-by" class="pv-fg">
+  <div class="pv-container pv-fg-inner">
+    <p class="pv-eyebrow pv-reveal">Who it is for</p>
+    <h2 class="pv-h2 pv-reveal mt-4">{audience}</h2>
+    {
+      cases.length > 0 && (
+        <>
+          <p class="pv-fg-lead pv-reveal">{mod.name} is part of these situations.</p>
+          <ul class="pv-uc-grid mt-8">
+            {cases.map((c) => (
+              <li class="pv-uc-card pv-reveal">
+                <a class="pv-uc-card-link" href={c.href}>
+                  <h3 class="pv-uc-card-name">{c.name}</h3>
+                  <p class="pv-uc-card-line">{c.line}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </div>
+</section>

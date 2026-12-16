@@ -1,0 +1,71 @@
+---
+/**
+ * One bento cell: an icon tile, a heading, a line, an optional figure, and a
+ * "go" link pinned to the bottom.
+ *
+ * `dark` is the dark variant. The design system allows three dark surfaces on
+ * the whole site and a bento cell is one of them, so this is deliberately not a
+ * free-form theme prop.
+ *
+ * A cell with an `href` renders as an anchor and a cell without one renders as
+ * a div. There is no third case: a cell that looks clickable and is not is the
+ * failure this avoids.
+ */
+import Icon from '../../lib/Icon.astro';
+
+interface Props {
+  span: 2 | 3 | 4 | 6;
+  title: string;
+  line?: string;
+  /** A brand-kit icon name. `Icon.astro` throws at build on an unknown one. */
+  icon?: string;
+  href?: string;
+  /** The text of the bottom link. Requires `href`. */
+  go?: string;
+  dark?: boolean;
+  class?: string;
+}
+
+const { span, title, line, icon, href, go, dark = false, class: className = '' } = Astro.props;
+
+if (go !== undefined && href === undefined) {
+  throw new Error(`BentoCell "${title}" has a go label but no href to go to.`);
+}
+
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag
+  class:list={['pv-ds-bx', `pv-ds-b${span}`, dark && 'pv-ds-dk', 'pv-reveal', className]}
+  {...href ? { href } : {}}
+>
+  {
+    icon && (
+      <span class="pv-ds-tile">
+        <Icon name={icon} class="h-[19px] w-[19px]" />
+      </span>
+    )
+  }
+  <h3>{title}</h3>
+  {line && <p>{line}</p>}
+  <slot />
+  {
+    go && (
+      <span class="pv-ds-go">
+        {go}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="width:15px;height:15px"
+          aria-hidden="true"
+        >
+          <path d="M4 12h15M13 6l6 6-6 6" />
+        </svg>
+      </span>
+    )
+  }
+</Tag>

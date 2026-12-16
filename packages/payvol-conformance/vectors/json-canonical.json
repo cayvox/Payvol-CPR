@@ -1,0 +1,87 @@
+[
+  {
+    "id": "json-canonical-0001",
+    "category": "json-canonical",
+    "description": "JCS sorts keys and EXCLUDES the signature field; sha256 over the canonical UTF-8 bytes",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "amount": "125.00",
+        "reference": "INV-2026-0042",
+        "signer": "payee::1220aabbcc",
+        "signature": "c2lnLWlnbm9yZWQ="
+      }
+    },
+    "expect": {
+      "canonical": "{\"amount\":\"125.00\",\"instrument\":\"coin-xyz\",\"recipient\":\"payee::1220aabbcc\",\"reference\":\"INV-2026-0042\",\"signer\":\"payee::1220aabbcc\",\"type\":\"transfer\",\"version\":\"0.1\"}",
+      "sha256": "809cf4d75910fe9c408693e2da32eea6d5d223095a086e10e5628cffdb95e687"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "json-canonical-0002",
+    "category": "json-canonical",
+    "description": "JCS keeps non-ASCII (unicode) literal in UTF-8, not \\u-escaped",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "reason": "Caf\u00e9 \u2615 100%"
+      }
+    },
+    "expect": {
+      "canonical": "{\"instrument\":\"coin-xyz\",\"reason\":\"Caf\u00e9 \u2615 100%\",\"recipient\":\"payee::1220aabbcc\",\"type\":\"transfer\",\"version\":\"0.1\"}",
+      "sha256": "ec44567fd82a951e3ec9677439df699c4dbcb633bd81d8463b674bff90c8cd29"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "json-canonical-0003",
+    "category": "json-canonical",
+    "description": "dynamic transaction: array order preserved, keys sorted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://pay.example.com/cpr/abc123",
+        "domains": ["pay.example.com"]
+      }
+    },
+    "expect": {
+      "canonical": "{\"domains\":[\"pay.example.com\"],\"type\":\"transaction\",\"url\":\"https://pay.example.com/cpr/abc123\",\"version\":\"0.1\"}",
+      "sha256": "8791aa51ad5c0aa3298b09457c5725b15f418434eec837e52244e900218a7046"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "json-canonical-0004",
+    "category": "json-canonical",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F05). RFC 8785 \u00a73.2.2.2 requires invalid Unicode to be rejected; an unpaired surrogate was canonicalized and hashed instead.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "message": "\ud800"
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "provenance": {
+    "network": "Canton/Splice 0.6.11 LocalNet, cn-quickstart pinned at 5c892910d676b1fbec1fad175218c94b393cfbc0",
+    "project": "payvol-a01-fresh-20260912, new volumes, new Ed25519 keys, new external parties",
+    "capturedUtc": "2026-09-12T18:12:15.555Z",
+    "ranWith": "the working tree at the time, examples/localnet-e2e",
+    "note": "Captured with an InterfaceFilter for the token standard Holding interface, which is what makes CreatedEvent.interfaceViews non-empty. The September 12 review captured with a WildcardFilter alone, so its updates carry interfaceViews: [] and a settlement cannot be verified from them (R02).",
+    "holdingInterfaceFilter": "#splice-api-token-holding-v1:Splice.Api.Token.HoldingV1:Holding"
+  },
+  "parties": {
+    "payer": "payvol-e2e-payer::1220ab626bb05e10d89ed13055e5ea90268cecc2bb789e5568722fdb368ab0c46c67",
+    "payee": "payvol-e2e-payee::122033278ba73730cef099d0747b74bc40ccb223bf8e003ea70edf793b56da3b9fd4"
+  },
+  "request": {
+    "payload": {
+      "version": "0.2-draft",
+      "type": "transfer",
+      "executionScope": {
+        "network": "canton-localnet",
+        "synchronizerPolicy": "any"
+      },
+      "payee": {
+        "party": "payvol-e2e-payee::122033278ba73730cef099d0747b74bc40ccb223bf8e003ea70edf793b56da3b9fd4"
+      },
+      "requestedReceive": {
+        "instrument": {
+          "admin": "DSO::12206147fb0537aef911b36a9fb75a3c469a0fda3d7db4226785b0efad7d9f66c1ec",
+          "id": "Amulet"
+        },
+        "amount": "1.5",
+        "destination": {
+          "owner": "payvol-e2e-payee::122033278ba73730cef099d0747b74bc40ccb223bf8e003ea70edf793b56da3b9fd4",
+          "provider": "DSO::12206147fb0537aef911b36a9fb75a3c469a0fda3d7db4226785b0efad7d9f66c1ec",
+          "id": ""
+        }
+      },
+      "securityRequirement": {
+        "mode": "unsignedAllowed",
+        "allowedSuites": ["ed25519-raw"]
+      },
+      "expiry": "2026-09-12T20:12:11.922Z"
+    },
+    "digest": "7a68eddde3c0859c48bf868dd1ded8560dff8c522ad5ac1dbb4005ac468f2382"
+  },
+  "accept": {
+    "offerUpdateId": "12202411db861739ddc0971fcbd65569857ffbc52f99598b7908b12028791314a48a",
+    "acceptUpdateId": "1220c27ce5bfa3b6ba3e81f7079557713153b278f96a500496b27862cabe2383cac9",
+    "recipientHoldingAfter": "1.5000000000",
+    "recipientHoldingContractId": "00faef4734fff2eac8d93e843176a6230967814a61cc9aeafc25d10c9b6dc1a336ca121220f655fead9f63b3cb6fb6b54eb25f4d12a5a55ddf97ebe502aa9a315f7aa9d527"
+  },
+  "reject": {
+    "done": true,
+    "offerUpdateId": "1220a5a21af3ec1ba6eff9ef034fae64a2ee0fbdcac63ecc5e852877544d139af807",
+    "rejectUpdateId": "1220c06e7de607c0a23bf0dc1ad27bc350673913f563c30d672bbabdd79b08ea40b2",
+    "choice": "TransferInstruction_Reject",
+    "lifecycle": "rejected",
+    "recipientHoldingsUnchanged": true,
+    "settlementObservationRefused": true
+  },
+  "withdraw": {
+    "done": true,
+    "offerUpdateId": "1220f1ed3c8f720d727ad96a681b30d69051baa108845cbe9fe6cabe5de0c957f794",
+    "withdrawUpdateId": "1220af5c679589b7b43b92dbdef4c03834896266d2c6c2ebc8aacb04a6d45b54f0f9",
+    "choiceReadFromLedger": "TransferInstruction_Withdraw",
+    "lifecycleWithChoiceNamed": "withdrawn",
+    "lifecycleUnderShippedPolicy": "withdrawn",
+    "recipientHoldingsUnchanged": true,
+    "settlementObservationRefused": true
+  }
+}

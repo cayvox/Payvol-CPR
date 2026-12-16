@@ -1,0 +1,69 @@
+---
+/**
+ * QR, links and NFC.
+ *
+ * The boundary this page draws is the one readers get wrong: `@payvol/qr`
+ * produces the payload, not the picture, and NDEF bytes are not a tag.
+ */
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Sample from '../../../components/ds/Sample.astro';
+
+const anchors = [
+  { id: 'one-string', label: 'One string, three carriers' },
+  { id: 'boundary', label: 'What this package does not do' },
+  { id: 'ndef', label: 'NDEF, and what the reader refuses' },
+  { id: 'size', label: 'Size' },
+];
+---
+
+<DocsShell eyebrow="Reference" current="/docs/reference/carriers" anchors={anchors}>
+  <h1>QR, links and NFC</h1>
+  <p class="pv-lede">
+    A request is a string. A QR code, a web link and an NFC record are three ways to hand that
+    same string to someone, and none of them changes what it says.
+  </p>
+
+  <h2 id="one-string">One string, three carriers</h2>
+  <Sample id="qr-link-ndef" label="The same request through each carrier" />
+  <p>
+    The QR payload <em>is</em> the URI: there is no separate QR encoding, which is why the sample
+    can assert equality rather than describe a transformation. The
+    <code>web+canton</code> link exists for contexts that will not follow a custom scheme, and
+    <code>normalizeToUri</code> turns it back into the canonical form.
+  </p>
+
+  <h2 id="boundary">What this package does not do</h2>
+  <ul>
+    <li>
+      <strong>It does not draw a QR image.</strong> It gives you the string; rendering is your
+      renderer's decision, including error-correction level and quiet zone.
+    </li>
+    <li>
+      <strong>It does not write an NFC tag.</strong> It gives you the NDEF record bytes. Getting
+      them onto hardware is the host application's job, and no physical tag has been written in
+      any test in this repository.
+    </li>
+    <li>
+      <strong>It does not carry the draft profile.</strong> These carriers are defined for the
+      shipped profile. A <code>0.2-draft</code> payload is JSON, and putting it in a QR is a host
+      decision this package does not make for you.
+    </li>
+  </ul>
+
+  <h2 id="ndef">NDEF, and what the reader refuses</h2>
+  <p>
+    The record is a single well-known URI record with both message flags set. The reader is
+    stricter than a permissive parser on purpose: a record with the message flags unset, trailing
+    bytes after the payload, control characters inside the URI, or invalid UTF-8 is refused with a
+    named <code>MALFORMED</code> error rather than half read. The sample above shows the trailing
+    byte case.
+  </p>
+
+  <h2 id="size">Size</h2>
+  <p>
+    The URI has a transport bound, and <code>encode</code> enforces it rather than leaving you to
+    discover it at decode time. A request whose fields are large enough to exceed it is valid JSON
+    and not carryable as a URI, and those are answered separately: JSON validity and URI
+    portability are different questions.
+  </p>
+</DocsShell>

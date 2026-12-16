@@ -1,0 +1,2188 @@
+[
+  {
+    "id": "draft02-reconcile-0001",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F07). A second payment that never named who it credited cannot be certified by the first: receiver degrades to unknown and closure is withheld.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "obs-a",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "obs-b",
+          "lifecycle": "settled",
+          "updateId": "obs-b",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "status": {
+        "receiver": "unknown"
+      },
+      "flags": ["missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0002",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F07). A payment with no effective settlement time leaves the settlement timing unproven, however punctual the other payment was.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "obs-a",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "obs-b",
+          "lifecycle": "settled",
+          "updateId": "obs-b",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "status": {
+        "timing": "unknown"
+      },
+      "flags": ["missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0003",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F07). A payment that never said which instrument it moved cannot be summed or matched, so amount and instrument both degrade.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "obs-a",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "obs-b",
+          "lifecycle": "settled",
+          "updateId": "obs-b",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "instrument": "unknown",
+        "amount": "unknown"
+      },
+      "flags": ["missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0004",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F08). An accepted conversion is a rate, and the total must be the observed amount multiplied by it: 50 USD at 2 is 100, not 50.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "obs-fx",
+          "lifecycle": "settled",
+          "updateId": "obs-fx",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "fx-admin::1220aa",
+            "id": "USD"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        },
+        "acceptedConversions": [
+          {
+            "instrument": {
+              "admin": "fx-admin::1220aa",
+              "id": "USD"
+            },
+            "rate": "2"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "aggregateTotal": "100",
+      "status": {
+        "amount": "exact"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0005",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F08). A fractional rate stays exact: 200 at 0.5 is 100, computed in fixed point rather than through a float.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "obs-fx2",
+          "lifecycle": "settled",
+          "updateId": "obs-fx2",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "fx-admin::1220aa",
+            "id": "USD"
+          },
+          "amount": "200",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        },
+        "acceptedConversions": [
+          {
+            "instrument": {
+              "admin": "fx-admin::1220aa",
+              "id": "USD"
+            },
+            "rate": "0.5"
+          }
+        ]
+      }
+    },
+    "expect": {
+      "aggregateTotal": "100.0",
+      "status": {
+        "amount": "exact"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0006",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F09). allowPartial false rejects a total short of the request, not a request settled by more than one payment: two payments of 50 reaching 100 satisfy it (ADR-0108).",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "p1",
+          "lifecycle": "settled",
+          "updateId": "p1",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "p2",
+          "lifecycle": "settled",
+          "updateId": "p2",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "eligible-for-closure",
+      "status": {
+        "amount": "exact",
+        "policy": "satisfied"
+      },
+      "aggregateTotal": "100"
+    }
+  },
+  {
+    "id": "draft02-reconcile-0007",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F10). A lone observation claiming a profile the payload does not declare is a conflict, even with no second observation to disagree with.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "p3",
+          "lifecycle": "settled",
+          "updateId": "p3",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.1",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "flags": ["conflicting-request-version"]
+    }
+  },
+  {
+    "id": "draft02-reconcile-0008",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F11). A non-numeric observation amount is reported, not thrown: reconcile stays total over untrusted ledger data.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "p4",
+          "lifecycle": "settled",
+          "updateId": "p4",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "oops",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      },
+      "flags": ["missing-evidence"],
+      "aggregateTotal": null
+    }
+  },
+  {
+    "id": "draft02-reconcile-0009",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F11). A null in the observation array is malformed metadata rather than a TypeError from inside the matcher.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        null,
+        {
+          "observationId": "p5",
+          "lifecycle": "settled",
+          "updateId": "p5",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "flags": ["malformed-metadata"]
+    }
+  },
+  {
+    "id": "draft02-reconcile-0010",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F12). An evidence window whose bounds cannot be parsed covers nothing, so an empty observation set keeps its missing-evidence mark.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "invalid",
+          "to": "invalid"
+        }
+      }
+    },
+    "expect": {
+      "flags": ["missing-evidence"]
+    }
+  },
+  {
+    "id": "draft02-reconcile-0011",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 second review (tools/audit-2026-09-b, N01). A present but unparseable effectiveAt on one payment is not vouched for by a valid sibling: the observation is malformed by name and timing degrades.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "p1",
+          "lifecycle": "settled",
+          "updateId": "update-p1",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "p2",
+          "lifecycle": "settled",
+          "updateId": "update-p2",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "invalid"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "status": {
+        "timing": "unknown"
+      },
+      "flags": ["malformed-metadata", "missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0012",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 second review (tools/audit-2026-09-b, N02). instrument null is absent evidence, identical to undefined: the observation does not silently vanish from the count while closure proceeds.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "p3",
+          "lifecycle": "settled",
+          "updateId": "update-p3",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "p4",
+          "lifecycle": "settled",
+          "updateId": "update-p4",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": null,
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "instrument": "unknown",
+        "amount": "unknown"
+      },
+      "flags": ["missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0013",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 second review (tools/audit-2026-09-b, N03). A negative settlement amount is refused at intake with its own named flag, not converted to BigInt mid-sum.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+      "observations": [
+        {
+          "observationId": "p5",
+          "lifecycle": "settled",
+          "updateId": "update-p5",
+          "digest": "f11299a29263bc08bc2f96d6ad5a38362b3eb65e6b58b4be942fbb87c2c87fc4",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "-0.5",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true,
+        "evidenceWindow": {
+          "from": "2026-01-01T00:00:00Z",
+          "to": "2028-01-01T00:00:00Z"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      },
+      "flags": ["negative-amount", "malformed-metadata"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0014",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A02). A requirement whose id is inherited from Object.prototype is read off the prototype chain by a plain index: an EMPTY evidence table made an independent approval read satisfied and the record reached eligible-for-closure. Evidence is an own property or it is not stated.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z",
+        "requirementDefs": [
+          {
+            "id": "toString",
+            "kind": "independent-approval"
+          }
+        ]
+      },
+      "requestDigest": "1d99d7370ac902988de5d1dca405057f7f3adaa839e95bdefa6e4d8bdb96ab2c",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "obs-a",
+          "digest": "1d99d7370ac902988de5d1dca405057f7f3adaa839e95bdefa6e4d8bdb96ab2c",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false,
+        "policyEvidence": {}
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "status": {
+        "policy": "unknown"
+      },
+      "flags": ["missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0015",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A02). The same inherited name, stated as the table’s own property with the value true, is ordinary evidence. The fix is an own-property lookup, not a list of forbidden names.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z",
+        "requirementDefs": [
+          {
+            "id": "toString",
+            "kind": "independent-approval"
+          }
+        ]
+      },
+      "requestDigest": "1d99d7370ac902988de5d1dca405057f7f3adaa839e95bdefa6e4d8bdb96ab2c",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "obs-a",
+          "digest": "1d99d7370ac902988de5d1dca405057f7f3adaa839e95bdefa6e4d8bdb96ab2c",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false,
+        "policyEvidence": {
+          "toString": true
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "eligible-for-closure",
+      "status": {
+        "policy": "satisfied"
+      },
+      "flags": []
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0016",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A02). The declared type is Record<string, boolean>. A value that is not a boolean is not a statement about the requirement, so it reads unknown — never violated, which would assert the requirement was checked and failed.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z",
+        "requirementDefs": [
+          {
+            "id": "approval",
+            "kind": "independent-approval"
+          }
+        ]
+      },
+      "requestDigest": "7e9c5c44dd6953c05c2d5d815b6798be84f76a38540ac0501e60fa82ee6b7d51",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "obs-a",
+          "digest": "7e9c5c44dd6953c05c2d5d815b6798be84f76a38540ac0501e60fa82ee6b7d51",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false,
+        "policyEvidence": {
+          "approval": "true"
+        }
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "status": {
+        "policy": "unknown"
+      },
+      "flags": ["missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0017",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A07). Instruments were compared by `${admin}/${id}`, and `/` occurs inside both fields it separated, so {admin:\"registry/asset\",id:\"USD\"} and {admin:\"registry\",id:\"asset/USD\"} were the same key and reconciled as a match. A separator that can appear inside its own operands is not an identity.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "registry/asset",
+            "id": "USD"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "4a795ad5f2c2929f8944773b2e9bd85b45590c0d518b2f7305ab025e71515000",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-a",
+          "digest": "4a795ad5f2c2929f8944773b2e9bd85b45590c0d518b2f7305ab025e71515000",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "registry",
+            "id": "asset/USD"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "instrument": "mismatch"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0018",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A07). The control: an instrument whose own fields contain the old separator still matches itself.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "registry/asset",
+            "id": "USD"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "4a795ad5f2c2929f8944773b2e9bd85b45590c0d518b2f7305ab025e71515000",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-a",
+          "digest": "4a795ad5f2c2929f8944773b2e9bd85b45590c0d518b2f7305ab025e71515000",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "registry/asset",
+            "id": "USD"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "eligible-for-closure",
+      "status": {
+        "instrument": "match"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0019",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A08). A due date is a DAY, and its bound is the start of the next day, exclusive. It was approximated as the instant 23:59:59Z, so a payment settling at 23:59:59.500Z on the due date was late and its record went to requires-review — the last 999 milliseconds of the day were outside the day.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z",
+        "dueDate": "2026-09-13"
+      },
+      "requestDigest": "9fdacd33fec52fb4a0e9760efe54960659aa0a705910d7513ceb50aecd19c915",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-a",
+          "digest": "9fdacd33fec52fb4a0e9760efe54960659aa0a705910d7513ceb50aecd19c915",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-13T23:59:59.999Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "eligible-for-closure",
+      "status": {
+        "timing": "on-time"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0020",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A08). The other side of the same bound: the first instant of the following day is late. The day is read as UTC, which is what the profile documents; a payee’s own business day needs a field carrying a zone, and this profile has none.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z",
+        "dueDate": "2026-09-13"
+      },
+      "requestDigest": "9fdacd33fec52fb4a0e9760efe54960659aa0a705910d7513ceb50aecd19c915",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-a",
+          "digest": "9fdacd33fec52fb4a0e9760efe54960659aa0a705910d7513ceb50aecd19c915",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-14T00:00:00.000Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "status": {
+        "timing": "late"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0021",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A08). `expiry` is an INSTANT, not a day, and settling exactly at it has always counted as on time. Fixing the due date must not move this boundary, so it is pinned: the comparison is `>` here and `>=` there, and the kind travels with the number.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2026-09-13T12:00:00.000Z"
+      },
+      "requestDigest": "84ce7ed33df81d38d76180f94dbfd3cf926f6c32da8f5dd080a98abed9fe310f",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-a",
+          "digest": "84ce7ed33df81d38d76180f94dbfd3cf926f6c32da8f5dd080a98abed9fe310f",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-13T12:00:00.000Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "status": {
+        "timing": "on-time"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0022",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A01). An observation whose lifecycle is \"offered\" is correlation evidence: it says which request a transfer belongs to and nothing about whether value moved. On a real LocalNet a REJECTED transfer reconciled to eligible-for-closure with no flags.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "offered",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      },
+      "flags": ["malformed-metadata", "missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0023",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A01). An observation whose lifecycle is \"rejected\" is correlation evidence: it says which request a transfer belongs to and nothing about whether value moved. On a real LocalNet a REJECTED transfer reconciled to eligible-for-closure with no flags.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "rejected",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      },
+      "flags": ["malformed-metadata", "missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0024",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A01). An observation whose lifecycle is \"withdrawn\" is correlation evidence: it says which request a transfer belongs to and nothing about whether value moved. On a real LocalNet a REJECTED transfer reconciled to eligible-for-closure with no flags.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "withdrawn",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      },
+      "flags": ["malformed-metadata", "missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0025",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A01). An observation whose lifecycle is \"unknown\" is correlation evidence: it says which request a transfer belongs to and nothing about whether value moved. On a real LocalNet a REJECTED transfer reconciled to eligible-for-closure with no flags.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "unknown",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      },
+      "flags": ["malformed-metadata", "missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0026",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A05). Duplicate detection ran on updateId, the ledger’s identity for a transaction. Two records claiming one observationId over different updates were summed as two payments, and the record could not say which distinct observations it rested on.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-b",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true
+      }
+    },
+    "expect": {
+      "closureReadiness": "requires-review",
+      "flags": ["malformed-metadata"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0027",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A05). Two distinct observation ids over two distinct updates are two payments, and still sum. The rule is about identity, not about refusing more evidence.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "lifecycle": "settled",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        },
+        {
+          "observationId": "obs-b",
+          "lifecycle": "settled",
+          "updateId": "update-b",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "50",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true
+      }
+    },
+    "expect": {
+      "closureReadiness": "eligible-for-closure",
+      "status": {
+        "amount": "exact"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0028",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 follow-up review of the 0.4.0 candidate (tools/audit-2026-09-c, R01). An observation that does not state a lifecycle used to read as settled, so a record written before 0.4.0 — which has no such field — reconciled as a payment. The reviewer’s persisted record of a transfer the recipient had REJECTED on a real ledger came back eligible-for-closure on reload. Absence is unknown.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      },
+      "flags": ["malformed-metadata", "missing-evidence"]
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0029",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 follow-up review of the 0.4.0 candidate (tools/audit-2026-09-c, R01). null is not a lifecycle either, and JSON round-trips turn absent fields into null more often than into anything else.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z",
+          "lifecycle": null
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0030",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 follow-up review of the 0.4.0 candidate (tools/audit-2026-09-c, R01). A value that is nearly the word is not the word. Only the exact string settles.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z",
+          "lifecycle": "SETTLED"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "not-satisfied",
+      "status": {
+        "amount": "unknown"
+      }
+    },
+    "unverified": false
+  },
+  {
+    "id": "draft02-reconcile-0031",
+    "category": "draft02-reconcile",
+    "description": "Lifted from the September 2026 follow-up review of the 0.4.0 candidate (tools/audit-2026-09-c, R01). The control: a caller who states settled gets a settlement, which is a deliberate assertion rather than a default.",
+    "specVersion": "0.2-draft",
+    "status": "active",
+    "input": {
+      "payload": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payvol-demo-recipient::1220ffff"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "destination": {
+            "owner": "payvol-demo-recipient::1220ffff",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "expiry": "2027-01-01T00:00:00Z"
+      },
+      "requestDigest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+      "observations": [
+        {
+          "observationId": "obs-a",
+          "updateId": "update-a",
+          "digest": "fa5f681c4c0945b9f0d4ce3331c27fcb54ca9bcfa7e86e15f3f8a5316317b2b6",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100",
+          "receiver": "payvol-demo-recipient::1220ffff",
+          "effectiveAt": "2026-09-01T10:00:00Z",
+          "lifecycle": "settled"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    "expect": {
+      "closureReadiness": "eligible-for-closure",
+      "status": {
+        "amount": "exact"
+      }
+    },
+    "unverified": false
+  }
+]

@@ -1,0 +1,173 @@
+---
+/**
+ * Your first request, end to end.
+ *
+ * Ported from docs/design/mocks/14-docs-quickstart.html.
+ *
+ * EVERY SAMPLE CALLS A REAL FUNCTION. The mocks' code samples invent ten API
+ * names between them; `code-samples.test.ts` reads the built page and fails on a
+ * call the workspace does not export, so these are written against `encode`,
+ * `decode`, `validate`, `sha256`, `qrPayload` and `linkPayload`.
+ *
+ * THE SAMPLE REQUEST AND ITS URI ARE BUILT, NOT TYPED. `describeRequest` runs
+ * the real encoder, so the URI printed here is the URI the packages produce, and
+ * a page cannot show a request the reference implementation would reject.
+ */
+import DocsShell from '../../layouts/DocsShell.astro';
+import CodeBlock from '../../components/ds/CodeBlock.astro';
+import { describeRequest } from '../../lib/product/request-shape';
+import { settlement } from '../../lib/product/settlement';
+import { DRAFT_PROFILE, SHIPPED_PROFILE } from '../../lib/product/profiles';
+
+const sample = describeRequest({
+  payee: 'payvol-demo-recipient',
+  instrumentAdmin: settlement.instrumentAdmin,
+  instrumentId: settlement.instrumentId,
+  amount: settlement.amount,
+  reference: settlement.reference,
+});
+
+const shipped = SHIPPED_PROFILE;
+const draft = DRAFT_PROFILE;
+
+const anchors = [
+  { id: 'install', label: 'Install' },
+  { id: 'create', label: 'Create a request' },
+  { id: 'seal', label: 'Seal it' },
+  { id: 'deliver', label: 'Deliver it' },
+  { id: 'read-it-back', label: 'Read it back' },
+  { id: 'next', label: 'What to do next' },
+];
+
+const install = `npm i @payvol/core @payvol/qr`;
+
+const create = `import { encode } from '@payvol/core'
+
+const uri = encode({
+  version: '${shipped.version}',
+  type: 'transfer',
+  recipient: '${sample.payee}',
+  instrument: '${sample.instrument.wire}',
+  amount: '${sample.amount}',
+  reference: '${sample.reference}',
+})`;
+
+const seal = `import { decode, sha256, toCanonical } from '@payvol/core'
+
+// the canonical bytes are what an identifier is derived FROM, never assigned
+const canonical = toCanonical(decode(uri))
+const identifier = sha256(canonical)
+
+// change one character of the request and this changes completely`;
+
+const deliver = `import { qrPayload, linkPayload, ndefUriRecord } from '@payvol/qr'
+
+// the same bytes, three ways to hand them over
+const forQr = qrPayload(uri)
+const forLink = linkPayload(uri, { scheme: 'web+canton' })
+const forTap = ndefUriRecord(uri)`;
+
+const readBack = `import { decode, validate } from '@payvol/core'
+
+const request = decode(scanned)
+const result = validate(request)
+
+// a refusal names its rule; it is never a bare false
+result.valid   // false
+result.code    // 'EXPIRED'`;
+---
+
+<DocsShell
+  eyebrow="Get started"
+  current="/docs/quickstart"
+  anchors={anchors}
+>
+  <h1>Your first request</h1>
+  <p class="pv-doc-lead">
+    Ten minutes, no account, and nothing of ours running anywhere. By the end you will have a
+    request, its identifier, and three ways to hand it to somebody.
+  </p>
+
+  <h2 id="install">Install</h2>
+  <p>
+    Two packages. <code>@payvol/core</code> encodes, decodes and validates; <code>@payvol/qr</code>
+    turns a request into the forms a payer can actually receive.
+  </p>
+  <CodeBlock code={install} label="Installing the packages" />
+  <div class="pv-doc-note">
+    <p>
+      Both are on npm and install from the registry. Tested on Node 20. A party id and an
+      instrument id are explained under <a href="#create">Create a request</a>, because a request
+      that validates is not automatically one a wallet can pay.
+    </p>
+  </div>
+
+  <h2 id="create">Create a request</h2>
+  <p>
+    A request names who is being paid, in what, how much, and an optional reference that stays
+    yours. Encoding it produces a <code>canton:</code> URI, and that URI is the whole artifact:
+    there is no session, and nothing was stored anywhere.
+  </p>
+  <CodeBlock code={create} label="Encoding a request" />
+  <p>
+    <strong>What those two identifiers are.</strong> A Canton party id is
+    <code>name::fingerprint</code>, where the fingerprint is 68 hex characters beginning
+    <code>1220</code>. You get yours from the validator or wallet that hosts the party: it is shown
+    when the party is allocated, and any wallet connected to it will display it. An instrument id is
+    <code>admin/id</code>, where <code>admin</code> is the party id of the registry that issues the
+    asset and <code>id</code> is its symbol. The DevNet Canton Coin admin above comes from the
+    network's own registry metadata endpoint.
+  </p>
+  <div class="pv-doc-note warn">
+    <p>
+      <strong>A valid request is not a settleable one.</strong> <code>validate()</code> answers
+      whether the artifact is the right shape. It returns <code>warnings</code> when the recipient
+      is not a full party id, or the instrument names no registry admin, because those are well
+      formed and unpayable. What settles a request is a wallet: the payer opens it, the wallet
+      builds a Canton Token Standard transfer, and the payer signs it. You can try that at
+      <a href="/app/pay">/app/pay</a>.
+    </p>
+  </div>
+  <p>That returns:</p>
+  <CodeBlock code={sample.uri} label="The encoded request URI" />
+
+  <h2 id="seal">Seal it</h2>
+  <p>
+    The identifier is derived from the canonical bytes rather than assigned, so two independent
+    implementations that agree on the profile produce the same identifier for the same request.
+    Change one character and it changes completely.
+  </p>
+  <CodeBlock code={seal} label="Deriving the identifier" />
+  <div class="pv-doc-note">
+    <p>
+      The digest is domain separated, so it cannot collide with a digest computed under another
+      profile over the same bytes. <code>SPEC.md</code> in the repository says exactly how.
+    </p>
+  </div>
+
+  <h2 id="deliver">Deliver it</h2>
+  <p>
+    The same bytes become a QR code, a link, or an NFC tap. Nothing is installed on the payer side
+    and no page has to stay up for the code to keep working.
+  </p>
+  <CodeBlock code={deliver} label="Rendering a request three ways" />
+
+  <h2 id="read-it-back">Read it back</h2>
+  <p>
+    A reader decodes the artifact and checks it against the profile. A request it cannot read is
+    refused with a named reason rather than half understood.
+  </p>
+  <CodeBlock code={readBack} label="Decoding and validating" />
+  <p>
+    Profile {shipped.version} is pinned by {shipped.vectors} conformance vectors, and the
+    {draft.version} profile by {draft.vectors} more. <code>npx @payvol/cli conformance</code> runs
+    the whole suite, both profiles together, and needs nothing installed and no repository
+    checkout.
+  </p>
+
+  <h2 id="next">What to do next</h2>
+  <ul>
+    <li><a href="/products/verify">What a wallet must check</a>, and the one answer it cannot reach.</li>
+    <li><a href="/products/observe">Reading settlements</a> off a participant you already run.</li>
+  </ul>
+</DocsShell>

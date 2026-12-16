@@ -1,0 +1,16 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@payvol/core": ["../packages/payvol-core/src/index.ts"],
+      "@payvol/core/draft02": ["../packages/payvol-core/src/draft02/index.ts"],
+      "@payvol/qr": ["../packages/payvol-qr/src/index.ts"],
+      "@payvol/conformance": ["../packages/payvol-conformance/src/index.ts"],
+      "@payvol/cli": ["../packages/payvol-cli/src/index.ts"],
+      "@payvol/conformance/runner": ["../packages/payvol-conformance/src/runner.ts"]
+    }
+  },
+  "include": [".astro/types.d.ts", "**/*.ts", "**/*.tsx", "**/*.astro"],
+  "exclude": ["dist"]
+}

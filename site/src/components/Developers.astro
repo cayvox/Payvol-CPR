@@ -1,0 +1,271 @@
+---
+/**
+ * Section 6: for developers.
+ *
+ * PORTED from docs/design/payvol-developers-footer-reference.html and
+ * payvol-developers-footer.png at the authored values. The reference is drawn
+ * on a 1440 body with 168px gutters, so its content width is 1104, which is
+ * this site's content width to the pixel.
+ *
+ * FULL BLEED PHOTOGRAPHIC GROUND, not a card on a tint. The photograph covers
+ * the whole section with two scrim layers over it, and the bottom of the scrim
+ * resolves into the footer's own colour so the two sections read as one dark
+ * run rather than two stacked blocks.
+ *
+ * NOTHING ON EITHER CARD IS TYPED.
+ *
+ *   * The code example is the real API. The reference calls `encodeRequest`,
+ *     which `@payvol/core` does not export; the function is `encode`, and it
+ *     needs `version` and `type`, which the reference's object omits. Run as
+ *     written, the reference example throws `unknown Payvol type: undefined`.
+ *     The example is fixed, not the report.
+ *   * The RETURNS block is the URI that same object actually produces, encoded
+ *     at build time by the built package.
+ *   * The conformance count is summed from the vector files themselves, so it
+ *     cannot drift from the suite.
+ *   * Every value on the evidence card comes from the committed devnet
+ *     captures through `need()`, which throws on a missing key: the amount,
+ *     the instrument, the elapsed seconds, the update id, the reference, and
+ *     THE NETWORK.
+ *
+ * THE NETWORK IS NAMED HERE. The footer's status block is gone by the maintainer's
+ * decision, and it was the only place that said which network the evidence
+ * came from. Rather than reintroduce it, the evidence card's own header names
+ * the network, read from `provenance.network` in the capture it is quoting.
+ * A settlement time with no network attached is a claim we would not be able
+ * to defend.
+ */
+import bgWebp from '../assets/payvol-dev-bg.webp';
+import bgWebpMobile from '../assets/payvol-dev-bg-960.webp';
+import bgJpg from '../assets/payvol-dev-bg.jpg';
+import execution from '../../../packages/payvol-conformance/fixtures/interactive-submission-execute-devnet.json';
+import reconciliation from '../../../packages/payvol-conformance/fixtures/reconciliation-devnet.json';
+import { describeRequest } from '../lib/product/request-shape';
+import { SHIPPED_PROFILE } from '../lib/product/profiles';
+import { moduleById, versionsFor } from '../lib/product/modules';
+import { shippedIn } from '../lib/product/release-record';
+
+function need<T>(value: T | undefined | null, what: string): T {
+  if (value === undefined || value === null || value === '') {
+    throw new Error(`the developers section needs ${what}, and the fixture does not carry it`);
+  }
+  return value;
+}
+
+/*
+ * The shipped profile's count and state, from `profiles.ts`. This summed five
+ * vector files it imported by name, so it said 59 while every other page read
+ * the whole suite and said 62; and it typed "sealed" while the vectors mark the
+ * profile deprecated. `one-source.test.ts` fails if a page disagrees again.
+ */
+const vectorCount = SHIPPED_PROFILE.vectors;
+
+/* ---- the code card ---- */
+
+const transfer = need(
+  reconciliation.matches?.[0]?.createArgument?.transfer,
+  'reconciliation transfer',
+);
+const instrumentAdmin = need(transfer.instrumentId?.admin, 'transfer instrument admin');
+const instrumentId = need(transfer.instrumentId?.id, 'transfer instrument id');
+
+/** ONE object, encoded by the built package at build time, through the adaptor. */
+const example = describeRequest({
+  payee: 'payvol-demo-recipient',
+  instrumentAdmin,
+  instrumentId,
+  amount: '1245.40',
+  reference: 'INV-2026-0045',
+});
+const uri = example.uri;
+
+/**
+ * The admin party is 68 characters. Printed whole it wraps the example four
+ * times and buries the shape the example exists to show, so it is elided for
+ * display in BOTH the source line and the returned URI, from the one real run,
+ * so the two can never disagree.
+ */
+const elide = (party: string): string => {
+  const [prefix, hash] = party.split('::');
+  return hash ? `${prefix}::${hash.slice(0, 8)}…${hash.slice(-4)}` : party;
+};
+const shownAdmin = elide(instrumentAdmin);
+const shownInstrument = `${shownAdmin}/${instrumentId}`;
+/**
+ * The URI is elided in its ENCODED form, not by encoding an already elided
+ * string: `encodeURIComponent('…')` is `%E2%80%A6`, which put a percent escape
+ * for the ellipsis in the middle of the line and read as a bug. Cutting the
+ * encoded party instead leaves the real escapes, `%3A%3A` and `%2F`, visible
+ * where they belong.
+ */
+const encodedAdmin = encodeURIComponent(instrumentAdmin);
+const shownUri = uri.replace(
+  encodedAdmin,
+  `${encodedAdmin.slice(0, 20)}…${encodedAdmin.slice(-4)}`,
+);
+
+/* ---- the evidence card ---- */
+
+const network = need(reconciliation.provenance?.network, 'reconciliation provenance network');
+const settledReference = need(reconciliation.reference, 'reconciliation reference');
+const rawAmount = need(transfer.amount, 'transfer amount');
+const amount = Number(rawAmount).toFixed(2);
+const requestedAt = need(transfer.requestedAt, 'transfer requestedAt');
+const recordTime = need(execution.response?.transaction?.recordTime, 'execution recordTime');
+const updateId = need(execution.response?.transaction?.updateId, 'execution updateId');
+/** The same arithmetic the rail and how it works already do, on the same two keys. */
+const elapsed = ((Date.parse(recordTime) - Date.parse(requestedAt)) / 1000).toFixed(1);
+const shownUpdateId = `${updateId.slice(0, 18)}…${updateId.slice(-4)}`;
+
+/**
+ * One row of the developers ledger.
+ *
+ * Declared rather than inferred: every row currently carries a `tag`, so the
+ * inferred union had no `href` member at all and the chevron branch below did
+ * not typecheck. The branch is real, it is what a row gets once its
+ * destination exists, so the type says both are allowed rather than the
+ * template asserting it.
+ */
+interface DevRow {
+  title: string;
+  note: string;
+  id?: string;
+  tag?: string;
+  href?: string;
+  tagHref?: string;
+}
+
+/* What the install comment installs, at the manifest versions (ADR-0122). Written
+   `@payvol/core version 0.4.0`, never `name@version`, which the edge's email
+   obfuscation rewrites. Request is carried by `@payvol/qr`, Verify by
+   `@payvol/core`: the two packages the comment names. */
+const installed = [moduleById('request'), moduleById('verify')];
+const versions = versionsFor(installed);
+const names = [
+  ...new Set(installed.map((m) => shippedIn(m)?.pkg).filter((p): p is string => !!p)),
+].sort();
+/* One version for both reads "@payvol/core and @payvol/qr, version 0.4.0";
+   differing versions already name each package. */
+const packages =
+  versions === null ? null : versions.startsWith('version ') ? `${names.join(' and ')}, ${versions}` : versions;
+
+const codeRows: DevRow[] = [
+  ...(packages
+    ? [{ title: 'Install', note: packages, href: '/docs/install' }]
+    : []),
+  {
+    title: 'Read the specification',
+    // The CIP claim used to live in the footer's status block. That block is
+    // gone, and this is the cheapest honest place to keep the claim: no status
+    // paragraph, no asterisk, and it sits on the row it is about.
+    note: `v${SHIPPED_PROFILE.version}, ${SHIPPED_PROFILE.label} \u00b7 CIP in preparation`,
+    // THIS ROW IS `#spec`. The placeholder ledger that used to own that anchor
+    // is gone, and the header still links to it, so the anchor moves to the row
+    // that is actually about the specification. The tag replaces a chevron
+    // because the document is not published until the repo is public: a link to
+    // it today would resolve to nothing, which is what the ledger already did.
+    id: 'spec',
+    tag: 'At launch',
+  },
+  {
+    title: 'Conformance vectors',
+    note: `${vectorCount} cases an implementation must pass`,
+    id: 'conformance',
+    tag: 'At launch',
+  },
+  { title: 'Open source', note: 'Apache-2.0 code, CC0 specification', tag: 'At launch' },
+];
+
+---
+
+<section id="developers" class="pv-dev" data-developers>
+  <picture>
+    <source media="(width < 40rem)" type="image/webp" srcset={bgWebpMobile.src} />
+    <source type="image/webp" srcset={bgWebp.src} />
+    <img
+      class="pv-dev-bg"
+      src={bgJpg.src}
+      alt=""
+      width={bgJpg.width}
+      height={bgJpg.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <div class="pv-dev-scrim" aria-hidden="true"></div>
+  <!-- Its OWN filter, not the surface section's. Borrowing an id across
+       sections looks fine until the borrowed section is not on the page. -->
+  <svg class="pv-dev-defs" width="0" height="0" aria-hidden="true">
+    <filter id="pv-dev-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4"></feTurbulence>
+      <feColorMatrix type="saturate" values="0"></feColorMatrix>
+    </filter>
+  </svg>
+  <svg class="pv-dev-grain" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="100%" height="100%" filter="url(#pv-dev-grain)"></rect>
+  </svg>
+  <!-- The handover into the section below. It sits above the grain so the
+       light end is clean paper rather than textured paper. -->
+  <div class="pv-dev-fade" aria-hidden="true"></div>
+
+  <div class="pv-container pv-dev-inner">
+    <p class="pv-eyebrow pv-dev-eyebrow pv-reveal">For developers</p>
+    <h2 class="pv-dev-h2 pv-reveal">Five lines to a payable request.</h2>
+    <p class="pv-dev-lead pv-reveal">
+      Encode an object, render it however you like. The conformance vectors every implementation
+      is checked against are published in @payvol/conformance.
+    </p>
+
+    <div class="pv-dev-cards">
+      <!-- LEFT: the example, run against the built package at build time. -->
+      <div class="pv-glass pv-reveal">
+        <div class="pv-glass-head">
+          <span class="pv-gl">encode.ts</span>
+          <span class="pv-gl pv-gl-end">TypeScript</span>
+        </div>
+        <pre
+          class="pv-dev-code"><code><span class="pv-cd-c">// npm i @payvol/core @payvol/qr</span>
+<span class="pv-cd-k">import</span> {'{'} encode {'}'} <span class="pv-cd-k">from</span> <span class="pv-cd-s">'@payvol/core'</span>;
+
+<span class="pv-cd-k">const</span> uri = <span class="pv-cd-v">encode</span>({'{'}
+  version:    <span class="pv-cd-s">'0.1'</span>,
+  type:       <span class="pv-cd-s">'transfer'</span>,
+  recipient:  <span class="pv-cd-s">'{example.payee}'</span>,
+  instrument: <span class="pv-cd-s">'{shownInstrument}'</span>,
+  amount:     <span class="pv-cd-s">'{example.amount}'</span>,
+  reference:  <span class="pv-cd-s">'{example.reference}'</span>,
+{'}'});</code></pre>
+        <div class="pv-dev-out">
+          <p class="pv-gl">Returns</p>
+          <p class="pv-dev-uri" data-field="returns">{shownUri}</p>
+        </div>
+        {
+          codeRows.map((r) => (
+            <div class="pv-dev-row" id={r.id}>
+              <span>
+                <span class="pv-dev-rt">{r.title}</span>
+                <span class="pv-dev-rm">{r.note}</span>
+              </span>
+              {r.tag ? (
+                <span class="pv-dev-tag">{r.tag}</span>
+              ) : (
+                <a class="pv-dev-go" href={r.href} aria-label={r.title}>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M9,5 l7,7 l-7,7"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </a>
+              )}
+            </div>
+          ))
+        }
+      </div>
+
+    </div>
+  </div>
+</section>

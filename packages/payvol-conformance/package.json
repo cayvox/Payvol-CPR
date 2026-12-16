@@ -1,0 +1,71 @@
+{
+  "name": "@payvol/conformance",
+  "version": "0.4.0",
+  "description": "Canton payment request conformance vectors and the runner that executes them.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./runner": {
+      "types": "./dist/runner.d.ts",
+      "default": "./dist/runner.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "vectors",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/node.ts src/runner.ts --format esm --dts --clean"
+  },
+  "dependencies": {
+    "@payvol/core": "workspace:*",
+    "@payvol/qr": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cayvox/Payvol-CPR.git",
+    "directory": "packages/payvol-conformance"
+  },
+  "homepage": "https://payvol.xyz",
+  "bugs": {
+    "url": "https://github.com/cayvox/Payvol-CPR/issues"
+  },
+  "keywords": [
+    "canton",
+    "canton network",
+    "payment request",
+    "payment",
+    "request to pay",
+    "invoice",
+    "qr code",
+    "reconciliation",
+    "token standard",
+    "payvol",
+    "web3 payments",
+    "conformance",
+    "test vectors",
+    "interoperability",
+    "spec compliance",
+    "validation",
+    "cip-0056",
+    "test suite"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "sideEffects": false
+}

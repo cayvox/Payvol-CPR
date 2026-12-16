@@ -1,0 +1,41 @@
+---
+/**
+ * An invoice and a payment meeting on a Friday, against them meeting themselves.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/11-solution-b2b.html
+ * under the heading "Send the invoice. Let the payment find it.".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 520 300">
+    <text class="mut" x="18" y="22">how it goes today</text>
+    <rect class="sf" x="18" y="30" width="106" height="40" rx="8"/><text class="lb" x="30" y="55">invoice by email</text>
+    <path class="st draw" d="M124 50 H150"/><path class="st" d="M144 46 l7 4 -7 4"/>
+    <rect class="sf" x="154" y="30" width="106" height="40" rx="8"/><text class="lb" x="166" y="55">payment lands</text>
+    <path class="st draw d2" d="M260 50 H286"/><path class="st" d="M280 46 l7 4 -7 4"/>
+    <rect class="sf" x="290" y="30" width="106" height="40" rx="8"/><text class="lb" x="302" y="55">statement, Friday</text>
+    <path class="st draw d3" d="M396 50 H422"/><path class="st" d="M416 46 l7 4 -7 4"/>
+    <rect class="sf" x="426" y="30" width="76" height="40" rx="8"/><text class="lb" x="438" y="55">a person</text>
+    <text class="mut" x="426" y="86">guesses, then</text>
+    <text class="mut" x="426" y="100">picks up the phone</text>
+  
+    <path class="st dsh" d="M18 128 H502"/>
+  
+    <text class="on" x="18" y="158">how it goes with Payvol</text>
+    <rect class="acf" x="18" y="168" width="106" height="40" rx="8"/><text class="lb on" x="30" y="193">a request goes out</text>
+    <path class="ac draw d2" d="M124 188 H150"/><path class="ac" d="M144 184 l7 4 -7 4"/>
+    <rect class="acf" x="154" y="168" width="106" height="40" rx="8"/><text class="lb on" x="166" y="193">any wallet pays</text>
+    <path class="ac draw d3" d="M260 188 H286"/><path class="ac" d="M280 184 l7 4 -7 4"/>
+    <rect class="acf" x="290" y="168" width="106" height="40" rx="8"/><text class="lb on" x="302" y="193">your node sees it</text>
+    <path class="ac draw d4" d="M396 188 H422"/><path class="ac" d="M416 184 l7 4 -7 4"/>
+    <rect class="acf" x="426" y="168" width="76" height="40" rx="8"/><text class="lb on" x="438" y="193">closed</text>
+  
+    <path class="ac dsh draw d4" d="M71 208 C71 250 300 250 464 250 L464 212"/>
+    <text class="on" x="200" y="266">the same identifier the whole way</text>
+  
+    <text class="mut" x="18" y="226">no format to invent</text>
+    <text class="mut" x="290" y="226">no index to scan</text>
+  </svg>

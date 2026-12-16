@@ -1,0 +1,315 @@
+---
+/**
+ * Section 5: built for institutions.
+ *
+ * PORTED from docs/design/payvol-institutions-reference.html and
+ * payvol-institutions.png at the authored coordinates. The band is 1104 wide,
+ * which is this site's content width, so nothing is scaled. Full content
+ * width, no two column split.
+ *
+ * THE BAND HAS THREE ZONES and the separation is the argument, so it has to
+ * survive the port: an OFF-CHAIN row on warm neutral with grey brown type, a
+ * BOUNDARY that is a dashed line with the mapping gate sitting on it, and an
+ * ON-CHAIN row on blue with brand type. Two grounds that do not blend is the
+ * point; a single tinted band would throw the whole argument away.
+ *
+ * THE GATE IS A MAPPING DEFINED BY THE SPECIFICATION. It is not an
+ * integration, a product, a pilot or a gateway anyone operates, and its own
+ * caption says where it is defined.
+ *
+ * CLAIMS DISCIPLINE. An audit found five problems in the earlier wording and
+ * all five stay fixed. They are asserted against in the verification harness:
+ *
+ *   1. "four systems" is gone. The count was never verified.
+ *   2. "SEPA RtP" is gone from the rail list. pain.013 usage is verified from
+ *      primary sources for RTP (The Clearing House technical documentation)
+ *      and FedNow (its ISO 20022 readiness guide) and was NOT verified for
+ *      SEPA RtP, so the line reads "carried on RTP and FedNow". If an EPC
+ *      source is supplied it can return.
+ *   3. "another system, another timing" is softened to "in its own system".
+ *      No timing claim is made.
+ *   4. "no new message format" is replaced by "the bank message is unchanged".
+ *      The old line was false: Payvol is itself a new format. The true claim
+ *      is that the bank side does not change.
+ *   5. "the message is the money" is replaced by "the request and the
+ *      settlement meet in one transaction". The old line could be read as the
+ *      request itself carrying value.
+ *
+ * "any conforming wallet", never bare "any wallet", because this section is
+ * technical voice. The split is deliberate and is written down in site/README
+ * under "Claims discipline": the hero and the page description carry the
+ * marketing phrasing, everything technical qualifies it. The closing strip
+ * names DIRECTIONS the standard is designed to reach and says so in the same
+ * breath.
+ *
+ * The asset marks are instrument identifiers read from the Q4 registry
+ * captures, not a partner row and not typed tickers (ADR-0008). The privacy
+ * card's block strip is drawn, never an image.
+ */
+import cantonCoinMark from '../assets/canton-coin.png';
+import usdcMark from '../assets/usdc.png';
+import ccFixture from '../../../packages/payvol-conformance/fixtures/registry-devnet-scan-cc.json';
+import usdcFixture from '../../../packages/payvol-conformance/fixtures/registry-mainnet-utilities-usdcx.json';
+
+function need<T>(value: T | undefined | null, what: string): T {
+  if (value === undefined || value === null || value === '') {
+    throw new Error(`the institutions section needs ${what}, and the fixture does not carry it`);
+  }
+  return value;
+}
+
+/** Instrument NAMES come from the captures, so a ticker cannot be invented. */
+const ccName = need(ccFixture.responses?.instruments?.instruments?.[0]?.name, 'cc instrument name');
+const usdcName = need(
+  usdcFixture.responses?.instruments?.instruments?.[0]?.name,
+  'usdcx instrument name',
+);
+
+const offChain = [
+  {
+    label: 'ISO 20022',
+    name: 'Creditor issues pain.013',
+    note: 'carried on RTP and FedNow',
+  },
+  { label: 'Bank rail', name: 'Debtor approves', note: 'credit transfer follows' },
+  { label: 'Securities leg', name: 'Settles separately', note: 'in its own system' },
+  { label: 'Back office', name: 'Reconciliation run', note: 'statements matched to invoices' },
+];
+
+const onChain = [
+  { label: 'Request', name: 'Payee issues one artifact', note: 'QR, link or NFC', tone: 'blue' },
+  {
+    label: 'Sign',
+    name: 'Payer signs what they read',
+    note: 'external signature, any conforming wallet',
+    tone: 'blue',
+  },
+  {
+    label: 'Settle',
+    name: 'Both legs, one transaction',
+    note: 'atomic delivery versus payment',
+    tone: 'blue',
+  },
+  {
+    label: 'Reconcile',
+    name: 'The invoice matches itself',
+    note: 'the reference travels with the payment',
+    tone: 'green',
+  },
+];
+
+const chips = [
+  'the bank message is unchanged',
+  'no portal for the payer',
+  'no separate cash rail',
+];
+---
+
+<section id="institutions" class="pv-ib">
+  <div class="pv-container pv-ib-wrap">
+    <p class="pv-eyebrow pv-reveal">Built for institutions</p>
+    <h2 class="pv-ib-h2 pv-reveal">The rails they already speak, extended on-chain.</h2>
+    <p class="pv-ib-lead pv-reveal">
+      Request to pay is how corporate payment already works. Payvol carries the same primitive to
+      a ledger where the cash leg can settle atomically against an asset.
+    </p>
+
+    <svg class="pv-ib-defs" width="0" height="0" aria-hidden="true">
+      <filter id="pv-ib-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4"></feTurbulence>
+        <feColorMatrix type="saturate" values="0"></feColorMatrix>
+      </filter>
+    </svg>
+
+    <div class="pv-ib-band pv-reveal" data-band>
+      <svg
+        class="pv-ib-grain"
+        width="100%"
+        height="100%"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <rect width="100%" height="100%" filter="url(#pv-ib-grain)"></rect>
+      </svg>
+
+      <!-- ZONE 1: the world that exists today, on its own warm ground. -->
+      <div class="pv-ib-off">
+        <div class="pv-ib-zonehead">
+          <span class="pv-ib-mark pv-ib-mark-bank">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3,9 l9,-6 l9,6"></path>
+              <path d="M5,9 v10"></path>
+              <path d="M12,9 v10"></path>
+              <path d="M19,9 v10"></path>
+              <path d="M3,19 h18"></path>
+            </svg>
+          </span>
+          <span>
+            <span class="pv-ib-zonelbl">Off-chain</span>
+            <span class="pv-ib-zonename">Bank rails</span>
+          </span>
+          <span class="pv-ib-aside">messages move, money follows later</span>
+        </div>
+        <div class="pv-ib-steps">
+          {
+            offChain.map((s) => (
+              <div class="pv-ib-step">
+                <span class="pv-ib-steplbl">{s.label}</span>
+                <span class="pv-ib-stepname">{s.name}</span>
+                <span class="pv-ib-stepnote">{s.note}</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- ZONE 2: the boundary itself, with the mapping sitting ON the line. -->
+      <div class="pv-ib-boundary">
+        <span class="pv-ib-dash" aria-hidden="true"></span>
+        <span class="pv-ib-edge pv-ib-edge-a">Where one world ends</span>
+        <span class="pv-ib-edge pv-ib-edge-b">And the other begins</span>
+        <div class="pv-ib-gate">
+          <span class="pv-ib-gatelbl">Mapping</span>
+          <span class="pv-ib-gatename">pain.013 fields map to a Payvol request</span>
+          <span class="pv-ib-gatenote">defined in the spec</span>
+        </div>
+      </div>
+
+      <!-- ZONE 3: the same payment, on the ledger. -->
+      <div class="pv-ib-on">
+        <div class="pv-ib-zonehead">
+          <span class="pv-ib-mark pv-ib-mark-ledger">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2.2"></rect>
+              <rect x="13" y="3.5" width="7.5" height="7.5" rx="2.2"></rect>
+              <rect x="3.5" y="13" width="7.5" height="7.5" rx="2.2"></rect>
+              <rect x="13" y="13" width="7.5" height="7.5" rx="2.2"></rect>
+            </svg>
+          </span>
+          <span>
+            <span class="pv-ib-zonelbl pv-ib-zonelbl-on">On-chain</span>
+            <span class="pv-ib-zonename pv-ib-zonename-on">Canton, one ledger</span>
+          </span>
+          <span class="pv-ib-aside pv-ib-aside-on">
+            the request and the settlement meet in one transaction
+          </span>
+        </div>
+        <div class="pv-ib-steps">
+          {
+            onChain.map((s) => (
+              <div class:list={['pv-ib-step', 'pv-ib-step-on', s.tone === 'green' && 'pv-ib-step-g']}>
+                <span class:list={['pv-ib-steplbl', s.tone === 'green' ? 'pv-ib-lbl-g' : 'pv-ib-lbl-b']}>
+                  {s.label}
+                </span>
+                <span class="pv-ib-stepname pv-ib-stepname-on">{s.name}</span>
+                <span class="pv-ib-stepnote pv-ib-stepnote-on">{s.note}</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="pv-ib-chips">
+          {chips.map((c) => <span class="pv-pill">{c}</span>)}
+          <span class="pv-ib-close">the mapping is what makes both rows the same payment</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pv-ib-caps">
+      <div class="pv-ib-card pv-reveal">
+        <div class="pv-ib-cardhead">
+          <span class="pv-ib-cardlbl">Delivery versus payment</span>
+          <span class="pv-pill">atomic</span>
+        </div>
+        <p class="pv-ib-cardttl">The cash leg of a tokenized trade</p>
+        <p class="pv-ib-cardline">Asset and payment clear in one transaction, or neither moves.</p>
+        <div class="pv-ib-legs">
+          <span class="pv-ib-leg">Asset leg</span>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#2f51ed"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="4.5" y="10.5" width="15" height="9" rx="2.5"></rect>
+            <path d="M8,10.5 V8 a4,4 0 0 1 8,0 v2.5"></path>
+          </svg>
+          <span class="pv-ib-leg">Cash leg</span>
+        </div>
+      </div>
+
+      <div class="pv-ib-card pv-reveal">
+        <div class="pv-ib-cardhead">
+          <span class="pv-ib-cardlbl">Multi-asset</span>
+          <span class="pv-pill">CIP-0056</span>
+        </div>
+        <p class="pv-ib-cardttl">One field, any instrument</p>
+        <p class="pv-ib-cardline">
+          Tokenized cash, funds or securities, carried in the same request.
+        </p>
+        <div class="pv-ib-assets">
+          <span class="pv-ib-asset">
+            <img src={cantonCoinMark.src} width="22" height="22" alt="" />
+            {ccName}
+          </span>
+          <span class="pv-ib-asset">
+            <img src={usdcMark.src} width="22" height="22" alt="" />
+            {usdcName}
+          </span>
+        </div>
+      </div>
+
+      <div class="pv-ib-card pv-reveal">
+        <div class="pv-ib-cardhead">
+          <span class="pv-ib-cardlbl">Privacy</span>
+          <span class="pv-pill">by architecture</span>
+        </div>
+        <p class="pv-ib-cardttl">Settlement detail stays with its parties</p>
+        <!-- Was "No relay to trust and no public index to scan.", which the rail
+             already says word for word two sections earlier. Same claim, same
+             allowlist entry, institutional register. -->
+        <p class="pv-ib-cardline">Counterparties and the instrument registry see the transfer. The rest of the network does not.</p>
+        <div class="pv-ib-blocks">
+          <span class="pv-ib-block pv-ib-block-on" aria-hidden="true"></span>
+          <span class="pv-ib-block pv-ib-block-on" aria-hidden="true"></span>
+          <span class="pv-ib-block pv-ib-block-on" aria-hidden="true"></span>
+          <span class="pv-ib-block" aria-hidden="true"></span>
+          <span class="pv-ib-blocknote">payer, payee and registry</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pv-ib-strip pv-reveal">
+      <p class="pv-ib-striplbl">Where an institutional request primitive leads</p>
+      <p class="pv-ib-stripline">
+        Intercompany netting across subsidiaries, corporate actions and fund subscriptions as
+        batched requests, compliance data carried alongside the request rather than reconciled
+        afterwards, and approval policy expressed on the request itself. Directions the standard
+        is designed to reach, not deployments.
+      </p>
+    </div>
+  </div>
+</section>

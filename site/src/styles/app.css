@@ -1,0 +1,3471 @@
+/*
+ * The Payvol app: tokens, shell and design system.
+ *
+ * Ported from the approved sources in docs/design/app at their authored values,
+ * with no transform scaling. Two references author the frame and they disagree,
+ * so this file resolves the disagreement once, here:
+ *
+ *  - payvol-app-system-reference.html frames its specimen sheets in a 58px icon
+ *    rail. That is the older idiom and it survives only in the Create and Verify
+ *    reference.
+ *  - Every workspace reference (disconnected, dashboard, requests, activity,
+ *    reconciliation, proof, spec) frames the app in a 28px-radius glass shell
+ *    with a 238px sidebar, and BUILD-PROMPT section 3 states that shell as
+ *    normative prose.
+ *
+ * The glass shell wins. The system reference contributes the token names, the
+ * button system, the icon geometry, the type scale and the elevation ladder;
+ * the workspace references contribute the frame those live in.
+ *
+ * Class prefix is `pva-`, distinct from the landing's `pv-`, so the two design
+ * systems cannot collide in a shared stylesheet.
+ */
+
+/* ---------------------------------------------------------------------------
+ * 1. Tokens: one set, two themes
+ *
+ * Light is the default and, for the workspace views, the only theme. The dark
+ * set exists because Verify is authored in both and the switch has to work,
+ * but nothing below may assume dark.
+ *
+ * Where the two references give different light values, the WORKSPACE values
+ * win, because they are the more accessible ones: the system reference's light
+ * `--faint` is #79839F against the workspace's #6C7794, and its ok, warn and
+ * err are all lighter.
+ *
+ * Neither reference is taken on trust. Every value here was measured by the
+ * glyph-run method against the pixels this app actually paints, three runs
+ * intersected, and two of them moved as a result. Both are noted at the token
+ * itself with the ground that decided them.
+ * ------------------------------------------------------------------------- */
+
+.pva {
+  /* surfaces */
+  --pva-bg: #f7f8fc;
+  --pva-rail: #ffffff;
+  --pva-panel: #ffffff;
+  --pva-panel-2: var(--pv-paper);
+  --pva-sunk: #f3f5fa;
+  --pva-card: #ffffff;
+  --pva-glass: rgb(255 255 255 / 62%);
+  --pva-glass-line: rgb(255 255 255 / 90%);
+  --pva-glass-div: rgb(255 255 255 / 80%);
+
+  /* ink */
+  --pva-txt: #141a2c;
+  --pva-dim: #5a6382;
+
+  /* #636d88, not the reference's #6c7794. Measured by the glyph-run method
+     against the paint rather than against a flat swatch, #6c7794 clears AA on
+     an opaque panel but reaches only 4.12:1 on the glass top bar, where the
+     ground is the shell's translucent white over the page gradient. It carries
+     READ ONLY, the search placeholder and the keyboard hint, so it is not a
+     corner case. One step darker on the same hue takes the worst ground to
+     4.76:1. The design sources carry the same correction. */
+  --pva-faint: #636d88;
+
+  /* lines */
+  --pva-line: #eaedf5;
+  --pva-line-2: #dfe4ef;
+  --pva-hair: rgb(20 26 44 / 5.5%);
+
+  /* state, never decoration */
+  --pva-accent: var(--pv-blue-600);
+  --pva-accent-lit: #5b79ff;
+  --pva-accent-solid: var(--pv-blue-600);
+  --pva-ok: #0a7d5a;
+  --pva-ok-bg: #e8f7f1;
+  --pva-warn: #8f5c10;
+  --pva-warn-bg: #fdf4e5;
+  --pva-err: #c0342f;
+  --pva-err-bg: #fdecec;
+
+  /* elevation */
+  --pva-shadow: 0 24px 48px -28px rgb(26 35 80 / 28%);
+  --pva-shadow-card:
+    0 26px 54px -34px rgb(22 34 84 / 30%), 0 4px 10px -6px rgb(22 34 84 / 9%), inset 0 1px 0 #fff;
+
+  /* the ground the shell floats on */
+  --pva-ground:
+    radial-gradient(120% 70% at 50% -12%, #dde6ff 0%, rgb(221 230 255 / 0%) 58%),
+    radial-gradient(48% 38% at 8% 22%, #e9e4ff 0%, rgb(233 228 255 / 0%) 62%),
+    radial-gradient(46% 34% at 96% 12%, #d9ecff 0%, rgb(217 236 255 / 0%) 60%),
+    linear-gradient(178deg, #f4f6fd 0%, #edf1fa 42%, #e7ecf7 100%);
+}
+
+.pva[data-theme='dark'] {
+  --pva-bg: #0b0e1a;
+  --pva-rail: #080b14;
+  --pva-panel: #101426;
+  --pva-panel-2: #0d1120;
+  --pva-sunk: #080b14;
+  --pva-card: #101426;
+  --pva-glass: rgb(16 20 38 / 66%);
+  --pva-glass-line: rgb(255 255 255 / 10%);
+  --pva-glass-div: rgb(255 255 255 / 8%);
+
+  --pva-txt: #eaeefb;
+  --pva-dim: #a2acc8;
+  --pva-faint: #8590ae;
+
+  --pva-line: rgb(255 255 255 / 8.5%);
+  --pva-line-2: rgb(255 255 255 / 15%);
+  --pva-hair: rgb(255 255 255 / 8%);
+
+  /* #718bff, not the reference's #5b79ff. On the dark panel the active filter
+     chip paints accent at 18 percent over #101426, and the reference blue
+     measures 3.91:1 against it. Lightening the accent rather than darkening
+     the chip keeps the chip reading as a tint and takes it to 4.76:1. */
+  --pva-accent: #718bff;
+  --pva-accent-lit: #8fa3ff;
+  --pva-accent-solid: var(--pv-blue-600);
+  --pva-ok: #2fd79b;
+  --pva-ok-bg: rgb(47 215 155 / 14%);
+  --pva-warn: #f5b65c;
+  --pva-warn-bg: rgb(245 182 92 / 14%);
+  --pva-err: #ff7a7a;
+  --pva-err-bg: rgb(255 122 122 / 13%);
+
+  --pva-shadow: 0 30px 60px -30px rgb(0 0 0 / 85%);
+  --pva-shadow-card:
+    0 30px 60px -34px rgb(0 0 0 / 80%), 0 4px 10px -6px rgb(0 0 0 / 50%),
+    inset 0 1px 0 rgb(255 255 255 / 7%);
+
+  --pva-ground:
+    radial-gradient(120% 70% at 50% -12%, #1a2244 0%, rgb(26 34 68 / 0%) 58%),
+    radial-gradient(48% 38% at 8% 22%, #1e1a3c 0%, rgb(30 26 60 / 0%) 62%),
+    linear-gradient(178deg, #0d1020 0%, #0a0d1a 100%);
+}
+
+/* ---------------------------------------------------------------------------
+ * 2. Type: three families, one job each
+ *
+ * Bricolage Bold for amounts only. Inter SemiBold for titles, Inter Regular for
+ * prose. JetBrains Mono for identifiers and for the 0.16em labels.
+ *
+ * The mono labels sit at their authored weight 700. That needed a kit change:
+ * v1.2's first cut shipped eight faces with no JetBrains Mono Bold, so 700 would
+ * have been a browser-synthesised weight, and the labels stood in at Medium 500
+ * rather than accept one. The maintainer added the ninth face on 2026-08-24 and the stand
+ * in is gone. ADR-0021.
+ * ------------------------------------------------------------------------- */
+
+.pva {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--pva-txt);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pva-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* amounts, and nothing else */
+.pva-amt {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pva-ttl {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.pva-prose {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--pva-dim);
+}
+
+.pva-id {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+/* the 0.16em label, at the authored weight 700 (ADR-0021) */
+.pva-lbl {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--pva-faint);
+}
+
+/* ---------------------------------------------------------------------------
+ * 3. The shell: a top bar and one centred column
+ *
+ * REPLACES THE GLASS SHELL, and ADR-0052 records why. The 28px glass container
+ * with its 238px sidebar came from the workspace references and organised nine
+ * screens into named groups. There is no workspace left to organise: six peers
+ * do not need grouping, and a sidebar carrying one group of six is a rail
+ * pretending to be an information architecture.
+ *
+ * `payvol-app2-reference.html` authors a 60px top bar and a 960px centred
+ * column at 1440. Ported at those values, with two deliberate departures, both
+ * for contrast and both measured rather than assumed:
+ *
+ *  - the source's --t3 #767C8F reaches 4.16:1 on the white card it sits on,
+ *    below AA. It carries every field label, every help line and the Match
+ *    table's secondary column, so it is not a corner case. The app's own
+ *    --pva-faint #636d88 is 5.16:1 on the same ground and is used instead.
+ *  - the source's --t4 #9AA0B0 is 2.62:1 on white, which is not a near miss.
+ *    Everything authored in it (timestamps, column headings) also takes
+ *    --pva-faint.
+ *
+ * site/README: where an accessible value and the source disagree, the
+ * accessible value wins. The design source carries the same correction.
+ * ------------------------------------------------------------------------- */
+
+.pva-page {
+  min-height: 100vh;
+  background: var(--pva-bg);
+}
+
+/* --- the top bar --- */
+
+.pva-topbar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--pva-line);
+
+  /* The authored rgba(255,255,255,.86) plus blur(12px) both live on the
+     ::before below, NOT on this element. See that rule for why. */
+}
+
+/*
+ * THE GLASS IS ON A PSEUDO-ELEMENT, AND THAT IS NOT A STYLE CHOICE.
+ *
+ * `backdrop-filter` on an element makes it a containing block for every
+ * `position: fixed` descendant. PartyLayer's wallet modal is a correct
+ * `position: fixed; inset: 0` overlay, and the connect button is portalled into
+ * this bar, so the modal was resolving `inset: 0` against a 60px header:
+ * measured at 1440x59 instead of 1440x900, which centred the dialog on the bar
+ * and pushed its first section 250px above the top of the window.
+ *
+ * Moving the filter to ::before keeps the authored look exactly and stops this
+ * element being a containing block, so the modal gets the viewport and the
+ * kit's own centred layout, which is ADR-0057.
+ */
+.pva-topbar::before {
+  position: absolute;
+  z-index: -1;
+  background: rgb(255 255 255 / 86%);
+  backdrop-filter: blur(12px);
+  content: '';
+  inset: 0;
+}
+
+.pva[data-theme='dark'] .pva-topbar::before {
+  background: rgb(16 20 34 / 86%);
+}
+
+.pva-brand {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-right: 30px;
+}
+
+.pva-bmk {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--pva-accent-solid);
+}
+
+.pva-wordmark {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* --- the tabs --- */
+
+/*
+ * THE NAV IS THE SCROLLING BOX, NOT THE LIST INSIDE IT.
+ *
+ * The first version put `width:100%`, `order` and `overflow-x` on `.pva-tabs`,
+ * which is the `<ul>`. The `<ul>` is not the flex item: the `<nav>` that wraps
+ * it is. So `width:100%` resolved against a nav that had already sized itself
+ * to its 855px of content, `order` did nothing at all, and every app route
+ * scrolled sideways at 390: scrollWidth 871 against a clientWidth of 390.
+ *
+ * Measured rather than noticed. The contrast gate reported four tab labels
+ * failing against a near white ground on a screen whose bar is dark, which is
+ * the signature of a sample landing outside the element it was aimed at, and
+ * chasing that reading rather than the colour is what found this.
+ *
+ * `min-width: 0` is the part that is easy to leave out: a flex item's default
+ * `min-width: auto` refuses to shrink below its content, so without it the nav
+ * pushes the bar wide however the overflow is set.
+ */
+.pva-tabsnav {
+  min-width: 0;
+}
+
+.pva-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pva-tab {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 8px;
+  color: var(--pva-faint);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pva-tab:hover {
+  background: var(--pva-sunk);
+  color: var(--pva-txt);
+}
+
+.pva-tab[aria-current='page'] {
+  background: #f2f3f7;
+  color: var(--pva-txt);
+  font-weight: 600;
+}
+
+.pva[data-theme='dark'] .pva-tab[aria-current='page'] {
+  background: rgb(255 255 255 / 8%);
+}
+
+/*
+ * NOT BUILT YET, in the page rather than the bar (ADR-0057).
+ *
+ * This replaces `.pva-tab-soon`, which styled two `<span>`s that sat in the
+ * navigation looking like tabs. The bar is now links only. These read as a
+ * note, because that is what they are: the shape of the product, with no date
+ * attached to it.
+ */
+.pva-notbuilt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding-top: 18px;
+  border-top: 1px solid var(--pva-line);
+  margin-top: 34px;
+  gap: 10px 14px;
+}
+
+.pva-notbuilt-k {
+  color: var(--pva-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pva-notbuilt-l {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  margin: 0;
+  gap: 8px 16px;
+  list-style: none;
+}
+
+.pva-notbuilt-l li {
+  display: flex;
+  align-items: center;
+  color: var(--pva-faint);
+  font-size: 13px;
+  gap: 6px;
+}
+
+.pva-notbuilt-n {
+  flex: 1 1 100%;
+  max-width: 62ch;
+  margin: 0;
+  color: var(--pva-faint);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* --- the right hand side of the bar --- */
+
+.pva-topbar-right {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+}
+
+/*
+ * The network readout. `b` is the label, `i` the value: authored as an inline
+ * pair so the two share one border and one height.
+ */
+.pva-env {
+  display: inline-flex;
+  align-items: stretch;
+  height: 29px;
+  overflow: hidden;
+  border: 1px solid var(--pva-line);
+  border-radius: 8px;
+  background: var(--pva-panel);
+}
+
+.pva-env-b {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  border-right: 1px solid var(--pva-line);
+  background: var(--pva-sunk);
+  color: var(--pva-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.pva-env-i {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--pva-dim);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-style: normal;
+}
+
+.pva-bars {
+  display: flex;
+  gap: 1.5px;
+  align-items: flex-end;
+  height: 9px;
+}
+
+.pva-bars span {
+  width: 2px;
+  border-radius: 1px;
+  background: var(--pva-ok);
+}
+
+.pva-pill {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  height: 29px;
+  padding: 0 11px;
+  border: 1px solid var(--pva-line);
+  border-radius: 8px;
+  background: var(--pva-panel);
+  color: var(--pva-dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* --- the column --- */
+
+.pva-wrap {
+  max-width: 960px;
+  padding: 44px 28px 80px;
+  margin: 0 auto;
+}
+
+.pva-h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+
+.pva-sub {
+  margin-top: 7px;
+  color: var(--pva-faint);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/*
+ * `minmax(0, 1fr)`, NOT `1fr`, and `min-width: 0` on the children.
+ *
+ * A grid track sized `1fr` still carries `min-width: auto`, so it refuses to
+ * shrink below its content's min-content width and the page grows a horizontal
+ * scrollbar instead. Measured: `/app/spec` ran to a scrollWidth of 2185 inside a
+ * 1500 viewport, and `/app/request` to 692 inside 390.
+ *
+ * site/README already records this family for `.pva-main`, which inherited
+ * `min-height: auto` as a grid item, grew past the shell and was clipped with no
+ * scrollbar and no cut-off text to show for it. Same cause, other axis. The rule
+ * from that finding applies here too: assert the fit rather than trusting it.
+ */
+.pva-grid {
+  display: grid;
+  align-items: start;
+  margin-top: 30px;
+  gap: 26px;
+  grid-template-columns: minmax(0, 1fr) 348px;
+}
+
+.pva-grid > * {
+  min-width: 0;
+}
+
+/* A screen that needs the full width says so, rather than leaving an empty
+   second track that reads as a missing panel. */
+.pva-grid-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pva-card {
+  border: 1px solid var(--pva-line);
+  border-radius: 14px;
+  background: var(--pva-card);
+}
+
+.pva-pad {
+  padding: 22px 24px;
+}
+
+.pva-lbl2 {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--pva-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pva-note {
+  color: var(--pva-faint);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pva-hr {
+  border: 0;
+  border-top: 1px solid var(--pva-line);
+  margin: 18px 0;
+}
+
+/* The key and value rows that carry every screen's detail. */
+/*
+ * A LABEL AND A VALUE THAT CANNOT COLLIDE, AND A VALUE THAT CANNOT ESCAPE.
+ *
+ * This row had neither a gap nor a shrinkable value, and both showed on Pay with
+ * a real request decoded: the label ran straight into the value
+ * ("InstrumentDSO::1220be58…"), and the 68-character party id pushed past the
+ * card's edge instead of wrapping. A flex item defaults to `min-width: auto`,
+ * which means "never shrink below your content" — so a long mono string wins
+ * against the box every time unless it is told otherwise.
+ *
+ * `gap` separates them, `min-width: 0` lets the value shrink, and
+ * `overflow-wrap: anywhere` lets a party id break where it has no spaces. The
+ * label never shrinks, because a truncated "Reference carried" is worse than a
+ * wrapped value.
+ */
+.pva-row2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 0;
+}
+
+.pva-row2 > .pva-k {
+  flex: none;
+}
+
+.pva-row2 > .pva-v {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.pva-row2 + .pva-row2 {
+  border-top: 1px solid var(--pva-line);
+}
+
+.pva-k {
+  color: var(--pva-faint);
+  font-size: 13px;
+}
+
+.pva-v {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pva-v-ok {
+  color: var(--pva-ok);
+}
+
+/* ---------------------------------------------------------------------------
+ * 4. Elevation: three levels, one light source
+ *
+ * Light falls from the top left at every level and nothing floats without a
+ * contact shadow, which is the same rule the landing follows (site/README,
+ * the shared craft layer).
+ * ------------------------------------------------------------------------- */
+
+.pva-sunk {
+  border: 1px solid var(--pva-line);
+  border-radius: 12px;
+  background: var(--pva-sunk);
+}
+
+.pva-panel {
+  border: 1px solid var(--pva-line);
+  border-radius: 13px;
+  background: var(--pva-panel);
+  box-shadow: 0 1px 2px rgb(16 24 64 / 10%);
+}
+
+/*
+ * ONE CARD, and it is the flat one, defined in section 3 with the rest of the
+ * frame. The 22px radius card with `--pva-shadow-card` was the glass shell's
+ * idiom, where a panel floated on a gradient ground and needed a contact shadow
+ * to stop it looking like a glow. The new ground is a flat near white, and
+ * DESIGN-CONTRACT rule 3.2 is explicit that a container on a flat light ground
+ * is a hairline with no shadow, which is the same rule `.pv-panel` follows on
+ * the landing. Proof and Spec inherit the flat card with the rest of the frame.
+ *
+ * Removed rather than renamed because two cards is how an app ends up with two
+ * elevations for one job, which `scripts/duplicate-classes.mjs` exists to catch
+ * and did.
+ */
+
+/* ---------------------------------------------------------------------------
+ * 5. Buttons: one shape, five roles, five states
+ *
+ * The primary carries an inner top highlight and a tinted shadow so it reads as
+ * lit rather than filled. That is the whole difference between this and a flat
+ * blue rectangle, so it is not optional.
+ * ------------------------------------------------------------------------- */
+
+.pva-b {
+  position: relative;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pva-b svg {
+  flex: none;
+  opacity: 0.9;
+}
+
+.pva-b-pri {
+  /* The light end is #4765ff, not the source's #5772ff. White on #5772ff is
+     4.00:1, and a primary button's own label is the last thing that should be
+     marginal. Darkening only the top stop keeps the lit-from-above reading the
+     gradient exists for; measured, white now clears at 4.59:1 against the
+     lightest pixel of the button and 5.96:1 against the darkest. */
+  background: linear-gradient(180deg, #4765ff, #2f51ed);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 34%),
+    0 10px 22px -10px rgb(47 81 237 / 75%);
+}
+
+.pva-b-sec {
+  border-color: var(--pva-line);
+  background: var(--pva-panel);
+  color: var(--pva-txt);
+  box-shadow: 0 2px 6px -3px rgb(26 38 90 / 16%);
+}
+
+.pva[data-theme='dark'] .pva-b-sec {
+  border-color: var(--pva-line-2);
+  background: rgb(255 255 255 / 5%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+
+.pva-b-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--pva-dim);
+}
+
+.pva-b-danger {
+  border-color: color-mix(in srgb, var(--pva-err) 38%, transparent);
+  background: color-mix(in srgb, var(--pva-err) 12%, transparent);
+  color: var(--pva-err);
+}
+
+/* on the blue hero grounds, a button that has to sit on the gradient */
+.pva-b-onblue {
+  background: #fff;
+  color: var(--pva-accent);
+  box-shadow: 0 12px 26px -12px rgb(0 0 0 / 40%);
+}
+
+.pva-b-icon {
+  width: 38px;
+  padding: 0;
+}
+
+.pva-b-sm {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+/* states */
+.pva-b:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.pva-b-sec:hover:not(:disabled),
+.pva-b-ghost:hover:not(:disabled) {
+  background: rgb(20 26 44 / 6%);
+  filter: none;
+}
+
+.pva[data-theme='dark'] .pva-b-sec:hover:not(:disabled),
+.pva[data-theme='dark'] .pva-b-ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 9%);
+}
+
+.pva-b:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 22%);
+}
+
+/*
+ * A DISABLED CONTROL STILL HAS TO BE READ.
+ *
+ * `opacity: 0.42` over the primary's blue gradient put white text on
+ * rgb(176,189,253) and measured 1.82:1. WCAG exempts inactive controls from the
+ * contrast minimum, and that exemption is the wrong instrument here: the Pay
+ * screen's control is disabled precisely when it is carrying the sentence that
+ * explains why, "Connect a wallet to pay". A reader who cannot make out the
+ * disabled state learns nothing from the screen's most important moment.
+ *
+ * So a disabled button drops the fill rather than fading it, and takes the same
+ * muted ink the rest of the app uses for secondary text. Measured on the app's
+ * own light ground: #5a6382 on #f3f5fa is 5.37:1. It still reads as inactive,
+ * because it has lost its colour and its lift, which is what "inactive" looks
+ * like without also meaning "illegible".
+ */
+.pva-b:disabled {
+  border-color: var(--pva-line-2);
+  background: var(--pva-sunk);
+  box-shadow: none;
+  color: var(--pva-dim);
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * 6. Focus: one visible ring on everything reachable
+ *
+ * :focus-visible only, so a pointer press never draws it but a keyboard tab
+ * always does.
+ * ------------------------------------------------------------------------- */
+
+.pva :focus-visible {
+  outline: 2px solid var(--pva-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 7. Chips
+ *
+ * Status chips are rings, not fills, so they read as a state rather than a
+ * control. Filter chips carry no ring for the same reason in reverse: a ring
+ * would make them look pressable when the group is a radiogroup.
+ * ------------------------------------------------------------------------- */
+
+.pva-st {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 27px;
+  padding: 0 11px 0 9px;
+  border-radius: 10px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px currentcolor;
+  background-clip: padding-box;
+}
+
+.pva-st svg {
+  opacity: 0.9;
+}
+
+.pva-st-ok {
+  background: var(--pva-ok-bg);
+  color: var(--pva-ok);
+}
+
+.pva-st-warn {
+  background: var(--pva-warn-bg);
+  color: var(--pva-warn);
+}
+
+.pva-st-err {
+  background: var(--pva-err-bg);
+  color: var(--pva-err);
+}
+
+.pva-st-act {
+  background: color-mix(in srgb, var(--pva-accent) 12%, transparent);
+  color: var(--pva-accent);
+}
+
+/*
+ * NO VERDICT YET, WHICH IS NOT A VERDICT (ADR-0063).
+ *
+ * A chip that will hold a pass or a fail has to be able to hold NEITHER, or its
+ * markup has to pick a side before anything has been computed. `.pva-st-idle`
+ * is that state: the same chip, in the muted ink the app uses for text that is
+ * information rather than judgement, so absence of a computation reads as
+ * absence rather than as a pass.
+ *
+ * It is deliberately not green, not amber and not red. Those three are answers.
+ */
+.pva-st-idle {
+  background: var(--pva-sunk);
+  color: var(--pva-faint);
+}
+
+.pva-fchip {
+  display: inline-flex;
+  align-items: center;
+  height: 27px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pva-faint);
+  cursor: pointer;
+}
+
+.pva-fchip[aria-checked='true'] {
+  background: #eef2ff;
+  font-weight: 600;
+  color: var(--pva-accent);
+}
+
+.pva[data-theme='dark'] .pva-fchip[aria-checked='true'] {
+  background: color-mix(in srgb, var(--pva-accent) 18%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+ * 8. Inputs
+ * ------------------------------------------------------------------------- */
+
+.pva-flbl {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pva-dim);
+}
+
+.pva-inp {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--pva-line);
+  border-radius: 13px;
+  background: var(--pva-panel-2);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--pva-txt);
+}
+
+.pva-inp:focus-visible {
+  border-color: color-mix(in srgb, var(--pva-accent) 55%, transparent);
+
+  /* The outline stays. An earlier version set `outline: none` and drew the ring
+     with a box-shadow alone, which looks identical and is not: forced-colors
+     mode discards box shadows, so the only focus indicator on every input in
+     the app would have disappeared for exactly the people who most need it.
+     The shadow is the soft halo; the outline is the guarantee. */
+  outline: 2px solid var(--pva-accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pva-accent) 16%, transparent);
+}
+
+.pva-hint {
+  margin-top: 5px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--pva-faint);
+}
+
+/* ---------------------------------------------------------------------------
+ * 9. The status line
+ *
+ * It says no network calls and no keys held, and it stays true. If any screen
+ * ever makes a network call, this line changes in the same PR.
+ * ------------------------------------------------------------------------- */
+
+.pva-status {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  height: 32px;
+  padding: 0 24px;
+  border-top: 1px solid var(--pva-glass-div);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--pva-faint);
+}
+
+.pva-sep {
+  width: 1px;
+  height: 13px;
+  background: var(--pva-line-2);
+}
+
+/* ---------------------------------------------------------------------------
+ * 10. Mobile: the tabs scroll, the second column moves below the first
+ *
+ * BUILD-PROMPT section 8 allowed the workspace screens a reduced layout at 390
+ * and required the tools to stay fully usable, since a person scanning a QR is
+ * likely to be on a phone. There are no workspace screens now, so the second
+ * half of that rule is the only half left and it applies to all six.
+ *
+ * Nothing is hidden at any width. The top bar's tabs scroll horizontally rather
+ * than collapsing into a menu, because six items fit in one swipe and a menu
+ * would put the app's whole navigation behind a control that has to be
+ * discovered.
+ * ------------------------------------------------------------------------- */
+
+@media (width <= 900px) {
+  .pva-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 720px) {
+  .pva-topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    row-gap: 8px;
+  }
+
+  .pva-brand {
+    margin-right: 16px;
+  }
+
+  /* The tabs take their own row and scroll. The rules go on the nav, which is
+     the flex item; see the note at `.pva-tabsnav`. `-webkit-overflow-scrolling`
+     is not set: it is the default on current iOS and setting it would be one
+     more thing to keep true. */
+  .pva-tabsnav {
+    width: 100%;
+    order: 3;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .pva-tabsnav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pva-tab {
+    flex: none;
+  }
+
+  .pva-topbar-right {
+    gap: 8px;
+  }
+
+  /* The connect control keeps its intrinsic width rather than being squeezed
+     until its own label wraps to two lines. The network chip yields instead,
+     because it is a readout and the button is a control. */
+  .pva-connect {
+    flex: 0 0 auto;
+  }
+
+  .pva-env {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .pva-wrap {
+    padding: 24px 16px 56px;
+  }
+
+  .pva-h1 {
+    font-size: 22px;
+  }
+
+  .pva-pad {
+    padding: 18px 16px;
+  }
+
+  /* A key and value row stacks rather than letting a long party id and its
+     label fight over one line. */
+  .pva-row2 {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 12. Layout helpers
+ *
+ * The app uses no Tailwind utilities, deliberately. Tailwind emits one shared
+ * bundle for the whole site, so a `mt-[9px]` written in an app component is
+ * compiled into the stylesheet the LANDING loads and downloads. Measured, the
+ * app's utilities added 29 rules and 1217 bytes to the landing's bundle for
+ * nothing: the landing uses none of them.
+ *
+ * So the app carries its own helpers here, and the landing's bundle stays byte
+ * identical to what it was before the app existed. That is also why the class
+ * prefix is `pva-`: two design systems, one stylesheet, no leakage in either
+ * direction.
+ * ------------------------------------------------------------------------- */
+
+.pva-row {
+  display: flex;
+  align-items: center;
+}
+
+.pva-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* `.pva-wrap` is the page column, in section 3. The flex-wrap helper that used
+   to hold this name had no users left. */
+
+.pva-baseline {
+  align-items: baseline;
+}
+
+.pva-start {
+  align-items: flex-start;
+}
+
+.pva-push {
+  margin-left: auto;
+}
+
+.pva-g1 {
+  gap: 4px;
+}
+.pva-g2 {
+  gap: 9px;
+}
+.pva-g3 {
+  gap: 11px;
+}
+.pva-g4 {
+  gap: 14px;
+}
+.pva-g5 {
+  gap: 18px;
+}
+.pva-g6 {
+  gap: 22px;
+}
+
+.pva-mt1 {
+  margin-top: 6px;
+}
+.pva-mt2 {
+  margin-top: 9px;
+}
+.pva-mt3 {
+  margin-top: 13px;
+}
+.pva-mt4 {
+  margin-top: 18px;
+}
+
+.pva-mb1 {
+  margin-bottom: 16px;
+}
+.pva-mb2 {
+  margin-bottom: 24px;
+}
+
+.pva-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.pva-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.pva-grid-side {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 18px;
+}
+
+/* `.pva-pad` is defined once, in section 3, at the source's 22px/24px.
+   `.pva-pad-lg` had no users left after the connected screens went. */
+
+.pva-lead {
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------------------
+ * 13. The tools: Create, Verify, Proof, Spec
+ *
+ * These four work with no wallet and no network, and they are what a wallet
+ * implementer visits, so they carry the most structure. Ported from the
+ * approved sources in docs/design/app at their authored values.
+ * ------------------------------------------------------------------------- */
+
+/* --- the column frame the tools share --- */
+
+.pva-cols {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+ * The tool grids, at the authored widths and below them.
+ *
+ * The sources are authored at 1500. Carrying their fixed outer tracks down to
+ * 1280 collapses the middle column: 360 + 428 out of a 982px main leaves 194,
+ * and 143 after padding, which is narrower than one of its own buttons. The
+ * column overflowed by 13px and grew a horizontal scrollbar.
+ *
+ * So the authored tracks hold while there is room for them, and below that the
+ * three columns share the width equally. Nothing is scaled and nothing is
+ * hidden: the same content sits in three narrower columns.
+ */
+.pva-cols-3 {
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr) minmax(0, 428px);
+}
+
+.pva-cols-v {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 404px);
+
+  /*
+   * EACH COLUMN TAKES ITS OWN HEIGHT (ADR-0100).
+   *
+   * Grid items stretch by default, so the wallet-contract column -- seven
+   * verdict cards, the tallest thing on the screen -- set the height of all
+   * three. Measured on the built page: the input column ran to 1809px with
+   * roughly 1200 of it empty, a field and a "Nothing to report." floating at the
+   * top of a blank pane. A reader scrolls past emptiness to reach the next
+   * section.
+   *
+   * `start` is on this grid only. `.pva-cols-3` is the Request/Pay workspace,
+   * where the columns are comparable heights and stretching is what makes them
+   * read as one surface.
+   *
+   * It stays after the contract panel moved out, because the three that remain
+   * are still of unequal height and none of them wants to be padded to match
+   * the tallest.
+   */
+  align-items: start;
+}
+
+/*
+ * AND THE THIRD COLUMN IS BOUNDED, because `start` alone only moved the problem.
+ *
+ * Measured on the built page after `start`: the three columns came out 285, 195
+ * and 1530 tall. The two short panes no longer stretched, but the tall one still
+ * set the grid's height, so the same ~1200px of white sat between "Nothing to
+ * report." and the simulation below -- a reader scrolls a screen and a half of
+ * nothing to reach the next section.
+ *
+ * The wallet-contract column is reference material: seven verdict cards a reader
+ * consults rather than reads straight through. Bounding it and letting it scroll
+ * in place is what makes the three panes one workspace again. `min()` rather
+ * than a fixed number so a short window does not get a pane taller than itself.
+ *
+ * `.pva-col` sets `overflow: hidden`, which is why this has to say `auto`
+ * explicitly rather than inheriting a scroll it never had.
+ */
+/*
+ * THE WALLET CONTRACT, FULL WIDTH, ITS CARDS IN COLUMNS.
+ *
+ * Two earlier attempts are worth keeping in one place, because each was right
+ * about something and wrong about the remedy.
+ *
+ * `align-items: start` stopped the tall pane stretching the short ones, and the
+ * measurement showed it changed nothing that mattered: 285, 195, 1530 -- the
+ * tall one still set the row.
+ *
+ * Bounding it with `max-height` and a scroll got the page from 2103px to 1164px
+ * and cut a verdict card mid-sentence, which reads as a broken panel rather than
+ * a scrollable one.
+ *
+ * The panel simply is not a column. It is reference material against a textarea
+ * and two hash boxes. Full width, its cards laid out across the width, and
+ * nothing shortened.
+ *
+ * THE FIRST ATTEMPT USED `column-count` AND DID NOTHING VISIBLE. `.pva-vdlist`
+ * is already `display: grid` (global.css), and `column-count` is ignored on a
+ * grid container -- so the rule was in the stylesheet, matched the element, and
+ * had no effect. The runtime read is what caught it: `columnCount: "3"` on an
+ * element `1112px` wide holding one `1112px` card.
+ *
+ * Widening the grid it already is beats replacing it. `auto-fit` with a 330px
+ * floor gives three columns on a wide screen, two on a laptop and one on a
+ * phone, with no breakpoint of mine to keep in step with the page's.
+ */
+.pva-contract {
+  margin-top: 22px;
+  border-top: 1px solid var(--pva-line);
+}
+
+.pva-contract .pva-vdlist {
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.pva-contract .pva-prose {
+  max-width: 78ch;
+}
+
+@media (width <= 1440px) {
+  .pva-cols-3,
+  .pva-cols-v {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pva-col {
+  display: flex;
+  flex-direction: column;
+
+  /* both are load bearing: a grid item defaults to min-width and min-height
+     auto, which means it refuses to shrink below its content and pushes the
+     track wider than its own box instead. */
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pva-col + .pva-col {
+  border-left: 1px solid var(--pva-line);
+}
+
+.pva-chead {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--pva-line);
+  background: var(--pva-panel-2);
+}
+
+.pva-clbl {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--pva-faint);
+}
+
+.pva-cbody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* --- readouts --- */
+
+.pva-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pva-metric {
+  padding: 11px 13px;
+  border: 1px solid var(--pva-line);
+  border-radius: 12px;
+  background: var(--pva-sunk);
+}
+
+.pva-metric-v {
+  margin-top: 5px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--pva-txt);
+}
+
+.pva-metric-u {
+  margin-left: 3px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--pva-faint);
+}
+
+/* --- code and identifiers --- */
+
+.pva-code {
+  padding: 13px 15px;
+  border: 1px solid var(--pva-line);
+  border-radius: 12px;
+  background: var(--pva-sunk);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.85;
+  color: var(--pva-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pva-code .k {
+  color: color-mix(in srgb, var(--pva-txt) 62%, transparent);
+}
+
+.pva-code .v {
+  color: var(--pva-txt);
+}
+
+.pva-code .s {
+  color: var(--pva-ok);
+}
+
+/* the URI, which has to wrap without inventing spaces */
+.pva-uri {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* --- the QR --- */
+
+.pva-qr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+}
+
+/* Why there is no QR, in its place. */
+.pva-qr-why {
+  max-width: 34ch;
+  margin: 0;
+  text-align: center;
+}
+
+/* The chosen instrument's decimal places, red once the amount exceeds them. */
+.pva-note[data-tone='err'] {
+  color: var(--pva-err);
+}
+
+.pva-qr img,
+.pva-qr svg {
+  display: block;
+
+  /* 228 is the authored size, but it is a CEILING rather than a fixed width.
+     At 1280 the three tool columns are 360 + auto + 428 inside a 982px main,
+     which leaves 194 for the middle: a rigid 228 pushed the column 13px past
+     its own box and gave it a horizontal scrollbar. The symbol shrinks instead,
+     which costs nothing because a QR is resolution independent. */
+  width: min(228px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 18px 34px -18px rgb(16 24 64 / 40%),
+    0 2px 4px rgb(16 24 64 / 12%);
+}
+
+/* --- Verify: the verdict bar sets the screen's tone --- */
+
+.pva-verdict {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--pva-line);
+}
+
+.pva-verdict[data-tone='error'] {
+  background: var(--pva-err-bg);
+}
+
+.pva-verdict[data-tone='advisory'] {
+  background: var(--pva-warn-bg);
+}
+
+.pva-verdict[data-tone='pass'] {
+  background: var(--pva-ok-bg);
+}
+
+/* nothing pasted yet. Neutral, because an empty box has not passed anything and
+   a green bar over it would be the app claiming a result it does not have. */
+.pva-verdict[data-tone='none'] {
+  background: var(--pva-panel-2);
+}
+
+.pva-verdict[data-tone='none'] .pva-vbadge {
+  color: var(--pva-faint);
+}
+
+.pva-vbadge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: var(--pva-panel);
+  box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+.pva-verdict[data-tone='error'] .pva-vbadge {
+  color: var(--pva-err);
+}
+
+.pva-verdict[data-tone='advisory'] .pva-vbadge {
+  color: var(--pva-warn);
+}
+
+.pva-verdict[data-tone='pass'] .pva-vbadge {
+  color: var(--pva-ok);
+}
+
+.pva-vtitle {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pva-vsub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--pva-dim);
+}
+
+/* the severity strip: one cell per finding, in order */
+.pva-vstrip {
+  display: flex;
+  gap: 3px;
+  margin-top: 9px;
+}
+
+.pva-vcell {
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--pva-txt) 12%, transparent);
+}
+
+.pva-vcell[data-sev='error'] {
+  background: var(--pva-err);
+}
+
+.pva-vcell[data-sev='advisory'] {
+  background: var(--pva-warn);
+}
+
+/* --- Verify: one finding --- */
+
+.pva-finding {
+  padding: 12px 14px;
+  border: 1px solid var(--pva-line);
+  border-left: 3px solid var(--pva-line-2);
+  border-radius: 12px;
+  background: var(--pva-panel);
+}
+
+.pva-finding[data-sev='error'] {
+  border-left-color: var(--pva-err);
+}
+
+.pva-finding[data-sev='advisory'] {
+  border-left-color: var(--pva-warn);
+}
+
+.pva-finding-h {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.pva-finding-t {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* the rule id and the vector it comes from, which is why this screen exists */
+.pva-rule {
+  margin-left: auto;
+  padding: 2px 7px;
+  border: 1px solid var(--pva-line-2);
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* 10px, not the source's 9.5. Nothing on this site renders below 10px, and a
+     rule identifier is the last thing that should need a squint. */
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pva-faint);
+  white-space: nowrap;
+}
+
+.pva-vecref {
+  margin-top: 7px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--pva-accent);
+}
+
+/* --- Verify: the diff --- */
+
+.pva-diff {
+  padding: 13px 0;
+  border: 1px solid var(--pva-line);
+  border-radius: 12px;
+  background: var(--pva-sunk);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+
+.pva-dline {
+  display: block;
+  padding: 0 14px;
+  color: var(--pva-dim);
+  white-space: pre;
+}
+
+.pva-dline[data-d='-'] {
+  background: color-mix(in srgb, var(--pva-err) 13%, transparent);
+  color: var(--pva-err);
+}
+
+.pva-dline[data-d='+'] {
+  background: color-mix(in srgb, var(--pva-ok) 13%, transparent);
+  color: var(--pva-ok);
+}
+
+.pva-hashes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* --- Spec: vectors --- */
+
+.pva-vgroup + .pva-vgroup {
+  margin-top: 14px;
+}
+
+.pva-vrow {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pva-vrow:hover {
+  background: rgb(20 26 44 / 4%);
+}
+
+.pva[data-theme='dark'] .pva-vrow:hover {
+  background: rgb(255 255 255 / 5%);
+}
+
+.pva-vrow[aria-current='true'] {
+  border-color: color-mix(in srgb, var(--pva-accent) 34%, transparent);
+  background: color-mix(in srgb, var(--pva-accent) 8%, transparent);
+}
+
+.pva-vdot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pva-line-2);
+}
+
+.pva-vdot[data-r='pass'] {
+  background: var(--pva-ok);
+}
+
+.pva-vdot[data-r='fail'] {
+  background: var(--pva-err);
+}
+
+.pva-vdesc {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pva-vms {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--pva-faint);
+}
+
+/* --- Proof: the timeline --- */
+
+.pva-tl {
+  display: flex;
+  gap: 13px;
+  padding: 13px 0;
+}
+
+.pva-tl + .pva-tl {
+  border-top: 1px solid var(--pva-line);
+}
+
+.pva-tl-dot {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--pva-accent);
+}
+
+.pva-tl-dot[data-untimed] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--pva-line-2);
+}
+
+.pva-tl-at {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--pva-faint);
+  white-space: nowrap;
+}
+
+/* a row of label over value, used all over Proof */
+.pva-kv {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 9px 0;
+}
+
+.pva-kv + .pva-kv {
+  border-top: 1px solid var(--pva-line);
+}
+
+.pva-kv-v {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--pva-txt);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* --- the tools at 390 --- */
+
+@media (width <= 900px) {
+  .pva-cols {
+    grid-template-columns: 1fr !important;
+    grid-auto-rows: min-content;
+    overflow-y: auto;
+  }
+
+  .pva-col {
+    overflow: visible;
+  }
+
+  .pva-col + .pva-col {
+    border-top: 1px solid var(--pva-line);
+    border-left: 0;
+  }
+
+  .pva-cbody {
+    overflow: visible;
+  }
+
+  .pva-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .pva-hashes {
+    grid-template-columns: 1fr;
+  }
+
+  .pva-qr img,
+  .pva-qr svg {
+    width: min(228px, 62vw);
+    height: min(228px, 62vw);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 14. The three actions: Request, Pay, Match
+ *
+ * Ported from `docs/design/app/payvol-app2-reference.html`. The card, the
+ * padding, the row rhythm and the type sizes are its authored values; the
+ * colours resolve through the app's own measured tokens for the reason section
+ * 3 records.
+ * ------------------------------------------------------------------------- */
+
+/* --- the amount, which is the one place Bricolage is used --- */
+
+/*
+ * THE ROW WRAPS RATHER THAN SQUEEZING THE AMOUNT (ADR-0058).
+ *
+ * The instrument is a fixed 190px and the amount took whatever was left, so
+ * below 600px the amount box shrank until the figure was cut: measured 192px of
+ * box for 228px of content at 500, 82px at 390, and 12px at 320, where
+ * `1.5000000000` read as `1.500`. A clipped amount is not a cosmetic problem.
+ * It is the largest thing on the screen and the one value a person checks
+ * before sharing a request, and a truncated number reads as a different number
+ * rather than as a truncation.
+ *
+ * Wrapping is driven by the space the figure needs, not by a breakpoint, so it
+ * holds for a longer amount as well as a narrower window: when the two cannot
+ * both fit, the instrument takes its own line and the amount keeps the row.
+ */
+.pva-amt-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border: 1px solid var(--pva-line-2);
+  border-radius: 12px;
+  background: var(--pva-panel);
+}
+
+.pva-amt-row:focus-within {
+  border-color: var(--pva-accent-lit);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pva-accent) 10%, transparent);
+}
+
+/* The input carries `.pva-amt` too, so the figure is Bricolage and tabular. */
+.pva-amt-in {
+  /*
+   * A FLOOR, NOT A BASIS, AND THE FLOOR IS THE FIGURE ITSELF.
+   *
+   * The rule the layout has to obey is "the amount is never narrower than its
+   * own digits", so that is what is written. A flex item's wrap decision uses
+   * its hypothetical size, which is the basis clamped by min-width, so a floor
+   * both prevents the squeeze and triggers the wrap. When the row cannot hold
+   * 232 + 14 + 190, the instrument takes its own line and the amount keeps the
+   * whole row.
+   *
+   * MEASURED, in this font at this size: `1.5000000000` is 228.31px and the
+   * desktop row affords the amount 238px, so 232px clears the digits and still
+   * fits beside the instrument at 1440. The slack is deliberately small because
+   * the design's own slack is 10px.
+   *
+   * Written in px rather than ch on purpose. `11.5ch` computed to 260px here,
+   * not the 231px the digits measure, because `ch` is the raw advance of "0"
+   * and ignores the -0.03em letter-spacing this figure carries. The ch unit
+   * looked like the more principled choice and was quietly the wrong number.
+   */
+  min-width: 232px;
+  flex: 1 1 0;
+  border: 0;
+  background: none;
+  color: var(--pva-txt);
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  outline: 0;
+}
+
+/* The instrument sits inside the amount row as a second field, at the size the
+   source draws its selector. It is an input rather than a select: an instrument
+   is an opaque admin and id string from a registry (SPEC.md section 8), not a
+   list this app is entitled to enumerate. */
+.pva-sel {
+  /* Fixed while it shares the row; full width once it has wrapped onto its own,
+     because a 190px control floating in a 320px row reads as misaligned. */
+  width: 190px;
+  max-width: 100%;
+  flex: 1 1 190px;
+  height: 42px;
+  flex: none;
+  padding: 0 12px;
+  border: 1px solid var(--pva-line-2);
+  border-radius: 10px;
+  background: var(--pva-panel);
+  color: var(--pva-txt);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.pva-inp2 {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--pva-line-2);
+  border-radius: 10px;
+  background: var(--pva-panel);
+  color: var(--pva-txt);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+}
+
+.pva-inp2:focus-visible,
+.pva-sel:focus-visible {
+  border-color: var(--pva-accent-lit);
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pva-accent) 10%, transparent);
+}
+
+/* Two fields side by side at the source's 14px gutter, stacking on a phone. */
+.pva-two {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 18px;
+}
+
+@media (width <= 560px) {
+  .pva-two {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pva-cardhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pva-cardtitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The full width primary the source draws at the foot of a card. */
+.pva-b-lg {
+  width: 100%;
+  height: 50px;
+  border-radius: 11px;
+  font-size: 15px;
+}
+
+/* An action that reads as prose, for the one case where a control belongs
+   inside a sentence rather than beside it. */
+.pva-linkbtn {
+  border: 0;
+  background: none;
+  color: var(--pva-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* An identifier that must not widen its row. It truncates rather than wrapping,
+   because a digest broken across two lines reads as two values. */
+.pva-trunc {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pva-det {
+  margin-top: 16px;
+  border-top: 1px solid var(--pva-line);
+  padding-top: 14px;
+}
+
+.pva-det summary {
+  color: var(--pva-faint);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pva-det[open] summary {
+  margin-bottom: 4px;
+}
+
+/* The spacing helpers are section 12's, not redefined here. */
+
+/* --- Pay --- */
+
+/* The payee line: a mark, who is asking, and the verdict chip. */
+.pva-asking {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.pva-asking-mk {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--pva-accent-soft, color-mix(in srgb, var(--pva-accent) 8%, white));
+  color: var(--pva-accent);
+}
+
+.pva-asking-t {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* The verdict chip keeps its one line; the sentence beside it wraps instead. */
+.pva-asking > .pva-st {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.pva-asking-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.pva-asking-from {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+/* The requester's name is a claim. Amber, beside it, in words. */
+.pva-unverified {
+  flex: none;
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--pva-warn) 45%, transparent);
+  border-radius: 999px;
+  color: var(--pva-warn);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pva-unverified[hidden] {
+  display: none;
+}
+
+/* The amount being authorised, at the size the source gives it. */
+/*
+ * THE AMOUNT KEEPS ITS SIZE; THE INSTRUCTION BESIDE IT GIVES WAY.
+ *
+ * The instrument was a 68-character party id sitting next to a 42px number, in a
+ * flex row where neither could shrink — so it ran out through the side of the
+ * card. The amount is the one thing on this screen a payer must read exactly, so
+ * it never shrinks and never wraps; the instrument beside it is a qualifier, and
+ * a qualifier truncates with an ellipsis and carries its full value in `title`.
+ */
+.pva-bigamt {
+  display: flex;
+  /* The asset beside the amount cannot shrink (it is a mark and a symbol, not
+     a truncatable id), so on a narrow screen it goes under the figure rather
+     than pushing the card past the viewport. */
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: baseline;
+  margin-top: 22px;
+  font-size: 42px;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.pva-bigamt > .pva-amt {
+  flex: none;
+}
+
+.pva-bigamt > .pva-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pva-bigamt > .pva-note:empty {
+  display: none;
+}
+
+/* The asset beside the amount: its own mark and symbol, smaller than the
+   figure, because the figure is what a payer reads first. */
+.pva-bigamt-asset {
+  display: inline-flex;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+  align-self: center;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.pva-bigamt-asset[hidden] {
+  display: none;
+}
+.pva-bigamt-mark {
+  display: block;
+  border-radius: 50%;
+}
+
+/*
+ * REVIEW BEFORE YOU SIGN.
+ *
+ * A panel inside the card rather than more rows on it, so the questions a
+ * payer answers before signing read as one block with one heading.
+ */
+.pva-review {
+  margin-top: 20px;
+  padding: 14px 16px 6px;
+  border: 1px solid var(--pva-line);
+  border-radius: 14px;
+  background: var(--pva-sunk);
+}
+.pva-review > .pva-row2:first-of-type {
+  padding-top: 8px;
+}
+/* A row whose value needs the full width: label above, value below. */
+.pva-row2.pva-row2-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+/*
+ * A party id, whole. `break-all` fills every line to the edge and breaks
+ * between any two characters, so no line ends early at the name's hyphen and
+ * the fingerprint wraps as one even block at every width.
+ */
+.pva-party {
+  display: block;
+  padding: 9px 11px;
+  border: 1px solid var(--pva-line);
+  border-radius: 9px;
+  background: var(--pva-card);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: left;
+  word-break: break-all;
+  hyphens: none;
+}
+.pva-review-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--pva-line);
+  list-style: none;
+}
+.pva-review-checks > li {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+/* A dot rather than a tick, so a failed check is not a tick in red. */
+.pva-review-checks > li::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateY(-1px);
+  background: var(--pva-faint);
+}
+.pva-review-checks > li[data-tone='ok']::before {
+  background: var(--pva-ok);
+}
+.pva-review-checks > li[data-tone='warn']::before {
+  background: var(--pva-warn);
+}
+.pva-review-checks > li[data-tone='err']::before {
+  background: var(--pva-err);
+}
+.pva-review-ids {
+  margin-top: 4px;
+  padding: 8px 0 6px;
+  border-top: 1px solid var(--pva-line);
+}
+.pva-review-ids > summary {
+  cursor: pointer;
+  color: var(--pva-dim, #636d88);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* What signing authorises: four lines, each with its own settled check. */
+.pva-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.pva-auth li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pva-auth svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--pva-ok);
+}
+
+/* --- Match --- */
+
+.pva-sums {
+  display: flex;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.pva-sum {
+  flex: 1;
+  padding: 18px 20px;
+}
+
+.pva-sum-v {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+}
+
+.pva-sum-n {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.pva-sum-u {
+  color: var(--pva-faint);
+  font-size: 12.5px;
+}
+
+@media (width <= 720px) {
+  .pva-sums {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/*
+ * The table. A grid rather than a <table> element would lose the row and column
+ * semantics a screen reader needs, so this is a real table with grid display on
+ * its rows, which keeps the authored column widths and the announced structure.
+ */
+.pva-mt-table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+}
+
+.pva-mt-table thead th {
+  padding: 16px 20px 12px;
+  color: var(--pva-faint);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.pva-mt-table tbody td {
+  padding: 14px 20px;
+  border-top: 1px solid var(--pva-line);
+  font-size: 12.5px;
+  vertical-align: middle;
+}
+
+.pva-mt-table .pva-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pva-mt-table .pva-when {
+  color: var(--pva-faint);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  text-align: right;
+}
+
+.pva-mt-table .pva-stcell {
+  text-align: right;
+}
+
+/* At 390 a five column table stops being a table and becomes stacked rows, per
+   BUILD-PROMPT section 8. The headers are hidden and each cell carries its own
+   label, so nothing is lost. */
+@media (width <= 720px) {
+  .pva-mt-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pva-mt-table tbody tr {
+    display: block;
+    border-top: 1px solid var(--pva-line);
+    padding: 12px 16px;
+  }
+
+  .pva-mt-table tbody td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 3px 0;
+    border: 0;
+    gap: 12px;
+  }
+
+  .pva-mt-table tbody td::before {
+    color: var(--pva-faint);
+    content: attr(data-label);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pva-mt-table .pva-num,
+  .pva-mt-table .pva-when,
+  .pva-mt-table .pva-stcell {
+    text-align: left;
+  }
+}
+
+/* The screen bar: a screen's own chips on the left, its actions on the right.
+   The source's three action screens have neither; Verify, Proof and Spec were
+   authored with both, and this is where they land now that the top bar carries
+   navigation rather than per screen controls. */
+.pva-screenbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.pva-screenbar-chips,
+.pva-screenbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pva-screenbar-actions {
+  margin-left: auto;
+}
+
+/* 1200 for the three screens whose panels were authored against the old shell.
+   See the `width` prop in AppShell.astro for why this exists rather than a
+   re-authoring pass. */
+.pva-wrap[data-width='wide'] {
+  max-width: 1200px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 15. The wallet picker
+ *
+ * Our register, not the SDK's: hairlines, 14px radius, small type, tight rows,
+ * one accent, and the wallet's own mark as the only third-party visual. A
+ * comparison against the kit's own modal is in the build log; the difference is
+ * row height and weight rather than colour.
+ * ------------------------------------------------------------------------- */
+
+.pva-picker {
+  /* `margin: auto` with the browser's own `inset: 0` is what centres a modal
+     dialog. Without it the dialog lands top left, which is what the first
+     build did. */
+  width: min(420px, calc(100vw - 32px));
+  margin: auto;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--pva-line);
+  border-radius: 14px;
+  background: var(--pva-card);
+  color: var(--pva-txt);
+}
+
+.pva-picker::backdrop {
+  background: rgb(20 26 44 / 34%);
+  backdrop-filter: blur(2px);
+}
+
+.pva-picker-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  margin: 0;
+}
+
+.pva-wlist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row: 44px, hairline, no fill until it is hovered. The kit's equivalent is
+   56px with a tinted ground; this is the same information at our weight. */
+.pva-wrow {
+  display: flex;
+  width: 100%;
+  gap: 11px;
+  align-items: center;
+  padding: 9px 11px;
+  border: 1px solid var(--pva-line);
+  border-radius: 10px;
+  background: var(--pva-panel);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.pva-wrow:hover:not(:disabled) {
+  border-color: var(--pva-line-2);
+  background: var(--pva-sunk);
+}
+
+/*
+ * AN UNAVAILABLE ROW STILL HAS TO BE READ, and this one more than most.
+ *
+ * `opacity: 0.55` measured 3.89:1 on the wallet name and 2.20:1 on the line
+ * that says why it cannot be chosen. That line is the most important sentence
+ * in the picker: dimming it below AA makes the explanation the least legible
+ * thing on screen, which is exactly backwards. Same defect as the disabled
+ * primary button in section 5, same remedy.
+ *
+ * So the row loses its affordance rather than its legibility: no hover, no
+ * pointer, a sunk ground, and the muted ink the rest of the app uses for
+ * secondary text. Measured on that ground, 5.37:1.
+ */
+.pva-wrow:disabled {
+  border-color: var(--pva-line);
+  background: var(--pva-sunk);
+  color: var(--pva-dim);
+  cursor: not-allowed;
+}
+
+.pva-wrow:disabled .pva-wrow-mk {
+  background: var(--pva-panel);
+}
+
+/* The wallet's own mark, which is the only third-party visual in the picker. */
+.pva-wrow-mk {
+  display: flex;
+  overflow: hidden;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--pva-line);
+  border-radius: 7px;
+  background: var(--pva-sunk);
+}
+
+.pva-wrow-mk img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pva-wrow-t {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pva-wrow-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* The chevron, drawn from the mark rather than borrowed. */
+.pva-wrow-go {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-right: 1.5px solid var(--pva-faint);
+  border-bottom: 1.5px solid var(--pva-faint);
+  margin-left: auto;
+  transform: rotate(-45deg);
+}
+
+/* The payout warning: advisory, so amber, and it sits above the sign control
+   rather than after it. */
+.pva-payout {
+  display: flex;
+  gap: 9px;
+  padding: 11px 13px;
+  border: 1px solid var(--pva-warn-bg);
+  border-radius: 10px;
+  margin-top: 14px;
+  background: var(--pva-warn-bg);
+  color: var(--pva-warn);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/*
+ * Below 360px the row itself is narrower than the figure at its authored 34px:
+ * 216px of room for 228px of digits. Nothing about wrapping can fix that, so
+ * the figure steps down rather than losing its last two characters, which is
+ * the choice between a number that is smaller and a number that is wrong.
+ */
+@media (width <= 359px) {
+  .pva-amt-in {
+    font-size: 28px;
+  }
+}
+
+/* This block sits at the END of the file deliberately. A media query adds no
+   specificity, so placed above `.pva-amt-in` it lost to the plain rule and the
+   figure stayed at 34px: the override was present, correct and inert. */
+
+/*
+ * THE SILENCE NOTICE (ADR-0061).
+ *
+ * It sits above the kit's dialog, which is `z-index: 10000`, because a notice
+ * the reader cannot see while they are looking at a spinner is not a notice.
+ * Nothing of the kit's DOM is written to; this is portalled to `document.body`
+ * and styled entirely from our own tokens, so it reads as ours rather than as
+ * something the dialog said.
+ */
+.pva-silence {
+  position: fixed;
+  z-index: 10001;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  max-width: 460px;
+  padding: 14px 16px;
+  border: 1px solid var(--pva-line-2);
+  border-radius: 12px;
+  margin: 0 auto;
+  background: var(--pva-card);
+  box-shadow: var(--pva-shadow-card);
+}
+
+.pva-silence-k {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--pva-warn);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pva-silence-t {
+  margin: 0;
+  color: var(--pva-dim);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* MATCH'S LIVE PANEL.
+   The three states are visually distinct WITHOUT two of them looking like
+   failures: only `matched` gets a verdict colour. `unknown-reference` and
+   `no-reference` are neutral, because they are what a real ledger contains and
+   colouring them red would teach a reader to distrust a correct one. */
+.pva-live-head {
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.pva-live-counts {
+  color: var(--pva-dim, #636d88);
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+.pva-live-err {
+  border-left: 3px solid #b45309;
+  background: #fff7ed;
+  color: #7c2d12;
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+}
+.pva-live-note {
+  color: var(--pva-dim, #636d88);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pva-live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.pva-live-actions input {
+  flex: 1 1 280px;
+  min-width: 0;
+  padding: 7px 10px;
+  font:
+    13px/1.4 ui-monospace,
+    monospace;
+  border: 1px solid var(--pva-line, #cbd2e2);
+  border-radius: 7px;
+}
+.pva-live-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.pva-live-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--pva-dim, #636d88);
+  border-bottom: 1px solid var(--pva-line, #cbd2e2);
+  padding: 6px 10px 6px 0;
+}
+.pva-live-table td {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--pva-line-soft, #eef1f7);
+  vertical-align: top;
+}
+.pva-live-id {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+  max-width: 26ch;
+}
+.pva-live-state {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pva-live-matched {
+  background: #dcfce7;
+  color: #14532d;
+}
+/* Neutral on purpose: not an error, and must not read as one. */
+.pva-live-unknown-reference,
+.pva-live-no-reference {
+  background: var(--pva-line-soft, #eef1f7);
+  color: var(--pva-dim, #636d88);
+}
+.pva-live-why {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--pva-dim, #636d88);
+  max-width: 46ch;
+}
+
+/* PAY'S TWO OUTCOMES.
+   `pending` is NOT an error state: the transfer was made and is waiting on the
+   recipient. It gets the attention of an amber rule rather than the alarm of a
+   red one, because nothing has gone wrong. */
+.pva-settle-head {
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.pva-settle-detail {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+.pva-settle-id {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.pva-settle-id code {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+}
+[data-settlement='pending'] {
+  border-left: 3px solid #b45309;
+  padding-left: 12px;
+}
+[data-settlement='completed'] {
+  border-left: 3px solid #15803d;
+  padding-left: 12px;
+}
+[data-settlement='unreported'] {
+  border-left: 3px solid var(--pva-line, #cbd2e2);
+  padding-left: 12px;
+}
+
+/* THE HONESTY CARD DISAPPEARS THE MOMENT IT STOPS BEING TRUE.
+   It says "nothing has been sent to the network", which is exactly right until
+   a payer signs and false immediately after. One rule, no script. */
+[data-submitted] .pva-presubmit {
+  display: none;
+}
+
+/* THE LIVE TABLE AT NARROW WIDTHS.
+   Measured at 390 connected: the `state` column was clipped by 422px and the
+   header row by 483px. A three-column table of a reference, a 68-character id
+   and a verdict has no honest narrow form as a table, so below 640 each payment
+   becomes a block. Nothing scrolls sideways and nothing is cut off. */
+@media (width <= 640px) {
+  .pva-live-table,
+  .pva-live-table tbody,
+  .pva-live-table tr,
+  .pva-live-table td {
+    display: block;
+    width: 100%;
+  }
+  .pva-live-table thead {
+    /* The column names become the per-field labels below. */
+    display: none;
+  }
+  .pva-live-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--pva-line-soft, #eef1f7);
+  }
+  .pva-live-table td {
+    /* Right padding matters here even though nothing overflows: a 68-character
+       id wrapping flush to the card edge READS as clipped, and a reader who
+       thinks an identifier is truncated will not trust it. */
+    padding: 0 14px 6px 0;
+    border: 0;
+  }
+  .pva-live-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--pva-dim, #636d88);
+    margin-bottom: 2px;
+  }
+  .pva-live-id {
+    max-width: none;
+  }
+  .pva-live-actions input {
+    flex-basis: 100%;
+  }
+}
+
+/* EXAMPLE MATERIAL, BEHIND A CONTROL THAT NAMES IT.
+   Committed captures and conformance scenarios are evidence worth opening and
+   are not the visitor's ledger. A `details` makes reading them a deliberate act,
+   and the summary carries what they are so the decision is informed. */
+.pva-example {
+  margin: 18px 0;
+  border: 1px solid var(--pva-line, #cbd2e2);
+  border-radius: 10px;
+  background: var(--pva-card, #fff);
+}
+.pva-example > summary {
+  cursor: pointer;
+  padding: 14px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  list-style: none;
+  display: block;
+}
+.pva-example > summary::-webkit-details-marker {
+  display: none;
+}
+.pva-example > summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--pva-dim, #636d88);
+}
+.pva-example[open] > summary::before {
+  content: '▾';
+}
+.pva-example-why {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--pva-dim, #636d88);
+  max-width: 62ch;
+}
+.pva-example > .pva-card {
+  border: 0;
+  box-shadow: none;
+  margin: 0;
+}
+
+/* THE CARDS STAY WHEN CONNECTED, AND THE LIVE READ FILLS THEM (ADR-0100).
+   They used to be hidden the moment a wallet arrived, on the reasoning that two
+   sets of numbers in one view is how the fixture was once mistaken for the
+   visitor's. The reasoning was right and the remedy was not: hiding them left
+   the screen with no summary at all, and pushed the only totals into a run-on
+   line inside the panel. `MatchLive` now portals the same counts into them, so
+   there is still exactly one set of numbers — it is just legible. */
+/* THE CARD HAD NEITHER PADDING NOR A GAP, and both were visible.
+   `.pva-card` carries a border, a radius and a background and NO padding —
+   padding is `.pva-pad`, which this section never had, so its label sat on the
+   border. It also had no top margin, so its top edge touched the bottom edge of
+   the summary row above and the two read as one broken block. 26px matches
+   `.pva-sums`'s own top margin rather than being a second number. */
+.pva-live-card {
+  margin-top: 26px;
+}
+
+/*
+ * THE PLACEHOLDER HIDES WHEN THE LIVE COUNT ARRIVES, and it did not.
+ *
+ * `MatchLive` portals its counts into `#pva-sum-matched`, and `createPortal`
+ * APPENDS — it does not replace what the element already holds. So a connected
+ * reader saw both: "connect to see  payments carrying a reference you issued"
+ * followed by "1  payments carrying a reference you issued". Two answers to one
+ * question, one of them stale, in the position a reader trusts most.
+ *
+ * The placeholder now sits in its own wrapper so it can be hidden without
+ * hiding the portal's children beside it. `data-ledger-connected` is set on the
+ * document element by `MatchLiveMount` and is the same signal the cards already
+ * key off.
+ */
+[data-ledger-connected] .pva-sum-idle-wrap {
+  display: none;
+}
+
+.pva-sum-idle {
+  font-size: 15px;
+}
+
+.pva-sum-live {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nothing read yet: an em dash rather than a zero, because a zero is a claim
+   about the reader's ledger and no read has happened. */
+.pva-sum-none {
+  color: var(--pva-faint);
+}
+
+/* THE EXAMPLE LINE SITS WITH THE FIELDS IT DESCRIBES.
+   A reader who does not know the values are examples will share one, so this
+   is amber and adjacent rather than a grey footnote below the fold. */
+.pva-example-line {
+  border-left: 3px solid #b45309;
+  background: #fff7ed;
+  color: #7c2d12;
+  padding: 8px 12px;
+  border-radius: 0 6px 6px 0;
+  margin: 12px 0;
+}
+
+/* THE INSTRUMENT SELECTOR.
+   Built against Relay's own selector rather than from memory: a compact pill
+   trigger, a centred modal with a hairline header, a pill search field with a
+   magnifier, and rows of a circular mark with the symbol in weight over a
+   lighter secondary line. Our register throughout: hairlines, 14px radius, our
+   accent, and the coin mark as the only image.
+
+   What differs is what our data supports. Relay filters by chain in a left
+   column; we have one network, so there is none. Relay shows a figure on every
+   row; we show one only when a wallet reported it, and nothing rather than a
+   zero when it did not, because a zero is a claim about someone's holdings. */
+
+.pva-coin-fields {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--pva-line-soft, #eef1f7);
+  background: var(--pva-line-soft, #eef1f7);
+}
+.pva-coin-field {
+  display: block;
+  margin-bottom: 10px;
+}
+.pva-coin-field span {
+  display: block;
+  font-size: 12px;
+  color: var(--pva-dim, #636d88);
+  margin-bottom: 4px;
+}
+.pva-coin-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  border: 1px solid var(--pva-line, #cbd2e2);
+  border-radius: 10px;
+  background: var(--pva-card, #fff);
+}
+@media (width <= 480px) {
+  /* The amount and the picker stop sharing a row: at 390 a 44px control beside a
+     34px amount leaves neither enough width. */
+  .pva-amt-row {
+    flex-wrap: wrap;
+  }
+  .pva-coin,
+  .pva-coin-btn {
+    width: 100%;
+  }
+}
+
+/* --- the trigger: mark, symbol, chevron, and nothing else --- */
+.pva-coin-pill-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pva-coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  min-height: 40px;
+  border: 1px solid var(--pva-line, #cbd2e2);
+  border-radius: 999px;
+  background: var(--pva-card, #fff);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+}
+.pva-coin-pill:hover {
+  border-color: var(--pva-accent, #2f51ed);
+}
+.pva-coin-pill-mark {
+  border-radius: 50%;
+  display: block;
+}
+/* `display: block` above outranks the `hidden` attribute's UA rule, so the
+   swap between a mark and no mark needs its own. */
+.pva-coin-pill-mark[hidden] {
+  display: none;
+}
+/* A custom instrument's place-holder: the shape of a mark with nothing in it,
+   because borrowing a known instrument's mark would name the wrong asset. */
+.pva-coin-pill-mark-none {
+  width: 20px;
+  height: 20px;
+  background: var(--pva-line-soft, #eef1f7);
+  box-shadow: inset 0 0 0 1px var(--pva-line, #cbd2e2);
+}
+.pva-coin-pill-caret {
+  display: inline-flex;
+  color: var(--pva-dim, #636d88);
+}
+.pva-coin-pill-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pva-dim, #636d88);
+  cursor: pointer;
+}
+.pva-coin-pill-info:hover {
+  color: var(--pva-accent, #2f51ed);
+  background: var(--pva-line-soft, #eef1f7);
+}
+
+/* --- the info popover: one tap away, out of the reading path --- */
+.pva-info-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  display: block;
+  width: min(340px, calc(100vw - 48px));
+  padding: 12px 14px;
+  border: 1px solid var(--pva-line, #cbd2e2);
+  border-radius: 14px;
+  background: var(--pva-card, #fff);
+  box-shadow: 0 10px 30px rgb(16 24 45 / 12%);
+  white-space: normal;
+}
+.pva-info-id {
+  display: block;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  word-break: break-all;
+  color: inherit;
+}
+.pva-info-net {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pva-dim, #636d88);
+}
+.pva-info-src {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--pva-dim, #636d88);
+  overflow-wrap: anywhere;
+}
+
+/* --- the modal --- */
+.pva-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.pva-modal-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(16 24 45 / 38%);
+}
+.pva-modal-card {
+  position: relative;
+  width: min(460px, 100%);
+  max-height: min(560px, calc(100vh - 40px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--pva-line, #cbd2e2);
+  border-radius: 14px;
+  background: var(--pva-card, #fff);
+  box-shadow: 0 24px 60px rgb(16 24 45 / 22%);
+  overflow: hidden;
+}
+.pva-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--pva-line-soft, #eef1f7);
+}
+.pva-modal-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pva-modal-x {
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--pva-dim, #636d88);
+  cursor: pointer;
+}
+.pva-modal-x:hover {
+  background: var(--pva-line-soft, #eef1f7);
+}
+/* Grey-filled rather than outlined, which is what the reference does: in a
+   modal whose rows are already bounded by hover fills, an outlined field reads
+   as a second border and competes with them. */
+.pva-modal-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 16px 4px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--pva-line-soft, #eef1f7);
+  color: var(--pva-dim, #636d88);
+}
+/*
+ * ONE RING, which is section 6's rule and I had broken it here. The wrapper drew
+ * an accent border on `:focus-within` while `.pva :focus-visible` (0,2,0) drew
+ * the global ring on the input, beating this block's `outline: none` (0,1,1).
+ * The capture showed two nested rounded rectangles. The wrapper keeps the ring,
+ * because it is what a reader sees as the field; the input's is suppressed at
+ * matching specificity rather than by hoping the cascade lands right.
+ *
+ * AND THE FILL STAYS GREY WHEN FOCUSED. My first version swapped it to white on
+ * focus, which is a departure the reference does not make: Relay's search is
+ * filled throughout, and since the modal focuses it on open, white-on-focus is
+ * the state almost every visitor would actually see.
+ */
+.pva-modal-search:focus-within {
+  border-color: var(--pva-accent, #2f51ed);
+}
+.pva-modal-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+}
+.pva .pva-modal-search input:focus-visible {
+  outline: none;
+}
+.pva-modal-list {
+  overflow-y: auto;
+  padding: 8px;
+}
+
+/* --- one row per instrument --- */
+.pva-coin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.pva-coin-row:hover:not(:disabled) {
+  background: var(--pva-line-soft, #eef1f7);
+}
+.pva-coin-row:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.pva-coin-row-mark {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: block;
+}
+.pva-coin-row-mark-none,
+.pva-coin-row-mark-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pva-line-soft, #eef1f7);
+  color: var(--pva-dim, #636d88);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pva-coin-row-mark-add {
+  color: var(--pva-accent, #2f51ed);
+}
+.pva-coin-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.pva-coin-row-sym {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.pva-coin-row-name {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--pva-dim, #636d88);
+}
+.pva-coin-row-bal {
+  flex: 0 0 auto;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--pva-dim, #636d88);
+}
+/* A chip, and no explanation in the row: the reason belongs where someone asks
+   for it, not in a list they are scanning. */
+.pva-coin-row-soon {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pva-line-soft, #eef1f7);
+  color: var(--pva-dim, #636d88);
+  font-size: 11px;
+  font-weight: 600;
+}
+.pva-coin-row-custom .pva-coin-row-sym {
+  color: var(--pva-accent, #2f51ed);
+}
+.pva-coin-row-empty {
+  margin: 10px;
+  font-size: 13px;
+  color: var(--pva-dim, #636d88);
+}
+
+/* ── Verify's numbered steps ───────────────────────────────────────────────
+ *
+ * THE SCREEN IS A SEQUENCE AND NOW LOOKS LIKE ONE (ADR-0102). Three unlabelled
+ * columns said nothing about order, and two of them sat empty until something
+ * was pasted -- which reads as broken rather than pending. Numbered, stacked,
+ * and each carrying what to do when it has nothing.
+ *
+ * The measure is capped at 78ch. This page is `width="wide"` for the diff, and a
+ * paragraph of instruction set to a wide container's full width is a paragraph
+ * nobody finishes.
+ * ------------------------------------------------------------------------- */
+
+.pva-steps {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pva-step {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid var(--pva-line);
+  border-radius: 14px;
+  background: var(--pva-card);
+}
+
+/* The number, not a bullet: a bullet says "one of these", a number says
+   "this one, then the next". */
+.pva-step-n {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  /* The same fallback the rest of this stylesheet uses, so the badge follows
+     the accent into dark rather than staying a light-mode hex. */
+  background: var(--pva-accent-soft, color-mix(in srgb, var(--pva-accent) 8%, white));
+  color: var(--pva-accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pva-step-b {
+  min-width: 0;
+}
+
+.pva-step-h {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.pva-step-t {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--pva-ink);
+}
+
+.pva-step-hint {
+  max-width: 78ch;
+  margin: 6px 0 0;
+  color: var(--pva-dim);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.pva-step-hint code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.pva-step-inp {
+  margin-top: 14px;
+  height: auto;
+  min-height: 104px;
+  padding: 12px 13px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+/* The way out for a reader who has nothing to paste. Stated where they are
+   stuck, not in a header they have already scrolled past. */
+.pva-step-alt {
+  margin: 9px 0 0;
+  color: var(--pva-faint);
+  font-size: 12px;
+}
+
+.pva-step-out {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pva-line);
+}
+
+.pva-step-hash {
+  margin-top: 6px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* An empty step says what fills it. The old panes said nothing and looked
+   like a panel that had failed to load. */
+.pva-step-wait {
+  margin: 14px 0 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--pva-line);
+  border-radius: 10px;
+  color: var(--pva-faint);
+  font-size: 13px;
+}
+
+@media (width <= 40rem) {
+  .pva-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px 16px;
+  }
+}
+/* ── The recommended wallet, above the kit's own list ──────────────────────
+ *
+ * Styling OUR block only. Nothing here touches a `.pl-` class the kit owns: the
+ * promoted row is a clone that already carries the kit's row classes, so it
+ * inherits their look for free and the modal stays theirs. See ADR-0104.
+ * ------------------------------------------------------------------------- */
+
+.pv-rec {
+  margin-bottom: 14px;
+}
+
+.pv-rec-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pva-accent);
+}
+
+.pv-rec-head::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+/* A separator under the block, so "recommended" reads as its own shelf rather
+   than the first row of the section beneath it. */
+.pv-rec::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: 14px;
+  background: var(--pva-line);
+}
+
+.pv-rec-chip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pva-accent);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  vertical-align: middle;
+}
+
+/* ── A payment row that opens ──────────────────────────────────────────────
+ *
+ * `pdet`, NOT `det`. `.pva-det` was already taken by the `<details>` block that
+ * holds an artifact's raw bytes, and `check:classes` refused a second
+ * sole-selector rule for it — correctly: two things under one name is how a
+ * stylesheet grows a class that means neither.
+ *
+ * The table answered "did this match" and stopped. A reader looking at their own
+ * ledger wants the next question — how much moved, in what, between whom, when —
+ * and that answer is already in the response the row holds. So the reference
+ * cell becomes the control, and the detail is a second row rather than a popover:
+ * a popover over a table of near-identical rows loses its anchor the moment the
+ * page scrolls.
+ * ------------------------------------------------------------------------- */
+
+.pva-live-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pva-live-open:hover {
+  color: var(--pva-accent);
+}
+
+.pva-live-caret {
+  color: var(--pva-faint);
+  font-size: 10px;
+}
+
+.pva-live-row[data-open] {
+  background: var(--pva-panel);
+}
+
+.pva-live-detail > td {
+  padding: 0 0 16px;
+  background: var(--pva-panel);
+}
+
+.pva-pdet {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: 8px 18px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--pva-line);
+  border-radius: 12px;
+  background: var(--pva-card);
+}
+
+.pva-pdet dt {
+  color: var(--pva-faint);
+  font-size: 12px;
+}
+
+.pva-pdet dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  /* A party id has no spaces and is 68 characters long. Without this it decides
+     the width of the grid and pushes the card open. */
+  overflow-wrap: anywhere;
+}
+
+.pva-pdet-mono,
+.pva-pdet-parties li {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+.pva-pdet-legs,
+.pva-pdet-parties {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pva-pdet-legs li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pva-pdet-legs b {
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.pva-pdet-legs span {
+  min-width: 0;
+  color: var(--pva-dim);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* An absence, said plainly. Not red: a response that carries no amount has not
+   failed, it has told us less than we hoped. */
+.pva-pdet-none {
+  color: var(--pva-faint);
+  font-style: italic;
+}
+
+.pva-pdet-note {
+  margin: 7px 0 0;
+  color: var(--pva-faint);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+@media (width <= 40rem) {
+  .pva-pdet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .pva-pdet dt {
+    margin-top: 9px;
+  }
+}

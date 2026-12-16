@@ -1,0 +1,33 @@
+---
+/**
+ * The money arrives, carrying nothing that says which invoice it answers.
+ *
+ * Landing, "The problem", card 02.
+ *
+ * THE EMPTY COLUMN IS THE POINT. Three arrivals with an amount and a time, and
+ * the reference blank on every one. `.pv-vig-none` is grey rather than red,
+ * because the ledger did not fail -- it was never told, and a red mark would
+ * teach a reader to distrust a correct ledger.
+ */
+---
+
+<div class="pv-vig" aria-hidden="true">
+  <div class="pv-vig-c">
+    <p class="pv-lbl">WHAT LANDED TODAY</p>
+    <div class="pv-vig-row" style="margin-top:9px">
+      <span class="pv-vig-t"><b class="pv-nm">1,245.40</b><em class="pv-sb">09:14</em></span>
+      <span class="pv-vig-none">no reference</span>
+    </div>
+    <div class="pv-vig-sep"></div>
+    <div class="pv-vig-row">
+      <span class="pv-vig-t"><b class="pv-nm">620.00</b><em class="pv-sb">11:02</em></span>
+      <span class="pv-vig-none">no reference</span>
+    </div>
+    <div class="pv-vig-sep"></div>
+    <div class="pv-vig-row">
+      <span class="pv-vig-t"><b class="pv-nm">625.40</b><em class="pv-sb">11:03</em></span>
+      <span class="pv-vig-none">no reference</span>
+    </div>
+  </div>
+  <p class="pv-vig-note">three arrivals · nothing saying which invoice</p>
+</div>

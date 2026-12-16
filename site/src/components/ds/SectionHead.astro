@@ -1,0 +1,29 @@
+---
+/**
+ * Eyebrow, heading, lead. The three-part opener every section in the mocks uses.
+ *
+ * `level` exists because a page has exactly one h1 and every other section head
+ * is an h2. Getting that wrong is invisible on screen and loud in a screen
+ * reader.
+ *
+ * It is `level` rather than the more natural `as` because a prop named `as`
+ * stops `astro check` seeing `Props` as used, and surfaces as a ts(6196) hint.
+ * Not worth a hint on every build to save two characters.
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  level?: 'h1' | 'h2';
+  class?: string;
+}
+
+const { eyebrow, title, lead, level = 'h2', class: className = '' } = Astro.props;
+const Tag = level;
+---
+
+<header class:list={['pv-ds-head', className]}>
+  {eyebrow && <p class="pv-ds-eyebrow pv-reveal">{eyebrow}</p>}
+  <Tag class="pv-ds-title pv-reveal">{title}</Tag>
+  {lead && <p class="pv-ds-lead pv-reveal">{lead}</p>}
+</header>

@@ -1,0 +1,27 @@
+{
+  "name": "@payvol/example-cbtc",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Payvol with cBTC: build, verify, pay and observe a cBTC payment request against the cBTC registry (ADR-0123).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "refresh-metadata": "node dist/cli/refresh-metadata.js",
+    "create-request": "node dist/cli/create-request.js",
+    "verify-request": "node dist/cli/verify-request.js",
+    "pay": "node dist/cli/pay.js",
+    "instructions": "node dist/cli/instructions.js",
+    "resolve": "node dist/cli/resolve.js",
+    "trust-from-updates": "node dist/cli/trust-from-updates.js",
+    "observe": "node dist/cli/observe.js"
+  },
+  "dependencies": {
+    "@payvol/core": "workspace:*",
+    "@payvol/qr": "workspace:*",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5"
+  }
+}

@@ -1,0 +1,170 @@
+---
+/**
+ * THE APP'S FRONT DOOR, and until now it was not a page at all.
+ *
+ * `/app` was `redirects: { '/app': '/app/request' }` in `astro.config.mjs`,
+ * which Astro renders as a `noindex` meta-refresh document. It worked for a
+ * person and existed for nobody else: the September 2026 SEO audit measured it
+ * as `200, noindex, canonical /app/request, HTML redirect`, with no H1 and
+ * nothing to index (SEO-03). Somebody searching for what these tools are found
+ * a redirect.
+ *
+ * So this is a real page: server-rendered, self-canonical, in the sitemap, and
+ * saying what each of the four tools does, which need a wallet, which network
+ * is asked for and which profile the checks run against. The redirect is gone,
+ * because a redirect and a page at the same URL fight each other.
+ *
+ * THE FOUR TOOL URLS DID NOT MOVE. This is a door in front of them, not a
+ * reorganisation: every existing link, bookmark and sitemap entry still lands
+ * where it did.
+ *
+ * Every description comes from `lib/app/tools.ts`, and `tools.test.ts` checks
+ * the wallet claims against the pages themselves rather than trusting this file.
+ */
+import AppBase from '../../layouts/AppBase.astro';
+import AppShell from '../../components/app/AppShell.astro';
+import AppIcon from '../../components/app/AppIcon.astro';
+import { TOOLS, NETWORK } from '../../lib/app/tools';
+import { ACTIONS } from '../../lib/app/nav';
+import { SHIPPED_PROFILE, DRAFT_PROFILE } from '../../lib/product/profiles';
+
+/** The bar's icon for a tool, so the hub and the nav draw the same glyph. */
+const iconFor = (id: string): string =>
+  ACTIONS.find((a) => a.id === id)?.icon ?? 'requests';
+---
+
+<AppBase>
+  <AppShell current="" title="Payvol tools" sub="Four browser tools for Canton payment requests. Two of them need no wallet at all.">
+    <section class="pvh-intro">
+      <p>
+        A Payvol request is a payment someone is asking for, written down in a form any
+        wallet can read: a <code>canton:</code> URI, canonical JSON and a digest over it.
+        These four tools build one, check one, pay one, and match what arrived against what
+        was asked for. Everything on this page runs in your own browser.
+      </p>
+      <p class="pvh-facts">
+        Requests follow profile <strong>{SHIPPED_PROFILE.version}</strong>, pinned by{' '}
+        {SHIPPED_PROFILE.vectors} conformance vectors; the {DRAFT_PROFILE.version} profile
+        carries {DRAFT_PROFILE.vectors} more and is not frozen. Where a wallet is involved,
+        the app asks for the <strong>{NETWORK}</strong> network. No wallet we support reports
+        the network it actually joined, so that is what was requested rather than confirmed.
+      </p>
+    </section>
+
+    <ul class="pvh-grid" role="list">
+      {
+        TOOLS.map((tool) => (
+          <li class="pvh-card">
+            <h2 class="pvh-name">
+              <AppIcon name={iconFor(tool.id)} size={18} stroke={1.7} />
+              <a href={tool.href}>{tool.name}</a>
+            </h2>
+            <p class="pvh-does">{tool.does}</p>
+            <p class={`pvh-wallet ${tool.wallet ? 'needs' : 'free'}`}>
+              <strong>{tool.wallet ? 'Wallet required' : 'No wallet needed'}.</strong>{' '}
+              {tool.walletNote}
+            </p>
+            <p class="pvh-meta">
+              Profile {tool.profile}
+              {tool.wallet ? ` · ${NETWORK}` : ''}
+            </p>
+            <p class="pvh-links">
+              <a class="pvh-go" href={tool.href}>Open {tool.name}</a>
+              <a class="pvh-doc" href={tool.docs.href}>{tool.docs.label}</a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="pvh-intro">
+      <h2 class="pvh-h2">Where to start</h2>
+      <p>
+        If you are asking to be paid, start at <a href="/app/request">Request</a>. If someone
+        sent you a request and you want to know what it says before trusting it, start at{' '}
+        <a href="/app/verify">Verify</a>. Neither asks for a wallet.
+      </p>
+      <p>
+        The packages behind these tools are published on npm and run in Node and the browser:
+        see the <a href="/docs/quickstart">Quickstart</a> for installing them, or{' '}
+        <a href="/docs">the documentation</a> for what is written so far.
+      </p>
+    </section>
+  </AppShell>
+</AppBase>
+
+<style>
+  .pvh-intro {
+    max-width: 68ch;
+    margin: 0 0 24px;
+  }
+  .pvh-intro p {
+    margin: 0 0 12px;
+    color: var(--pva-ink);
+    line-height: 1.6;
+  }
+  .pvh-facts {
+    color: var(--pva-faint);
+    font-size: 14px;
+  }
+  .pvh-h2 {
+    font-size: 17px;
+    margin: 8px 0 10px;
+  }
+  .pvh-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 0 0 28px;
+  }
+  .pvh-card {
+    border: 1px solid var(--pva-line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: var(--pva-surface);
+  }
+  .pvh-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    margin: 0 0 8px;
+  }
+  .pvh-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pvh-name a:hover {
+    text-decoration: underline;
+  }
+  .pvh-does,
+  .pvh-wallet {
+    margin: 0 0 8px;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  .pvh-wallet.free {
+    color: var(--pva-ink);
+  }
+  .pvh-wallet.needs {
+    color: var(--pva-faint);
+  }
+  .pvh-meta {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--pva-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .pvh-links {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin: 0;
+    font-size: 14px;
+  }
+  .pvh-go {
+    font-weight: 600;
+  }
+</style>

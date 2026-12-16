@@ -1,0 +1,116 @@
+{
+  "provenance": {
+    "what": "A SYNTHETIC payee-side read-back of a token-standard transfer that settled on submission, for testing where a reference sits in a transaction tree.",
+    "isNot": "Not a capture. No value here was copied from any ledger, wallet or registry response. Party ids are placeholders, contract ids are invented, and the template ids name a package that does not exist.",
+    "builtFrom": "The public Canton Token Standard interfaces at hyperledger-labs/splice@fcdadce: TransferInstructionV1.daml (Transfer, TransferFactory_Transfer with expectedAdmin and extraArgs, TransferInstructionResult with output, senderChangeCids and meta, TransferInstructionResult_Completed with receiverHoldingCids), HoldingV1.daml (HoldingView), MetadataV1.daml (Metadata.values). The JSON Ledger API envelope (update.Transaction.value.events, ExercisedEvent, CreatedEvent, interfaceViews) follows the participant OpenAPI.",
+    "replaces": "app-payment-readback-devnet.json, a real capture made through a wallet on 2026-09-05. It was moved out of this repository on 2026-10-18 because it also contained contract-level detail of a registry whose software is licensed to Cayvox under confidentiality terms (ROADMAP Q18). The real capture is kept privately by Cayvox.",
+    "reasonKey": "splice.lfdecentralizedtrust.org/reason"
+  },
+  "memoAsked": "INV-SYNTH-0001",
+  "readBack": {
+    "synthetic/ledger-api": {
+      "what": "An update-by-id response, LEDGER_EFFECTS shape, as the payee would read it.",
+      "metadataFound": {
+        "update.Transaction.value.events.0.ExercisedEvent.choiceArgument.transfer.meta.values.splice.lfdecentralizedtrust.org/reason": "INV-SYNTH-0001",
+        "update.Transaction.value.events.0.ExercisedEvent.choiceArgument.transfer.meta.values.example.wallet/fee_role": "user",
+        "update.Transaction.value.events.0.ExercisedEvent.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/reason": "INV-SYNTH-0001",
+        "update.Transaction.value.events.0.ExercisedEvent.exerciseResult.meta.values.splice.lfdecentralizedtrust.org/tx-kind": "transfer"
+      },
+      "payload": {
+        "attempts": [
+          {
+            "raw": {
+              "update": {
+                "Transaction": {
+                  "value": {
+                    "updateId": "synthetic-update-0001",
+                    "commandId": "",
+                    "workflowId": "",
+                    "effectiveAt": "2026-10-18T00:00:00Z",
+                    "offset": 1,
+                    "synchronizerId": "synthetic-synchronizer::1220aabbcc",
+                    "events": [
+                      {
+                        "ExercisedEvent": {
+                          "offset": 1,
+                          "nodeId": 0,
+                          "contractId": "00synthetic-factory",
+                          "templateId": "synthetic-package:Synthetic.Registry:TransferFactory",
+                          "interfaceId": "#splice-api-token-transfer-instruction-v1:Splice.Api.Token.TransferInstructionV1:TransferFactory",
+                          "choice": "TransferFactory_Transfer",
+                          "choiceArgument": {
+                            "expectedAdmin": "registry::1220aabbcc",
+                            "transfer": {
+                              "sender": "payer::1220aabbcc",
+                              "receiver": "payee::1220aabbcc",
+                              "amount": "0.0100000000",
+                              "instrumentId": { "admin": "registry::1220aabbcc", "id": "SYNTH" },
+                              "requestedAt": "2026-10-18T00:00:00Z",
+                              "executeBefore": "2026-10-19T00:00:00Z",
+                              "inputHoldingCids": ["00synthetic-input-holding"],
+                              "meta": {
+                                "values": {
+                                  "splice.lfdecentralizedtrust.org/reason": "INV-SYNTH-0001",
+                                  "example.wallet/fee_role": "user"
+                                }
+                              }
+                            },
+                            "extraArgs": { "context": { "values": {} }, "meta": { "values": {} } }
+                          },
+                          "actingParties": ["payer::1220aabbcc"],
+                          "consuming": false,
+                          "witnessParties": ["payee::1220aabbcc"],
+                          "lastDescendantNodeId": 1,
+                          "exerciseResult": {
+                            "output": {
+                              "tag": "TransferInstructionResult_Completed",
+                              "value": { "receiverHoldingCids": ["00synthetic-payee-holding"] }
+                            },
+                            "senderChangeCids": ["00synthetic-change-holding"],
+                            "meta": {
+                              "values": {
+                                "splice.lfdecentralizedtrust.org/reason": "INV-SYNTH-0001",
+                                "splice.lfdecentralizedtrust.org/tx-kind": "transfer"
+                              }
+                            }
+                          },
+                          "packageName": "synthetic-registry"
+                        }
+                      },
+                      {
+                        "CreatedEvent": {
+                          "offset": 1,
+                          "nodeId": 1,
+                          "contractId": "00synthetic-payee-holding",
+                          "templateId": "synthetic-package:Synthetic.Registry:Holding",
+                          "createArgument": {},
+                          "interfaceViews": [
+                            {
+                              "interfaceId": "#splice-api-token-holding-v1:Splice.Api.Token.HoldingV1:Holding",
+                              "viewStatus": { "code": 0, "message": "", "details": [] },
+                              "viewValue": {
+                                "owner": "payee::1220aabbcc",
+                                "instrumentId": { "admin": "registry::1220aabbcc", "id": "SYNTH" },
+                                "amount": "0.0100000000",
+                                "lock": null,
+                                "meta": { "values": {} }
+                              }
+                            }
+                          ],
+                          "witnessParties": ["payee::1220aabbcc"],
+                          "signatories": ["registry::1220aabbcc", "payee::1220aabbcc"],
+                          "observers": [],
+                          "packageName": "synthetic-registry"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

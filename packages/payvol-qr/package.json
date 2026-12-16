@@ -1,0 +1,61 @@
+{
+  "name": "@payvol/qr",
+  "version": "0.4.0",
+  "description": "Canton payment requests as a QR code, a deep link or an NFC NDEF record.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean"
+  },
+  "dependencies": {
+    "@payvol/core": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cayvox/Payvol-CPR.git",
+    "directory": "packages/payvol-qr"
+  },
+  "homepage": "https://payvol.xyz",
+  "bugs": {
+    "url": "https://github.com/cayvox/Payvol-CPR/issues"
+  },
+  "keywords": [
+    "canton",
+    "canton network",
+    "payment request",
+    "payment",
+    "request to pay",
+    "invoice",
+    "qr code",
+    "reconciliation",
+    "token standard",
+    "payvol",
+    "web3 payments",
+    "qr",
+    "nfc",
+    "ndef",
+    "deep link",
+    "web+canton",
+    "payment link",
+    "point of sale"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "sideEffects": false
+}

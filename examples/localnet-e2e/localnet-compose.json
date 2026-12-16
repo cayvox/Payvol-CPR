@@ -1,0 +1,454 @@
+{
+  "name": "payvol-localnet-e2e",
+  "networks": {
+    "default": {
+      "name": "payvol-localnet-e2e",
+      "driver": "bridge",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "canton": {
+      "command": null,
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "APP_PROVIDER_PARTY_HINT": "app_provider_payvol-localnet-e2e",
+        "APP_PROVIDER_PROFILE": "on",
+        "APP_PROVIDER_UI_PORT": "3000",
+        "APP_USER_PARTY_HINT": "app_user_payvol-localnet-e2e",
+        "APP_USER_PROFILE": "on",
+        "APP_USER_UI_PORT": "2000",
+        "AUTH_APP_PROVIDER_AUDIENCE": "https://canton.network.global",
+        "AUTH_APP_PROVIDER_VALIDATOR_USER_NAME": "ledger-api-user",
+        "AUTH_APP_PROVIDER_WALLET_ADMIN_USER_NAME": "app-provider",
+        "AUTH_APP_USER_AUDIENCE": "https://canton.network.global",
+        "AUTH_APP_USER_VALIDATOR_USER_NAME": "ledger-api-user",
+        "AUTH_APP_USER_WALLET_ADMIN_USER_NAME": "app-user",
+        "AUTH_SV_AUDIENCE": "https://canton.network.global",
+        "AUTH_SV_VALIDATOR_USER_NAME": "ledger-api-user",
+        "AUTH_SV_WALLET_ADMIN_USER_NAME": "sv",
+        "CANTON_GRPC_HEALTHCHECK_PORT_SUFFIX": "961",
+        "CANTON_HTTP_HEALTHCHECK_PORT_SUFFIX": "900",
+        "DB_PASSWORD": "supersafe",
+        "DB_PORT": "5432",
+        "DB_SERVER": "postgres",
+        "DB_USER": "cnadmin",
+        "PARTICIPANT_ADMIN_API_PORT_SUFFIX": "902",
+        "PARTICIPANT_JSON_API_PORT_SUFFIX": "975",
+        "PARTICIPANT_LEDGER_API_PORT_SUFFIX": "901",
+        "SPLICE_APP_CONTACT_POINT": "",
+        "SPLICE_APP_UI_AMULET_NAME": "Amulet",
+        "SPLICE_APP_UI_AMULET_NAME_ACRONYM": "AMT",
+        "SPLICE_APP_UI_AUTH_AUDIENCE": "https://canton.network.global",
+        "SPLICE_APP_UI_HTTP_URL": "true",
+        "SPLICE_APP_UI_NAME_SERVICE_NAME": "Amulet Name Service",
+        "SPLICE_APP_UI_NAME_SERVICE_NAME_ACRONYM": "ANS",
+        "SPLICE_APP_UI_NETWORK_FAVICON_URL": "https://www.hyperledger.org/hubfs/hyperledgerfavicon.png",
+        "SPLICE_APP_UI_NETWORK_NAME": "Splice",
+        "SPLICE_APP_UI_UNSAFE": "true",
+        "SPLICE_APP_UI_UNSAFE_SECRET": "unsafe",
+        "SPLICE_APP_VALIDATOR_AUTH_AUDIENCE": "https://sv.example.com",
+        "SPLICE_APP_VALIDATOR_LEDGER_API_AUTH_AUDIENCE": "https://canton.network.global",
+        "SPLICE_SV_IS_DEVNET": "true",
+        "SV_PROFILE": "on",
+        "SV_UI_PORT": "4000",
+        "SWAGGER_UI_PORT": "9090",
+        "VALIDATOR_ADMIN_API_PORT_SUFFIX": "903",
+        "_JAVA_OPTIONS": "-Xms256m -Xmx2048m"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "/app/health-check.sh"
+        ],
+        "timeout": "30s",
+        "interval": "20s",
+        "retries": 10,
+        "start_period": "20s",
+        "start_interval": "5s"
+      },
+      "image": "ghcr.io/digital-asset/decentralized-canton-sync/docker/canton:0.6.11",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 4901,
+          "published": "4901",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 4902,
+          "published": "4902",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 4975,
+          "published": "4975",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 3901,
+          "published": "3901",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 3902,
+          "published": "3902",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 3975,
+          "published": "3975",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 2901,
+          "published": "2901",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 2902,
+          "published": "2902",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 2975,
+          "published": "2975",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "restart": "no",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/docker/canton/health-check.sh",
+          "target": "/app/health-check.sh",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/canton/app.conf",
+          "target": "/app/app.conf",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/canton/app-provider",
+          "target": "/app/app-provider/on",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/canton/app-user",
+          "target": "/app/app-user/on",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/canton/sv",
+          "target": "/app/sv/on",
+          "bind": {}
+        }
+      ],
+      "mem_limit": "3g"
+    },
+    "postgres": {
+      "command": [
+        "postgres",
+        "-c",
+        "max_connections=1000"
+      ],
+      "entrypoint": [
+        "/postgres-entrypoint.sh"
+      ],
+      "environment": {
+        "APP_PROVIDER_PROFILE": "on",
+        "APP_PROVIDER_UI_PORT": "3000",
+        "APP_USER_PROFILE": "on",
+        "APP_USER_UI_PORT": "2000",
+        "CANTON_GRPC_HEALTHCHECK_PORT_SUFFIX": "961",
+        "CANTON_HTTP_HEALTHCHECK_PORT_SUFFIX": "900",
+        "CREATE_DATABASE_01": "participant-app-provider",
+        "CREATE_DATABASE_02": "validator-app-provider",
+        "CREATE_DATABASE_03": "participant-app-user",
+        "CREATE_DATABASE_04": "validator-app-user",
+        "CREATE_DATABASE_05": "participant-sv",
+        "CREATE_DATABASE_06": "validator-sv",
+        "CREATE_DATABASE_07": "sequencer",
+        "CREATE_DATABASE_08": "mediator",
+        "CREATE_DATABASE_09": "scan",
+        "CREATE_DATABASE_10": "sv",
+        "DB_PASSWORD": "supersafe",
+        "DB_PORT": "5432",
+        "DB_SERVER": "postgres",
+        "DB_USER": "cnadmin",
+        "PARTICIPANT_ADMIN_API_PORT_SUFFIX": "902",
+        "PARTICIPANT_JSON_API_PORT_SUFFIX": "975",
+        "PARTICIPANT_LEDGER_API_PORT_SUFFIX": "901",
+        "POSTGRES_DB": "postgres",
+        "POSTGRES_PASSWORD": "supersafe",
+        "POSTGRES_USER": "cnadmin",
+        "SPLICE_APP_CONTACT_POINT": "",
+        "SPLICE_APP_UI_AMULET_NAME": "Amulet",
+        "SPLICE_APP_UI_AMULET_NAME_ACRONYM": "AMT",
+        "SPLICE_APP_UI_AUTH_AUDIENCE": "https://sv.example.com",
+        "SPLICE_APP_UI_HTTP_URL": "true",
+        "SPLICE_APP_UI_NAME_SERVICE_NAME": "Amulet Name Service",
+        "SPLICE_APP_UI_NAME_SERVICE_NAME_ACRONYM": "ANS",
+        "SPLICE_APP_UI_NETWORK_FAVICON_URL": "https://www.hyperledger.org/hubfs/hyperledgerfavicon.png",
+        "SPLICE_APP_UI_NETWORK_NAME": "Splice",
+        "SPLICE_APP_UI_UNSAFE": "true",
+        "SPLICE_APP_UI_UNSAFE_SECRET": "unsafe",
+        "SPLICE_APP_VALIDATOR_AUTH_AUDIENCE": "https://sv.example.com",
+        "SPLICE_SV_IS_DEVNET": "true",
+        "SV_PROFILE": "on",
+        "SV_UI_PORT": "4000",
+        "SWAGGER_UI_PORT": "9090",
+        "VALIDATOR_ADMIN_API_PORT_SUFFIX": "903"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U cnadmin -d postgres"
+        ],
+        "timeout": "3s",
+        "interval": "10s",
+        "retries": 3,
+        "start_period": "1m0s"
+      },
+      "image": "postgres:14",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 5432,
+          "published": "5432",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "user": "postgres",
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "postgres",
+          "target": "/var/lib/postgresql/data",
+          "volume": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/docker/postgres/postgres-entrypoint.sh",
+          "target": "/postgres-entrypoint.sh",
+          "bind": {}
+        }
+      ],
+      "restart": "no",
+      "mem_limit": "1g"
+    },
+    "splice": {
+      "command": null,
+      "depends_on": {
+        "canton": {
+          "condition": "service_healthy",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "APP_PROVIDER_PARTY_HINT": "app_provider_payvol-localnet-e2e",
+        "APP_PROVIDER_PROFILE": "on",
+        "APP_PROVIDER_UI_PORT": "3000",
+        "APP_PROVIDER_VALIDATOR_ONBOARDING_SECRET": "app-provider-validator-onboarding-secret",
+        "APP_USER_PARTY_HINT": "app_user_payvol-localnet-e2e",
+        "APP_USER_PROFILE": "on",
+        "APP_USER_UI_PORT": "2000",
+        "APP_USER_VALIDATOR_ONBOARDING_SECRET": "app-user-validator-onboarding-secret",
+        "AUTH_APP_PROVIDER_AUDIENCE": "https://canton.network.global",
+        "AUTH_APP_PROVIDER_VALIDATOR_USER_NAME": "ledger-api-user",
+        "AUTH_APP_PROVIDER_WALLET_ADMIN_USER_NAME": "app-provider",
+        "AUTH_APP_USER_AUDIENCE": "https://canton.network.global",
+        "AUTH_APP_USER_VALIDATOR_USER_NAME": "ledger-api-user",
+        "AUTH_APP_USER_WALLET_ADMIN_USER_NAME": "app-user",
+        "AUTH_SV_AUDIENCE": "https://canton.network.global",
+        "AUTH_SV_VALIDATOR_USER_NAME": "ledger-api-user",
+        "AUTH_SV_WALLET_ADMIN_USER_NAME": "sv",
+        "CANTON_GRPC_HEALTHCHECK_PORT_SUFFIX": "961",
+        "CANTON_HTTP_HEALTHCHECK_PORT_SUFFIX": "900",
+        "DB_PASSWORD": "supersafe",
+        "DB_PORT": "5432",
+        "DB_SERVER": "postgres",
+        "DB_USER": "cnadmin",
+        "LATEST_PACKAGES_ONLY": "true",
+        "MIGRATION_ID": "0",
+        "MIN_TRAFFIC_TOPUP_INTERVAL": "1m",
+        "PARTICIPANT_ADMIN_API_PORT_SUFFIX": "902",
+        "PARTICIPANT_JSON_API_PORT_SUFFIX": "975",
+        "PARTICIPANT_LEDGER_API_PORT_SUFFIX": "901",
+        "SPLICE_APP_CONTACT_POINT": "",
+        "SPLICE_APP_UI_AMULET_NAME": "Amulet",
+        "SPLICE_APP_UI_AMULET_NAME_ACRONYM": "AMT",
+        "SPLICE_APP_UI_AUTH_AUDIENCE": "https://canton.network.global",
+        "SPLICE_APP_UI_HTTP_URL": "true",
+        "SPLICE_APP_UI_NAME_SERVICE_NAME": "Amulet Name Service",
+        "SPLICE_APP_UI_NAME_SERVICE_NAME_ACRONYM": "ANS",
+        "SPLICE_APP_UI_NETWORK_FAVICON_URL": "https://www.hyperledger.org/hubfs/hyperledgerfavicon.png",
+        "SPLICE_APP_UI_NETWORK_NAME": "Splice",
+        "SPLICE_APP_UI_UNSAFE": "true",
+        "SPLICE_APP_UI_UNSAFE_SECRET": "unsafe",
+        "SPLICE_APP_VALIDATOR_AUTH_AUDIENCE": "https://sv.example.com",
+        "SPLICE_APP_VALIDATOR_LEDGER_API_AUTH_AUDIENCE": "https://canton.network.global",
+        "SPLICE_APP_VALIDATOR_SCAN_ADDRESS": "http://localhost:5012",
+        "SPLICE_APP_VALIDATOR_SV_SPONSOR_ADDRESS": "http://localhost:5014",
+        "SPLICE_SV_IS_DEVNET": "true",
+        "SV_PROFILE": "on",
+        "SV_UI_PORT": "4000",
+        "SWAGGER_UI_PORT": "9090",
+        "TARGET_TRAFFIC_THROUGHPUT": "20000",
+        "VALIDATOR_ADMIN_API_PORT_SUFFIX": "903",
+        "_JAVA_OPTIONS": "-Xms256m -Xmx2048m"
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "bash",
+          "/app/health-check.sh"
+        ],
+        "timeout": "40s",
+        "interval": "20s",
+        "retries": 1000,
+        "start_period": "30s",
+        "start_interval": "5s"
+      },
+      "image": "ghcr.io/digital-asset/decentralized-canton-sync/docker/splice-app:0.6.11",
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "target": 4903,
+          "published": "4903",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 3903,
+          "published": "3903",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "mode": "ingress",
+          "target": 2903,
+          "published": "2903",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "target": 5012,
+          "published": "5012",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        },
+        {
+          "target": 5014,
+          "published": "5014",
+          "protocol": "tcp",
+          "host_ip": "127.0.0.1"
+        }
+      ],
+      "restart": "no",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/docker/splice/health-check.sh",
+          "target": "/app/health-check.sh",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/splice/app.conf",
+          "target": "/app/app.conf",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/splice/app-provider",
+          "target": "/app/app-provider/on",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/splice/app-user",
+          "target": "/app/app-user/on",
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "./localnet-source/quickstart/docker/modules/localnet/conf/splice/sv",
+          "target": "/app/sv/on",
+          "bind": {}
+        },
+        {
+          "type": "volume",
+          "source": "domain-upgrade-dump",
+          "target": "/domain-upgrade-dump",
+          "volume": {}
+        }
+      ],
+      "mem_limit": "3g"
+    }
+  },
+  "volumes": {
+    "domain-upgrade-dump": {
+      "name": "payvol-localnet-e2e-domain-upgrade-dump"
+    },
+    "postgres": {
+      "name": "payvol-localnet-e2e-postgres"
+    }
+  },
+  "x-vars": {
+    "app-provider-auth-env": {
+      "path": "./localnet-source/quickstart/docker/modules/localnet/env/app-provider-auth-on.env",
+      "required": false
+    },
+    "app-user-auth-env": {
+      "path": "./localnet-source/quickstart/docker/modules/localnet/env/app-user-auth-on.env",
+      "required": false
+    },
+    "log_warning_if_party_hint_undefined": "payvol-localnet-e2e",
+    "sv-auth-env": {
+      "path": "./localnet-source/quickstart/docker/modules/localnet/env/sv-auth-on.env",
+      "required": false
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "payvol-static-devnet",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Payvol M0 demo: static request built, shared, decoded, settled on devnet, reconciled (ADR-0012 layer 2).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "demo:dry": "node dist/demo.js --dry-run",
+    "demo:live": "node dist/demo.js --live"
+  },
+  "dependencies": {
+    "@payvol/core": "workspace:*",
+    "@payvol/qr": "workspace:*",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5"
+  }
+}

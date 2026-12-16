@@ -1,0 +1,52 @@
+---
+/**
+ * Three ways of doing the same job, side by side.
+ *
+ * The mocks always highlight the THIRD column, and the middle one is always
+ * what most software does today. That ordering is the argument, so `good` is a
+ * per-column flag rather than an index: a comparison where nothing is
+ * highlighted, or everything is, has stopped comparing.
+ */
+export interface Option {
+  n: string;
+  title: string;
+  /** The mono subtitle under the heading. */
+  sub: string;
+  body: string;
+  /** The bottom line, after the divider. */
+  outcome: string;
+  good?: boolean;
+}
+
+interface Props {
+  options: readonly Option[];
+  class?: string;
+}
+
+const { options, class: className = '' } = Astro.props;
+
+if (options.length !== 3) {
+  throw new Error(`Comparison takes exactly 3 options, got ${options.length}.`);
+}
+const highlighted = options.filter((o) => o.good).length;
+if (highlighted !== 1) {
+  throw new Error(
+    `Comparison highlights exactly one option, got ${highlighted}. ` +
+      `A comparison with none, or with all three, is not comparing anything.`,
+  );
+}
+---
+
+<div class:list={['pv-ds-cmp', className]}>
+  {
+    options.map((option) => (
+      <div class:list={['pv-ds-cc', option.good && 'good', 'pv-reveal']}>
+        <p class="num">{option.n}</p>
+        <h3>{option.title}</h3>
+        <p class="sub">{option.sub}</p>
+        <p class="body">{option.body}</p>
+        <p class="out">{option.outcome}</p>
+      </div>
+    ))
+  }
+</div>

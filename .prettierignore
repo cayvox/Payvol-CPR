@@ -1,0 +1,48 @@
+# Build + deps
+**/dist/
+**/node_modules/
+coverage/
+pnpm-lock.yaml
+
+# Hand-authored Markdown docs (normative wording; keep verbatim)
+*.md
+docs/**/*.md
+
+# brand kit is ingested verbatim and never reformatted (ADR-0018)
+brand/
+
+# derived site output and assets copied from the kit
+site/dist/
+site/.astro/
+site/public/
+
+# Verbatim design sources. Reformatting them would alter what was authored.
+docs/design/
+
+# LocalNet captures from the September 2026 independent review, committed verbatim
+# as evidence. Reformatting them would edit the record they stand as.
+packages/payvol-conformance/fixtures/localnet-2026-09-12-review/
+
+# Local run output of examples/localnet-e2e: `secrets/` holds test private keys
+# and `artifacts/` raw ledger responses. Both are gitignored; formatting them
+# would also mean reading them, and prettier walking a key file is a checker
+# failing on something it must never touch.
+examples/localnet-e2e/secrets/
+examples/localnet-e2e/artifacts/
+
+# Raw Ledger API responses, committed verbatim as evidence. Reformatting them
+# changes the bytes a hash manifest covers without changing what they say, which
+# is how sha256.json came to disagree with them (R05). Same reasoning as the
+# audit copies above: the value of a capture is that it is the capture.
+packages/payvol-conformance/fixtures/localnet-2026-09-12/
+
+# Raw cBTC registry responses (docs/research/cbtc/FACTS.md), committed byte for byte for the
+# same reason as the LocalNet captures above.
+docs/research/cbtc/fixtures/
+
+# Adopted verbatim from the second review; reformatting edits the record.
+# run.mjs beside them is ours and is formatted.
+examples/localnet-e2e/localnet-e2e.mjs
+examples/localnet-e2e/setup-wallets.mjs
+examples/localnet-e2e/verify-accept.mjs
+examples/localnet-e2e/localnet-compose.json

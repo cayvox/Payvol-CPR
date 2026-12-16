@@ -1,0 +1,20 @@
+{
+  "name": "payvol-localnet-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "A full merchant-path payment on a fresh Canton LocalNet, adopted from the September 2026 second review",
+  "scripts": {
+    "e2e": "node run.mjs"
+  },
+  "dependencies": {
+    "@canton-network/wallet-sdk": "1.4.0",
+    "@payvol/cli": "workspace:*",
+    "@payvol/core": "workspace:*",
+    "@payvol/qr": "workspace:*",
+    "jose": "^5.9.6",
+    "jsqr": "1.4.0",
+    "pngjs": "7.0.0",
+    "qrcode": "1.5.4"
+  }
+}

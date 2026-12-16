@@ -1,0 +1,14 @@
+{
+  "provenance": {
+    "network": "DevNet",
+    "method": "via SSH tunnel to the validator JSON Ledger API (Host json-ledger-api.localhost); scan calls direct HTTPS to scan.sv.dev.global.canton.network.digitalasset.com",
+    "script": "examples/static-devnet (dist/demo.js --live)",
+    "parties": "dedicated demo parties only (payvol-demo-payer, payvol-demo-recipient)",
+    "capturedUtc": "2026-08-01T13:03:28.821Z",
+    "note": "recipient TransferInstruction_Accept (offer route) via standard local-party submission"
+  },
+  "response": {
+    "updateId": "1220a26d373092f4ea22ca1f493905673cfd453db8ec6cc04ff5637e48b3443baffa",
+    "completionOffset": 324466
+  }
+}

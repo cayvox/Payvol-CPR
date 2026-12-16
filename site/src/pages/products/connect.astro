@@ -1,0 +1,177 @@
+---
+/**
+ * Connect: what it will do, who it is for, and how to start before it exists.
+ *
+ * PLANNED, AND THE PAGE OBEYS THAT. No evidence, no metric and no code sample:
+ * the packages export no Connect function, so a sample would be a fabricated
+ * API signature (CONTRIBUTING.md, "Never fabricate"). `module-status.test.ts` fails a planned
+ * page that passes one. What the module will do is written in the future tense.
+ *
+ * The page used to explain its own missing sample to the visitor ("the adapters
+ * are not written, and an API that does not exist cannot have a signature").
+ * That was a sentence about the page rather than the product, and ADR-0121
+ * removed it. The hero's one line, `NOT_BUILT_LINE`, says it is not built and
+ * there is nothing to install (ADR-0122). How to start is the record Connect
+ * will carry, which Reconcile returns today.
+ */
+import Base from '../../layouts/Base.astro';
+import ModuleHero from '../../components/ds/ModuleHero.astro';
+import SectionHead from '../../components/ds/SectionHead.astro';
+import Bento from '../../components/ds/Bento.astro';
+import BentoCell from '../../components/ds/BentoCell.astro';
+import Figure from '../../components/ds/Figure.astro';
+import ThreeColumn from '../../components/ds/ThreeColumn.astro';
+import Boundaries from '../../components/ds/Boundaries.astro';
+import UsedBy from '../../components/product/UsedBy.astro';
+import GetStarted from '../../components/product/GetStarted.astro';
+
+import ConnectOverview from '../../components/figures/ConnectOverview.astro';
+import WhatIsRealToday from '../../components/figures/WhatIsRealToday.astro';
+import OneShapeOut from '../../components/figures/OneShapeOut.astro';
+import AdaptToTheirSystem from '../../components/figures/AdaptToTheirSystem.astro';
+import IsoChecklist from '../../components/figures/IsoChecklist.astro';
+
+import { moduleById } from '../../lib/product/modules';
+
+const module = moduleById('connect');
+
+const how = [
+  {
+    n: '01',
+    title: 'Take',
+    points: [
+      'Read reconciliation records as they are appended',
+      'Keep the ones a given target cares about',
+      'Follow the supersession chain, never the first version alone',
+    ],
+  },
+  {
+    n: '02',
+    title: 'Shape',
+    points: [
+      "Map fields into the target's own vocabulary",
+      "Write down what the mapping loses, in the adapter's own docs",
+      'Refuse to invent a field the record does not contain',
+    ],
+  },
+  {
+    n: '03',
+    title: 'Deliver',
+    points: [
+      'Push, or wait to be pulled, whichever the target prefers',
+      'Retry without producing a second posting',
+      'Leave a local trail of what was delivered and when',
+    ],
+  },
+];
+
+const boundaries = [
+  {
+    title: 'It does not post to your ledger',
+    line: "An adapter delivers a record. Whether that becomes a journal entry is your accounting system's decision, under your controls and your approvals.",
+  },
+  {
+    title: 'It does not interpret accounting',
+    line: 'No revenue recognition, no tax treatment, no classification beyond what the reconciliation record already states.',
+  },
+  {
+    title: 'It does not become a hosted integration service',
+    line: 'Adapters run where your records are. There is no Payvol middleware sitting between your ledger and your ERP.',
+  },
+  {
+    title: 'It does not claim a standard it has not passed',
+    line: 'Alignment is stated. Compliance needs a validated sample and a successful import into software Payvol did not write.',
+  },
+];
+---
+
+<Base>
+  <ModuleHero
+    module={module}
+    title="The last mile of a payment is somebody's existing system."
+    lead="Connect will carry a reconciliation record out to the software a finance team already runs, in the shape that software expects. Nobody changes their ERP to accept a better payment format."
+    primary={{ href: '#get-started', label: 'Start with the record' }}
+    secondary={{ href: '/products', label: 'See all modules' }}
+    chips={['one record', 'thin adapters']}
+  >
+    <Figure><ConnectOverview /></Figure>
+  </ModuleHero>
+
+  <section class="pv-ds-sec">
+    <div class="pv-container">
+      <SectionHead
+        eyebrow="What it will do"
+        title="One record underneath, and an adapter per system."
+        lead="The reconciliation record exists today: Reconcile returns it, with its fields typed in the package. Connect adds the adapters that would carry that record into named finance systems."
+      />
+
+      <Bento class="mt-12">
+        <BentoCell span={3} title="What exists, and what does not yet" icon="ledger">
+          <p class="pv-ds-kicker">Solid and dashed</p>
+          <p>
+            The left column is the record Reconcile returns. The right column is the set of
+            adapters Connect will add. A team can map the left column into its own system now.
+          </p>
+          <Figure><WhatIsRealToday /></Figure>
+        </BentoCell>
+
+        <BentoCell span={3} title="The record does not change shape to travel" icon="reconcile">
+          <p class="pv-ds-kicker">One record underneath</p>
+          <p>
+            An adapter will render it as a journal line, an API call, or a bank message. The record
+            underneath stays identical, so two systems fed by two adapters still agree about what
+            happened.
+          </p>
+          <Figure><OneShapeOut /></Figure>
+        </BentoCell>
+
+        <BentoCell span={3} title="Adapters fit their system, not the other way round" icon="bridge">
+          <p class="pv-ds-kicker">Their schema wins</p>
+          <p>
+            Their schema is a decade old, their release train is quarterly, and an auditor already
+            signed off on it. An adapter will absorb the mismatch rather than ask the target to
+            change.
+          </p>
+          <Figure><AdaptToTheirSystem /></Figure>
+        </BentoCell>
+
+        <BentoCell span={3} title="ISO 20022 alignment is a checklist, not a claim" icon="invoice" dark>
+          <p class="pv-ds-kicker">Aligned, not compliant</p>
+          <p>
+            The data model lines up with the request-to-pay message family. Compliance is a
+            different word: it needs a validated sample accepted by software Payvol did not write.
+          </p>
+          <Figure><IsoChecklist /></Figure>
+        </BentoCell>
+      </Bento>
+    </div>
+  </section>
+
+  <section class="pv-ds-sec soft">
+    <div class="pv-container">
+      <SectionHead eyebrow="How it will work" title="Take, shape, deliver." />
+      <ThreeColumn columns={how} />
+    </div>
+  </section>
+
+  <section class="pv-ds-sec">
+    <div class="pv-container">
+      <SectionHead eyebrow="Scope" title="What Connect will leave to your systems." />
+      <Boundaries items={boundaries} />
+    </div>
+  </section>
+
+  <UsedBy
+    module={module.id}
+    audience="Finance teams whose ERP, treasury system or bank expects payment data in its own format."
+  />
+
+  <GetStarted
+    title="Start with the record it will carry."
+    lead="The record it will carry is the one Reconcile returns, so a team can map those fields into its own system today and keep that mapping when an adapter arrives."
+    links={[
+      { href: '/products/reconcile', label: 'The record it will carry' },
+      { href: '/app/match', label: 'See a record produced' },
+    ]}
+  />
+</Base>

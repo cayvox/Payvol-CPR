@@ -1,0 +1,779 @@
+---
+/**
+ * Accept CBTC with Payvol: the site's copy of the guide in payvol-examples.
+ *
+ * ONE SOURCE, TWO PLACES. The text is `docs/cbtc-guide.md` in
+ * github.com/cayvox/payvol-examples (commit 4e7d5b6), section for section, with
+ * the same commands, claims and tables. A change to what this page says starts
+ * in that guide.
+ *
+ * THE ADMIN PARTIES ARE NOT TYPED HERE. `cbtc.test.ts` fails any site source that
+ * types the DevNet CBTC admin, the rule that cost four days for Canton Coin. The
+ * table reads all three from the registry answers committed under
+ * `docs/research/cbtc/fixtures/registry-2026-10-18`, which are the 2026-10-18
+ * answers the guide quotes. Importing them into a page frontmatter renders the
+ * values at build time and ships no JSON to the browser.
+ *
+ * ONE DEPARTURE FROM THE GUIDE'S WORDING. Its Sources table names the fixtures
+ * folder by its repository path. `visitor-pages.test.ts` (ADR-0121) keeps
+ * repository paths out of a page's visible text as provenance, so the same link
+ * reads "registry fixtures" here and still points at that folder.
+ *
+ * THE DIAGRAMS FOLLOW THE PAGE, NOT THE OPERATING SYSTEM. The docs pages have no
+ * dark theme: no `data-theme` attribute and no `prefers-color-scheme` rule, so
+ * they render light everywhere. A dark diagram on a light page would be a dark
+ * card the page never asked for, so each `<picture>` chooses only between the
+ * wide and the narrow light drawing. The dark SVGs ship beside them for the day
+ * the docs gain a dark theme.
+ */
+import DocsShell from '../../../layouts/DocsShell.astro';
+import CodeBlock from '../../../components/ds/CodeBlock.astro';
+import mainnetInfo from '../../../../../docs/research/cbtc/fixtures/registry-2026-10-18/mainnet-info.json';
+import testnetInfo from '../../../../../docs/research/cbtc/fixtures/registry-2026-10-18/testnet-info.json';
+import devnetInfo from '../../../../../docs/research/cbtc/fixtures/registry-2026-10-18/devnet-info.json';
+
+const REPO = 'https://github.com/cayvox/payvol-examples';
+const EXAMPLE = `${REPO}/tree/main/examples/cbtc`;
+const FIXTURES = `${REPO}/tree/main/examples/cbtc/fixtures/registry`;
+const BITSAFE = 'https://docs.bitsafe.finance';
+
+/** An admin the build cannot read is a build that fails, never an empty cell. */
+function admin(info: { adminId?: unknown }, network: string): string {
+  if (typeof info.adminId !== 'string' || !info.adminId.startsWith('cbtc-network::')) {
+    throw new Error(`cbtc guide: the ${network} registry capture has no cbtc-network adminId.`);
+  }
+  return info.adminId;
+}
+const ADMINS = [
+  {
+    network: 'MainNet',
+    registry: 'https://api.utilities.digitalasset.com',
+    admin: admin(mainnetInfo, 'MainNet'),
+  },
+  {
+    network: 'TestNet',
+    registry: 'https://api.utilities.digitalasset-staging.com',
+    admin: admin(testnetInfo, 'TestNet'),
+  },
+  {
+    network: 'DevNet',
+    registry: 'https://api.utilities.digitalasset-dev.com',
+    admin: admin(devnetInfo, 'DevNet'),
+  },
+];
+
+/** Each drawing's two light forms, with the sizes their viewBoxes give. */
+const FIG = '/docs/cbtc';
+const D = {
+  vision: { wide: [1320, 638], narrow: [680, 1865] },
+  backing: { wide: [1200, 554], narrow: [680, 1128] },
+  journey: { wide: [1360, 853], narrow: [680, 1268] },
+  outcomes: { wide: [1200, 765], narrow: [680, 1277] },
+  reconcile: { wide: [1200, 658], narrow: [680, 1049] },
+} as const;
+const NARROW = '(max-width: 700px)';
+
+const anchors = [
+  { id: 'first-payment', label: 'Your first payment' },
+  { id: 'what-cbtc-is', label: '1. What CBTC is' },
+  { id: 'what-you-need', label: '2. What you need' },
+  { id: 'test-cbtc', label: '3. Get test CBTC' },
+  { id: 'identity', label: '4. Read the identity' },
+  { id: 'create', label: '5. Create a request' },
+  { id: 'verify', label: '6. Verify the request' },
+  { id: 'pay', label: '7. Pay' },
+  { id: 'match', label: '8. See it and match it' },
+  { id: 'mainnet', label: '9. Move to MainNet' },
+  { id: 'troubleshooting', label: '10. Troubleshooting' },
+  { id: 'sources', label: 'Sources' },
+];
+
+const refreshCommand = `cd examples/cbtc
+npm install && npm run build
+cp .env.example .env
+export NETWORK=devnet           # or set NETWORK=devnet in .env
+npm run refresh-metadata`;
+
+const createCommand = `npm run create-request -- \\
+  --recipient payvol-demo-recipient::1220abababababababababababababababababababababababababababababababab \\
+  --amount 0.0100000000 --expiry 2027-01-01T00:00:00Z --reference INV-0001 --qr`;
+
+const verifyCommand = `npm run verify-request -- '<the canton: URI from step 5>'`;
+
+const payCommand = `npm run pay -- '<the canton: URI>'`;
+
+const observeCommand = `npm run instructions                                         # the open offers you can see
+npm run resolve -- <instructionId> accept                    # prints the accept updateId
+npm run trust-from-updates -- <offerUpdateId> <acceptUpdateId>
+npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
+---
+
+<DocsShell eyebrow="Guides" current="/docs/guides/cbtc" anchors={anchors}>
+  <h1>Accept CBTC with Payvol</h1>
+  <p class="pv-cbtc-src">
+    This guide and its example project are in <a href={REPO}>github.com/cayvox/payvol-examples</a>.
+  </p>
+  <p class="pv-lede">
+    Ask for a CBTC payment with a link or a QR code, let the payer check it before they sign, and
+    match the payment to your invoice on your own ledger. This guide walks through it on DevNet,
+    first in the browser and then in code.
+  </p>
+
+  <figure class="pv-cbtc-fig">
+    <picture>
+      <source
+        media={NARROW}
+        srcset={`${FIG}/1-vision-narrow-light.svg`}
+        width={D.vision.narrow[0]}
+        height={D.vision.narrow[1]}
+      />
+      <img
+        src={`${FIG}/1-vision-wide-light.svg`}
+        width={D.vision.wide[0]}
+        height={D.vision.wide[1]}
+        alt="Who asks for payment creates a Payvol request; a wallet pays it as one Canton Token Standard transfer of CBTC, which BitSafe backs with Bitcoin."
+      />
+    </picture>
+    <figcaption>
+      Where Payvol is designed to fit: the request in the middle. It holds no funds and no keys.
+    </figcaption>
+  </figure>
+
+  <h2 id="first-payment">Your first payment in five minutes</h2>
+  <p>You need two DevNet wallets: one to pay from, one to be paid into.</p>
+  <ol>
+    <li>
+      <strong>Get test CBTC.</strong> Open the <a
+        href="https://cbtc-faucet.bitsafe.finance/?network=devnet&token=cbtc">BitSafe faucet</a
+      >, paste the paying wallet's party ID, and request CBTC. If it arrives as an offer, accept it
+      in that wallet.
+    </li>
+    <li>
+      <strong>Ask to be paid.</strong> On <a href="/app/request">payvol.xyz/app/request</a>, choose
+      <strong>CBTC</strong>, enter <code>0.01</code>, the reference <code>INV-0001</code>, and the
+      receiving wallet's party ID. Press <strong>Copy the link</strong>.
+    </li>
+    <li>
+      <strong>Pay.</strong> Open the link, or paste it on <a href="/app/pay">payvol.xyz/app/pay</a>.
+      Read the review, press <strong>Connect a wallet to pay</strong>, choose the paying wallet, and
+      approve the transfer there.
+    </li>
+    <li>
+      <strong>Match it.</strong> On <a href="/app/match">payvol.xyz/app/match</a>, in the same
+      browser, connect the receiving wallet.
+    </li>
+  </ol>
+  <p>
+    <strong>Expected result:</strong> a row with <code>INV-0001</code>, marked <strong
+      >matched</strong
+    >, and the CBTC that moved.
+  </p>
+  <p>The rest of this guide explains each step, and how to do the same from code.</p>
+
+  <h2 id="what-cbtc-is">1. What CBTC is</h2>
+  <p>
+    CBTC is a Bitcoin-backed token on the Canton Network, issued by <a href="https://bitsafe.finance"
+      >BitSafe</a
+    >. It is a Canton Token Standard (CIP-0056) instrument, served by the Digital Asset Utility
+    Registry. Payvol treats it like any token-standard instrument: an admin party and an id.
+    BitSafe's documentation, <a href={`${BITSAFE}/`}>docs.bitsafe.finance</a>, is the authority on
+    CBTC itself.
+  </p>
+
+  <figure class="pv-cbtc-fig">
+    <picture>
+      <source
+        media={NARROW}
+        srcset={`${FIG}/5-backing-narrow-light.svg`}
+        width={D.backing.narrow[0]}
+        height={D.backing.narrow[1]}
+      />
+      <img
+        src={`${FIG}/5-backing-wide-light.svg`}
+        width={D.backing.wide[0]}
+        height={D.backing.wide[1]}
+        alt="Bitcoin is sent to a Taproot deposit address; BitSafe's Attestor Network verifies the deposit and CBTC is minted to a Canton party; redeeming burns CBTC and returns Bitcoin."
+        loading="lazy"
+      />
+    </picture>
+    <figcaption>What stands behind CBTC, as BitSafe documents it.</figcaption>
+  </figure>
+
+  <h2 id="what-you-need">2. What you need</h2>
+  <div class="pv-cbtc-scroll">
+    <table class="pv-table pv-cbtc-table">
+      <thead><tr><th>For</th><th>You need</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>The browser path</td>
+          <td>
+            A DevNet wallet that can pay a CIP-0056 transfer (see below), and the party ID of the
+            receiving wallet
+          </td>
+        </tr>
+        <tr>
+          <td>The code path</td>
+          <td>
+            Node.js 20.19.0 or later, and for paying and observing, a Canton participant with its
+            JSON Ledger API and a party on it
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    A <strong>party ID</strong> looks like <code>name::1220</code> followed by 64 hexadecimal
+    characters. Copy it whole: a shortened party ID is the most common reason a payment cannot be
+    made.
+  </p>
+  <p>
+    <strong>Wallets, as of 2026-10-19.</strong> Payvol hands the transfer to the wallet through
+    PartyLayer.
+  </p>
+  <ul>
+    <li><strong>Loop</strong> has paid a CBTC request through Payvol on DevNet.</li>
+    <li>
+      <strong>Console</strong> and <strong>Nightly</strong> implement the same transfer call in their
+      PartyLayer adapters, and have not been tried with CBTC.
+    </li>
+    <li>
+      <strong>Walley</strong> received that payment, and Match read it through Walley. Sending from
+      Walley through Payvol is coming soon.
+    </li>
+  </ul>
+
+  <h2 id="test-cbtc">3. Get test CBTC</h2>
+  <p>BitSafe runs a faucet for DevNet and TestNet.</p>
+  <ol>
+    <li>
+      Open the <a href="https://cbtc-faucet.bitsafe.finance/?network=devnet&token=cbtc"
+        >faucet with DevNet and CBTC selected</a
+      >.
+    </li>
+    <li>Enter the receiving party ID and request test tokens.</li>
+    <li>
+      If the tokens arrive as an offer, accept it in the wallet. BitSafe notes that the receiving
+      participant must have the DA Utility Registry installed. Both wallets used for this guide, Loop
+      and Walley, received CBTC on DevNet.
+    </li>
+  </ol>
+  <p>
+    <strong>Expected result:</strong> the wallet shows a CBTC balance. Faucet tokens are not MainNet
+    assets.
+  </p>
+
+  <h2 id="identity">4. Read CBTC's identity from the registry</h2>
+  <p>
+    Never type CBTC's admin party, id or decimals into your code. Read them from the registry,
+    refresh them every few minutes, and warn when they change. BitSafe states that the admin and id
+    can change with upgrades and that nothing announces it (<a
+      href={`${BITSAFE}/developers/instrument-id-management.md`}>Instrument ID Management</a
+    >).
+  </p>
+  <p>
+    The <a href={EXAMPLE}>example project</a> does this for you. Set it to DevNet first, so the
+    requests it builds match the app:
+  </p>
+  <CodeBlock code={refreshCommand} label="Reading CBTC's identity from the registry" />
+  <p>
+    <strong>Expected result:</strong> JSON with <code>"network": "devnet"</code>, the DevNet registry,
+    CBTC's admin party, <code>"id": "CBTC"</code>, <code>"decimals": 10</code> and <code
+      >"source": "registry"</code
+    >.
+  </p>
+  <p>The identity per network, as BitSafe publishes it and as the registry answered on 2026-10-18:</p>
+  <div class="pv-cbtc-scroll">
+    <table class="pv-table pv-cbtc-table">
+      <thead><tr><th>Network</th><th>Registry</th><th>Admin party</th></tr></thead>
+      <tbody>
+        {
+          ADMINS.map((row) => (
+            <tr>
+              <td>{row.network}</td>
+              <td>
+                <code>{row.registry}</code>
+              </td>
+              <td>
+                <code class="pv-cbtc-party">{row.admin}</code>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The instrument id is <code>CBTC</code> on all three. The metadata lives at
+    <code
+      >{'{registry}/api/token-standard/v0/registrars/{admin}/registry/metadata/v1/instruments'}</code
+    >.
+  </p>
+
+  <h2 id="create">5. Create a payment request</h2>
+  <p>
+    A Payvol request is a <code>canton:</code> URI. The same bytes can be a link, a QR code or an NFC
+    tag.
+  </p>
+  <p>
+    <strong>In the browser.</strong> On <a href="/app/request">payvol.xyz/app/request</a>, choose
+    CBTC. The page reads CBTC's decimals from the registry and refuses an amount with more.
+  </p>
+  <figure class="pv-cbtc-fig">
+    <img
+      class="pv-cbtc-shot"
+      src={`${FIG}/request-light.png`}
+      width="1872"
+      height="1634"
+      loading="lazy"
+      alt="Request on payvol.xyz with CBTC chosen, 0.01 CBTC, the reference INV-0001 and a synthetic receiving party, and the QR code it produces"
+    />
+  </figure>
+  <p><strong>In code.</strong></p>
+  <CodeBlock code={createCommand} label="Creating a CBTC request" />
+  <p>
+    <strong>Expected result:</strong> JSON with <code>"network": "devnet"</code>, the <code>uri</code
+    >, a <code>web+canton:</code>
+    <code>link</code> and the request's <code>digest</code>, then a QR code. Replace the placeholder
+    recipient with the real party ID. An amount with more than 10 decimal places is refused, never
+    rounded: a rounded amount would be a different request.
+  </p>
+
+  <h2 id="verify">6. Verify the request</h2>
+  <p>
+    Anyone can check a request before paying it. Verification reads it the way a wallet would, and
+    checks it against what the registry says CBTC is on this network.
+  </p>
+  <p>
+    <strong>In the browser.</strong> Paste it on <a href="/app/verify">payvol.xyz/app/verify</a>.
+  </p>
+  <figure class="pv-cbtc-fig">
+    <img
+      class="pv-cbtc-shot"
+      src={`${FIG}/verify-light.png`}
+      width="2352"
+      height="892"
+      loading="lazy"
+      alt="Verify on payvol.xyz: the request passes every rule the packages check"
+    />
+  </figure>
+  <p><strong>In code.</strong></p>
+  <CodeBlock code={verifyCommand} label="Verifying a CBTC request" />
+  <p>
+    <strong>Expected result:</strong> <code>"valid": true</code> <strong>and</strong> <code
+      >"warnings": []</code
+    >. Read the warnings: a request for something that calls itself CBTC under another party is
+    valid as a request and comes back with an <code>ADMIN_NOT_CBTC_REGISTRAR</code> warning. Keep
+    the single quotes, because the URI contains <code>?</code> and <code>&amp;</code>. The same URI
+    read with <code>NETWORK=mainnet</code> is refused with <code>NOT_THIS_NETWORK</code>, because each
+    network's CBTC has its own registrar.
+  </p>
+
+  <h2 id="pay">7. Pay</h2>
+  <figure class="pv-cbtc-fig">
+    <picture>
+      <source
+        media={NARROW}
+        srcset={`${FIG}/2-journey-narrow-light.svg`}
+        width={D.journey.narrow[0]}
+        height={D.journey.narrow[1]}
+      />
+      <img
+        src={`${FIG}/2-journey-wide-light.svg`}
+        width={D.journey.wide[0]}
+        height={D.journey.wide[1]}
+        alt="Swimlanes for payee, payer, CBTC registry, Canton ledger and the payee's ledger view, with steps 4 to 8 of this guide."
+        loading="lazy"
+      />
+    </picture>
+    <figcaption>One payment, lane by lane. The step numbers are this guide's.</figcaption>
+  </figure>
+
+  <h3>With a wallet</h3>
+  <p>
+    Paste the request on <a href="/app/pay">payvol.xyz/app/pay</a>. The page shows what signing
+    would do before any wallet is involved: who is paid, the asset, the exact amount, the reference
+    and the deadline. The name in the request is the requester's own words. Payvol marks it <strong
+      >name not verified</strong
+    >: check the party ID, not the name.
+  </p>
+  <figure class="pv-cbtc-fig">
+    <img
+      class="pv-cbtc-shot"
+      src={`${FIG}/pay-light.png`}
+      width="1124"
+      height="2228"
+      loading="lazy"
+      alt="Pay on payvol.xyz: the review of a 0.01 CBTC request, with the requester's name marked as not verified"
+    />
+  </figure>
+  <p>
+    Press <strong>Connect a wallet to pay</strong>, choose your wallet, and approve the transfer in
+    it. The wallet builds the transfer with the registry and shows it to you again. Payvol never sees
+    your key.
+  </p>
+  {
+    /* Loop approval screenshot: add site/public/docs/cbtc/loop-approval.png (party IDs blurred) and a
+       figure here, as for pay-light.png above, with the alt text "Loop's approval screen for the
+       0.01 CBTC transfer to INV-0001, with party IDs blurred". */
+  }
+  <p>
+    <strong>Expected result:</strong> Pay reads the transfer back and says <strong>Paid.</strong> when
+    it completed, or <strong>Offered, and nothing has moved yet.</strong> when it is waiting for the
+    payee to accept. On this path, the request's reference reaches the ledger as the Token Standard's
+    <code>reason</code>, and nothing else from Payvol does: the PartyLayer adapters for Console, Loop
+    and Nightly accept a memo and no other metadata.
+  </p>
+
+  <h3>With the SDK, on your own participant</h3>
+  <CodeBlock code={payCommand} label="Paying a CBTC request from your own participant" />
+  <p>
+    <code>pay</code> refuses a request this network's CBTC cannot pay. It then picks holdings, asks
+    the registry for the transfer factory, <strong>prints the transfer command it will submit</strong
+    >, and submits only after you type <code>yes</code>. For an external party, your participant
+    prepares the transaction and <code>pay</code> signs the hash it returns without decoding it, so
+    this path trusts your own participant to prepare what you reviewed.
+  </p>
+  <p>
+    <strong>Expected result:</strong> an <code>updateId</code>. Keep it: the payee needs it in step
+    8. The transfer carries three values: <code>splice.lfdecentralizedtrust.org/reason</code> (your
+    reference), <code>payvol.xyz/request-digest</code> and <code>payvol.xyz/profile</code>. Anyone
+    who can read the transfer can read them.
+  </p>
+
+  <h2 id="match">8. See the payment and match it to the invoice</h2>
+  <p>What the payee sees depends on how the transfer ended.</p>
+  <figure class="pv-cbtc-fig">
+    <picture>
+      <source
+        media={NARROW}
+        srcset={`${FIG}/3-outcomes-narrow-light.svg`}
+        width={D.outcomes.narrow[0]}
+        height={D.outcomes.narrow[1]}
+      />
+      <img
+        src={`${FIG}/3-outcomes-wide-light.svg`}
+        width={D.outcomes.wide[0]}
+        height={D.outcomes.wide[1]}
+        alt="A new transfer ends Completed, when the payee pre-approved the payer, or Pending, as an offer the payee accepts or rejects or the payer withdraws; Payvol reads them as settled, rejected, withdrawn, or still offered."
+        loading="lazy"
+      />
+    </picture>
+    <figcaption>How a transfer ends, and how Payvol reads each ending.</figcaption>
+  </figure>
+  <p>
+    <strong>In the browser.</strong> On <a href="/app/match">payvol.xyz/app/match</a>, connect the
+    receiving wallet in the browser that issued the request. Match reads your own party's view of the
+    ledger through the wallet and marks each payment that carries a reference this browser issued.
+  </p>
+  <figure class="pv-cbtc-fig">
+    <img
+      class="pv-cbtc-shot"
+      src={`${FIG}/match-light.png`}
+      width="1782"
+      height="1306"
+      loading="lazy"
+      alt="Match on payvol.xyz: INV-0001 marked matched, with the payee's new holding and the payer's change, shown with synthetic parties"
+    />
+  </figure>
+  <p>
+    <strong>Expected result:</strong> <code>INV-0001</code>, marked <strong>matched</strong>. Open
+    the row to see what moved, by holding and owner.
+  </p>
+  <p>
+    <strong>In code.</strong> For a payment that arrived as an offer, the example records it on your
+    own participant with <code>@payvol/core</code>:
+  </p>
+  <CodeBlock code={observeCommand} label="Resolving, recording and reconciling an offer" />
+  <p>
+    <code>&lt;offerUpdateId&gt;</code> is the <code>updateId</code> the payer's <code>pay</code> printed
+    in step 7. <code>&lt;acceptUpdateId&gt;</code> is the one <code>resolve</code> printed. <code
+      >trust-from-updates</code
+    > needs only one offer and its acceptance, once.
+  </p>
+  <p>
+    <strong>Expected result:</strong> the outcome's lifecycle, <code>settled</code>, and four checks
+    against the request: the digest, the receiver, the instrument, and whether the amount covers it.
+  </p>
+  <figure class="pv-cbtc-fig">
+    <picture>
+      <source
+        media={NARROW}
+        srcset={`${FIG}/4-reconcile-narrow-light.svg`}
+        width={D.reconcile.narrow[0]}
+        height={D.reconcile.narrow[1]}
+      />
+      <img
+        src={`${FIG}/4-reconcile-wide-light.svg`}
+        width={D.reconcile.wide[0]}
+        height={D.reconcile.wide[1]}
+        alt="An illustrative reconciliation card from reconcile() in @payvol/core, with synthetic values: five axes, amount, timing, instrument, receiver and policy, and a readiness for closure."
+        loading="lazy"
+      />
+    </picture>
+    <figcaption>
+      What <code>reconcile()</code> in <code>@payvol/core/draft02</code> returns, with synthetic
+      values. The example's <code>observe</code> prints four of these checks.
+    </figcaption>
+  </figure>
+
+  <h2 id="mainnet">9. Move to MainNet</h2>
+  <ul>
+    <li>
+      <strong>Use MainNet's identity, from the registry.</strong> The admin party differs on each
+      network; set <code>NETWORK=mainnet</code> and let the example read it. Never mix the networks: a
+      TestNet admin in a MainNet request is a different instrument, and <code>verify-request</code> refuses
+      it.
+    </li>
+    <li>
+      <strong>Real CBTC comes from real Bitcoin.</strong> There is no faucet. Most payers will hold CBTC
+      they received by transfer. Minting it against BTC needs a Minter credential from BitSafe, as <a
+        href={`${BITSAFE}/cbtc/guides/mint-cbtc.md`}>Mint CBTC</a
+      > describes.
+    </li>
+    <li>
+      <strong>The app at payvol.xyz asks wallets for DevNet only today.</strong> On MainNet, use the code
+      path.
+    </li>
+  </ul>
+
+  <h2 id="troubleshooting">10. Troubleshooting</h2>
+  <div class="pv-cbtc-scroll">
+    <table class="pv-table pv-cbtc-table">
+      <thead><tr><th>You see</th><th>Do this</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Loop: "Action failed: Prepared transaction not found" when you press Confirm</td>
+          <td>
+            In Loop's settings, switch the theme to <strong>Classic</strong> and pay again. Seen on
+            DevNet on 2026-10-19 with Loop's New theme, where Classic worked.
+          </td>
+        </tr>
+        <tr>
+          <td>Loop opens an unexpected wallet address</td>
+          <td>
+            Loop's wallet is at <code>wallet.devnet.looptech.io</code> since <code
+              >@fivenorth/loop-sdk</code
+            > 0.15.0. Use loop-sdk 0.15.0 or later; payvol.xyz ships 0.15.1.
+          </td>
+        </tr>
+        <tr>
+          <td>"too many decimals", or <code>AMOUNT_BEYOND_DECIMALS</code></td>
+          <td>
+            The amount has more decimal places than the registry gives CBTC (10). Shorten it. Payvol
+            never rounds.
+          </td>
+        </tr>
+        <tr>
+          <td>The payment went through but no offer appeared</td>
+          <td>
+            The payee had pre-approved this payer, so the payment completed at once. Match shows it
+            today. The Observe library in <code>@payvol/core</code> does not record this path yet.
+          </td>
+        </tr>
+        <tr>
+          <td>Only your reference reached the ledger</td>
+          <td>
+            That is the wallet path: the wallet carries the reference, as <code>reason</code>, and
+            nothing else. The request's digest and profile reach the ledger on the SDK path.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sources">Sources</h2>
+  <div class="pv-cbtc-scroll">
+    <table class="pv-table pv-cbtc-table">
+      <thead><tr><th>Claim</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>
+            CBTC's admin party and registry per network, and that the admin and id can change
+          </td>
+          <td>
+            BitSafe, <a href={`${BITSAFE}/developers/instrument-id-management.md`}
+              >Instrument ID Management</a
+            >; the registry's own <code>/registry/metadata/v1/info</code> and <code
+              >/instruments</code
+            > answers, committed in the example project's <a href={FIXTURES}>registry fixtures</a>
+          </td>
+        </tr>
+        <tr>
+          <td>CBTC has 10 decimal places</td>
+          <td>The same registry answers, 2026-10-18</td>
+        </tr>
+        <tr>
+          <td>
+            The faucet, DevNet and TestNet only; the receiving participant needs the DA Utility
+            Registry
+          </td>
+          <td>
+            BitSafe, <a href={`${BITSAFE}/cbtc/guides/integrations.md`}>Integrations</a>
+          </td>
+        </tr>
+        <tr>
+          <td>CBTC is backed 1:1 by Bitcoin</td>
+          <td>
+            BitSafe, <a
+              href={`${BITSAFE}/product-suite/assets/cbtc/operational-guides/minting-cbtc.md`}
+              >Minting CBTC</a
+            > ("Each CBTC is backed 1:1 by Bitcoin held in decentralized custody") and <a
+              href={`${BITSAFE}/cbtc/concepts-and-reference/proof-of-reserve.md`}>Proof of Reserve</a
+            >
+          </td>
+        </tr>
+        <tr>
+          <td>Canton Coin, stablecoins such as USDCx, and CBTC are Token Standard assets</td>
+          <td>
+            The <a href="https://github.com/canton-network/splice/tree/main/token-standard"
+              >Splice token standard</a
+            > ("Amulet implements the token standard"); Canton, <a
+              href="https://docs.canton.network/integrations/wallets-and-exchanges/usdcx-support.md"
+              >USDCx support</a
+            >; the CBTC registry answers above
+          </td>
+        </tr>
+        <tr>
+          <td>Taproot (P2TR) deposit addresses, unique to a deposit account</td>
+          <td>
+            BitSafe, <a
+              href={`${BITSAFE}/product-suite/assets/cbtc/operational-guides/minting-cbtc.md`}
+              >Minting CBTC</a
+            >
+          </td>
+        </tr>
+        <tr>
+          <td>The Attestor Network, FROST, minting, the Minter credential, redeeming</td>
+          <td>
+            BitSafe, <a href={`${BITSAFE}/cbtc/concepts-and-reference/attestor-network-and-frost.md`}
+              >Attestor Network and FROST</a
+            >, <a href={`${BITSAFE}/cbtc/guides/mint-cbtc.md`}>Mint CBTC</a>, <a
+              href={`${BITSAFE}/cbtc/guides/redeem-cbtc.md`}>Redeem CBTC</a
+            >
+          </td>
+        </tr>
+        <tr>
+          <td>Offers, acceptance, and transfers that complete without acceptance</td>
+          <td>
+            BitSafe, <a href={`${BITSAFE}/cbtc/guides/transfer-and-receive-cbtc.md`}
+              >Transfer and receive CBTC</a
+            >; the Token Standard's <code>TransferInstructionV1</code> (results Pending, Completed,
+            Failed), in the <a href="https://github.com/canton-network/splice">Splice repository</a>
+          </td>
+        </tr>
+        <tr>
+          <td>Which wallets carry the transfer call, and that they carry only a memo</td>
+          <td>
+            The published PartyLayer adapters: <code>@partylayer/adapter-loop</code> 0.5.1, <code
+              >@partylayer/adapter-console</code
+            > 0.4.0 and <code>@partylayer/adapter-nightly</code> 0.3.0 implement <code
+              >requestTransfer</code
+            > with a memo only
+          </td>
+        </tr>
+        <tr>
+          <td>Loop paid CBTC through Payvol; that payment completed in one step and matched</td>
+          <td>A DevNet payment on 2026-10-19, read on the payee's own ledger view</td>
+        </tr>
+        <tr>
+          <td>Loop's new wallet address</td>
+          <td>
+            <code>@fivenorth/loop-sdk</code> 0.15.0 on npm; <a
+              href="https://github.com/fivenorth-io/loop-sdk">fivenorth-io/loop-sdk</a
+            > release v0.15.0
+          </td>
+        </tr>
+        <tr>
+          <td>What the SDK path puts on the ledger</td>
+          <td><code>examples/cbtc/src/transfer.ts</code></td>
+        </tr>
+        <tr>
+          <td>What <code>reconcile()</code> returns</td>
+          <td><code>@payvol/core</code> 0.4.0, <code>draft02</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</DocsShell>
+
+<style>
+  /* The docs shell styles neither prose links nor list markers, and this guide
+     is steps and sources: a numbered step without its number and a link that
+     reads as plain text both lose what the guide says. Scoped to this page. */
+  ol {
+    list-style: decimal;
+  }
+  ul {
+    list-style: disc;
+  }
+  p a,
+  li a,
+  td a {
+    color: var(--pv-blue-600);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .pv-cbtc-src {
+    font-size: 13.6px !important;
+  }
+  .pv-cbtc-fig {
+    margin: 28px 0 0;
+  }
+  .pv-cbtc-fig img,
+  .pv-cbtc-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .pv-cbtc-shot {
+    border: 1px solid var(--pv-ink-100);
+    border-radius: 12px;
+  }
+  .pv-cbtc-fig figcaption {
+    margin-top: 10px;
+    font-size: 13.6px;
+    font-style: italic;
+    line-height: 1.55;
+    color: var(--pv-muted-text);
+  }
+  /* A table wider than a phone scrolls inside itself rather than widening the
+     page, the same rule the docs apply to a code block. */
+  .pv-cbtc-scroll {
+    margin-top: 18px;
+    overflow-x: auto;
+  }
+  .pv-cbtc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .pv-cbtc-table th,
+  .pv-cbtc-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--pv-ink-100);
+    color: var(--pv-muted-text);
+  }
+  .pv-cbtc-table th {
+    font-family: var(--font-mono);
+    font-size: 10.6px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pv-ds-meta);
+  }
+  /* A party ID is copied whole, so it wraps at any character rather than being
+     cut off or forcing the table wide. */
+  .pv-cbtc-party {
+    word-break: break-all;
+  }
+  /* An inline identifier longer than a phone is wide, such as the metadata path,
+     breaks where it must rather than widening the page. */
+  p code,
+  li code,
+  .pv-cbtc-table code {
+    overflow-wrap: anywhere;
+  }
+</style>

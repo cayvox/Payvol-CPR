@@ -1,0 +1,80 @@
+---
+/**
+ * Connect's hero object: the systems that already run finance, reached without
+ * rewriting them.
+ *
+ * DRAWN FROM THE THING IT DESCRIBES. The three lanes are the three kinds of
+ * system a payee already has, and the middle column is the ONE artifact each of
+ * them would otherwise need a bespoke integration to exchange. The shape of the
+ * drawing is the argument: many systems, one artifact, no mesh.
+ *
+ * WHAT IS GROUNDED AND WHAT IS NOT. `pain.013` and `pain.014` are the ISO 20022
+ * request-to-pay messages `SPEC.md` section 11 maps the artifact against, and
+ * the Token Standard registry is the settlement side the same document
+ * describes. Naming them is a fact about the standards. Naming a vendor would
+ * not be, so none is named.
+ *
+ * NO MEASUREMENT. Connect is planned and furthest from shipping. No counts, no
+ * timings, no logos, no "integrates with".
+ *
+ * SERVER RENDERED COMPLETE, no script.
+ */
+
+interface Lane {
+  system: string;
+  speaks: string;
+  wants: string;
+}
+
+const LANES: Lane[] = [
+  {
+    system: 'Accounting ledger',
+    speaks: 'invoices and open items',
+    wants: 'a reference it can match',
+  },
+  {
+    system: 'Bank rail',
+    speaks: 'ISO 20022 pain.013 and pain.014',
+    wants: 'a request and a status',
+  },
+  {
+    system: 'Instrument registry',
+    speaks: 'the Canton Token Standard',
+    wants: 'a transfer to execute',
+  },
+];
+---
+
+<figure class="pv-panel pv-am" aria-label="Three kinds of finance system, reached through one artifact">
+  <figcaption class="pv-am-head">
+    <span class="pv-am-title">One artifact, three worlds</span>
+  </figcaption>
+
+  <ul class="pv-am-lanes">
+    {
+      LANES.map((lane) => (
+        <li class="pv-am-lane">
+          <span class="pv-am-sys">
+            <span class="pv-am-name">{lane.system}</span>
+            <span class="pv-am-speaks">{lane.speaks}</span>
+          </span>
+          <span class="pv-am-link" aria-hidden="true">
+            <span class="pv-am-wire" />
+            <span class="pv-am-node" />
+          </span>
+          <span class="pv-am-wants">{lane.wants}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="pv-am-core">
+    <span class="pv-am-corelbl">The Payvol request</span>
+    <span class="pv-am-corenote">one artifact, not three integrations</span>
+  </div>
+
+  <p class="pv-am-foot">
+    The message names are the standards' own: ISO 20022 request to pay, and the Canton Token
+    Standard. Payvol maps onto them. It does not replace either.
+  </p>
+</figure>

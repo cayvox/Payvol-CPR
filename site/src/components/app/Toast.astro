@@ -1,0 +1,11 @@
+---
+/**
+ * The toast host: one element, reused for every message.
+ *
+ * `role="status"` with `aria-live="polite"` so a result is announced without
+ * stealing focus. A toast that took focus would interrupt whatever the action it
+ * is reporting on was part of.
+ */
+---
+
+<p class="pva-toast" data-toast-host role="status" aria-live="polite" hidden></p>

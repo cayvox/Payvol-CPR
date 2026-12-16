@@ -1,0 +1,13 @@
+{
+  "id": "install-smoke",
+  "code": "// Everything the four packages give you, from a clean install.\nimport { encode, decode, validate, toCanonical, sha256 } from '@payvol/core';\nimport { qrPayload, ndefUriRecord, parseNdefUriRecord } from '@payvol/qr';\nimport { runBundledVectors, loadAllVectors } from '@payvol/conformance/node';\nimport { formatSummary } from '@payvol/conformance';\n\nconst request = {\n  version: '0.1',\n  type: 'transfer',\n  recipient: 'payee::1220aabbcc',\n  instrument: 'DSO::1220be58/Amulet',\n  amount: '12.50',\n  reference: 'INV-2026-0042',\n};\n\nconst uri = encode(request);\nconsole.log('uri        ', uri);\nconsole.log('round trip ', decode(uri).reference === request.reference);\nconsole.log('valid      ', validate(request).valid);\nconsole.log('digest     ', sha256(toCanonical(request)).slice(0, 32), '…');\nconsole.log('qr payload ', qrPayload(request) === uri);\nconsole.log('ndef round ', parseNdefUriRecord(ndefUriRecord(request)) === uri);\nconsole.log('vectors    ', loadAllVectors().length);\nconsole.log(formatSummary(runBundledVectors()).split('\\n').pop());",
+  "output": "uri         canton:payee%3A%3A1220aabbcc?instrument=DSO%3A%3A1220be58%2FAmulet&amount=12.50&reference=INV-2026-0042\nround trip  true\nvalid       true\ndigest      e3cdfb5a334a25089851d9515b12d20a …\nqr payload  true\nndef round  true\nvectors     146\nPASS: 146 passed, 0 failed, 0 skipped (146 total)",
+  "version": "0.4.0",
+  "capturedAt": "2026-10-18",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

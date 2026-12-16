@@ -1,0 +1,336 @@
+---
+/**
+ * The scenario gallery, v2. Ported from docs/design/payvol-gallery-reference.html
+ * (rendered at docs/design/payvol-gallery-v6.png), not reinterpreted: the same
+ * panel recipe, stage, overhang, row anatomy and six compositions.
+ *
+ * WHAT CHANGED FROM THE REFERENCE, and why:
+ *
+ * 1. TWO NAMES FAIL THE ALLOWLIST. The reference carries "Studio Collective"
+ *    as a payee and "MARU COFFEE" on the cafe card. The site's copy rules allow
+ *    generic actors and forbids invented company names, so they
+ *    become "A design studio" and "A cafe". Nothing else in the copy moved.
+ *
+ * 2. INSTRUMENT NAMES ARE READ, NOT TYPED. The reference types "Canton Coin"
+ *    and "USDCx"; both are `name` fields in the Q4 registry captures and now
+ *    come through need(), which throws on a missing key.
+ *
+ * 3. THE SETTLED-IN FIGURE is the same build-time measurement the rail uses,
+ *    so the two can never disagree.
+ *
+ * Every QR is encoded from the fields shown on its own card. The build renders
+ * it with @payvol/core and @payvol/qr so the card is complete with no script,
+ * and the island re-encodes the identical request in the browser.
+ */
+import QRCode from 'qrcode';
+import { describeRequest } from '../lib/product/request-shape';
+import { decorative } from '../lib/qr-markup';
+import cantonCoinMark from '../assets/canton-coin.png';
+import usdcMark from '../assets/usdc.png';
+import ccFixture from '../../../packages/payvol-conformance/fixtures/registry-devnet-scan-cc.json';
+import usdcFixture from '../../../packages/payvol-conformance/fixtures/registry-mainnet-utilities-usdcx.json';
+import reconciliation from '../../../packages/payvol-conformance/fixtures/reconciliation-devnet.json';
+import execution from '../../../packages/payvol-conformance/fixtures/interactive-submission-execute-devnet.json';
+
+function need<T>(value: T | undefined | null, what: string): T {
+  if (value === undefined || value === null || value === '') {
+    throw new Error(`the gallery needs ${what}, and the fixture does not carry it`);
+  }
+  return value;
+}
+
+const ccAdmin = need(ccFixture.responses?.info?.adminId, 'cc adminId');
+const ccInst = need(ccFixture.responses?.instruments?.instruments?.[0], 'cc instrument');
+const ccId = need(ccInst.id, 'cc instrument id');
+const ccName = need(ccInst.name, 'cc instrument name');
+const usdcInst = need(usdcFixture.responses?.instruments?.instruments?.[0], 'usdcx instrument');
+const usdcName = need(usdcInst.name, 'usdcx instrument name');
+
+const requestedAt = need(
+  reconciliation.matches?.[0]?.createArgument?.transfer?.requestedAt,
+  'reconciliation requestedAt',
+);
+const recordTime = need(execution.response?.transaction?.recordTime, 'execution recordTime');
+const settledIn = ((Date.parse(recordTime) - Date.parse(requestedAt)) / 1000).toFixed(1);
+
+/** Build a real artifact from the fields a card shows, and render its QR. */
+/** Grouped for display only; the encoder always gets the raw decimal. */
+function grouped(amount: string): string {
+  const [whole, frac] = amount.split('.');
+  return `${Number(whole).toLocaleString('en-US')}${frac ? `.${frac}` : ''}`;
+}
+
+async function artifact(amount: string, reference: string) {
+  const described = describeRequest({
+    payee: 'payvol-demo-recipient',
+    instrumentAdmin: ccAdmin,
+    instrumentId: ccId,
+    amount,
+    reference,
+    reason: `Payvol demo ${reference}`,
+    label: 'Payvol',
+  });
+  const uri = described.uri;
+  const svg = decorative(
+    await QRCode.toString(described.qr, {
+      type: 'svg',
+      margin: 0,
+      color: { dark: '#161A2B', light: '#0000' },
+    }),
+  );
+  return { uri, svg, amount, display: grouped(amount), reference };
+}
+
+const invoiceArtifact = await artifact('1245.40', 'INV-2026-0045');
+const cafeArtifact = await artifact('9.60', 'CAFE-2026-0004');
+const oneArtifact = await artifact('1245.40', 'INV-2026-0045');
+
+const flags = import.meta.glob<string>('../assets/flags/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+function flag(code: string): string {
+  const hit = Object.entries(flags).find(([p]) => p.endsWith(`/${code}.svg`));
+  if (!hit) throw new Error(`missing vendored flag: ${code}.svg`);
+  return hit[1];
+}
+
+const corridors = [
+  { code: 'jp', city: 'Tokyo', role: 'payee requests', amount: '12,400.00' },
+  { code: 'us', city: 'New York', role: 'payer signs', amount: '12,400.00' },
+  { code: 'gb', city: 'London', role: 'payee requests', amount: '1,245.40' },
+  { code: 'ae', city: 'Dubai', role: 'payer signs', amount: '86,000.00' },
+];
+
+const fanChips = ['QR on an invoice', 'A link in an email', 'An NFC tap', 'An agent call'];
+---
+
+<section id="scenarios" class="pv-gal">
+  <div class="pv-gal-wrap">
+    <p class="pv-eyebrow pv-gal-eyebrow pv-reveal">What it makes possible</p>
+    <h2 class="pv-gal-h2 pv-reveal">Money moves like the world does.</h2>
+    <p class="pv-gal-lead pv-reveal">
+      One portable request, fulfilled by any conforming wallet, settled on Canton. These are shapes
+      the standard makes possible.
+    </p>
+
+    <div class="pv-gal-grid">
+      <!-- ============ 1 corridors ============ -->
+      <div class="pv-gal-cell pv-reveal">
+        <div class="pv-stage">
+          <div class="pv-p pv-p-main">
+            <p class="pv-ttl">Corridors</p>
+            {
+              corridors.map((c) => (
+                <div class="pv-r">
+                  <span class="pv-fl" aria-hidden="true" set:html={flag(c.code)} />
+                  <span class="pv-r-t"><b class="pv-nm">{c.city}</b><em class="pv-sb">{c.role}</em></span>
+                  <span class="pv-amt">{c.amount}</span>
+                </div>
+              ))
+            }
+          </div>
+          <div class="pv-p pv-p-s pv-c1-settled">
+            <p class="pv-lbl">Settled in</p>
+            <p class="pv-c1-fig"><b>{settledIn}</b><span>seconds</span></p>
+          </div>
+        </div>
+        <div class="pv-meta">
+          <p class="pv-kicker">Cross-border trade</p>
+          <h3>An exporter in Tokyo is paid from New York</h3>
+          <p>One request travels with the shipping documents and settles before the container leaves the port.</p>
+        </div>
+      </div>
+
+      <!-- ============ 2 create a request ============ -->
+      <div class="pv-gal-cell pv-reveal">
+        <div class="pv-stage">
+          <div class="pv-p pv-p-main">
+            <p class="pv-ttl">Create a request</p>
+            <p class="pv-lbl">Payee</p>
+            <div class="pv-field pv-field-row">
+              <span class="pv-av">DS</span>
+              <span class="pv-r-t"><b class="pv-nm">A design studio</b><em class="pv-sb">payvol-demo-recipient</em></span>
+            </div>
+            <p class="pv-lbl pv-lbl-gap">Amount</p>
+            <div class="pv-field pv-field-amount">
+              <span class="pv-big">{invoiceArtifact.display}</span>
+              <span class="pv-inst"><img src={cantonCoinMark.src} alt="" width="22" height="22" />{ccName}</span>
+            </div>
+            <div class="pv-field-pair">
+              <div class="pv-field"><p class="pv-lbl">Reference</p><p class="pv-mono">{invoiceArtifact.reference}</p></div>
+              <div class="pv-field"><p class="pv-lbl">Expires</p><p class="pv-mono">30 days</p></div>
+            </div>
+            <p class="pv-btn">Create request</p>
+          </div>
+          <div class="pv-p pv-p-s pv-c2-share">
+            <span
+              class="pv-qr pv-qr-sm"
+              role="img"
+              aria-label={`QR code carrying the payment request ${invoiceArtifact.display}`}
+              data-qr={invoiceArtifact.uri}
+              set:html={invoiceArtifact.svg}
+            />
+            <span><p class="pv-lbl">Share as</p><p class="pv-share-v">QR &middot; link &middot; NFC</p></span>
+          </div>
+        </div>
+        <div class="pv-meta">
+          <p class="pv-kicker">Recurring invoicing</p>
+          <h3>A link inside the email it already sends</h3>
+          <p>No portal to log into and no account to open. The invoice carries its own payment.</p>
+        </div>
+      </div>
+
+      <!-- ============ 3 delivery versus payment ============ -->
+      <div class="pv-gal-cell pv-reveal">
+        <div class="pv-stage">
+          <div class="pv-p pv-p-main">
+            <div class="pv-head-row">
+              <span><b class="pv-ttl pv-ttl-sm">Settlement</b><em class="pv-sub">Both legs clear together</em></span>
+              <span class="pv-mono pv-dim">TRD-88214</span>
+            </div>
+            <hr class="pv-hr" />
+            <div class="pv-r pv-r-tall">
+              <span class="pv-av pv-av-2">TS</span>
+              <span class="pv-r-t"><b class="pv-nm">Tokenized security</b><em class="pv-sb">1,000 units &middot; registrar party</em></span>
+              <span class="pv-pill pv-pill-g">delivered</span>
+            </div>
+            <div class="pv-r pv-r-tall">
+              <span class="pv-fl" aria-hidden="true"><img src={cantonCoinMark.src} alt="" width="30" height="30" /></span>
+              <span class="pv-r-t"><b class="pv-nm">Payvol request</b><em class="pv-sb">INV-2026-0046</em></span>
+              <span class="pv-pill pv-pill-g">paid</span>
+            </div>
+            <p class="pv-btn pv-btn-dark">Atomic settlement</p>
+          </div>
+          <div class="pv-p pv-p-s pv-c3-assets">
+            <div class="pv-asset-row">
+              <img src={cantonCoinMark.src} alt="" width="24" height="24" /><b>{ccName}</b>
+              <span class="pv-mono pv-dim">1,240,000.00</span>
+            </div>
+            <div class="pv-asset-row">
+              <img src={usdcMark.src} alt="" width="24" height="24" /><b>{usdcName}</b>
+              <span class="pv-mono pv-dim">also accepted</span>
+            </div>
+          </div>
+        </div>
+        <div class="pv-meta">
+          <p class="pv-kicker">Delivery versus payment</p>
+          <h3>Securities settle against payment</h3>
+          <p>The cash leg is a Payvol request. Both legs clear in one transaction, or nothing moves.</p>
+        </div>
+      </div>
+
+      <!-- ============ 4 autonomous agents ============ -->
+      <div class="pv-gal-cell pv-reveal">
+        <div class="pv-stage">
+          <div class="pv-p pv-p-main">
+            <div class="pv-head-row">
+              <span><b class="pv-ttl pv-ttl-sm">Mandate</b><em class="pv-sub">research-runner</em></span>
+              <span class="pv-pill">active</span>
+            </div>
+            <p class="pv-c4-fig"><b>210.00</b><span>of 500.00 this month</span></p>
+            <div class="pv-bar"><i style="width:42%"></i></div>
+            <hr class="pv-hr" />
+            <div class="pv-r pv-r-short">
+              <span class="pv-av pv-av-3">API</span>
+              <span class="pv-r-t"><b class="pv-nm">Usage invoice</b><em class="pv-sb">API-2026-3391</em></span>
+              <span class="pv-amt pv-amt-sm">42.00</span>
+            </div>
+            <div class="pv-r pv-r-short">
+              <span class="pv-av pv-av-3">API</span>
+              <span class="pv-r-t"><b class="pv-nm">Usage invoice</b><em class="pv-sb">API-2026-3364</em></span>
+              <span class="pv-amt pv-amt-sm">38.50</span>
+            </div>
+          </div>
+          <div class="pv-p pv-p-s pv-c4-signed">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" fill="#E8F8F2"></circle>
+              <path d="M7,12.4 l3.2,3.2 L17,8.8" fill="none" stroke="#15B981" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <b>Signed inside the limit</b>
+          </div>
+        </div>
+        <div class="pv-meta">
+          <p class="pv-kicker">Autonomous agents</p>
+          <h3>An agent pays an API invoice on its own</h3>
+          <p>Inside the mandate its owner set. Outside it, the request waits for a person.</p>
+        </div>
+      </div>
+
+      <!-- ============ 5 in person ============ -->
+      <div class="pv-gal-cell pv-reveal">
+        <div class="pv-stage">
+          <div class="pv-p pv-p-main pv-c5-card">
+            <p class="pv-lbl pv-lbl-wide">A cafe &middot; Table 4</p>
+            <span
+              class="pv-qr pv-qr-lg"
+              role="img"
+              aria-label={`QR code carrying the payment request ${cafeArtifact.display}`}
+              data-qr={cafeArtifact.uri}
+              set:html={cafeArtifact.svg}
+            />
+            <p class="pv-c5-scan">Scan to pay</p>
+            <hr class="pv-hr" />
+            <p class="pv-c5-line"><span class="pv-sub">2 flat white</span><b>{cafeArtifact.display}</b></p>
+          </div>
+          <div class="pv-p pv-p-s pv-c5-a"><p class="pv-lbl">Paid from</p><p class="pv-chipv">Any conforming wallet</p></div>
+          <div class="pv-p pv-p-s pv-c5-b"><p class="pv-lbl">Terminal</p><p class="pv-chipv">None needed</p></div>
+        </div>
+        <div class="pv-meta">
+          <p class="pv-kicker">In person</p>
+          <h3>A cafe prints one QR code</h3>
+          <p>No terminal, no merchant account, no integration. Any conforming wallet can pay it.</p>
+        </div>
+      </div>
+
+      <!-- ============ 6 same artifact ============ -->
+      <div class="pv-gal-cell pv-reveal">
+        <div class="pv-stage" data-fan>
+          <div class="pv-p pv-p-main pv-c6-card" data-fan-source>
+            <p class="pv-lbl pv-lbl-blue">Payvol</p>
+            <span
+              class="pv-qr pv-qr-md"
+              role="img"
+              aria-label={`QR code carrying the payment request ${oneArtifact.display}`}
+              data-qr={oneArtifact.uri}
+              set:html={oneArtifact.svg}
+            />
+            <p class="pv-mono pv-dim pv-c6-note">one artifact</p>
+          </div>
+          <!-- TYPED FALLBACK, replaced at runtime by the measured one. Rendered at
+               build so the card still reads with no script; the island overwrites
+               it with curves computed from real client rects. The numbers here are
+               the reference's own. -->
+          <svg
+            class="pv-c6-fan"
+            data-fan-svg
+            width="35.3"
+            height="260"
+            viewBox="0 0 35.3 260"
+            style="left:198px;top:0"
+            fill="none"
+            aria-hidden="true"
+          >
+            <g stroke="#B9C6FB" stroke-width="1.5" fill="none">
+              <path d="M0,79.5 C 17,79.5 18,64 35.3,64" />
+              <path d="M0,79.5 C 17,79.5 18,115 35.3,115" />
+              <path d="M0,79.5 C 17,79.5 18,166 35.3,166" />
+              <path d="M0,79.5 C 17,79.5 18,217 35.3,217" />
+            </g>
+            <circle cx="1" cy="79.5" r="3.2" fill="#2F51ED" />
+          </svg>
+          <div class="pv-c6-chips">
+            {fanChips.map((label) => <div class="pv-p pv-p-s pv-c6-chip" data-fan-target>{label}</div>)}
+          </div>
+          <div class="pv-p pv-p-s pv-c6-needed"><p class="pv-lbl">Needed</p><p class="pv-chipv">No session, no relay</p></div>
+        </div>
+        <div class="pv-meta">
+          <p class="pv-kicker">Same artifact</p>
+          <h3>Every one of these is the same request</h3>
+          <p>Nothing above needs a bespoke integration, a session, or a relay.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

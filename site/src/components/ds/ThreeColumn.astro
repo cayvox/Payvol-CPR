@@ -1,0 +1,47 @@
+---
+/**
+ * The "how it works" block: three bordered columns split by inner dividers.
+ *
+ * Columns carry a verb as their heading and four to five bullets. The count is
+ * fixed at three by the grid, so passing more silently overflows: it throws
+ * instead, because a build that loses a column is worse than one that stops.
+ */
+export interface Column {
+  /** The step marker, rendered mono. Usually "01". */
+  n: string;
+  title: string;
+  points: readonly string[];
+}
+
+interface Props {
+  columns: readonly Column[];
+  class?: string;
+}
+
+const { columns, class: className = '' } = Astro.props;
+
+if (columns.length !== 3) {
+  throw new Error(`ThreeColumn takes exactly 3 columns, got ${columns.length}.`);
+}
+for (const column of columns) {
+  if (column.points.length === 0) {
+    throw new Error(`ThreeColumn: column "${column.title}" has no points.`);
+  }
+}
+---
+
+<div class:list={['pv-ds-hw', 'pv-reveal', className]}>
+  {
+    columns.map((column) => (
+      <div class="pv-ds-hc">
+        <p class="n">{column.n}</p>
+        <h3>{column.title}</h3>
+        <ul>
+          {column.points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>

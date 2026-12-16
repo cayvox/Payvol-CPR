@@ -1,0 +1,562 @@
+{
+  "provenance": {
+    "note": "Hand-authored reconciliation scenarios, one per exception class. These are INVENTED inputs, not captures: they exercise the model, and none of them claims to be a devnet observation. The devnet capture lives in metadata-digest-devnet.json.",
+    "profile": "0.2-draft",
+    "authored": "2026-08-27"
+  },
+  "request": {
+    "version": "0.2-draft",
+    "type": "transfer",
+    "executionScope": {
+      "network": "canton-devnet",
+      "synchronizerPolicy": "any"
+    },
+    "payee": {
+      "party": "payee::1220aa",
+      "displayName": "Acme"
+    },
+    "requestedReceive": {
+      "instrument": {
+        "admin": "DSO::1220be58",
+        "id": "Amulet"
+      },
+      "amount": "100.00",
+      "destination": {
+        "owner": "payee::1220aa",
+        "provider": "DSO::1220be58",
+        "id": ""
+      }
+    },
+    "securityRequirement": {
+      "mode": "unsignedAllowed",
+      "allowedSuites": ["ed25519-raw"]
+    },
+    "dueDate": "2026-08-31"
+  },
+  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "cases": [
+    {
+      "name": "exact",
+      "why": "the whole amount, in the right instrument, to the right account, before the due date",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z",
+          "observedAt": "2026-09-05T00:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "partial",
+      "why": "less than asked for, where partials are allowed: incomplete, not a violation",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "40.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true
+      }
+    },
+    {
+      "name": "partial-violation",
+      "why": "the same shortfall against a request that does NOT allow partials: a policy violation",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "40.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "partial-aggregated-exact",
+      "why": "two same-instrument partials that sum to the full amount, deterministically",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "60.00",
+          "effectiveAt": "2026-08-29T10:00:00Z"
+        },
+        {
+          "observationId": "o-2",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-2",
+          "amount": "40.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true
+      }
+    },
+    {
+      "name": "overpaid",
+      "why": "more than asked for: never auto-closed, always a human decision",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "120.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "late",
+      "why": "the right amount, after the due date, judged from the EFFECTIVE settlement time",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-09-02T10:00:00Z",
+          "observedAt": "2026-09-02T10:00:01Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "late-not-inferred-from-observation-time",
+      "why": "settled ON TIME but observed a week later by a lagging adapter: still on-time, because observedAt is never a basis for lateness",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z",
+          "observedAt": "2026-09-08T00:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "timing-unknown-without-effective-time",
+      "why": "no effective settlement time exists, so timing is unknown — not assumed on-time",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "observedAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "duplicate-candidate",
+      "why": "the same ledger update seen twice by an adapter: two observations, one settlement",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        },
+        {
+          "observationId": "o-2",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "unmatched",
+      "why": "nothing was observed at all",
+      "observations": [],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "cross-instrument-refusal",
+      "why": "CC and USDC with no accepted conversion: the library refuses to produce a total",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "60.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        },
+        {
+          "observationId": "o-2",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "usdc-admin::1220bb",
+            "id": "USDCx"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-2",
+          "amount": "40.00",
+          "effectiveAt": "2026-08-30T11:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true
+      }
+    },
+    {
+      "name": "ambiguous-conflicting-digest",
+      "why": "observations disagree about which request they settle",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        },
+        {
+          "observationId": "o-2",
+          "lifecycle": "settled",
+          "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-2",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "malformed-metadata",
+      "why": "an adapter could not parse what it read",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z",
+          "malformedMetadata": true
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "wrong-receiver",
+      "why": "right amount, right instrument, wrong account",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "someone-else::1220cc",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "conflicting-request-version",
+      "why": "two observations claim different profiles for one request",
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "50.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        },
+        {
+          "observationId": "o-2",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.3-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-2",
+          "amount": "50.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": true
+      }
+    },
+    {
+      "name": "policy-evidence-missing",
+      "why": "the request declares a requirement and no evidence says whether it was met: unknown, never satisfied",
+      "request": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payee::1220aa",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100.00",
+          "destination": {
+            "owner": "payee::1220aa",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "dueDate": "2026-08-31",
+        "requirementDefs": [
+          {
+            "id": "kyc",
+            "kind": "attestation"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false
+      }
+    },
+    {
+      "name": "policy-evidence-satisfied",
+      "why": "the same request with evidence that the requirement was met",
+      "request": {
+        "version": "0.2-draft",
+        "type": "transfer",
+        "executionScope": {
+          "network": "canton-devnet",
+          "synchronizerPolicy": "any"
+        },
+        "payee": {
+          "party": "payee::1220aa",
+          "displayName": "Acme"
+        },
+        "requestedReceive": {
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "amount": "100.00",
+          "destination": {
+            "owner": "payee::1220aa",
+            "provider": "DSO::1220be58",
+            "id": ""
+          }
+        },
+        "securityRequirement": {
+          "mode": "unsignedAllowed",
+          "allowedSuites": ["ed25519-raw"]
+        },
+        "dueDate": "2026-08-31",
+        "requirementDefs": [
+          {
+            "id": "kyc",
+            "kind": "attestation"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "observationId": "o-1",
+          "lifecycle": "settled",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "profile": "0.2-draft",
+          "instrument": {
+            "admin": "DSO::1220be58",
+            "id": "Amulet"
+          },
+          "receiver": "payee::1220aa",
+          "updateId": "u-1",
+          "amount": "100.00",
+          "effectiveAt": "2026-08-30T10:00:00Z"
+        }
+      ],
+      "policy": {
+        "allowPartial": false,
+        "policyEvidence": {
+          "kyc": true
+        }
+      }
+    }
+  ]
+}

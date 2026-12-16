@@ -1,0 +1,284 @@
+---
+/**
+ * The landing, written against `site/docs/MESSAGING.md`.
+ *
+ * THE CATEGORY, and it is the thing this page exists to establish: Payvol is the
+ * payment layer for Canton. Not a wallet, not an issuer, not a chain. The
+ * category sentence and the line under it are exact strings from the messaging
+ * spec, asserted by `copy.test.ts`, so an edit that improves either one fails
+ * the build instead of drifting.
+ *
+ * HERO, FIVE SECTIONS, A CLOSE. Each section is one pillar or one proof:
+ *
+ *   1  the problem, in a payments person's words          audience one
+ *   2  the six modules                                    pillar two
+ *   3  how a payment moves                                pillar one
+ *   4  why you can check everything we say                pillar three
+ *   5  built on Canton                                    what is not ours
+ *
+ * WHAT WAS CUT. The old "What it is" grid and the four "Boundaries" cards. Both
+ * were true and neither laddered to a pillar on its own: the boundaries are now
+ * the second half of "Built on Canton", where a reader is already asking which
+ * half is ours, and the artifact detail moved to /products/request where a
+ * reader has asked for it.
+ *
+ * AUDIENCE ORDER. The invoice problem comes before the artifact, and the code
+ * sample is at the bottom rather than the top. An engineer scrolls; a treasury
+ * reader does not.
+ */
+import Base from '../layouts/Base.astro';
+import Bare from '../layouts/Bare.astro';
+import Holding from '../components/Holding.astro';
+import ProductHero from '../components/product/ProductHero.astro';
+import FeatureGrid from '../components/product/FeatureGrid.astro';
+import ProductCard from '../components/product/ProductCard.astro';
+import { MODULES, isBuilt } from '../lib/product/modules';
+import GetStarted from '../components/product/GetStarted.astro';
+import { describeRequest } from '../lib/product/request-shape';
+import { settlement, amountShown } from '../lib/product/settlement';
+import { CLAIMS } from '../lib/product/claims';
+import { CATEGORY_SENTENCE, CATEGORY_LINE, OPEN_SOURCE_CLAIM } from '../lib/product/messaging';
+import { BUILT_ON } from '../lib/product/standards';
+
+/*
+ * THE SEVEN SCHEMATICS FOR THE TWO GRIDS THAT CARRY THE ARGUMENT.
+ *
+ * The problem and how it moves were seven cards of prose under a 36px icon chip,
+ * while the product pages beside them carry drawings. A reader who lands here
+ * first met the thinnest version of the site, and the thing being explained --
+ * a number and a payment ending up in two places -- is a shape before it is a
+ * sentence.
+ *
+ * Drawn in the shared vocabulary (`styles/figures.css`), so they inherit the one
+ * frame, the one palette and the one draw-once reveal the other forty-nine use.
+ * No new visual language, and nothing here restates a claim the prose does not
+ * already make.
+ */
+import LandingInvoiceLeaves from '../components/vignettes/InvoiceLeaves.astro';
+import LandingMoneyArrives from '../components/vignettes/MoneyArrives.astro';
+import LandingMatchedByHand from '../components/vignettes/MatchedByHand.astro';
+import LandingAsk from '../components/vignettes/Ask.astro';
+import LandingPay from '../components/vignettes/Pay.astro';
+import LandingObserve from '../components/vignettes/Observe.astro';
+import LandingMatch from '../components/vignettes/Match.astro';
+
+/** Build with PAYVOL_HOLDING=1 to publish the interim holding page instead. */
+const holding = process.env.PAYVOL_HOLDING === '1';
+
+/*
+ * The sample request. Built through `describeRequest`, so the URI in the Get
+ * started section is the URI the packages produce for this object, and the page
+ * cannot show a request the reference implementation would reject.
+ *
+ * Its payee, instrument and reference are the captured settlement's own, so the
+ * sample and the receipt above it are the same payment.
+ */
+const sample = describeRequest({
+  payee: 'payvol-demo-recipient',
+  instrumentAdmin: settlement.instrumentAdmin,
+  instrumentId: settlement.instrumentId,
+  amount: settlement.amount,
+  reference: settlement.reference,
+});
+
+/* 1. The problem, in the words of the person who has it. No statistic, because
+      we do not have one and an invented one would be the first thing a reader
+      checks. */
+const problem = [
+  {
+    eyebrow: '01',
+    title: 'The invoice leaves',
+    line: 'It goes out of your billing system with a number on it, and from that moment the number and the money are in two different places.',
+    figure: LandingInvoiceLeaves,
+  },
+  {
+    eyebrow: '02',
+    title: 'The money arrives',
+    line: 'Later, in a different system, from a wallet you do not control. Sometimes partially. Sometimes twice. Rarely with anything on it that says which invoice it answers.',
+    figure: LandingMoneyArrives,
+  },
+  {
+    eyebrow: '03',
+    title: 'Somebody matches them by hand',
+    line: 'Export a statement, sort by amount and date, decide which payment is which. The work is not the payment. It is the matching, and it happens after the fact, every month.',
+    figure: LandingMatchedByHand,
+  },
+];
+
+/* 3. Four beats, the same four /how-it-works expands. */
+const beats = [
+  {
+    eyebrow: 'Ask',
+    title: 'A request, not a message',
+    line: 'One artifact carrying the payee, the instrument, the amount and a reference. It is a link, a QR and an NFC tap from the same bytes.',
+    figure: LandingAsk,
+  },
+  {
+    eyebrow: 'Pay',
+    title: 'In whatever wallet they have',
+    line: 'Any wallet that reads the profile can pay it. Nothing is installed on the payer side, and the wallet shows what it will move before it asks for a signature.',
+    figure: LandingPay,
+  },
+  {
+    eyebrow: 'Observe',
+    title: 'On your own node',
+    line: 'The settlement lands on your participant carrying the request\'s reference in its metadata. You read it from your own view, and you ask nobody.',
+    figure: LandingObserve,
+  },
+  {
+    eyebrow: 'Match',
+    title: 'Classification, not detective work',
+    line: 'Amount, timing, instrument, receiver and policy answered separately, so the right amount to the wrong account does not read like a payment that is merely late.',
+    figure: LandingMatch,
+  },
+];
+
+/* 5. What Canton does and what we add. The old boundaries section, folded in
+      here where a reader is already asking which half is ours. */
+const canton = [
+  {
+    title: 'Canton settles it',
+    line: 'The transfer runs through the instrument registry under the Token Standard. Payvol references those entry points and does not replace them.',
+    icon: 'settle',
+  },
+  {
+    title: 'Canton decides who sees it',
+    line: CLAIMS.visibility.text,
+    icon: 'privacy',
+  },
+  {
+    title: 'Payvol never holds money',
+    line: 'No custody and no key. A request can only propose. The payer signature is the only thing that moves value, and it is made in their wallet.',
+    icon: 'wallet',
+  },
+  {
+    title: 'Payvol runs no service',
+    line: 'No index to scan, no relay to trust, no account to open. Every module runs on infrastructure you already have.',
+    icon: 'globe',
+  },
+];
+
+/*
+ * Derived from the module list. It was "2 available, 3 in development, 1
+ * planned", a stage count; no page states a stage now (ADR-0122), so it says
+ * which modules are not built and that the rest install.
+ */
+const unbuilt = MODULES.filter((m) => !isBuilt(m)).map((m) => m.name);
+const builtCount = MODULES.length - unbuilt.length;
+const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const buildLine =
+  unbuilt.length === 0
+    ? 'Every one of them installs from npm.'
+    : `${unbuilt.join(' and ')} ${unbuilt.length === 1 ? 'is' : 'are'} not built yet; the other ${NUMBER[builtCount] ?? builtCount} install from npm.`;
+
+const code = `import { encode } from '@payvol/core';
+
+const uri = encode({
+  version: '0.1',
+  type: 'transfer',
+  recipient: '${sample.payee}',
+  instrument: '${sample.instrument.wire}',
+  amount: '${sample.amount}',
+  reference: '${sample.reference}',
+});`;
+---
+
+{
+  holding ? (
+    <Bare title="Payvol" description="Payvol">
+      <Holding />
+    </Bare>
+  ) : (
+    <Base
+      overMedia
+      preloadImage="/media/hero/lower-manhattan.7e92c590.jpg"
+    >
+      <ProductHero
+        eyebrow="Payvol"
+        title={CATEGORY_SENTENCE}
+        lead={CATEGORY_LINE}
+        primary={{ href: '/app', label: 'Launch the app' }}
+        secondary={{ href: '/docs', label: 'Read the docs' }}
+        builtOn={BUILT_ON}
+        media={{
+          /* FINGERPRINTED FILENAMES, and this is why. `/media/*` is served with
+             a seven-day Cache-Control, and these files have no hash in their
+             name. Re-encoding the WebM in place on 2026-09-08 put 262 KB on the
+             origin while the edge kept serving the 753 KB it had cached six
+             hours earlier, and there is no way to fix that from this repository:
+             purging is a CDN panel operation. A content hash in the name makes a
+             changed file a different URL, which is the same thing that makes the
+             `immutable` rule safe for /_astro. Regenerate with
+             `shasum -a 256 <file> | cut -c1-8` when any of these changes. */
+          poster: '/media/hero/lower-manhattan.7e92c590.jpg',
+          /* WebM first: it is the better encode, measured, and a browser takes
+             the first source it can play rather than the best one. */
+          sources: [
+            { src: '/media/hero/lower-manhattan.c345259f.webm', type: 'video/webm' },
+            { src: '/media/hero/lower-manhattan.7f387d3f.mp4', type: 'video/mp4' },
+          ],
+        }}
+      />
+
+      <FeatureGrid
+        id="problem"
+        eyebrow="The problem"
+        title="Settlement is instant. Everything around it still is not."
+        lead="An invoice leaves by email. A payment lands on chain minutes later. Then a person opens a statement, hunts for the amount, guesses which invoice it belongs to, and marks it closed by hand."
+        items={problem}
+        columns={3}
+      />
+
+      <section id="modules" class="pv-fg">
+        <div class="pv-container pv-fg-inner">
+          <header class="pv-fg-head">
+            <p class="pv-eyebrow pv-reveal">Modules</p>
+            <h2 class="pv-h2 pv-reveal mt-4">Six modules. One profile underneath all of them.</h2>
+            <p class="pv-fg-lead pv-reveal">
+              One asks, one checks, one chooses how it settles, one watches it arrive, one matches
+              it to the invoice, and one carries it to the systems you already run. {buildLine}
+            </p>
+          </header>
+          <div class="pv-pc-grid">
+            {MODULES.map((m) => (
+              <ProductCard module={m} />
+            ))}
+          </div>
+          <p class="pv-fg-lead pv-reveal mt-8">
+            <a href="/solutions">Built for the places money actually gets asked for</a>
+          </p>
+        </div>
+      </section>
+
+      <FeatureGrid
+        id="how-it-moves"
+        eyebrow="How it moves"
+        title="One identifier, from the ask to the closed line."
+        lead="Four steps, and no point where somebody has to guess what a payment was for."
+        items={beats}
+        columns={4}
+      />
+
+      <FeatureGrid
+        id="built-on-canton"
+        eyebrow="Built on Canton"
+        title="We did not reinvent settlement. We finished the payment."
+        lead="Canton brings the accounts, the assets, the privacy model and atomic settlement. The Token Standard defines how value moves. Payvol adds the layer above and consumes the rest rather than competing with it."
+        items={canton}
+        columns={4}
+      />
+
+      <GetStarted
+        title="Open profile. Open implementation. Check it yourself."
+        lead={OPEN_SOURCE_CLAIM}
+        install="npm i @payvol/core @payvol/qr"
+        code={code}
+        returns={sample.uri}
+        links={[
+          { href: '/products/request', label: 'How the request works' },
+          { href: '/how-it-works', label: 'One payment, end to end' },
+        ]}
+      />
+    </Base>
+  )
+}

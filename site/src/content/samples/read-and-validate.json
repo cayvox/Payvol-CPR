@@ -1,0 +1,13 @@
+{
+  "id": "read-and-validate",
+  "code": "// Reading a request someone sent you, and what the verdict does and does not say.\nimport { decode, validate } from '@payvol/core';\n\nconst uri =\n  'canton:payee%3A%3A1220aabbcc?instrument=DSO%3A%3A1220be58%2FAmulet&amount=12.50&reference=INV-2026-0042';\n\nconst request = decode(uri);\nconsole.log('recipient  ', request.recipient);\nconsole.log('amount     ', request.amount);\n\nconst result = validate(request);\nconsole.log('valid      ', result.valid);\nif (result.valid) {\n  console.log('signature  ', result.signatureVerified);\n  console.log('warnings   ', result.warnings.length);\n  for (const w of result.warnings) console.log('  -', w.code, w.message);\n}\n\n// A request that is structurally wrong is refused by name, not by exception.\nconst bad = validate({ version: '0.1', type: 'transfer', recipient: 'payee::1220aabbcc' });\nconsole.log('missing    ', bad.valid, bad.valid ? '' : bad.code);\n\n// And one whose deadline has passed.\nconst expired = validate({ ...request, expiry: '2020-01-01T00:00:00Z' });\nconsole.log('expired    ', expired.valid, expired.valid ? '' : expired.code);",
+  "output": "recipient   payee::1220aabbcc\namount      12.50\nvalid       true\nsignature   absent\nwarnings    2\n  - RECIPIENT_NOT_A_PARTY_ID recipient \"payee::1220aabbcc\" is not a Canton party id, so no wallet can pay it. A party id is name::fingerprint, where the fingerprint is 68 hex characters beginning 1220 (for example alice::1220aaaaaaaa...). This request is well formed but not settleable as written.\n  - INSTRUMENT_ADMIN_NOT_A_PARTY_ID instrument \"DSO::1220be58/Amulet\" does not name a registry admin party. An instrument is admin/id, where admin is the party id of the registry that issues it and id is its symbol (for example DSO::1220.../Amulet). This request is well formed but not settleable as written.\nmissing     false MISSING_INSTRUMENT\nexpired     false EXPIRED",
+  "version": "0.4.0",
+  "capturedAt": "2026-10-18",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

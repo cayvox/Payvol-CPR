@@ -1,0 +1,31 @@
+:root {
+  --pv-blue-50: #EEF2FF;
+  --pv-blue-100: #DEE6FE;
+  --pv-blue-200: #C3D0FD;
+  --pv-blue-300: #9DB0FB;
+  --pv-blue-400: #6E85F5;
+  --pv-blue-500: #4667F1;
+  --pv-blue-600: #2F51ED;
+  --pv-blue-700: #2440C4;
+  --pv-blue-800: #1F3599;
+  --pv-blue-900: #1B2C74;
+  --pv-ink-50: #F6F7FB;
+  --pv-ink-100: #EEF0F6;
+  --pv-ink-200: #E3E6F0;
+  --pv-ink-300: #C9CEDE;
+  --pv-ink-400: #9AA1B8;
+  --pv-ink-500: #6B7390;
+  --pv-ink-600: #4A5170;
+  --pv-ink-700: #343A54;
+  --pv-ink-800: #23283E;
+  --pv-ink-900: #1B1E2E;
+  --pv-ink-950: #111322;
+  --pv-settle: #15B981;
+  --pv-warn: #E8A13D;
+  --pv-reject: #E23D3D;
+  --pv-paper: #FBFCFE;
+  --pv-white: #FFFFFF;
+  --pv-brand: var(--pv-blue-600);
+  --pv-text: var(--pv-ink-900);
+  --pv-muted: var(--pv-ink-500);
+}

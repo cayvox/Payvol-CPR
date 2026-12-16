@@ -1,0 +1,87 @@
+---
+/**
+ * Route's hero object: one request, several ways to settle, one of them lit.
+ *
+ * DRAWN FROM THE THING IT DESCRIBES. The three routes are the Canton Token
+ * Standard's own entry points, named in `SPEC.md` section 8 and verified there
+ * against CIP-0056 and `hyperledger-labs/splice@fcdadce`:
+ *
+ *   TransferFactory.TransferFactory_Transfer     a direct transfer
+ *   TransferInstruction                          the offer route, where the
+ *                                                receiver accepts
+ *   AllocationFactory.AllocationFactory_Allocate a DvP allocation
+ *
+ * They are facts about the standard, not measurements of Payvol, which is what
+ * lets this page carry them while the module itself is planned.
+ *
+ * THE LIT ONE IS THE BOUNDARY. v1 expresses a direct transfer and nothing else.
+ * The other two are drawn dimmed and labelled, because the argument this page
+ * makes is about what Payvol deliberately does not decide, and a fan with every
+ * arm lit would be claiming reach the module does not have.
+ *
+ * SERVER RENDERED COMPLETE, no script. `.pv-reveal` moves it only when the
+ * visitor has not asked for reduced motion, and its finished state is the CSS
+ * default (DESIGN-CONTRACT rule 5.1).
+ */
+
+interface Option {
+  name: string;
+  entryPoint: string;
+  line: string;
+  /** v1 expresses exactly one of these. */
+  expressed: boolean;
+}
+
+const OPTIONS: Option[] = [
+  {
+    name: 'Direct transfer',
+    entryPoint: 'TransferFactory_Transfer',
+    line: 'The payer moves holdings to the payee in one step.',
+    expressed: true,
+  },
+  {
+    name: 'Transfer instruction',
+    entryPoint: 'TransferInstruction',
+    line: 'The payer offers, the receiver accepts. The registry decides when this applies.',
+    expressed: false,
+  },
+  {
+    name: 'Allocation',
+    entryPoint: 'AllocationFactory_Allocate',
+    line: 'A leg of a delivery versus payment settlement, held until both sides are ready.',
+    expressed: false,
+  },
+];
+---
+
+<figure class="pv-panel pv-fan" aria-label="One request, three settlement routes defined by the Token Standard">
+  <figcaption class="pv-fan-head">
+    <span class="pv-fan-title">One request</span>
+    <span class="pv-fan-sub">three routes the standard defines</span>
+  </figcaption>
+
+  <div class="pv-fan-stem" aria-hidden="true"></div>
+
+  <ul class="pv-fan-list">
+    {
+      OPTIONS.map((option) => (
+        <li class="pv-fan-arm" data-expressed={String(option.expressed)}>
+          <span class="pv-fan-dot" aria-hidden="true" />
+          <span class="pv-fan-body">
+            <span class="pv-fan-row">
+              <span class="pv-fan-name">{option.name}</span>
+              <span class="pv-fan-tag">{option.expressed ? 'v1' : 'not in v1'}</span>
+            </span>
+            <span class="pv-fan-entry">{option.entryPoint}</span>
+            <span class="pv-fan-line">{option.line}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="pv-fan-foot">
+    Entry points are the Token Standard's, named in the specification. Payvol carries which one a
+    request is for. The registry and the wallet decide the rest.
+  </p>
+</figure>

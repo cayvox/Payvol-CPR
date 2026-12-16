@@ -1,0 +1,224 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   The figure system.
+
+   Every in-card visual on the product and solution pages is a hand-drawn
+   schematic, not a decorative animation. Forty-nine distinct figures live in
+   the mocks (the design document said seventeen; it was counted before the
+   solution pages were drawn). They all share this stylesheet and one reveal
+   behaviour.
+
+   THE CLASS IS `pv-schematic`, NOT `pv-fig`. `pv-fig` belongs to
+   HowItWorks.astro and carries a scale transform for a 720x566 drawing; reusing
+   the name put all forty nine of these inside it.
+
+   THE REVEAL DRAWS ONCE. A figure gets `.in` when it first enters the viewport,
+   the stroke-dashoffset animation runs forwards, and the class is never removed
+   and never re-added. There is no loop, no orbit and no marching dash anywhere
+   in this file, and anything that acquires one is a bug rather than a flourish.
+
+   Stroke weights carry meaning and are not decoration:
+     1.4  structure          .st  .sf
+     1.6  accented fill      .acf
+     2.0  the emphasised path .ac
+     dashed 4 5              .dsh   what is absent or not yet built
+
+   Colour defers to the brand kit, so the mocks' --blue is --pv-blue-600 here.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pv-schematic {
+  margin-top: 22px;
+  border-radius: 15px;
+  border: 1px solid var(--pv-ink-100);
+  background: linear-gradient(160deg, #fcfdff, #f0f4fd);
+  padding: 16px 14px;
+  overflow: hidden;
+}
+.pv-schematic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* On a dark card the SAME figure inherits these. There is never a second
+   drawing of a figure for the dark surface. */
+.pv-ds-dk .pv-schematic {
+  background: linear-gradient(160deg, #141c3c, #080d20);
+  border-color: #202a50;
+}
+
+/* ── Strokes and fills ──────────────────────────────────────────────────── */
+
+.pv-schematic .st {
+  stroke: #c3cce4;
+  stroke-width: 1.4;
+  fill: none;
+}
+.pv-ds-dk .pv-schematic .st {
+  stroke: #31406f;
+}
+
+.pv-schematic .sf {
+  fill: #fff;
+  stroke: #c3cce4;
+  stroke-width: 1.4;
+}
+.pv-ds-dk .pv-schematic .sf {
+  fill: #0e1530;
+  stroke: #31406f;
+}
+
+.pv-schematic .ac {
+  stroke: var(--pv-blue-600);
+  stroke-width: 2;
+  fill: none;
+}
+.pv-ds-dk .pv-schematic .ac {
+  stroke: var(--pv-blue-on-dark);
+}
+
+.pv-schematic .acf {
+  fill: rgba(47, 81, 237, 0.08);
+  stroke: var(--pv-blue-600);
+  stroke-width: 1.6;
+}
+.pv-ds-dk .pv-schematic .acf {
+  fill: rgba(124, 151, 255, 0.12);
+  stroke: var(--pv-blue-on-dark);
+}
+
+/* Absent, refused, or not yet built. */
+.pv-schematic .dsh {
+  stroke-dasharray: 4 5;
+}
+.pv-schematic .miss {
+  stroke: #c2c8da;
+}
+
+.pv-schematic .bar {
+  fill: #dce3f5;
+}
+.pv-ds-dk .pv-schematic .bar {
+  fill: #24305a;
+}
+.pv-schematic .barb {
+  fill: var(--pv-blue-600);
+  opacity: 0.85;
+}
+
+/* Verdict strokes. Figure strokes are not text, so these are the mock's own
+   values: the AA text floor that darkened the chips does not apply to a 2px
+   rule, and darkening them here would break the pairing with the chip beside
+   them reading the same state. */
+.pv-schematic .ok {
+  stroke: #2e9e63;
+}
+.pv-schematic .warn {
+  stroke: #d9a441;
+}
+
+/* ── Labels ─────────────────────────────────────────────────────────────── */
+
+.pv-schematic text {
+  font-family: var(--font-mono);
+  font-size: 8.6px;
+  fill: #7e869f;
+}
+.pv-ds-dk .pv-schematic text {
+  fill: #8b96c4;
+}
+.pv-schematic text.lb {
+  font-size: 9.2px;
+  fill: #4c5470;
+  font-weight: 600;
+}
+.pv-ds-dk .pv-schematic text.lb {
+  fill: #c3ccee;
+}
+.pv-schematic text.on {
+  fill: var(--pv-blue-700);
+  font-weight: 600;
+}
+.pv-ds-dk .pv-schematic text.on {
+  fill: #9eb4ff;
+}
+.pv-schematic text.mut {
+  fill: #a9b0c6;
+}
+
+/* ── The reveal, which runs exactly once ────────────────────────────────── */
+
+/* THE FINAL STATE IS THE DEFAULT, which is the pattern .pv-reveal already
+   established here and the reason it survives a no-JS visit. A figure whose
+   default is "undrawn" renders as an EMPTY BOX when JavaScript does not run,
+   and the earlier screenshot pass on this site checks every route with JS
+   disabled precisely because that class of bug does not show up in a browser
+   with JS on.
+
+   So: drawn by default. `initFigures()` sets data-schematic="pending" only when it is
+   actually going to animate, which it does not do under reduced motion, and
+   then flips it to "in". Both the no-JS and the reduced-motion visitor land on
+   the finished schematic. */
+
+@keyframes pv-fig-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pv-fig-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+.pv-schematic[data-schematic='pending'] .draw {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+}
+.pv-schematic[data-schematic='in'] .draw {
+  stroke-dasharray: 600;
+  animation: pv-fig-draw 1.1s var(--pv-ds-ease) forwards;
+}
+.pv-schematic[data-schematic='in'] .draw.d2 {
+  animation-delay: 0.18s;
+}
+.pv-schematic[data-schematic='in'] .draw.d3 {
+  animation-delay: 0.36s;
+}
+.pv-schematic[data-schematic='in'] .draw.d4 {
+  animation-delay: 0.54s;
+}
+
+.pv-schematic[data-schematic='pending'] .fadein {
+  opacity: 0;
+}
+.pv-schematic[data-schematic='in'] .fadein {
+  opacity: 0;
+  animation: pv-fig-fade 0.6s var(--pv-ds-ease) 0.5s forwards;
+}
+.pv-schematic[data-schematic='in'] .fadein.f2 {
+  animation-delay: 0.7s;
+}
+.pv-schematic[data-schematic='in'] .fadein.f3 {
+  animation-delay: 0.9s;
+}
+
+/* ── Reduced motion, handled once for the whole layer ───────────────────── */
+
+/* The design system's rule: when reduced motion is set, figures render in their
+   FINAL state and reveals are instant. Not "faster", and not "no figure": a
+   schematic that never draws is an empty box, which is worse than one that
+   simply appears.
+
+   `initFigures()` returns before marking anything, so in practice this block is
+   belt and braces for a visitor who changes the setting after load. */
+@media (prefers-reduced-motion: reduce) {
+  .pv-schematic[data-schematic] .draw {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .pv-schematic[data-schematic] .fadein {
+    opacity: 1;
+    animation: none;
+  }
+}

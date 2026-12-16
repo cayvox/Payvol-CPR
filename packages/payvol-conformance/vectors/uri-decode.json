@@ -1,0 +1,120 @@
+[
+  {
+    "id": "uri-decode-0001",
+    "category": "uri-decode",
+    "description": "decodes a full static transfer, percent-decoding recipient and values",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:payee%3A%3A1220aabbcc?instrument=coin-xyz&amount=125.00&reference=INV-2026-0042&expiry=2026-07-01T00%3A00%3A00Z&label=Acme%20Ltd"
+    },
+    "expect": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz",
+      "amount": "125.00",
+      "reference": "INV-2026-0042",
+      "expiry": "2026-07-01T00:00:00Z",
+      "label": "Acme Ltd"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-decode-0002",
+    "category": "uri-decode",
+    "description": "decodes a dynamic transaction; type inferred from the https path",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:https://pay.example.com/cpr/abc123"
+    },
+    "expect": {
+      "version": "0.1",
+      "type": "transaction",
+      "url": "https://pay.example.com/cpr/abc123"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-decode-0003",
+    "category": "uri-decode",
+    "description": "unknown query keys are ignored (forward compatibility, SPEC §5.1)",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:payee%3A%3A1220aabbcc?instrument=coin-xyz&foo=bar&amount=5"
+    },
+    "expect": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz",
+      "amount": "5"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-decode-0004",
+    "category": "uri-decode",
+    "description": "the web+canton: browser scheme is accepted and normalizes to a transfer",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "web+canton:payee%3A%3A1220aabbcc?instrument=coin-xyz"
+    },
+    "expect": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": "payee::1220aabbcc",
+      "instrument": "coin-xyz"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-decode-0005",
+    "category": "uri-decode",
+    "description": "a transfer URI without instrument is rejected at parse time",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:payee%3A%3A1220aabbcc"
+    },
+    "expect": {
+      "error": "MISSING_INSTRUMENT"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-decode-0006",
+    "category": "uri-decode",
+    "description": "a malformed percent-escape in the recipient is rejected",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:payee%ZZ?instrument=coin-xyz"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "uri-decode-0007",
+    "category": "uri-decode",
+    "description": "a leading U+FEFF in a field value survives decoding; TextDecoder consumes it by default and that deleted data, changing the identifier across a URI round trip (regression: round-trip property, seeds 2/94/165/227)",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:%20?instrument=%20&message=%EF%BB%BF"
+    },
+    "expect": {
+      "version": "0.1",
+      "type": "transfer",
+      "recipient": " ",
+      "instrument": " ",
+      "message": "\uFEFF"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  }
+]

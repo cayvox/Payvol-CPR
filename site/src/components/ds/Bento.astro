@@ -1,0 +1,16 @@
+---
+/**
+ * The six-column bento grid. Cells declare their own span.
+ *
+ * Spans must total a multiple of six or the last row leaves a hole that reads
+ * as a missing card. That is checked by the page, not here, because this
+ * component never sees the cells' props: they arrive as a slot.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<div class:list={['pv-ds-bento', className]}><slot /></div>

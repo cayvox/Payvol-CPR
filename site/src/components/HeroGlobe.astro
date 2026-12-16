@@ -1,0 +1,50 @@
+---
+/**
+ * Decorative globe layer plus the flag chips.
+ *
+ * Chips are DOM, anchored to cobe's own marker anchor names, so their position
+ * comes from the library's projection rather than a parallel one of ours: they
+ * cannot drift relative to the sphere. Anchor positioning is not universally
+ * supported, so the whole chip layer sits behind an @supports guard and simply
+ * does not render where it is unsupported.
+ *
+ * Flags: HatScripts/circle-flags, MIT, vendored at a pinned commit (see
+ * src/assets/flags/.pinned-commit). They are the ONLY multicolour element on
+ * the page; everything else stays ink plus Payvol blue.
+ */
+import { CITIES } from '../lib/corridors';
+
+interface Props {
+  /** The holding page reuses the world without the city layer. */
+  chips?: boolean;
+}
+const { chips = true } = Astro.props;
+
+const flags = import.meta.glob<string>('../assets/flags/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+function flagMarkup(code: string): string {
+  const entry = Object.entries(flags).find(([p]) => p.endsWith(`/${code}.svg`));
+  if (!entry) throw new Error(`missing vendored flag: ${code}.svg`);
+  return entry[1];
+}
+---
+
+<div class="pv-globe-wrap" aria-hidden="true">
+  <canvas id="hero-globe" class="pv-globe"></canvas>
+
+  <div class="pv-chips">
+    {
+      chips &&
+      CITIES.map((city) => (
+        <span class={`pv-chip pv-chip-${city.id}`} data-city={city.id}>
+          <span class="pv-chip-flag" aria-hidden="true" set:html={flagMarkup(city.flag)} />
+          <span class="pv-chip-label">{city.name}</span>
+        </span>
+      ))
+    }
+  </div>
+</div>

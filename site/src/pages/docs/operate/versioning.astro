@@ -1,0 +1,94 @@
+---
+/**
+ * Versioning and deprecation. The confusion this page exists to end is the one
+ * the SEO audit named: a package version being read as a profile version.
+ */
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Sample from '../../../components/ds/Sample.astro';
+import { SHIPPED_PROFILE, DRAFT_PROFILE } from '../../../lib/product/profiles';
+import { versionOf } from '../../../lib/product/publication';
+
+/* The package line, read from the manifest. This was typed as "0.3.x" and went
+   stale the day 0.4.0 shipped. */
+const [coreMajor, coreMinor] = versionOf('@payvol/core').split('.');
+const packageLine = `${coreMajor}.${coreMinor}.x`;
+
+const anchors = [
+  { id: 'three', label: 'Three numbers' },
+  { id: 'proof', label: 'Seen from the packages' },
+  { id: 'shipped', label: 'The shipped profile' },
+  { id: 'draft', label: 'The draft profile' },
+  { id: 'semver', label: 'How the package version moves' },
+];
+---
+
+<DocsShell eyebrow="Operate" current="/docs/operate/versioning" anchors={anchors}>
+  <h1>Versioning and deprecation</h1>
+  <p class="pv-lede">
+    Three version numbers are in play and they version different things. Reading one as another
+    is the most common misunderstanding about this project.
+  </p>
+
+  <h2 id="three">Three numbers</h2>
+  <table class="pv-table">
+    <thead><tr><th>Number</th><th>Versions</th><th>Moves when</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>The npm version</td>
+        <td>The package: its API, exports and behaviour.</td>
+        <td>Any release. Semver, and while below 1.0 a breaking change bumps the minor.</td>
+      </tr>
+      <tr>
+        <td>The data profile</td>
+        <td>The artifact format itself: which fields exist and what conforming means.</td>
+        <td>Rarely, and deliberately. A shipped profile is not changed retroactively.</td>
+      </tr>
+      <tr>
+        <td><code>SPEC.md</code>'s revision</td>
+        <td>The normative text.</td>
+        <td>Whenever the wording is clarified, with neither of the above moving.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    <strong>A package at {packageLine} writing an artifact that declares
+    {SHIPPED_PROFILE.version} is normal, not a mismatch.</strong> What conforms is decided by the
+    profile inside the artifact, never by the version of the library that produced it.
+  </p>
+
+  <h2 id="proof">Seen from the packages</h2>
+  <Sample id="versioning" label="The two profile constants, and each refusing the other" />
+
+  <h2 id="shipped">The shipped profile, {SHIPPED_PROFILE.version}</h2>
+  <p>
+    {SHIPPED_PROFILE.label.charAt(0).toUpperCase() + SHIPPED_PROFILE.label.slice(1)}. Its {SHIPPED_PROFILE.vectors} vectors still run and must still pass.
+    Deprecated means it is no longer where new work goes, not that it stopped being defined: an
+    artifact that declares it is read exactly as it always was.
+  </p>
+  <p>
+    It accepts Unicode control and format characters in field values. Those are invisible and
+    change the identifier, so two requests that look identical to a payer can carry different
+    ones. The draft refuses them. {SHIPPED_PROFILE.version} is not changed, because adding a
+    rejection to a shipped profile retroactively is a breaking change for everything already
+    written against it.
+  </p>
+
+  <h2 id="draft">The draft profile, {DRAFT_PROFILE.version}</h2>
+  <p>
+    Not frozen, and its {DRAFT_PROFILE.vectors} vectors can change with it. It carries its own
+    vector set so that a change to the draft cannot quietly alter what the shipped profile means.
+    Build against it knowing it will move.
+  </p>
+
+  <h2 id="semver">How the package version moves</h2>
+  <p>
+    While below 1.0, a breaking change bumps the <strong>minor</strong>, never the patch. That rule
+    was written down after 0.1.1 shipped a changed function signature as a patch, which put a
+    breaking change in front of anyone using a caret range without asking them. 0.1.1 is deprecated
+    and points at 0.2.0.
+  </p>
+  <p>
+    A release that only reports malformed input differently, where a correct caller sees no change,
+    is a patch. That is what 0.3.1 was.
+  </p>
+</DocsShell>

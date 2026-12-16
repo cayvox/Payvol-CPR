@@ -1,0 +1,68 @@
+---
+/**
+ * Reason codes.
+ *
+ * The count and the table are both derived: `PayvolReasonCode` is the source,
+ * and the captured sample shows which input produces which code. One of them
+ * surprised me while capturing, and it is left visible rather than tidied:
+ * `decode('canton:')` returns MISSING_RECIPIENT, not MALFORMED.
+ */
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Sample from '../../../components/ds/Sample.astro';
+
+const anchors = [
+  { id: 'codes', label: 'The codes' },
+  { id: 'triggering', label: 'What triggers each' },
+  { id: 'stability', label: 'Why they are stable' },
+];
+
+const CODES: readonly { code: string; means: string }[] = [
+  { code: 'MISSING_RECIPIENT', means: 'A transfer with no recipient. Also what a URI with no path decodes to.' },
+  { code: 'MISSING_INSTRUMENT', means: 'A transfer that does not say what is being asked for.' },
+  { code: 'MISSING_URL', means: 'A dynamic request with no endpoint.' },
+  { code: 'BAD_AMOUNT', means: 'An amount that is not a clean decimal string.' },
+  { code: 'BAD_URL_SCHEME', means: 'A dynamic url that does not use https.' },
+  { code: 'EXPIRED', means: 'Evaluated after the request deadline.' },
+  { code: 'UNKNOWN_TYPE', means: 'Neither transfer nor transaction.' },
+  { code: 'UNKNOWN_VERSION', means: 'A profile this implementation does not implement.' },
+  { code: 'BAD_SIGNATURE', means: 'A signature present but not standard base64. Shape only.' },
+  { code: 'DOMAIN_MISMATCH', means: 'The artifact’s own url host is absent from its own domains list.' },
+  { code: 'INPUT_TOO_LARGE', means: 'Past the transport bound, on the way in or on the way out.' },
+  { code: 'MALFORMED', means: 'Structurally wrong: bad grammar, bad percent-encoding, an unreadable date, invalid Unicode.' },
+];
+---
+
+<DocsShell eyebrow="Reference" current="/docs/reference/reason-codes" anchors={anchors}>
+  <h1>Reason codes</h1>
+  <p class="pv-lede">
+    Every refusal names one of these. They are stable across a profile version, so an
+    implementation in another language can branch on them and a conformance vector can pin them.
+  </p>
+
+  <h2 id="codes">The codes</h2>
+  <table class="pv-table">
+    <thead><tr><th>Code</th><th>What it means</th></tr></thead>
+    <tbody>
+      {CODES.map((c) => (<tr><td><code>{c.code}</code></td><td>{c.means}</td></tr>))}
+    </tbody>
+  </table>
+
+  <h2 id="triggering">What triggers each</h2>
+  <p>Run against the published packages, with one input per code:</p>
+  <Sample id="reason-codes" label="An input for each reason code" />
+  <p>
+    Two lines in that output are worth reading twice. <code>decode('canton:')</code> answers
+    <code>MISSING_RECIPIENT</code> rather than <code>MALFORMED</code>: the grammar parsed, and what
+    was missing was the recipient. And an over-long request fails at <strong>encode</strong> with
+    <code>INPUT_TOO_LARGE</code>, not at decode: a request can validate and still not fit the URI
+    transport, which are separate questions with separate answers.
+  </p>
+
+  <h2 id="stability">Why they are stable</h2>
+  <p>
+    A reason code is part of the artifact contract, not an implementation detail. Changing what a
+    code means, or which one an input produces, changes what a conforming implementation must do,
+    so it is a profile change rather than a patch. That is why the codes are enumerated in the
+    package and pinned by vectors instead of being strings assembled at the point of failure.
+  </p>
+</DocsShell>

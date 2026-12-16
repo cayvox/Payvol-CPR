@@ -1,0 +1,235 @@
+---
+/**
+ * The rail, v4. Implemented as DOM and inline SVG against
+ * `docs/design/payvol-rail-v4.svg`, never as a flat image.
+ *
+ * DATA. Cells 01, 02 and 03 read from the committed fixtures at build time and
+ * throw if a field is missing, so the section cannot quietly drift from the
+ * evidence. Two values in the design reference did NOT survive that check and
+ * the fixtures won:
+ *
+ *   - "captured 2026-08-01" is 2026-07-29 in `provenance.capturedUtc`
+ *   - the devnet Canton Coin registry advertises ONE api, not six. Six is real,
+ *     but it belongs to the USDCx and testtokens registries, which advertise
+ *     exactly six, and those six are what the entry-points bar names.
+ *
+ * NETWORK WORDING. The word devnet does not appear in this section, by the maintainer's
+ * decision. The footer status block carries the network status instead, and
+ * `Footer.astro` asserts at build time that it still says so.
+ */
+import Icon from '../lib/Icon.astro';
+import cantonCoinMark from '../assets/canton-coin.png';
+import usdcMark from '../assets/usdc.png';
+import ccFixture from '../../../packages/payvol-conformance/fixtures/registry-devnet-scan-cc.json';
+import usdcFixture from '../../../packages/payvol-conformance/fixtures/registry-mainnet-utilities-usdcx.json';
+import reconciliation from '../../../packages/payvol-conformance/fixtures/reconciliation-devnet.json';
+import execution from '../../../packages/payvol-conformance/fixtures/interactive-submission-execute-devnet.json';
+
+/** Every read goes through this, so a missing field is a build failure. */
+function need<T>(value: T | undefined | null, what: string): T {
+  if (value === undefined || value === null || value === '') {
+    throw new Error(`the rail needs ${what}, and the fixture does not carry it`);
+  }
+  return value;
+}
+
+// ---- cell 01: the registry readout and the phone
+const ccAdmin = need(ccFixture.responses?.info?.adminId, 'registry-devnet-scan-cc adminId');
+const ccInstrument = need(
+  ccFixture.responses?.instruments?.instruments?.[0]?.id,
+  'registry-devnet-scan-cc instrument id',
+);
+const readoutApis = need(usdcFixture.responses?.info?.supportedApis, 'usdcx supportedApis');
+const apiCount = Object.keys(readoutApis).length;
+const readoutStatus = need(usdcFixture.provenance?.httpStatus, 'usdcx httpStatus');
+const capturedUtc = need(usdcFixture.provenance?.capturedUtc, 'usdcx capturedUtc');
+const capturedDay = capturedUtc.slice(0, 10);
+
+/** The entry points the advertised APIs actually name. */
+const entryPoints = ['transfer', 'allocation', 'holding'].filter((name) =>
+  Object.keys(readoutApis).some((api) => api.includes(name)),
+);
+if (entryPoints.length !== 3) {
+  throw new Error(`the entry-points bar needs three named APIs, the fixture yields ${entryPoints.length}`);
+}
+
+const amount = '125.00';
+const reference = 'INV-2026-0042';
+const recipient = 'payvol-demo-recipient';
+
+// ---- cell 02: the measured run
+const requestedAt = need(
+  reconciliation.matches?.[0]?.createArgument?.transfer?.requestedAt,
+  'reconciliation requestedAt',
+);
+const recordTime = need(execution.response?.transaction?.recordTime, 'execution recordTime');
+const elapsedSeconds = ((Date.parse(recordTime) - Date.parse(requestedAt)) / 1000).toFixed(1);
+const stamp = (iso: string): string => `${iso.slice(11, 22).replace(/0+$/, '')}Z`;
+
+// ---- cell 03: the instrument chips
+function shorten(party: string): string {
+  const [prefix, hash] = party.split('::');
+  return hash ? `${prefix}::${hash.slice(0, 8)}…${hash.slice(-4)}` : party;
+}
+const instruments = [
+  {
+    name: 'Canton Coin',
+    mark: cantonCoinMark.src,
+    party: shorten(ccAdmin),
+    id: ccInstrument,
+  },
+  {
+    name: 'USDCx',
+    mark: usdcMark.src,
+    party: shorten(need(usdcFixture.responses?.info?.adminId, 'usdcx adminId')),
+    id: need(usdcFixture.responses?.instruments?.instruments?.[0]?.id, 'usdcx instrument id'),
+  },
+];
+---
+
+<section id="rail" class="pv-rail">
+  <div class="pv-rail-bg" aria-hidden="true"></div>
+
+  <div class="pv-container pv-rail-inner">
+    <header class="pv-rail-head">
+      <p class="pv-eyebrow pv-rail-eyebrow pv-reveal">The rail</p>
+      <h2 class="pv-h2 pv-rail-title pv-reveal">What it runs on.</h2>
+      <p class="pv-rail-lead pv-reveal">
+        Four properties of the network underneath, each shown with the evidence we captured.
+      </p>
+    </header>
+
+    <div class="pv-bento">
+      <!-- ============ 01 ============ -->
+      <article class="pv-cell pv-cell-01 pv-reveal">
+        <p class="pv-cell-num"><span>01</span><i aria-hidden="true"></i></p>
+        <h3 class="pv-cell-title">Built on the Canton Token Standard</h3>
+        <p class="pv-cell-line">
+          Transfers run through the instrument registry&rsquo;s own entry points, under CIP-0056.
+        </p>
+
+        <div class="pv-stage-01" aria-hidden="true">
+          <div class="pv-readout">
+            <p class="pv-readout-req"><span>GET</span> /registry/metadata/v1/info</p>
+            <p class="pv-readout-status">{readoutStatus}</p>
+            <p class="pv-readout-fact">{apiCount === 6 ? 'six' : apiCount} APIs advertised</p>
+            <p class="pv-readout-when">captured {capturedDay}</p>
+          </div>
+
+          <div class="pv-phone">
+            <div class="pv-phone-island"></div>
+            <div class="pv-phone-screen">
+              <p class="pv-phone-eyebrow">Payment request</p>
+              <p class="pv-phone-amount">
+                <span>{amount}</span>
+                <img src={cantonCoinMark.src} alt="" width="34" height="34" />
+              </p>
+              <hr />
+              <p class="pv-phone-label">To</p>
+              <p class="pv-phone-value">{recipient}</p>
+              <p class="pv-phone-label">Reference</p>
+              <p class="pv-phone-value">{reference}</p>
+              <p class="pv-phone-sign">Sign</p>
+            </div>
+          </div>
+
+          <div class="pv-entry">
+            <p class="pv-entry-title">Token Standard entry points</p>
+            <ul>
+              {entryPoints.map((name) => <li><i aria-hidden="true"></i>{name}</li>)}
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- ============ 02 ============ -->
+      <article class="pv-cell pv-cell-02 pv-reveal" data-gauge>
+        <p class="pv-cell-num"><span>02</span><i aria-hidden="true"></i></p>
+        <h3 class="pv-cell-title">Settles in seconds</h3>
+        <p class="pv-cell-line">
+          One transfer, from request to ledger record.
+        </p>
+
+        <div class="pv-gauge">
+          <p class="pv-gauge-ends">
+            <span>requested {stamp(requestedAt)}</span>
+            <span>recorded {stamp(recordTime)}</span>
+          </p>
+          <svg class="pv-gauge-svg" viewBox="0 0 700 24" fill="none" aria-hidden="true" preserveAspectRatio="none">
+            <defs>
+              <!-- userSpaceOnUse, not the default objectBoundingBox: the trail is a
+                   horizontal line, so its bounding box has ZERO height and a
+                   bounding-box gradient degenerates to nothing. The line drew
+                   correctly and painted invisibly. -->
+              <linearGradient id="pv-gauge-grad" gradientUnits="userSpaceOnUse" x1="10" y1="12" x2="600" y2="12">
+                <stop offset="0%" stop-color="#2F51ED" />
+                <stop offset="100%" stop-color="#34D399" />
+              </linearGradient>
+            </defs>
+            <path d="M10,12 H690" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2" stroke-linecap="round" />
+            {[130, 250, 370, 490, 610].map((x) => (
+              <path d={`M${x},7 V17`} stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2" stroke-linecap="round" />
+            ))}
+            <path class="pv-gauge-trail" d="M10,12 H600" stroke="url(#pv-gauge-grad)" stroke-width="3" stroke-linecap="round" />
+            <circle cx="10" cy="12" r="6" fill="#2F51ED" />
+            <circle class="pv-gauge-head" cx="600" cy="12" r="7" fill="#34D399" />
+          </svg>
+        </div>
+      </article>
+
+      <!-- ============ 03 ============ -->
+      <article class="pv-cell pv-cell-03 pv-reveal">
+        <p class="pv-cell-num"><span>03</span><i aria-hidden="true"></i></p>
+        <h3 class="pv-cell-title">Any CIP-0056 asset</h3>
+        <p class="pv-cell-line">
+          One structured instrument field carries any instrument on the network.
+        </p>
+
+        <div class="pv-chiprow" aria-hidden="true">
+          {
+            instruments.map((it) => (
+              <div class="pv-chip-asset">
+                <img src={it.mark} alt="" width="26" height="26" />
+                <span>
+                  <b>{it.name}</b>
+                  <em>{it.party} / {it.id}</em>
+                </span>
+              </div>
+            ))
+          }
+          <div class="pv-chip-asset pv-chip-more"><i></i></div>
+        </div>
+      </article>
+
+      <!-- ============ 04 ============ -->
+      <article class="pv-cell pv-cell-04 pv-reveal">
+        <p class="pv-cell-num"><span>04</span><i aria-hidden="true"></i></p>
+        <h3 class="pv-cell-title">Private by architecture</h3>
+        <p class="pv-cell-line">
+          No relay to trust and no public index to scan. The payee reconciles on its own ledger.
+        </p>
+
+        <div class="pv-ledger" aria-hidden="true">
+          <div class="pv-ledger-field">
+            {
+              Array.from({ length: 27 }).map((_, i) => (
+                <span class={i === 11 || i === 12 ? 'pv-block pv-block-on' : 'pv-block'}>
+                  {i === 11 || i === 12 ? <i></i> : <em>&middot;&middot;&middot;</em>}
+                </span>
+              ))
+            }
+          </div>
+          <div class="pv-visible">
+            <p class="pv-visible-title">Visible to</p>
+            <p class="pv-visible-row"><Icon name="wallet" class="h-4 w-4" />payer</p>
+            <p class="pv-visible-row"><Icon name="invoice" class="h-4 w-4" />payee</p>
+            <p class="pv-visible-row"><Icon name="ledger" class="h-4 w-4" />instrument registry</p>
+            <p class="pv-visible-none">a party that took no part: nothing, on Canton Coin</p>
+            <p class="pv-visible-none">other registries can add readers of their own</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</section>

@@ -1,0 +1,87 @@
+---
+/**
+ * The hero's background footage, its scrim, and every state it degrades to.
+ *
+ * MARKUP ONLY. Nothing here is script. The video autoplays, loops, is muted and
+ * plays inline because those are attributes, so the hero works identically with
+ * JavaScript disabled. That is the requirement, not a happy accident: a hero
+ * that needs script to show its background has a blank first screen for anyone
+ * whose bundle has not arrived yet.
+ *
+ * THE `media` ATTRIBUTE IS THE REDUCED MOTION SWITCH, and it was verified in a
+ * browser before it was relied on. With `prefers-reduced-motion: reduce`,
+ * Chrome selects NO source: `currentSrc` is empty, `networkState` is 3
+ * (NETWORK_NO_SOURCE), `paused` is true and `currentTime` is 0. Nothing is
+ * fetched and nothing plays, and the element falls back to its poster. That is
+ * stronger than hiding the video in CSS, which stops the picture but still
+ * pulls a megabyte down the wire.
+ *
+ * WHY REDUCED DATA IS NOT DONE THE SAME WAY, and this is a limitation rather
+ * than a choice. `(prefers-reduced-data: no-preference)` does not match in
+ * Chrome even where the feature parses, and `not (prefers-reduced-data: reduce)`
+ * does not match either; both were measured. An unknown media feature makes the
+ * whole query false, so Firefox and Safari, which do not support the feature at
+ * all, would drop the video entirely. Putting it in this attribute would delete
+ * the hero for most of the web to save bytes for a fraction of it. So reduced
+ * data is handled in CSS instead: the picture is suppressed and the poster
+ * shows, but the file may still be fetched. Said plainly because it is the one
+ * fallback that is visual only.
+ *
+ * THE POSTER IS ALSO A CSS BACKGROUND. The `poster` attribute covers the normal
+ * case and the reduced motion case. The background covers the reduced data case,
+ * where the video element itself is hidden and would take its poster with it.
+ * Same URL, so it is one fetch either way.
+ *
+ * ORDER OF SOURCES IS QUALITY ORDER. WebM first: measured at SSIM 0.9856 against
+ * the near-lossless intermediate, against 0.9795 for the H.264 at a comparable
+ * size. A browser takes the first source it can play, so the better encode has
+ * to be first.
+ *
+ * THE WEBM WAS RE-ENCODED FROM 753 KB TO 262 KB on 2026-09-08, at the same
+ * 1280x720 and the same 10.5 seconds, VP9 two-pass at 190 kbps. SSIM against the
+ * file it replaced is 0.9830 mean and 0.9755 worst frame, which is the same
+ * order of difference as between the old WebM and its own MP4 sibling. Compared
+ * side by side in a browser at 390 and 1440 across three timestamps before the
+ * swap: not distinguishable.
+ *
+ * It is the only one of five measured optimisations that moved the number.
+ * `site/README.md` records the four that did not and why, so nobody spends the
+ * afternoon again.
+ *
+ * `aria-hidden` and `tabindex="-1"`: this is decoration. It carries no
+ * information the copy does not, and a keyboard user should not land on it.
+ */
+interface Source {
+  src: string;
+  type: string;
+}
+
+interface Props {
+  /** Painted before the first video frame, and the whole picture in every fallback. */
+  poster: string;
+  /** Best encode first. The browser takes the first one it can play. */
+  sources: Source[];
+}
+
+const { poster, sources } = Astro.props;
+---
+
+<div class="pv-hm" aria-hidden="true" style={`--pv-hm-poster:url('${poster}')`}>
+  <video
+    class="pv-hm-video"
+    poster={poster}
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="auto"
+    tabindex="-1"
+  >
+    {
+      sources.map((s) => (
+        <source media="(prefers-reduced-motion: no-preference)" src={s.src} type={s.type} />
+      ))
+    }
+  </video>
+  <div class="pv-hm-scrim"></div>
+</div>

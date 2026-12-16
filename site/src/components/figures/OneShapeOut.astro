@@ -1,0 +1,29 @@
+---
+/**
+ * One canonical record rendered as a column, a payload and a bank message.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/08-product-connect.html
+ * under the heading "The record does not change shape to travel".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <rect class="acf" x="14" y="58" width="104" height="52" rx="9"/>
+    <text class="lb on" x="28" y="80">one record</text><text x="28" y="95">canonical</text>
+  
+    <path class="ac draw" d="M118 84 H150"/>
+    <circle class="acf" cx="150" cy="84" r="4.5"/>
+    <path class="st draw d2" d="M150 84 V28 H196"/>
+    <path class="st draw d2" d="M150 84 H196"/>
+    <path class="st draw d3" d="M150 84 V140 H196"/>
+  
+    <rect class="sf" x="200" y="14" width="146" height="28" rx="7"/><text class="lb" x="212" y="32">a spreadsheet column</text>
+    <rect class="sf" x="200" y="70" width="146" height="28" rx="7"/><text class="lb" x="212" y="88">an API payload</text>
+    <rect class="sf" x="200" y="126" width="146" height="28" rx="7"/><text class="lb" x="212" y="144">a bank message</text>
+  
+    <text class="mut" x="14" y="130">the meaning is fixed</text>
+    <text class="mut" x="14" y="144">the format is theirs</text>
+  </svg>

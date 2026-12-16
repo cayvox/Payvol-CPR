@@ -1,0 +1,97 @@
+{
+  "provenance": {
+    "network": "DevNet",
+    "capturedUtc": "2026-08-27T08:50:02.565Z",
+    "method": "live attempt against the devnet registry allocation-factory routes",
+    "note": "This records an ATTEMPT and where it stops. It is NOT a settlement capture. The allocation mapping onto SettlementInfo is UNTESTED and must be labelled untested wherever it is claimed."
+  },
+  "settled": false,
+  "blockers": [
+    {
+      "blocker": "no AllocationRequest exists for the payer to allocate against",
+      "evidence": "payer active contracts are only Splice.Amulet:ValidatorRight, Splice.AmuletRules:TransferPreapproval, Splice.Amulet:Amulet",
+      "decisive": true,
+      "note": "An allocation allocates assets to a leg of a settlement an executor has already proposed. It is not a standalone payment, so it cannot be initiated by the payer alone."
+    },
+    {
+      "blocker": "no executor application is available on this devnet deployment",
+      "evidence": "settlement.executors must name a party that coordinates the settlement; no such app is deployed here",
+      "decisive": true
+    },
+    {
+      "blocker": "the v2 allocation-factory argument shape was not fully satisfied",
+      "evidence": "last error: JsonLfDecoder \"Expected text but was {\" — the schema below is what was established; the remaining mismatch is recorded rather than guessed at",
+      "decisive": false,
+      "note": "Not decisive: even a resolving factory could not be settled while the two blockers above hold."
+    },
+    {
+      "blocker": "the v1 allocation-factory route cannot serve as evidence",
+      "evidence": "POST with {\"choiceArguments\":{\"notAField\":1}} returns HTTP 200 and a factoryId: the route does not validate its arguments",
+      "decisive": false
+    }
+  ],
+  "v2SchemaEstablished": {
+    "AllocationFactory_Allocate": [
+      "settlement",
+      "allocation",
+      "requestedAt",
+      "inputHoldingCids",
+      "extraArgs",
+      "actors"
+    ],
+    "settlement": {
+      "fields": ["executors", "id", "cid", "meta"],
+      "executors": "Party (text)",
+      "meta": "{ values }"
+    },
+    "allocation": {
+      "fields": [
+        "admin",
+        "authorizer",
+        "transferLegSides",
+        "settlementDeadline",
+        "nextIterationFunding",
+        "committed",
+        "meta"
+      ],
+      "admin": "Party (text)",
+      "authorizer": "Account { owner, provider, id }",
+      "transferLegSides": "list"
+    },
+    "transferLegSide": {
+      "fields": ["transferLegId", "side", "otherside", "amount", "instrumentId", "meta"],
+      "transferLegId": "text",
+      "side": "enum: SenderSide | ReceiverSide",
+      "otherside": "Account { owner, provider, id }",
+      "amount": "numeric (NOT a decimal string, unlike the transfer leg)",
+      "meta": "{ values }"
+    }
+  },
+  "steps": [
+    {
+      "step": "instrument declares allocation APIs",
+      "status": "OK",
+      "detail": "splice-api-token-allocation-v1, splice-api-token-allocation-instruction-v2, splice-api-token-allocation-v2, splice-api-token-allocation-instruction-v1"
+    },
+    {
+      "step": "payer holdings available",
+      "status": "OK",
+      "detail": "1 Amulet holding(s)"
+    },
+    {
+      "step": "v2 allocation-factory with a digest in settlement.meta.values",
+      "status": 400,
+      "detail": "{\"error\":\"Field `choiceArguments` does not contain a valid `AllocationFactory_Allocate`. Error: com.daml.ledger.javaapi.data.codegen.json.JsonLfDecoder$Error: Expected object or array but was payvol-demo-payer::1220e404020f1a5c565610773a1ef0fb10a642151ba6bedc5d31965ae18b921093c9 at line: 1, column: 440\"}"
+    },
+    {
+      "step": "v1 allocation-factory with a digest in settlement.meta.values",
+      "status": 200,
+      "detail": "factoryId=009f00e5bf00640118d84908..."
+    },
+    {
+      "step": "an AllocationRequest exists for the payer to allocate against",
+      "status": "NONE",
+      "detail": "payer templates: Splice.Amulet:ValidatorRight, Splice.AmuletRules:TransferPreapproval, Splice.Amulet:Amulet"
+    }
+  ]
+}

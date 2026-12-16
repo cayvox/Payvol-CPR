@@ -1,0 +1,648 @@
+[
+  {
+    "id": "validate-0001",
+    "category": "validate",
+    "description": "a well-formed static transfer is accepted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "amount": "125.00",
+        "reference": "INV-2026-0042"
+      }
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0002",
+    "category": "validate",
+    "description": "a well-formed dynamic transaction (https) is accepted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://pay.example.com/cpr/abc123"
+      }
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0003",
+    "category": "validate",
+    "description": "transfer without instrument is rejected",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "amount": "10.00"
+      }
+    },
+    "expect": {
+      "error": "MISSING_INSTRUMENT"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0004",
+    "category": "validate",
+    "description": "transfer without recipient is rejected",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "type": "transfer",
+        "instrument": "coin-xyz"
+      }
+    },
+    "expect": {
+      "error": "MISSING_RECIPIENT"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0005",
+    "category": "validate",
+    "description": "non-decimal amount is rejected",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "amount": "12,34"
+      }
+    },
+    "expect": {
+      "error": "BAD_AMOUNT"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0006",
+    "category": "validate",
+    "description": "transaction without url is rejected",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "type": "transaction"
+      }
+    },
+    "expect": {
+      "error": "MISSING_URL"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0007",
+    "category": "validate",
+    "description": "non-https transaction url is rejected",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "type": "transaction",
+        "url": "http://pay.example.com/x"
+      }
+    },
+    "expect": {
+      "error": "BAD_URL_SCHEME"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0008",
+    "category": "validate",
+    "description": "unknown type is rejected",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "type": "donation",
+        "recipient": "payee::1220aabbcc"
+      }
+    },
+    "expect": {
+      "error": "UNKNOWN_TYPE"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0009",
+    "category": "validate",
+    "description": "expired request is rejected when evaluated after expiry",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "expiry": "2020-01-01T00:00:00Z"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "error": "EXPIRED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0010",
+    "category": "validate",
+    "description": "a request whose expiry is still in the future is accepted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "expiry": "2026-07-01T00:00:00Z"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0011",
+    "category": "validate",
+    "description": "validation accepts a canton: URI string directly",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:payee%3A%3A1220aabbcc?instrument=coin-xyz&amount=5"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0012",
+    "category": "validate",
+    "description": "a decoded http transaction URI is rejected for its scheme",
+    "specVersion": "0.1",
+    "input": {
+      "uri": "canton:http://pay.example.com/x"
+    },
+    "expect": {
+      "error": "BAD_URL_SCHEME"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0013",
+    "category": "validate",
+    "description": "the profile version this implementation implements is accepted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz"
+      }
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0014",
+    "category": "validate",
+    "description": "a future profile version is rejected outright, not parsed as 0.1 (ADR-0033)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "99.0",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz"
+      }
+    },
+    "expect": {
+      "error": "UNKNOWN_VERSION"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0015",
+    "category": "validate",
+    "description": "a syntactically well-formed signature is accepted but NOT verified (ADR-0034)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "signer": "payee::1220aabbcc",
+        "signature": "c2lnLWlnbm9yZWQ="
+      }
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0016",
+    "category": "validate",
+    "description": "a signature that is not standard base64 is rejected (ADR-0034)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "signature": "!!!not base64!!!"
+      }
+    },
+    "expect": {
+      "error": "BAD_SIGNATURE"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0017",
+    "category": "validate",
+    "description": "base64url is not the specified alphabet and is rejected (ADR-0034)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "signature": "a-b_c"
+      }
+    },
+    "expect": {
+      "error": "BAD_SIGNATURE"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0018",
+    "category": "validate",
+    "description": "a dynamic request whose url host is in its own domains list is accepted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://pay.example.com/cpr/abc123",
+        "domains": ["pay.example.com"]
+      }
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0019",
+    "category": "validate",
+    "description": "a dynamic request whose url is outside its own domains list is rejected (ADR-0035)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://evil.example.com/pay",
+        "domains": ["pay.example.com"]
+      }
+    },
+    "expect": {
+      "error": "DOMAIN_MISMATCH"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0020",
+    "category": "validate",
+    "description": "an RFC 3339 date-time expiry with an offset is accepted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "expiry": "2027-07-01T00:00:00+02:00"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0021",
+    "category": "validate",
+    "description": "a locale date string Date.parse would accept is rejected (ADR-0036)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "expiry": "March 5, 2027"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0022",
+    "category": "validate",
+    "description": "an expiry with no offset names no instant and is rejected (ADR-0036)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "expiry": "2027-07-01T00:00:00"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0023",
+    "category": "validate",
+    "description": "an RFC 3339 full-date dueDate is accepted",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "dueDate": "2027-07-01"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0024",
+    "category": "validate",
+    "description": "a dueDate that is not a date is rejected (ADR-0036)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "dueDate": "banana"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0025",
+    "category": "validate",
+    "description": "a dueDate carrying a time is the wrong shape and is rejected (ADR-0036)",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "dueDate": "2027-07-01T00:00:00Z"
+      },
+      "now": "2026-06-19T00:00:00Z"
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0026",
+    "category": "validate",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F01). A dynamic request whose url is the bare scheme has no host and cannot be fetched; the https prefix test alone accepted it.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://"
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "validate-0027",
+    "category": "validate",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F01). The positive control: the same url with a host stays valid, so the F01 fix refuses the unusable case rather than the shape. Passes at the audited commit by design.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://pay.example.com/r/1"
+      }
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false
+  },
+  {
+    "id": "validate-0028",
+    "category": "validate",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F03). RFC 3339 §5.6 bounds time-hour at 00-23, so hour 24 is not a time; Date.parse rolled it into the next day.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "expiry": "2027-01-01T24:00:00Z"
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "validate-0029",
+    "category": "validate",
+    "description": "Lifted from the September 2026 independent review (tools/audit-2026-09, F03). A numeric offset is bounded the same way as the hour. This already held at the audited commit, because Date.parse rejects +24:00; it is pinned here so the explicit bound now in the parser cannot silently regress it.",
+    "specVersion": "0.1",
+    "status": "deprecated",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "expiry": "2027-01-01T12:00:00+24:00"
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false
+  },
+  {
+    "id": "validate-0030",
+    "category": "validate",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A06). A lone UTF-16 surrogate has no UTF-8 encoding, so the canonicalizer refuses it (RFC 8785 §3.2.2.2) — and the validator did not, calling an artifact valid that could not then be canonicalized, hashed or signed.",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transfer",
+        "recipient": "payee::1220aabbcc",
+        "instrument": "coin-xyz",
+        "amount": "125.00",
+        "message": "\ud800"
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0031",
+    "category": "validate",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A09). The transaction url is the one field emitted verbatim into the URI, so a raw control character reaches the wire. RFC 3986 §2 admits none unescaped; refusing is correct where rewriting would change bytes a signature covers.",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://pay.example.com/ab"
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0032",
+    "category": "validate",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A09). The same url percent-escaped is an ordinary URI and stays valid: the rule is about raw control bytes, not about the characters they encode.",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://pay.example.com/a%7Fb"
+      }
+    },
+    "expect": {
+      "valid": true
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0033",
+    "category": "validate",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A10). Every entry in `domains` carries the field's own type contract. The membership test was the only check the list ever got, so a scheme, a port, a wildcard and an empty string all validated — never a bypass, since a url whose host is absent still fails DOMAIN_MISMATCH, but an allow-list entry that could never match and no error saying so.",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://pay.example.com/cpr/abc123",
+        "domains": ["pay.example.com", "https://evil.example:443", "*.example.com", ""]
+      }
+    },
+    "expect": {
+      "error": "MALFORMED"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  },
+  {
+    "id": "validate-0034",
+    "category": "validate",
+    "description": "Lifted from the September 2026 third independent review (tools/audit-2026-09-c, A10). The membership check is unchanged: a url whose host is absent from a well-formed list still fails DOMAIN_MISMATCH, and the entries here are hostnames.",
+    "specVersion": "0.1",
+    "input": {
+      "json": {
+        "version": "0.1",
+        "type": "transaction",
+        "url": "https://evil.example.com/pay",
+        "domains": ["pay.example.com"]
+      }
+    },
+    "expect": {
+      "error": "DOMAIN_MISMATCH"
+    },
+    "unverified": false,
+    "status": "deprecated"
+  }
+]

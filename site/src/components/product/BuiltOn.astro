@@ -1,0 +1,116 @@
+---
+/**
+ * The strip under the hero naming what the product is built on.
+ *
+ * WE HAVE NO CUSTOMER LOGOS. `docs/MESSAGING.md` says so plainly and the landing
+ * says so out loud further down the page. This strip is what stands where those
+ * would: the one element on the first screen that answers "what is this on top
+ * of". That makes it the most load bearing line of small type on the site, and
+ * the easiest place to write something flattering and untrue, which is why its
+ * content is data with a citation rather than markup.
+ *
+ * ONE ITEM. It carried four until the strip became one line: four is a
+ * specification note, one is a statement, and the first screen is not where a
+ * reader asks which RFC we use.
+ *
+ * THE MARK IS NOW A FILE, AND THE OLD NOTE HERE IS WHY IT TOOK SO LONG. This
+ * component used to say, correctly, that the repository had no Canton Network
+ * mark -- that its only Canton asset was `canton-coin.png`, the COIN rather than
+ * the network, and that putting one beside "Canton Network" would present one as
+ * the other. The maintainer supplied the network's own file on 2026-09-05 and that
+ * objection is answered. `standards.ts` carries the provenance, including what
+ * is NOT established about it.
+ *
+ * TWO VARIANTS, AND THE SECOND IS DERIVED RATHER THAN DRAWN. The supplied file
+ * draws its wordmark in `#030206`, which measures 1.14:1 on the hero's darkest
+ * region and 2.44:1 at its mid tone -- invisible exactly where this strip lives.
+ * `canton-network-reverse.svg` is that file with those 108 fills set to white
+ * and the 102 lime `#F3FF97` fills untouched, because that colour IS the brand
+ * and it already measures 16.9:1 and 7.9:1 on the same two grounds.
+ * `standards.test.ts` asserts the derivation byte for byte, so the two cannot
+ * drift and neither can be edited alone.
+ *
+ * A PLAIN `<img>`, NOT `astro:assets`. The `<Image>` component wants Sharp, and
+ * this project does not have it; adding an image-processing dependency to
+ * reference an SVG that needs no processing would be the wrong trade. The import
+ * still goes through Astro, so the file is hashed and emitted as an asset and
+ * carries its own intrinsic dimensions.
+ *
+ * AS AN `<img>`, NOT INLINED, AND THAT WAS MEASURED TOO. The first version
+ * inlined the SVG so one file could be recoloured with `currentColor`. It works,
+ * and it costs 33 KB of markup -- 11.7 KB gzipped, about a quarter of the
+ * landing's whole gzipped weight -- on the one page whose render-blocking budget
+ * is already a tracked concern. A referenced file is cacheable and blocks
+ * nothing. The price is the second variant above, and that price is asserted.
+ *
+ * OVER FOOTAGE. The label and the name are separated by weight rather than by
+ * colour, because a second grey over a moving photograph is a second thing to
+ * measure. Both are checked by `hero-frame-contrast.mjs` on every frame, and
+ * that gate now measures this mark rather than the class it replaced.
+ */
+import type { Standard } from '../../lib/product/standards';
+
+interface Props {
+  items: readonly Standard[];
+  /**
+   * True where the strip sits on footage, which selects the reverse variant.
+   * Passed by `ProductHero` from whether it was given media, so a page cannot
+   * choose the wrong one by hand.
+   */
+  reverse?: boolean;
+}
+
+const { items, reverse = false } = Astro.props;
+
+/*
+ * A MARK DOES NOT SIT ON A BASELINE THE WAY A WORD DOES.
+ *
+ * The strip aligns `baseline`, which is right for text: the label and the names
+ * share one. An `<img>` has no baseline of its own, so the box model puts its
+ * BOTTOM EDGE on the label's baseline and the mark rides visibly high -- which
+ * is exactly how it shipped, and what the maintainer saw. Centring the two is the correct
+ * relationship between a word and a logo beside it.
+ *
+ * The flag is set here rather than with `:has()` so the rule does not depend on
+ * selector support, and rather than switching the strip to `center` outright so
+ * a text-only strip keeps the baseline it was designed with.
+ */
+const hasMark = items.some((s) => s.mark);
+
+const marks = import.meta.glob<ImageMetadata>('../../assets/*.svg', {
+  import: 'default',
+  eager: true,
+});
+
+function markFile(name: string, onDark: boolean): ImageMetadata {
+  const file = onDark ? `${name}-reverse` : name;
+  const entry = Object.entries(marks).find(([p]) => p.endsWith(`/${file}.svg`));
+  if (!entry) throw new Error(`built-on: no vendored mark at assets/${file}.svg`);
+  return entry[1];
+}
+---
+
+<div class:list={['pv-bo', hasMark && 'pv-bo-marked']} data-enter style="--pv-enter-delay:400ms">
+  <p class="pv-bo-label">Built on</p>
+  <ul class="pv-bo-list">
+    {
+      items.map((s) => (
+        <li class="pv-bo-item">
+          {s.mark ? (
+            <img
+              class="pv-bo-mark"
+              src={markFile(s.mark, reverse).src}
+              width={markFile(s.mark, reverse).width}
+              height={markFile(s.mark, reverse).height}
+              alt={s.name}
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <span class="pv-bo-name">{s.name}</span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</div>

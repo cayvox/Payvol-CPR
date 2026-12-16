@@ -1,0 +1,67 @@
+---
+/**
+ * Verify's own visual object: several results, never one tick.
+ *
+ * NOT A DRAWING OF VERDICTS. Every row is a verdict, produced at build time by
+ * handing a committed conformance vector to `validate()` from `@payvol/core`
+ * and printing what came back (`lib/product/verdicts.ts`). The reason codes are
+ * the package's, the messages are the package's, and each row names the vector
+ * that pins it.
+ *
+ * SERVER RENDERED COMPLETE, no-JS safe, motion on top rather than required for
+ * meaning (DESIGN-CONTRACT rule 9.3). There is no script here at all: the panel
+ * is finished markup, and `.pv-reveal` only moves it if the visitor has not
+ * asked for reduced motion.
+ *
+ * THE POINT OF THE DESIGN. A single green tick is what a verifier looks like
+ * when nobody has thought about it, and it is the failure mode this module
+ * exists to argue against: a wallet that says "valid" tells a payer nothing
+ * about WHICH rule it checked. So the panel never aggregates. Each row carries
+ * its own outcome, its own code and its own citation, and the counts at the top
+ * are sums of the rows rather than a headline the rows have to live up to.
+ */
+import { VERDICTS, ACCEPTED_COUNT, REJECTED_COUNT } from '../../lib/product/verdicts';
+
+/* Eight rows, not twelve. The panel is the hero's visual object and it has to
+   sit inside the card without scrolling; the page's own section below shows the
+   whole suite. Taking a prefix rather than a hand-picked set keeps it honest:
+   these are the first eight the suite defines, in the suite's order. */
+const SHOWN = VERDICTS.slice(0, 8);
+const remaining = VERDICTS.length - SHOWN.length;
+---
+
+<figure class="pv-panel pv-vp" aria-label="Conformance verdicts from the Payvol packages">
+  <figcaption class="pv-vp-head">
+    <span class="pv-vp-title">Verdicts</span>
+    <span class="pv-vp-counts">
+      <span class="pv-vp-ok">{ACCEPTED_COUNT} accepted</span>
+      <span class="pv-vp-no">{REJECTED_COUNT} rejected</span>
+    </span>
+  </figcaption>
+
+  <ul class="pv-vp-list">
+    {
+      SHOWN.map((v) => (
+        <li class="pv-vp-row" data-accepted={String(v.accepted)}>
+          <span class="pv-vp-dot" aria-hidden="true" />
+          <span class="pv-vp-body">
+            <span class="pv-vp-code">{v.code ?? 'ACCEPTED'}</span>
+            <span class="pv-vp-desc">{v.description}</span>
+          </span>
+          <span class="pv-vp-vec">{v.vector}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <!-- The footer states a count, not a location. An earlier version said
+       "4 more below", which was a promise about the rest of the page that the
+       panel has no way to keep: it does not know what its host renders. -->
+  <p class="pv-vp-foot">
+    {
+      remaining > 0
+        ? `${SHOWN.length} of ${VERDICTS.length} validate vectors.`
+        : `All ${VERDICTS.length} validate vectors.`
+    } Every row is <code>validate()</code> run over a committed vector at build time.
+  </p>
+</figure>

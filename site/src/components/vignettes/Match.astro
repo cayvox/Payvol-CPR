@@ -1,0 +1,43 @@
+---
+/**
+ * MATCH: five answers, separately, so the right amount to the wrong account
+ * does not read like a payment that is merely late.
+ *
+ * Landing, "How it moves", step 04.
+ *
+ * FIVE ROWS AND ONE OF THEM FAILS. A single green verdict would say the opposite
+ * of what this card claims: the argument is that these are answered one at a
+ * time, and that a mixed result stays legible instead of collapsing into
+ * "unmatched". The failing row is amber rather than red for the same reason it
+ * is on the problem card -- it is a question for a person, not a fault.
+ */
+---
+
+<div class="pv-vig" aria-hidden="true">
+  <div class="pv-vig-c">
+    <div class="pv-vig-row">
+      <span class="pv-lbl">ANSWERED SEPARATELY</span>
+      <span class="pv-vig-chip pv-vig-warn" style="margin-left:auto">4 of 5</span>
+    </div>
+    <div class="pv-vig-row" style="margin-top:10px">
+      <span class="pv-vig-t"><b class="pv-nm">amount</b></span>
+      <span class="pv-vig-chip pv-vig-ok">exact</span>
+    </div>
+    <div class="pv-vig-row">
+      <span class="pv-vig-t"><b class="pv-nm">timing</b></span>
+      <span class="pv-vig-chip pv-vig-ok">in time</span>
+    </div>
+    <div class="pv-vig-row">
+      <span class="pv-vig-t"><b class="pv-nm">instrument</b></span>
+      <span class="pv-vig-chip pv-vig-ok">as asked</span>
+    </div>
+    <div class="pv-vig-row">
+      <span class="pv-vig-t"><b class="pv-nm">receiver</b></span>
+      <span class="pv-vig-chip pv-vig-warn">not that account</span>
+    </div>
+    <div class="pv-vig-row">
+      <span class="pv-vig-t"><b class="pv-nm">policy</b></span>
+      <span class="pv-vig-chip pv-vig-ok">allowed</span>
+    </div>
+  </div>
+</div>

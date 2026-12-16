@@ -1,0 +1,24 @@
+{
+  "provenance": {
+    "source": "https://docs.dev.global.canton.network.sync.global/versions",
+    "capturedUtc": "2026-07-29",
+    "httpStatus": 200,
+    "method": "GET, read-only"
+  },
+  "devnetScanBaseUrls": [
+    "https://scan.sv-1.dev.global.canton.network.c7.digital",
+    "https://scan.sv-1.dev.global.canton.network.cumberland.io",
+    "https://scan.sv-1.dev.global.canton.network.digitalasset.com",
+    "https://scan.sv-1.dev.global.canton.network.fivenorth.io",
+    "https://scan.sv-1.dev.global.canton.network.lcv.mpch.io",
+    "https://scan.sv-1.dev.global.canton.network.mpch.io",
+    "https://scan.sv-1.dev.global.canton.network.orb1lp.mpch.io",
+    "https://scan.sv-1.dev.global.canton.network.proofgroup.xyz",
+    "https://scan.sv-1.dev.global.canton.network.sync.global",
+    "https://scan.sv-1.dev.global.canton.network.tradeweb.com",
+    "https://scan.sv-2.dev.global.canton.network.cumberland.io",
+    "https://scan.sv-2.dev.global.canton.network.digitalasset.com",
+    "https://scan.sv.dev.global.canton.network.digitalasset.com",
+    "https://scan.sv.dev.global.canton.network.sv-nodeops.com"
+  ]
+}

@@ -1,0 +1,29 @@
+---
+/**
+ * What ships today drawn solid, what is not yet written drawn dashed.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/08-product-connect.html
+ * under the heading "What is real, drawn honestly".
+ *
+ * One label changed (ADR-0121): the mock drew "local webhook" as shipping today,
+ * and no package has one. The record's fields are typed in @payvol/core, which
+ * is what the label says now. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <text class="on" x="14" y="20">shipping today</text>
+    <rect class="acf" x="14" y="28" width="150" height="112" rx="9"/>
+    <rect class="sf" x="28" y="42" width="122" height="24" rx="6"/><text class="lb" x="40" y="58">canonical export</text>
+    <rect class="sf" x="28" y="72" width="122" height="24" rx="6"/><text class="lb" x="40" y="88">typed fields</text>
+    <rect class="sf" x="28" y="102" width="122" height="24" rx="6"/><text class="lb" x="40" y="118">a documented shape</text>
+  
+    <text class="mut" x="196" y="20">not yet written</text>
+    <rect class="sf" x="196" y="28" width="150" height="112" rx="9" style="stroke-dasharray:4 5"/>
+    <rect class="sf" x="210" y="42" width="122" height="24" rx="6" style="stroke-dasharray:4 5"/><text class="mut" x="222" y="58">named ERP adapters</text>
+    <rect class="sf" x="210" y="72" width="122" height="24" rx="6" style="stroke-dasharray:4 5"/><text class="mut" x="222" y="88">treasury connectors</text>
+    <rect class="sf" x="210" y="102" width="122" height="24" rx="6" style="stroke-dasharray:4 5"/><text class="mut" x="222" y="118">message gateways</text>
+  
+    <text class="mut" x="14" y="160">the export is enough to integrate against today, by hand</text>
+  </svg>

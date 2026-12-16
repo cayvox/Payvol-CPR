@@ -1,0 +1,93 @@
+---
+/**
+ * Reconcile's hero object: money meeting an invoice, with the statuses that can
+ * be true at once.
+ *
+ * DRAWN FROM THE THING IT DESCRIBES, which here is the status model rather than
+ * a run. The point the page argues is that reconciliation is not one enum: a
+ * payment can be the right amount and late, or the right instrument to the
+ * wrong account. A single "matched / unmatched" chip cannot say that, and the
+ * product that reduces it to one is the product that makes a human open a
+ * spreadsheet.
+ *
+ * So the object is a request meeting a settlement with FIVE INDEPENDENT
+ * verdicts beside it, deliberately not all agreeing. The one that disagrees is
+ * timing, because that is the ordinary case: the money is right and it is late.
+ *
+ * NO MEASUREMENT. Reconcile is planned. The amounts here are the shape of a
+ * comparison, not a reading of one: they are the same figures the request
+ * artifact already shows across the site, so nothing new is asserted, and the
+ * page carries no EvidenceRow, no count and no timing figure.
+ *
+ * SERVER RENDERED COMPLETE, no script.
+ */
+
+interface Axis {
+  name: string;
+  verdict: string;
+  agrees: boolean;
+  note: string;
+}
+
+/*
+ * Five axes, each answering one question, each able to disagree with the
+ * others. Reducing them to one boolean is the failure this module exists to
+ * avoid, so the object shows them unreduced.
+ */
+const AXES: Axis[] = [
+  { name: 'Amount', verdict: 'Exact', agrees: true, note: 'to the last decimal place' },
+  { name: 'Instrument', verdict: 'Expected', agrees: true, note: 'the one the request asked for' },
+  { name: 'Receiver', verdict: 'Expected', agrees: true, note: 'the party the request named' },
+  { name: 'Timing', verdict: 'Late', agrees: false, note: 'after the settle-by date' },
+  { name: 'Policy', verdict: 'Clear', agrees: true, note: 'nothing the payee flagged' },
+];
+
+const agreeing = AXES.filter((a) => a.agrees).length;
+---
+
+<figure class="pv-panel pv-ml" aria-label="A settlement classified against a request on five axes">
+  <figcaption class="pv-ml-head">
+    <span class="pv-ml-title">One settlement, five questions</span>
+  </figcaption>
+
+  <div class="pv-ml-pair">
+    <div class="pv-ml-side">
+      <p class="pv-ml-lbl">Asked for</p>
+      <p class="pv-ml-amt">1,245.40</p>
+      <p class="pv-ml-meta">INV-2026-0045</p>
+    </div>
+    <div class="pv-ml-join" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M5,12 h13 M13,6.5 L18.5,12 L13,17.5"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </div>
+    <div class="pv-ml-side">
+      <p class="pv-ml-lbl">Arrived</p>
+      <p class="pv-ml-amt">1,245.40</p>
+      <p class="pv-ml-meta">on your ledger</p>
+    </div>
+  </div>
+
+  <ul class="pv-ml-axes">
+    {
+      AXES.map((axis) => (
+        <li class="pv-ml-axis" data-agrees={String(axis.agrees)}>
+          <span class="pv-ml-name">{axis.name}</span>
+          <span class="pv-ml-verdict">{axis.verdict}</span>
+          <span class="pv-ml-note">{axis.note}</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="pv-ml-foot">
+    <span class="pv-ml-ready">Ready to close</span>
+    {agreeing} of {AXES.length} agree. The one that does not is timing, which is a fact about the
+    payment, not a reason to reject it. A person decides that, once.
+  </p>
+</figure>

@@ -1,0 +1,98 @@
+{
+  "what": "Digital Asset Utility Registry responses for the cBTC registrar on MainNet, TestNet and DevNet, plus a USDCx MainNet re-capture and an unsigned TestNet transfer-factory probe.",
+  "capturedBy": "curl from a workstation, 2026-10-18; each body is stored byte for byte as received, not re-serialised.",
+  "discoverySource": "Admin parties and registry URLs as published on https://docs.bitsafe.finance/developers/instrument-id-management.md (fetched 2026-10-18T11:12:19Z, HTTP 200); each /info response returns the same adminId as the URL path.",
+  "probeNote": "testnet-tf-request.json is OUR probe input, not a captured value: sender is a synthetic party payvol-probe::1220<64 zeros>, inputHoldingCids is empty, nothing is signed or submitted. The registry answers 400 before building a choice context, so no factoryId, transferKind or disclosed contract was obtained.",
+  "captures": [
+    {
+      "file": "mainnet-info.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset.com/api/token-standard/v0/registrars/cbtc-network::12205af3b949a04776fc48cdcc05a060f6bda2e470632935f375d1049a8546a3b262/registry/metadata/v1/info",
+      "capturedUtc": "2026-10-18T11:09:25Z",
+      "httpStatus": 200,
+      "bytes": 508,
+      "sha256": "5e7eb013e4460d2399e0b9919cd31ade3325a179a72d910d10cc644b59d891e2"
+    },
+    {
+      "file": "mainnet-instruments.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset.com/api/token-standard/v0/registrars/cbtc-network::12205af3b949a04776fc48cdcc05a060f6bda2e470632935f375d1049a8546a3b262/registry/metadata/v1/instruments",
+      "capturedUtc": "2026-10-18T11:09:25Z",
+      "httpStatus": 200,
+      "bytes": 687,
+      "sha256": "dc2c102086b88e5801b254817cf82696d7278f74f577f59093ece92e3f1200ec"
+    },
+    {
+      "file": "testnet-info.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset-staging.com/api/token-standard/v0/registrars/cbtc-network::12201b1741b63e2494e4214cf0bedc3d5a224da53b3bf4d76dba468f8e97eb15508f/registry/metadata/v1/info",
+      "capturedUtc": "2026-10-18T11:09:26Z",
+      "httpStatus": 200,
+      "bytes": 508,
+      "sha256": "82f2712a3097247850492f7a6177a1b138ab2cc5bf72348e10cf7d676bf0f352"
+    },
+    {
+      "file": "testnet-instruments.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset-staging.com/api/token-standard/v0/registrars/cbtc-network::12201b1741b63e2494e4214cf0bedc3d5a224da53b3bf4d76dba468f8e97eb15508f/registry/metadata/v1/instruments",
+      "capturedUtc": "2026-10-18T11:09:26Z",
+      "httpStatus": 200,
+      "bytes": 685,
+      "sha256": "908c5410d7912940f48ef2ef78451fde5bcd28f450686f5a04341624f5fd22d0"
+    },
+    {
+      "file": "devnet-info.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset-dev.com/api/token-standard/v0/registrars/cbtc-network::12202a83c6f4082217c175e29bc53da5f2703ba2675778ab99217a5a881a949203ff/registry/metadata/v1/info",
+      "capturedUtc": "2026-10-18T11:09:26Z",
+      "httpStatus": 200,
+      "bytes": 508,
+      "sha256": "f3f25ecbe106d2f7a5baebba72db46e7ccf2be59a98c64cc07e1c22dbccf95ab"
+    },
+    {
+      "file": "devnet-instruments.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset-dev.com/api/token-standard/v0/registrars/cbtc-network::12202a83c6f4082217c175e29bc53da5f2703ba2675778ab99217a5a881a949203ff/registry/metadata/v1/instruments",
+      "capturedUtc": "2026-10-18T11:09:27Z",
+      "httpStatus": 200,
+      "bytes": 684,
+      "sha256": "a2d113211773461273c00f219954b915ad955eec2a500a8555b2a4329dd28e6f"
+    },
+    {
+      "file": "testnet-tf-v1.json",
+      "method": "POST, unauthenticated, body testnet-tf-request.json",
+      "url": "https://api.utilities.digitalasset-staging.com/api/token-standard/v0/registrars/cbtc-network::12201b1741b63e2494e4214cf0bedc3d5a224da53b3bf4d76dba468f8e97eb15508f/registry/transfer-instruction/v1/transfer-factory",
+      "capturedUtc": "2026-10-18T11:09:52Z",
+      "httpStatus": 400,
+      "bytes": 32,
+      "sha256": "ba108c1443a0769a101b560b08875dc8d7d9bbbe6d0766d2fd2f7ef43865178a"
+    },
+    {
+      "file": "testnet-tf-v2.json",
+      "method": "POST, unauthenticated, body testnet-tf-request.json",
+      "url": "https://api.utilities.digitalasset-staging.com/api/token-standard/v0/registrars/cbtc-network::12201b1741b63e2494e4214cf0bedc3d5a224da53b3bf4d76dba468f8e97eb15508f/registry/transfer-instruction/v2/transfer-factory",
+      "capturedUtc": "2026-10-18T11:09:53Z",
+      "httpStatus": 400,
+      "bytes": 144,
+      "sha256": "cd685b660f6b77b8d844d8d499988d054f69da2ab42e36d0edeb08efec2b841a"
+    },
+    {
+      "file": "mainnet-usdcx-info.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset.com/api/token-standard/v0/registrars/decentralized-usdc-interchain-rep::12208115f1e168dd7e792320be9c4ca720c751a02a3053c7606e1c1cd3dad9bf60ef/registry/metadata/v1/info",
+      "capturedUtc": "2026-10-18T11:14:24Z",
+      "httpStatus": 200,
+      "bytes": 529,
+      "sha256": "122a10f1c51346d68c831ae9e56b052c840a6180bc065ff36cc697ad17f479d9"
+    },
+    {
+      "file": "mainnet-usdcx-instruments.json",
+      "method": "GET, unauthenticated, read-only",
+      "url": "https://api.utilities.digitalasset.com/api/token-standard/v0/registrars/decentralized-usdc-interchain-rep::12208115f1e168dd7e792320be9c4ca720c751a02a3053c7606e1c1cd3dad9bf60ef/registry/metadata/v1/instruments",
+      "capturedUtc": "2026-10-18T11:14:25Z",
+      "httpStatus": 200,
+      "bytes": 689,
+      "sha256": "76a50e5c71582bb2cd1367ccd3598eb5fcc5a0d46bf8a4c0e1bc3590e93b8b2f"
+    }
+  ]
+}

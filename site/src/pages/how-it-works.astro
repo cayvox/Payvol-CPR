@@ -1,0 +1,151 @@
+---
+/**
+ * One payment, end to end, in narrative order.
+ *
+ * WHAT THIS IS NOT. It is not a second module index and it is not a spec. The
+ * module pages answer "what does Request do". This answers the question a reader
+ * asks before those are useful: what actually happens between someone asking for
+ * money and the books closing.
+ *
+ * FOUR BEATS, and they are the four the landing links into: ask, pay, observe,
+ * match. Each one names the module that carries it and the thing that is true
+ * whether or not you use Payvol, so a reader can tell which half is Canton and
+ * which half is us.
+ *
+ * THE MEASURED BEATS SAY SO. Beats three and four rest on the devnet capture and
+ * carry its environment and date inline. The others describe a design and do not
+ * pretend otherwise.
+ */
+import Base from '../layouts/Base.astro';
+import Icon from '../lib/Icon.astro';
+import { MODULES, isBuilt, moduleById } from '../lib/product/modules';
+import { CLAIMS } from '../lib/product/claims';
+import capture from '../../../packages/payvol-conformance/fixtures/metadata-digest-devnet.json';
+
+const captured = String(capture.provenance.capturedUtc).slice(0, 10);
+const network = String(capture.provenance.network);
+
+const beats = [
+  {
+    id: 'ask',
+    title: 'Ask',
+    module: moduleById('request'),
+    line:
+      'A request names who is being paid, in what, how much, and by when. It encodes to a link, a ' +
+      'QR and an NFC tap from the same bytes, and it carries everything a wallet needs to act on ' +
+      'it without fetching anything.',
+    canton:
+      'Canton provides the parties and the instrument. The request references them; it does not ' +
+      'invent an identity system.',
+  },
+  {
+    id: 'pay',
+    title: 'Pay',
+    module: moduleById('verify'),
+    line:
+      'The payer opens it in their own wallet. The wallet reads the request against the profile and ' +
+      'renders what will move before it asks for a signature. A request it cannot read is refused ' +
+      'with a named reason rather than half understood.',
+    canton:
+      'Canton settles it through the Token Standard registry for that instrument. The transaction ' +
+      'is built as a prepared transaction and signed by an external party key that never leaves ' +
+      'the payer.',
+  },
+  {
+    id: 'observe',
+    title: 'Observe',
+    module: moduleById('observe'),
+    line:
+      'The settlement lands on the payee\'s own participant, carrying the request\'s reference in ' +
+      'its metadata. Whoever can read the transfer can read that reference, so it should be one ' +
+      'you are content for them to see.',
+    canton:
+      'Canton decides who sees it, and the answer is not us. ' + CLAIMS.visibility.text,
+  },
+  {
+    id: 'match',
+    title: 'Match',
+    module: moduleById('reconcile'),
+    line:
+      'The reference is what connects the payment to the request that asked for it. Matching becomes ' +
+      'classification: amount, timing, instrument, receiver and policy answered separately, so a ' +
+      'payment that is the right amount to the wrong account does not read like one that is late.',
+    canton: CLAIMS.reconcileBoundary.text,
+  },
+];
+/*
+ * Which modules the four beats leave out, and their status, from the registry.
+ * This was typed as "Two of the six modules are planned rather than built.",
+ * then derived as "Route (in development) and Connect (planned)". No page
+ * states a stage now (ADR-0122): a module outside the beats is named, and one
+ * that is not built says so.
+ */
+const inTheBeats = new Set(beats.map((b) => b.module.id));
+const outside = MODULES.filter((m) => !inTheBeats.has(m.id)).map(
+  (m) => (isBuilt(m) ? m.name : `${m.name} (not built yet)`),
+);
+const outsideTheBeats =
+  outside.length === 0
+    ? 'Every module appears in the four beats above.'
+    : `${outside.length === 1 ? outside[0] : `${outside.slice(0, -1).join(', ')} and ${outside.at(-1)}`} ${outside.length === 1 ? 'is' : 'are'} not in the four beats above.`;
+
+---
+
+<Base>
+  <section class="pv-uc-hero">
+    <div class="pv-container">
+      <p class="pv-eyebrow">How it works</p>
+      <h1 class="pv-h1 mt-4">One payment, start to finish.</h1>
+      <p class="pv-lead mt-5">
+        Four beats. Canton settles the money. Payvol carries the payment around it.
+      </p>
+      <p class="pv-uc-body mt-6">
+        Each beat below says what Payvol does and what the network was already doing, so you can
+        tell which half is ours. What has been measured, and under what conditions, is written
+        down separately.
+      </p>
+    </div>
+  </section>
+
+  <section class="pv-uc-band">
+    <div class="pv-container">
+      <ol class="pv-hiw-list">
+        {
+          beats.map((beat, i) => (
+            <li class="pv-hiw pv-reveal" id={beat.id}>
+              <div class="pv-hiw-head">
+                <span class="pv-hiw-num">{String(i + 1).padStart(2, '0')}</span>
+                <h2 class="pv-hiw-title">{beat.title}</h2>
+                <a class="pv-hiw-mod" href={beat.module.href}>
+                  <Icon name={beat.module.icon} />
+                  {beat.module.name}
+                </a>
+              </div>
+              <p class="pv-hiw-line">{beat.line}</p>
+              <p class="pv-hiw-canton">
+                <span class="pv-ev-key">On Canton</span>
+                {beat.canton}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="pv-uc-limit">
+    <div class="pv-container">
+      <p class="pv-eyebrow">What is not in this picture</p>
+      <p class="pv-uc-limit-body mt-4">
+        {outsideTheBeats}
+      </p>
+      <p class="pv-uc-next mt-8">
+        <a href="/solutions">Six situations this happens in</a>
+        <span aria-hidden="true"> &middot; </span>
+        <a href="/docs">Read the docs</a>
+        <span aria-hidden="true"> &middot; </span>
+        <a href="/app">Try it in the app</a>
+      </p>
+    </div>
+  </section>
+</Base>

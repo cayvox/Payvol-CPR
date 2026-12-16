@@ -1,0 +1,145 @@
+{
+  "provenance": {
+    "network": "DevNet",
+    "capturedUtc": "2026-08-27T08:43:42.199Z",
+    "method": "raw /v2/updates/update-by-id responses captured during the visibility probe; the AVAILABLE case is the payee-filtered response for the real settlement, the UNAVAILABLE case is the uninvolved party response for the same update",
+    "note": "These are real ledger responses, not hand-authored. The adapter contract is exercised against what devnet actually returned."
+  },
+  "metadataKeys": {
+    "digest": "xyz.payvol/request-digest",
+    "profile": "xyz.payvol/profile"
+  },
+  "trust": {
+    "note": "The transfer identities THIS network had deployed when the responses above were captured, read from the responses themselves (A03). Not a default: a different network runs different package ids, and @payvol/core ships none.",
+    "offerTemplates": [
+      {
+        "packageId": "23f47481dab6b1ec01339d6e14494d85bb2844c25f45b26fc5c9ef4cd4942d1f",
+        "module": "Splice.AmuletTransferInstruction",
+        "entity": "AmuletTransferInstruction"
+      }
+    ],
+    "offerInterfaces": [
+      {
+        "packageId": "55ba4deb0ad4662c4168b39859738a0e91388d252286480c7331b3f71a517281",
+        "module": "Splice.Api.Token.TransferInstructionV1",
+        "entity": "TransferInstruction"
+      }
+    ],
+    "choices": {
+      "accept": ["TransferInstruction_Accept"],
+      "reject": ["TransferInstruction_Reject"],
+      "withdraw": []
+    },
+    "completedResultTag": "TransferInstructionResult_Completed",
+    "withdrawNote": "Empty: no withdraw update has been captured, and a choice name nobody has seen is not a fact (CONTRIBUTING.md, \"Zero assumptions\").",
+    "holdingInterfaces": [],
+    "holdingInterfacesNote": "Empty: the DevNet responses here were captured with a WildcardFilter, so their CreatedEvents carry interfaceViews: []. A settlement cannot be verified from them, and this fixture only ever exercises the offer side. See examples/localnet-e2e/trust.mjs for a policy read off a capture that asked for the interface."
+  },
+  "expectedDigest": "96454e12c84bc20ab931e4bf3fbcf917c5d1afb35338d0928ae4b09c2eb7bd70",
+  "cases": [
+    {
+      "name": "update-available",
+      "why": "the adapter reached the update stream in time and can build a durable record",
+      "windowCoversDeadline": true,
+      "rawResponse": {
+        "update": {
+          "Transaction": {
+            "value": {
+              "updateId": "1220178721b2d9160a6365630cd212550309952d939ece19f42416b6be0b21dcd361",
+              "commandId": "",
+              "workflowId": "",
+              "effectiveAt": "2026-08-27T08:00:19.208818Z",
+              "events": [
+                {
+                  "CreatedEvent": {
+                    "offset": 494029,
+                    "nodeId": 8,
+                    "contractId": "00edce6efba2791bda661bce11017c1e707faf3583458a7ee7e0e0a71abf2f335dca12122083ebdbe2b6f4c7316283b19f6fb2f670df7fbd723c8e6fec37bea4b95adf2fe8",
+                    "templateId": "23f47481dab6b1ec01339d6e14494d85bb2844c25f45b26fc5c9ef4cd4942d1f:Splice.AmuletTransferInstruction:AmuletTransferInstruction",
+                    "contractKey": null,
+                    "contractKeyHash": "",
+                    "createArgument": {
+                      "lockedAmulet": "00bafac9fae77af349a60e79fd1d6d65c0034cb02b7833a0d298ffa06adac28fd2ca1212208b621c9399485f769aea213447884d75dfcb72911ff511c05b6a5cd39de047af",
+                      "transfer": {
+                        "sender": "payvol-demo-payer::1220e404020f1a5c565610773a1ef0fb10a642151ba6bedc5d31965ae18b921093c9",
+                        "receiver": "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5",
+                        "amount": "0.1000000000",
+                        "instrumentId": {
+                          "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                          "id": "Amulet"
+                        },
+                        "requestedAt": "2026-08-27T08:00:18.169Z",
+                        "executeBefore": "2026-08-27T20:00:18.169Z",
+                        "inputHoldingCids": [
+                          "00bafac9fae77af349a60e79fd1d6d65c0034cb02b7833a0d298ffa06adac28fd2ca1212208b621c9399485f769aea213447884d75dfcb72911ff511c05b6a5cd39de047af"
+                        ],
+                        "meta": {
+                          "values": {
+                            "xyz.payvol/profile": "0.2-draft",
+                            "xyz.payvol/request-digest": "96454e12c84bc20ab931e4bf3fbcf917c5d1afb35338d0928ae4b09c2eb7bd70"
+                          }
+                        }
+                      }
+                    },
+                    "createdEventBlob": "",
+                    "interfaceViews": [],
+                    "witnessParties": [
+                      "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5"
+                    ],
+                    "signatories": [
+                      "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+                      "payvol-demo-payer::1220e404020f1a5c565610773a1ef0fb10a642151ba6bedc5d31965ae18b921093c9"
+                    ],
+                    "observers": [
+                      "payvol-demo-recipient::122013babe3c9a7ed315a3e8f8181bbcf85aaa0bfd0e3efbaf2e166f31ab80e4f9f5"
+                    ],
+                    "createdAt": "2026-08-27T08:00:19.208818Z",
+                    "packageName": "splice-amulet",
+                    "representativePackageId": "23f47481dab6b1ec01339d6e14494d85bb2844c25f45b26fc5c9ef4cd4942d1f",
+                    "acsDelta": true
+                  }
+                }
+              ],
+              "offset": 494029,
+              "synchronizerId": "global-domain::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+              "traceContext": {
+                "traceparent": "00-45019c3027e900076a7f258deb035c51-da97ac20b0d1f3d9-03",
+                "tracestate": null
+              },
+              "recordTime": "2026-08-27T08:00:20.956745Z",
+              "externalTransactionHash": "14b565a700ba81f5819b8d53c3713c02bbfeb5de566886e4b5c1f1c43b17a7cb",
+              "paidTrafficCost": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "update-unavailable",
+      "why": "the update is not retrievable — here because the reader is not a stakeholder, which produces the same shape a pruned update does: no transaction, nothing to record",
+      "windowCoversDeadline": false,
+      "rawResponse": {
+        "code": "UPDATE_NOT_FOUND",
+        "cause": "Update not found, or not visible.",
+        "correlationId": null,
+        "traceId": "103fadacaa48a1518686b15ba7c9186e",
+        "context": {
+          "participant": "participant",
+          "definite_answer": "false",
+          "tid": "103fadacaa48a1518686b15ba7c9186e",
+          "category": "11"
+        },
+        "resources": [
+          [
+            "ErrorResource(UPDATE_ID)",
+            "1220178721b2d9160a6365630cd212550309952d939ece19f42416b6be0b21dcd361"
+          ]
+        ],
+        "errorCategory": 11,
+        "grpcCodeValue": 5,
+        "retryInfo": null,
+        "definiteAnswer": null
+      }
+    }
+  ]
+}

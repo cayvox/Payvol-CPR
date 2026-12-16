@@ -1,0 +1,31 @@
+---
+/**
+ * An email thread as a reading exercise, against a record chain.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/16-solution-treasury.html
+ * under the heading "What the auditor reads is the record".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 168">
+    <text class="mut" x="14" y="20">an email thread</text>
+    <rect class="sf" x="14" y="28" width="150" height="118" rx="9" style="stroke-dasharray:4 5"/>
+    <rect class="bar" x="28" y="44" width="100" height="6" rx="3"/>
+    <rect class="bar" x="28" y="60" width="122" height="6" rx="3"/>
+    <rect class="bar" x="28" y="76" width="84" height="6" rx="3"/>
+    <rect class="bar" x="28" y="92" width="110" height="6" rx="3"/>
+    <text class="mut" x="28" y="122">who approved which version,</text>
+    <text class="mut" x="28" y="136">and when, is a reading exercise</text>
+  
+    <text class="on" x="196" y="20">a record chain</text>
+    <rect class="acf" x="196" y="28" width="150" height="118" rx="9"/>
+    <rect class="sf" x="210" y="42" width="122" height="22" rx="5"/><text x="220" y="57">asked · 12 Sep</text>
+    <path class="ac" d="M271 64 V70"/>
+    <rect class="sf" x="210" y="70" width="122" height="22" rx="5"/><text x="220" y="85">approved · 13 Sep</text>
+    <path class="ac" d="M271 92 V98"/>
+    <rect class="acf" x="210" y="98" width="122" height="22" rx="5"/><text class="on" x="220" y="113">settled · 14 Sep</text>
+    <text class="on" x="210" y="136">each supersedes the last</text>
+  </svg>

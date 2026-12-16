@@ -1,0 +1,25 @@
+---
+/**
+ * The sale number and the identifier kept together locally.
+ *
+ * Ported verbatim from the design package. Source: docs/design/mocks/15-solution-pos.html
+ * under the heading "The sale number stays inside your shop".
+ *
+ * The drawing is unchanged. Its classes resolve against styles/figures.css,
+ * which owns the palette and the single draw-once reveal for all forty-nine.
+ */
+---
+
+<svg viewBox="0 0 360 150">
+    <rect class="acf" x="14" y="26" width="140" height="44" rx="8"/>
+    <text class="lb on" x="28" y="46">sale 8814</text><text x="28" y="60">your point of sale</text>
+    <rect class="acf" x="206" y="26" width="140" height="44" rx="8"/>
+    <text class="lb on" x="220" y="46">9f2c…41a7</text><text x="220" y="60">the request identifier</text>
+    <path class="ac draw" d="M154 48 H204"/>
+    <text class="mut" x="180" y="86" text-anchor="middle">kept together, locally</text>
+  
+    <rect class="sf" x="14" y="90" width="332" height="44" rx="8" style="stroke-dasharray:4 5"/>
+    <path class="miss" style="stroke-width:1.6" d="M30 102 l12 14 M42 102 l-12 14"/>
+    <text class="mut" x="60" y="110">the sale number never goes on chain</text>
+    <text class="mut" x="60" y="124">and never leaves your building</text>
+  </svg>

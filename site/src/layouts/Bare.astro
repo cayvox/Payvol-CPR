@@ -1,0 +1,52 @@
+---
+/**
+ * Bare layout: head, one slot, nothing else.
+ *
+ * The holding page needs a page that says NOTHING, and the normal layout
+ * cannot give it that: `Base` ships the header with both mega dropdowns and
+ * the footer with its link columns and status block, so a holding build using
+ * `Base` published the entire information architecture next to the words
+ * "launching soon", and every nav link pointed at a section that page does not
+ * contain.
+ *
+ * This layout also carries `noindex`. The holding page is a curtain, not a
+ * destination: it should not be the thing that gets indexed and then replaced.
+ * Removing the tag is part of going fully live.
+ */
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#F7F8FA" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+  </head>
+
+  <body>
+    <slot />
+
+    <script>
+      import { initGlobe } from '../lib/globe';
+      // Ambient only: the world turns, nothing else runs. No nav, no receipt,
+      // no reveals, no pinned sequence.
+      initGlobe(undefined, { ambient: true });
+    </script>
+  </body>
+</html>
