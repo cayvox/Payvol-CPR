@@ -1,7 +1,7 @@
 /**
  * A citation into a repository this one does not control names a SYMBOL, not a line.
  *
- * ANIL'S RULE, 2026-09-01, and the reasoning is the same one `site/README` records
+ * THE MAINTAINER'S RULE, 2026-09-01, and the reasoning is the same one `site/README` records
  * for design sources: a line number in a repository that moves on its own schedule
  * is a citation that rots without anyone noticing. It was not hypothetical. The M0
  * gate cited six positions in PartyLayer, verified at `bdb49ea`, and that repository
