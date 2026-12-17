@@ -2,14 +2,14 @@
 /**
  * The hero every product page opens with.
  *
- * Extracted from `Hero.astro` by removing the request-specific parts: the
+ * Extracted from the original landing hero by removing the request-specific parts: the
  * eyebrow, headline and lead become props, and the two things the landing hero
  * hardcodes in its stage (the artifact card and the globe) become one slot. The
  * result renders byte-identical markup for the request page, which is what
  * `scripts/compare-sections.mjs` checks.
  *
  * WHAT IS FIXED AND WHY. The entrance delays are not props. 0, 90, 220, 320 and
- * 460ms are the landing's own ladder (`Hero.astro:24-67`) and they are what
+ * 460ms are the original landing hero's ladder, and they are what
  * makes the section read as one movement rather than five. A page that wants a
  * different rhythm is a page that has stopped matching the site.
  *

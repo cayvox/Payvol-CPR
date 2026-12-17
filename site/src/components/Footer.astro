@@ -20,6 +20,8 @@
  * destination yet; the column is the header's own third grouping instead, so
  * the footer and the navbar agree and nothing points at nothing.
  */
+import { CATEGORY_LINE } from '../lib/product/messaging';
+
 const columns = [
   {
     title: 'Standard',
@@ -85,7 +87,7 @@ const columns = [
           </svg>
           <span class="pv-foot-word">payvol</span>
         </div>
-        <p class="pv-foot-line">The open payment request standard for the Canton Network.</p>
+        <p class="pv-foot-line">{CATEGORY_LINE}</p>
         <p class="pv-foot-by">Built by Cayvox Labs</p>
       </div>
 

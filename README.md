@@ -1,18 +1,20 @@
 # Payvol
 
-> **Payvol: an open payment request standard for the Canton Network.** A portable,
-> **session-less** request-to-pay artifact: created once, paid from any wallet, settled on Canton.
+> **Payvol: open payment intent infrastructure for the Canton Network.** Create a payment once,
+> let any wallet pay it, and reconcile the outcome privately.
 
 Website and browser app: **[payvol.xyz](https://payvol.xyz)** ·
 [payvol.xyz/app](https://payvol.xyz/app) · Canton Development Fund proposal:
 [canton-foundation/canton-dev-fund#859](https://github.com/canton-foundation/canton-dev-fund/pull/859)
 
-A Payvol request is a `canton:` URI plus a canonical JSON object that encodes a request to perform
-a Canton transaction, primarily a
+Payvol expresses what a payee wants paid as a **payment intent** that any wallet can act on. In
+the current release, that intent is a portable, session-less **payment request**: a `canton:` URI
+plus a canonical JSON object that encodes a request to perform a Canton transaction, primarily a
 [Canton Token Standard (CIP-0056)](./SPEC.md#8-token-standard-mapping-cip-0056) transfer. Any
 conforming wallet can parse it, present it for review, build the transaction, sign it and submit
 it, **without a live application session**. It travels in QR codes, NFC tags, deep links, e-mail,
-chat and "pay" buttons.
+chat and "pay" buttons, and the payee matches the settled transfer to the request from its own
+ledger.
 
 It is the Canton counterpart of **BIP-21 / EIP-681 / SEP-7 / Solana Pay**, and the on-chain
 analogue of the **ISO 20022 Request-to-Pay** messages (`pain.013` / `pain.014`).
@@ -28,6 +30,26 @@ analogue of the **ISO 20022 Request-to-Pay** messages (`pain.013` / `pain.014`).
    a public index.
 
 Diagrams: [`docs/grant/figures/`](./docs/grant/figures/).
+
+## Roadmap / Development Fund proposal
+
+The packages below are `0.4.0` pre-releases: the sealed `0.1` request format, a `0.2` draft data
+model, and draft observation and reconciliation of a single payment. The rest of the payment
+intent lifecycle is proposed in the
+[Canton Development Fund proposal](https://github.com/canton-foundation/canton-dev-fund/pull/859)
+and is **not in the current release**:
+
+- **Clear-signing guard:** a fail-closed check that every critical field of the prepared
+  transaction matches the request before the payer signs.
+- **Payment lifecycle:** a response state machine with the same states in every wallet, and
+  reconciliation that classifies each outcome (exact, partial, overpaid, duplicate, late, expired
+  and others).
+- **Core Protocol v1:** frozen objects, signed reusable offers, payee-binding verification, and
+  replay and idempotency rules.
+- **Canton execution profiles:** direct transfer and allocation on the Token Standard V2
+  interfaces, and a wallet handoff interface with CIP-0103 guidance.
+- **Operated components:** a self-hostable resolver, signed notifications, an ISO 20022
+  Request-to-Pay converter prototype and an x402 representation mapping.
 
 ## Packages
 
