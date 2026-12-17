@@ -23,8 +23,8 @@
  * THE SCENARIOS ARE NOT PAYMENTS. The second panel runs the real `reconcile()`
  * over the committed conformance cases so a reader can see what the matcher
  * does with a partial, an overpayment or a late arrival. They are labelled as
- * scenarios and they are kept out of the totals, per BUILD-PROMPT section 6:
- * illustrative and fixture values are never mixed in one component.
+ * scenarios and they are kept out of the totals: illustrative and fixture
+ * values are never mixed in one component.
  */
 import { reconcile } from '@payvol/core/draft02';
 import cases from '../../../../packages/payvol-conformance/fixtures/reconciliation-cases.json';

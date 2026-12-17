@@ -6,8 +6,8 @@
  * anyone remembering to update a number.
  *
  * Two things in the Spec design source do not match the suite, and the suite
- * wins (BUILD-PROMPT section 1: where a fixture disagrees with a reference, the
- * fixture wins and you say so):
+ * wins (where a fixture disagrees with a reference, the fixture wins and the
+ * difference is noted here):
  *
  *  - The source groups the vectors as uri-encoding 3, amount 2, json-canonical
  *    6, expiry 4, round-trip 12. The suite's own categories are json-canonical,

@@ -8,8 +8,7 @@
  * does not implement, which is worse for a screen reader user than plain
  * buttons would have been.
  *
- * BUILD-PROMPT section 7: "the segmented controls operable by arrow keys as
- * radiogroups".
+ * The segmented controls are radiogroups, operable by arrow keys.
  */
 export function wireRadioGroups(root: ParentNode = document): void {
   for (const group of root.querySelectorAll<HTMLElement>('[role="radiogroup"]')) {

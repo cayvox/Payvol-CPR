@@ -30,8 +30,7 @@ export interface Artifact {
 }
 
 /**
- * The four-way agreement, which is the assertion BUILD-PROMPT section 6 asks
- * for on Create and Verify.
+ * The four-way agreement, which Create and Verify assert.
  *
  * It is not decoration. Each of the four representations is produced by a
  * different code path, and a change that breaks one of them without breaking
