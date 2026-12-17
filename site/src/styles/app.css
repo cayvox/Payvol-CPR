@@ -10,8 +10,7 @@
  *    reference.
  *  - Every workspace reference (disconnected, dashboard, requests, activity,
  *    reconciliation, proof, spec) frames the app in a 28px-radius glass shell
- *    with a 238px sidebar, and BUILD-PROMPT section 3 states that shell as
- *    normative prose.
+ *    with a 238px sidebar.
  *
  * The glass shell wins. The system reference contributes the token names, the
  * button system, the icon geometry, the type scale and the elevation ladder;
@@ -959,8 +958,8 @@
 /* ---------------------------------------------------------------------------
  * 10. Mobile: the tabs scroll, the second column moves below the first
  *
- * BUILD-PROMPT section 8 allowed the workspace screens a reduced layout at 390
- * and required the tools to stay fully usable, since a person scanning a QR is
+ * The workspace screens were allowed a reduced layout at 390 and the tools
+ * had to stay fully usable, since a person scanning a QR is
  * likely to be on a phone. There are no workspace screens now, so the second
  * half of that rule is the only half left and it applies to all six.
  *
@@ -2259,9 +2258,9 @@
   text-align: right;
 }
 
-/* At 390 a five column table stops being a table and becomes stacked rows, per
-   BUILD-PROMPT section 8. The headers are hidden and each cell carries its own
-   label, so nothing is lost. */
+/* At 390 a five column table stops being a table and becomes stacked rows.
+   The headers are hidden and each cell carries its own label, so nothing is
+   lost. */
 @media (width <= 720px) {
   .pva-mt-table thead {
     position: absolute;

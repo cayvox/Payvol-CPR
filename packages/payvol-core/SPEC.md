@@ -1,5 +1,8 @@
 # Payvol Specification, v0.1
 
+References such as ADR-0011 point to the project's design records, which are not part of this
+repository.
+
 > **License.** This specification is dedicated to the public domain under
 > [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/). The reference implementation's
 > source code is Apache-2.0.

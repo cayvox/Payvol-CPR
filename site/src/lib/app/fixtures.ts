@@ -1,8 +1,8 @@
 /**
  * The captured devnet settlement, read from the committed fixtures.
  *
- * BUILD-PROMPT section 6: "Proof reads only from fixtures. No value on that
- * screen may be typed." Every field below goes through `need()`, so a fixture
+ * Proof reads only from fixtures; no value on that screen is typed. Every
+ * field below goes through `need()`, so a fixture
  * that stops carrying one of them fails the build with the name of the missing
  * key rather than rendering an empty cell.
  *
