@@ -1270,7 +1270,7 @@ const fig10 = () => {
       ],
       [
         'Tranches',
-        'claimed within 4 months of prerequisite acceptance; the last tranche claimed is paid once the audit summary is published',
+        'claimed within 4 months of prerequisite acceptance; the seventh tranche is paid once the audit summary is published',
       ],
     ],
   });
@@ -1675,7 +1675,7 @@ export const figures = [
     '09-milestones',
     fig10,
     'Figure 10. Milestones',
-    'Three milestones over 23 weeks: M1 600,000 CC and M2 600,000 CC paid on Committee acceptance; M3 700,000 CC paid as seven 100,000 CC adoption tranches after an unpaid prerequisite that includes the draft CIP submission, with the last tranche claimed paid once the audit summary is published.',
+    'Three milestones over 23 weeks: M1 600,000 CC and M2 600,000 CC paid on Committee acceptance; M3 700,000 CC paid as seven 100,000 CC adoption tranches after an unpaid prerequisite that includes the draft CIP submission, with the seventh tranche paid once the audit summary is published.',
   ),
   F(
     11,
