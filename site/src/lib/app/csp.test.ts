@@ -495,7 +495,7 @@ describe.skipIf(!built)('in Chrome, under the page’s own policy', () => {
   }, 60_000);
 
   /*
-   * THE FAILURE ANIL HIT ON PAYVOL.XYZ, REPRODUCED. With only
+   * THE FAILURE SEEN ON PAYVOL.XYZ, REPRODUCED. With only
    * `https://devnet.cantonloop.com` in the policy, Chrome refused
    * `wss://devnet.cantonloop.com/api/v1/.connect/pair/ws/...`. This opens that
    * socket, and one to each other admitted socket host, under the built page's

@@ -402,7 +402,7 @@ describe('no app route ships a verdict it has not earned', () => {
   });
 
   /*
-   * THE MEASUREMENTS START AS "—", BY ANIL'S REVIEW OF PR #216.
+   * THE MEASUREMENTS START AS "—", AFTER REVIEW.
    *
    * They started as 0, on the reasoning that zero reads as absent. Beside a
    * refused or unfinished request it read as a measurement instead: "0 bytes",
