@@ -74,6 +74,16 @@ export {
 } from './reconcile';
 
 export {
+  draftPosting,
+  writePostings,
+  type PostingColumn,
+  type PostingDraft,
+  type PostingField,
+  type PostingFormat,
+  type PostingInput,
+} from './connect';
+
+export {
   validateArtifact,
   type Draft02Code,
   type Draft02Options,

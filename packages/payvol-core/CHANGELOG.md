@@ -1,6 +1,17 @@
 # @payvol/core
 
+## Unreleased
 
+**A payment as a line for the books (draft profile).** `draftPosting()` joins a
+request, the settlements an adapter reported and the record `reconcile()` made of
+them into one flat line. It refuses when the three are not about the same
+payment, and when the record holds no total. `writePostings()` writes lines in
+columns the caller names: CSV as RFC 4180 describes it, with `;` or a tab and a
+decimal comma where a system wants them, or JSON with the amount as text. A CSV
+cell that a spreadsheet would run as a formula is refused, not altered.
+
+Neither function posts anything, picks an account or decides tax. Both are
+exported from `@payvol/core/draft02`.
 
 ## 0.4.0
 
