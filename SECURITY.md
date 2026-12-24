@@ -22,7 +22,7 @@ Report it privately, by either:
 
 - GitHub's private vulnerability reporting: the **Report a vulnerability** button under this
   repository's **Security** tab; or
-- email to **anil@cayvox.com**, with `Payvol security` in the subject.
+- email to **info@cayvox.com**, with `Payvol security` in the subject.
 
 Include what you found, the affected package and version, how to reproduce it, and the impact you
 expect. A proof of concept helps; please use LocalNet or DevNet, never MainNet funds.
