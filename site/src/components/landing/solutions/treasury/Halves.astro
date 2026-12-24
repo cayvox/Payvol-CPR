@@ -1,0 +1,65 @@
+---
+/**
+ * One request torn in two along its own identifier. The left half is what was
+ * agreed and never changes. Change the smallest thing on the right one, and the
+ * identifier is another one, so the tear is another one too.
+ */
+import { apart, dayName, leftHalf, rightHalf, shortId, tearOf } from '../../../../lib/landing-treasury';
+import { input } from '../../../../lib/landing-page';
+import { grouped } from '../../../../lib/product/reconcile-run';
+import { askInput, edited, written, type Edit } from '../../../../lib/product/treasury-ask';
+import type { RequestInput } from '../../../../lib/product/request-shape';
+
+const ask = askInput(input);
+const { digest } = written(ask);
+const tear = tearOf(digest);
+if (apart(tear, tear) !== 0) throw new Error('treasury: a tear does not fit itself.');
+const shows: Record<Edit, (r: RequestInput) => string> = {
+  digit: (r) => grouped(r.amount!),
+  dot: (r) => r.reason!,
+  day: (r) => dayName(new Date(r.expiry!)),
+};
+const says = (part: Edit) => ({ was: shows[part](ask), then: shows[part](edited(ask, part)) });
+const [sum, reason, until] = (['digit', 'dot', 'day'] as const).map(says);
+const CHANGES: readonly { edit: Edit | ''; says: string }[] = [
+  { edit: '', says: 'As agreed' },
+  { edit: 'digit', says: 'One digit' },
+  { edit: 'dot', says: 'One dot' },
+  { edit: 'day', says: 'One day' },
+];
+---
+
+<section class="tr-tear" aria-labelledby="tr-tear-title" data-tone="ink" data-halves={JSON.stringify(ask)}>
+  <div class="ld-w ld-top">
+    <h2 id="tr-tear-title">Tear it in two.</h2>
+    <p>The desk that asked keeps one half. The tear is drawn from the 64 characters that identify the request. Change one thing on the way.</p>
+  </div>
+  <div class="tr-pair" aria-hidden="true">
+    {['kept', 'other'].map((half) => (
+      <div class={`tr-half is-${half}`} style={`clip-path:${half === 'kept' ? leftHalf(tear) : rightHalf(tear)}`} data-other={half === 'other' ? '' : undefined}>
+        <p class="ld-mono"><b>{ask.reference}</b><span>{ask.label}</span></p>
+        <p class="tr-big"><i data-part="digit" data-was={sum!.was} data-then={sum!.then}>{sum!.was}</i></p>
+        <p class="tr-for"><i data-part="dot" data-was={reason!.was} data-then={reason!.then}>{reason!.was}</i></p>
+        <p><span>Canton Coin</span><span>Closes <i data-part="day" data-was={until!.was} data-then={until!.then}>{until!.was}</i></span></p>
+      </div>
+    ))}
+  </div>
+  <div class="tr-ids">
+    <p>The half you kept<b class="ld-mono">{shortId(digest)}</b></p>
+    <p>The half that arrived<b class="ld-mono" data-id>{shortId(digest)}</b></p>
+  </div>
+  <div class="tr-fit">
+    <p role="status" data-word>It fits.</p>
+    <div>
+      <div class="tr-edits" role="group" aria-label="What changes on the way">
+        {CHANGES.map((c, i) => <button type="button" data-edit={c.edit} aria-pressed={i === 0 ? 'true' : 'false'} disabled>{c.says}</button>)}
+      </div>
+      <p>Two halves fit when both requests are the same, character for character. It does not say who wrote either one.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initHalves } from '../../../../lib/landing-treasury';
+  initHalves();
+</script>

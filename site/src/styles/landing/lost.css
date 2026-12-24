@@ -1,0 +1,95 @@
+.lo {
+  background: #ffc53d;
+}
+.lo-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+  gap: 64px;
+  align-items: center;
+  min-height: min(760px, 88svh);
+  padding-block: 150px 90px;
+}
+.lo h1 {
+  font-size: clamp(46px, 6.6vw, 104px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.058em;
+}
+.lo-in > div > p {
+  max-width: 24em;
+  margin-top: 24px;
+  font-size: 20px;
+  line-height: 1.45;
+  letter-spacing: -0.016em;
+}
+.lo ul {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 6px 40px;
+  margin-top: 34px;
+}
+.lo li a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.lo li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lo li svg {
+  width: 16px;
+  height: 16px;
+}
+.lo-slip {
+  padding: 14px 40px;
+  border-radius: 28px;
+  background: #fff;
+  transform: rotate(-3deg);
+}
+.lo-slip p {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  align-items: center;
+  min-height: 112px;
+}
+.lo-slip p + p {
+  border-top: 1px solid rgb(11 15 26 / 0.12);
+}
+.lo-slip span:not([class]) {
+  color: var(--fg-2);
+  font-size: 17px;
+}
+.lo-slip b {
+  display: flex;
+  gap: 0.25em;
+  align-items: center;
+  font-size: clamp(30px, 3.3vw, 50px);
+  letter-spacing: -0.048em;
+}
+.lo-slip .lo-no {
+  justify-self: start;
+  padding: 0.12em 0.42em 0.16em;
+  border-radius: 0.36em;
+  background: var(--brand);
+  color: #fff;
+}
+@media (max-width: 56.25em) {
+  .lo-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 52px;
+    padding-block: 120px 72px;
+  }
+  .lo-slip {
+    padding: 6px 26px;
+    transform: rotate(-2deg);
+  }
+  .lo-slip p {
+    grid-template-columns: 6em 1fr;
+    min-height: 84px;
+  }
+}

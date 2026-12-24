@@ -1,0 +1,48 @@
+---
+/** A year with nine days in it on which the request can be paid. The library is asked about each. */
+import { YEAR, dayName, toldOn } from '../../../../lib/landing-treasury';
+import { input } from '../../../../lib/landing-page';
+import { ASKED, askInput, dayAfter } from '../../../../lib/product/treasury-ask';
+
+const ask = askInput(input);
+const open = Array.from({ length: YEAR }, (_, n) => n).findIndex((n) => toldOn(ask, n).closed);
+const STOPS = [
+  { day: 0, says: 'The day it was asked' },
+  { day: open - 1, says: 'Its last day' },
+  { day: open, says: 'One day late' },
+  { day: 178, says: 'Found in March' },
+];
+if (dayAfter(178).getUTCMonth() !== 2) throw new Error('treasury: that day is not in March.');
+const FROM = 5;
+const told = toldOn(ask, FROM);
+/** Where each month starts on the strip, in days. */
+const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2026, 9 + i, 1))).map((d) => ({
+  at: (d.getTime() - Date.parse(ASKED.slice(0, 10))) / 86_400_000,
+  name: dayName(d).split(' ')[1]!.slice(0, 3),
+}));
+---
+
+<section class="tr-days" aria-labelledby="tr-days-title" data-tone="solid" data-days={JSON.stringify(ask)} style={`--day:${FROM};--open:${open};--year:${YEAR}`}>
+  <div class="ld-w ld-top">
+    <h2 id="tr-days-title">It does not keep.</h2>
+    <p>Somebody finds the ask in an old inbox and thinks it is new. Drag the day, and see what the library makes of it.</p>
+  </div>
+  <div class="tr-verdict">
+    <p data-word>{told.word}</p>
+    <p data-why>{told.why}</p>
+  </div>
+  <div class="tr-year">
+    <div class="tr-strip" aria-hidden="true"><i class="tr-open" /><i class="tr-now"><b data-date>{dayName(dayAfter(FROM))}</b></i></div>
+    <input type="range" min="0" max={YEAR - 1} value={FROM} step="1" aria-label="The day somebody tries to pay it" disabled />
+    <ol aria-hidden="true">{months.map((m) => <li style={`--at:${m.at}`}>{m.name}</li>)}</ol>
+  </div>
+  <div class="tr-stops">
+    <div role="group" aria-label="Go to a day">{STOPS.map((s) => <button type="button" data-day={s.day} aria-pressed="false" disabled>{s.says}</button>)}</div>
+    <p>While it is open, it can still be paid twice. <a href="/products/reconcile">Reconcile</a> is where you see that.</p>
+  </div>
+</section>
+
+<script>
+  import { initDays } from '../../../../lib/landing-treasury';
+  initDays();
+</script>

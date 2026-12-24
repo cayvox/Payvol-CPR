@@ -1,0 +1,50 @@
+---
+/**
+ * The line as a stack of its six parts. A part that is spoiled slides out of the
+ * stack and into the answer, and the answer is `validate()`'s on the whole line.
+ */
+import Icon from '../Icon.astro';
+import { uri } from '../../../lib/landing-page';
+import { toldOf } from '../../../lib/landing-verify';
+import { answerFor, lineOf, partsOf, shortIds, type PartOfLine } from '../../../lib/product/verify-line';
+
+const PARTS: Record<PartOfLine, { asks: string; does: string; none: string }> = {
+  scheme: { asks: 'What it is', does: 'Change the first word', none: '' },
+  payee: { asks: 'Who is paid', does: 'Cut the account short', none: '' },
+  asset: { asks: 'In what', does: 'Leave it out', none: 'Left out' },
+  amount: { asks: 'How much', does: 'Write it with a comma', none: '' },
+  number: { asks: 'What for', does: 'Swap two digits', none: '' },
+  until: { asks: 'Until when', does: 'Let it run out', none: 'No end date' },
+};
+const parts = partsOf(uri, null);
+if (lineOf(parts) !== uri) throw new Error('verify: the six parts are not the line.');
+const told = toldOf(answerFor(uri), null);
+---
+
+<section class="vy-line" aria-labelledby="vy-line-title" data-tone="solid" data-line={uri} data-ground={told.ground}>
+  <div class="ld-w ld-top">
+    <h2 id="vy-line-title">Now spoil it<br /> yourself.</h2>
+    <p>This is the whole request, in its six parts. Press one to break it the way it breaks in real life.</p>
+  </div>
+  <div class="vy-stack">
+    <div class="vy-parts">
+      {parts.map(({ id, key, value }) => (
+        <button type="button" aria-pressed="false" data-part={id} data-do={PARTS[id].does} data-none={PARTS[id].none} data-gone={value ? undefined : ''}>
+          <span class="vy-asks">{PARTS[id].asks}<small class="ld-mono">{key || (id === 'scheme' ? 'first word' : 'account')}</small></span>
+          <span class:list={['vy-value ld-mono', { 'is-num': id === 'number' }]}><span data-value>{shortIds(value) || PARTS[id].none}</span></span>
+          <span class="vy-do" data-do>{PARTS[id].does}</span>
+        </button>
+      ))}
+    </div>
+    <div class="vy-verdict" data-verdict role="status">
+      <p class="vy-word" data-word>{told.word}</p>
+      <p><code data-code>{told.code}</code></p>
+      <p class="vy-why" data-why>{told.why}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initLine } from '../../../lib/landing-verify';
+  initLine();
+</script>

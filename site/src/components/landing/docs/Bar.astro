@@ -1,0 +1,51 @@
+---
+/**
+ * The documentation's own line under the site's bar: its five sections and the
+ * search. It stays when the site's bar has scrolled away. On a phone the
+ * sections fold into one button that opens every page there is.
+ *
+ * Without JavaScript there is no search, and that button goes to the index.
+ */
+import Icon from '../Icon.astro';
+import Tree from './Tree.astro';
+import { ALL_PAGES, DOC_SECTIONS, sectionOf } from '../../../lib/docs/nav';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const here = ALL_PAGES.some((p) => p.href === path) ? sectionOf(path) : undefined;
+/* What the search offers before anything is typed. */
+const FIRST = ['/docs/quickstart', '/docs/install', '/docs/guides/invoice', '/docs/reference/payload', '/docs/reference/reason-codes'];
+const offered = ALL_PAGES.filter((p) => FIRST.includes(p.href));
+---
+
+<div class="ld dx-bar">
+  <div class="ld-w">
+    <nav aria-label="Documentation">
+      <a class="dx-home" href="/docs" aria-current={here ? undefined : 'page'}>Docs</a>
+      <ul>
+        {DOC_SECTIONS.map((s) => <li><a href={s.pages[0].href} aria-current={s === here ? 'true' : undefined}>{s.title}</a></li>)}
+      </ul>
+    </nav>
+    <a class="dx-menu" href="/docs" data-doc-menu><span class="sr-only">All pages. You are in </span>{here ? here.title : 'All pages'}<Icon name="chev" /></a>
+    <button class="dx-find" type="button" data-doc-find aria-label="Search the docs" aria-haspopup="dialog">
+      <Icon name="search" /><span>Search the docs</span><kbd aria-hidden="true" data-doc-key>⌘K</kbd>
+    </button>
+  </div>
+</div>
+
+<dialog class="ld dx-drawer" aria-label="All pages" data-doc-drawer>
+  <p><strong>Docs</strong><button type="button" data-doc-shut><Icon name="cross" /><span class="sr-only">Close</span></button></p>
+  <nav aria-label="All pages"><Tree current={path} all /></nav>
+</dialog>
+
+<dialog class="ld dx-search" aria-label="Search the docs" data-doc-search>
+  <form method="dialog">
+    <Icon name="search" />
+    <input type="text" role="combobox" aria-label="Search the docs" aria-expanded="true" aria-controls="dx-found" aria-autocomplete="list" placeholder="Search the docs" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+    <button type="submit" value="shut">Esc<span class="sr-only">, close the search</span></button>
+  </form>
+  <div id="dx-found" role="listbox" aria-label="Results">
+    {offered.map((p) => <a role="option" aria-selected="false" href={p.href}><small>{sectionOf(p.href).title}</small><span>{p.title}</span></a>)}
+  </div>
+  <p class="dx-none" hidden data-doc-none></p>
+  <span class="sr-only" role="status" data-doc-count></span>
+</dialog>

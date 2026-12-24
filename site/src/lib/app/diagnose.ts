@@ -28,10 +28,16 @@
  *    The repairs are this module's code and are the one part a reader should
  *    treat as ours rather than the package's. They never touch what the person
  *    typed: they build a throwaway object so the next question can be asked.
- *    The fixes offered to the person are the same repairs, shown as an offer.
+ *
+ *    THEY ARE NOT OFFERED AS FIXES. They were, behind "Apply fixes", and a
+ *    request with a bad amount and a passed deadline came back with neither and
+ *    a green verdict: a request for any amount, for ever, that its author never
+ *    wrote and that Pay refuses. Only a respelling is offered now, because it is
+ *    the one change that leaves the request the same request.
  * ------------------------------------------------------------------------- */
 import { decode, toCanonical, sha256, validate, encode } from '@payvol/core';
 import type { Payvol, TransferPayvol } from '@payvol/core';
+import { pastedRequest } from './link';
 import { VECTORS_BY_CODE } from './vectors';
 
 export type Severity = 'error' | 'advisory' | 'pass' | 'none';
@@ -44,8 +50,8 @@ export interface Finding {
   detail: string;
   /** Committed vector ids that pin this rule. Empty when the suite has none. */
   vectors: string[];
-  /** A repair this module can apply, when it has one. */
-  fix?: { label: string; apply: (p: Payvol) => Payvol };
+  /** A respelling that leaves the request what it was. Nothing else is offered. */
+  fix?: string;
 }
 
 export interface Verdict {
@@ -68,9 +74,8 @@ export interface Verdict {
   warnings: readonly { code: string; field: string; message: string }[];
   /** The severity that sets the screen's tone. */
   tone: Severity;
-  /** Canonical form and digests, for the diff panel. */
-  pasted: { text: string; digest: string } | null;
-  fixed: { text: string; digest: string } | null;
+  /** The canonical document of what was pasted, and its digest. */
+  canonical: { text: string; digest: string } | null;
   /** How many committed vectors pass unchanged, so the screen can say so. */
   rulesConsidered: number;
 }
@@ -86,7 +91,7 @@ const EXPLAIN: Record<string, string> = {
   EXPIRED: 'The expiry has already passed, so a conforming wallet must refuse it.',
   UNKNOWN_TYPE: 'The type must be transfer or transaction.',
   INPUT_TOO_LARGE: 'The artifact is longer than the spec allows.',
-  MALFORMED: 'The input is not a well-formed canton: URI.',
+  MALFORMED: 'What was pasted is not a request this profile can read.',
 };
 
 /**
@@ -96,29 +101,23 @@ const EXPLAIN: Record<string, string> = {
  * obstacle and nothing else, so the walk cannot invent a request the person
  * did not describe.
  */
-const REPAIR: Record<string, { label: string; apply: (p: Payvol) => Payvol } | undefined> = {
-  BAD_AMOUNT: {
-    label: 'drop the amount',
-    // an amount is optional, so removing it is the smallest legal repair
-    apply: (p) => {
-      // `amount` is declared only on a transfer, and optional there, so the
-      // delete removes a declared optional key. The old version widened the
-      // request to Record<string, unknown> and back, which would have accepted
-      // a repair that produced something that is not a Payvol at all.
-      if (p.type !== 'transfer') return p;
-      const next: TransferPayvol = { ...p };
-      delete next.amount;
-      return next;
-    },
+const REPAIR: Record<string, ((p: Payvol) => Payvol) | undefined> = {
+  // an amount is optional, so removing it is the smallest legal repair
+  BAD_AMOUNT: (p) => {
+    // `amount` is declared only on a transfer, and optional there, so the
+    // delete removes a declared optional key. The old version widened the
+    // request to Record<string, unknown> and back, which would have accepted
+    // a repair that produced something that is not a Payvol at all.
+    if (p.type !== 'transfer') return p;
+    const next: TransferPayvol = { ...p };
+    delete next.amount;
+    return next;
   },
-  EXPIRED: {
-    label: 'drop the expiry',
-    apply: (p) => {
-      if (p.type !== 'transfer') return p;
-      const next: TransferPayvol = { ...p };
-      delete next.expiry;
-      return next;
-    },
+  EXPIRED: (p) => {
+    if (p.type !== 'transfer') return p;
+    const next: TransferPayvol = { ...p };
+    delete next.expiry;
+    return next;
   },
 };
 
@@ -132,7 +131,7 @@ function vectorsFor(code: string): string[] {
  * repaired. Bounded, so a repair that fails to change the answer stops the walk
  * rather than looping.
  */
-function walk(start: Payvol): { findings: Finding[]; repaired: Payvol } {
+function walk(start: Payvol): Finding[] {
   const findings: Finding[] = [];
   let current = start;
 
@@ -149,18 +148,17 @@ function walk(start: Payvol): { findings: Finding[]; repaired: Payvol } {
       title: result.message,
       detail: EXPLAIN[code] ?? result.message,
       vectors: vectorsFor(code),
-      fix: repair,
     });
 
     if (!repair) break;
-    const next = repair.apply(current);
+    const next = repair(current);
     // if the repair did not move the package's answer, stop rather than loop
     const after = validate(next);
     if (!after.valid && after.code === result.code) break;
     current = next;
   }
 
-  return { findings, repaired: current };
+  return findings;
 }
 
 /**
@@ -194,10 +192,11 @@ function advisories(pasted: string, payvol: Payvol): Finding[] {
   const out: Finding[] = [];
 
   // Did the input already carry the canonical spelling? `encode` is the
-  // package's own answer to "how should this be written".
+  // package's own answer to "how should this be written". JSON is held to the
+  // canonical JSON, not to a URI it never claimed to be.
   let canonicalUri: string | null = null;
   try {
-    canonicalUri = encode(payvol);
+    canonicalUri = pasted.startsWith('{') ? toCanonical(payvol) : encode(payvol);
   } catch {
     canonicalUri = null;
   }
@@ -212,15 +211,42 @@ function advisories(pasted: string, payvol: Payvol): Finding[] {
         'request hash differently though, so anything that compares artifacts by their text will ' +
         'see two requests where there is one.',
       vectors: [],
+      fix: canonicalUri,
     });
   }
 
   return out;
 }
 
+/**
+ * The object in what was pasted: a `canton:` URI, or the JSON on its own.
+ *
+ * Both screens have always said they take either, and `decode` reads only the
+ * first, so a valid JSON request was refused as "not a well-formed canton: URI".
+ * The JSON is untrusted: it is taken as a request only when it is an object of
+ * strings naming a type the profile has, and `validate` judges it after that.
+ */
+function read(text: string): Payvol {
+  if (!text.startsWith('{')) return decode(text);
+  let held: unknown;
+  try {
+    held = JSON.parse(text);
+  } catch {
+    throw Object.assign(new Error('This starts like JSON and does not finish as JSON'), {
+      code: 'MALFORMED',
+    });
+  }
+  const type = (held as { type?: unknown }).type;
+  const strings = Object.values(held as object).every((v) => typeof v === 'string');
+  if ((type === 'transfer' || type === 'transaction') && strings) return held as Payvol;
+  const answer = validate(held);
+  if (answer.valid) return answer.payvol;
+  throw Object.assign(new Error(answer.message), { code: answer.code });
+}
+
 /** The whole verdict for one pasted string. */
 export async function diagnose(input: string): Promise<Verdict> {
-  const text = input.trim();
+  const text = pastedRequest(input);
 
   if (text === '') {
     // 'none', not 'pass'. An empty box has not passed anything, and a green
@@ -230,8 +256,7 @@ export async function diagnose(input: string): Promise<Verdict> {
       findings: [],
       warnings: [],
       tone: 'none',
-      pasted: null,
-      fixed: null,
+      canonical: null,
       rulesConsidered: 0,
     };
   }
@@ -240,7 +265,7 @@ export async function diagnose(input: string): Promise<Verdict> {
   let payvol: Payvol | null = null;
   let decodeFinding: Finding | null = null;
   try {
-    payvol = decode(text);
+    payvol = read(text);
   } catch (error) {
     const code =
       typeof error === 'object' && error !== null && 'code' in error
@@ -250,7 +275,7 @@ export async function diagnose(input: string): Promise<Verdict> {
       severity: 'error',
       rule: code,
       title: error instanceof Error ? error.message : 'The input could not be decoded',
-      detail: EXPLAIN[code] ?? 'The input is not a well-formed canton: URI.',
+      detail: EXPLAIN[code] ?? EXPLAIN['MALFORMED']!,
       vectors: vectorsFor(code),
     };
   }
@@ -262,19 +287,16 @@ export async function diagnose(input: string): Promise<Verdict> {
       /* Nothing decoded, so there is nothing to warn about. */
       warnings: [],
       tone: 'error',
-      pasted: null,
-      fixed: null,
+      canonical: null,
       rulesConsidered: 0,
     };
   }
 
   // 2. what does the package say about it, and what would it say after repairs?
-  const { findings, repaired } = walk(payvol);
-  const all = [...findings, ...advisories(text, payvol)];
+  const all = [...walk(payvol), ...advisories(text, payvol)];
 
-  // 3. the two canonical documents and their digests, for the diff
-  const pastedCanonical = toCanonical(payvol);
-  const fixedCanonical = toCanonical(repaired);
+  // 3. the canonical document and its digest
+  const canonical = toCanonical(payvol);
 
   const tone: Severity = all.some((f) => f.severity === 'error')
     ? 'error'
@@ -287,11 +309,7 @@ export async function diagnose(input: string): Promise<Verdict> {
     findings: all,
     warnings: settleabilityWarnings(payvol),
     tone,
-    pasted: { text: pastedCanonical, digest: await sha256(pastedCanonical) },
-    fixed:
-      fixedCanonical === pastedCanonical
-        ? null
-        : { text: fixedCanonical, digest: await sha256(fixedCanonical) },
+    canonical: { text: canonical, digest: await sha256(canonical) },
     rulesConsidered: VECTORS_BY_CODE.size,
   };
 }

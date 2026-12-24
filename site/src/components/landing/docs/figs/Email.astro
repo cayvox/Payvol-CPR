@@ -1,0 +1,23 @@
+---
+/** The invoice email a billing system sends, with the request in it twice. */
+import Co from '../../Co.astro';
+import Coin from '../../Coin.astro';
+import { uri } from '../../../../lib/landing-page';
+import { pathOf, symbolOf } from '../../../../lib/product/request-squares';
+
+const qr = symbolOf(uri);
+const squares = pathOf(qr.size, (i) => qr.cells[i] === 1);
+---
+
+<figure class="df df-mail">
+  <div class="df-mail-page">
+    <p class="df-mail-from"><Co of="northwind" size="38px" /><span><b>Northwind Supply</b>Invoice INV-0045, due 31 August</span></p>
+    <p class="df-mail-sum">1,250.00 <Coin size="0.62em" /></p>
+    <span class="df-mail-pay">Pay INV-0045</span>
+  </div>
+  <div class="df-mail-qr">
+    <svg viewBox={`-4 -4 ${qr.size + 8} ${qr.size + 8}`} role="img" aria-label="The QR code of the same request"><path d={squares} fill="currentColor" /></svg>
+    <span>Or scan it.</span>
+  </div>
+  <figcaption>The button and the code hold the same line. The email still works as an invoice for somebody who pays another way.</figcaption>
+</figure>

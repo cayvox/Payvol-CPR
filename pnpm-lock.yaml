@@ -130,19 +130,19 @@ importers:
     dependencies:
       '@k2flabs/walley-dapp-sdk':
         specifier: ^1.2.0
-        version: 1.2.0(@canton-network/dapp-sdk@0.24.0)
+        version: 1.2.0(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2))
       '@partylayer/adapter-console':
-        specifier: ^0.5.5
-        version: 0.5.5(magicast@0.5.4)(react@18.3.1)
+        specifier: ^0.5.7
+        version: 0.5.7(magicast@0.5.4)(react@18.3.1)
       '@partylayer/adapter-nightly':
-        specifier: ^0.3.5
-        version: 0.3.5
+        specifier: ^0.3.7
+        version: 0.3.7
       '@partylayer/core':
-        specifier: ^0.18.0
-        version: 0.18.0
+        specifier: ^0.20.0
+        version: 0.20.0
       '@partylayer/sdk':
-        specifier: ^0.24.1
-        version: 0.24.1(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@4.6.7)
+        specifier: ^0.26.0
+        version: 0.26.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2))(magicast@0.5.4)(typescript@6.0.3)(zod@4.6.7)
     devDependencies:
       vite:
         specifier: ^7.1.14
@@ -188,31 +188,31 @@ importers:
         version: 1.2.0(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))
       '@lithiumdigital/cauri-dapp-sdk':
         specifier: ^0.2.0
-        version: 0.2.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-types@2.6.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/core-wallet-discovery@1.20.0)
+        version: 0.2.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-types@1.14.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/core-wallet-discovery@1.20.0)
       '@oneswap/wallet-cip0103-adapter':
         specifier: ^0.2.0
-        version: 0.2.0(@partylayer/core@0.18.0)
+        version: 0.2.0(@partylayer/core@0.20.0)
       '@partylayer/adapter-cantor8':
-        specifier: ^0.6.2
-        version: 0.6.2
+        specifier: ^0.6.4
+        version: 0.6.4
       '@partylayer/adapter-console':
-        specifier: ^0.5.5
-        version: 0.5.5(magicast@0.5.4)(react@18.3.1)
+        specifier: ^0.5.7
+        version: 0.5.7(magicast@0.5.4)(react@18.3.1)
       '@partylayer/adapter-loop':
-        specifier: ^0.7.1
-        version: 0.7.1(typescript@6.0.3)
+        specifier: ^0.7.3
+        version: 0.7.3(typescript@6.0.3)
       '@partylayer/adapter-nightly':
-        specifier: ^0.3.5
-        version: 0.3.5
+        specifier: ^0.3.7
+        version: 0.3.7
       '@partylayer/core':
-        specifier: ^0.18.0
-        version: 0.18.0
+        specifier: ^0.20.0
+        version: 0.20.0
       '@partylayer/react':
-        specifier: ^3.6.1
-        version: 3.6.1(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@tanstack/react-query@5.102.8(react@18.3.1))(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)
+        specifier: ^3.7.0
+        version: 3.7.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))(@tanstack/react-query@5.102.8(react@18.3.1))(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)
       '@partylayer/sdk':
-        specifier: ^0.24.1
-        version: 0.24.1(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)
+        specifier: ^0.26.0
+        version: 0.26.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)
       '@payvol/conformance':
         specifier: workspace:*
         version: link:../packages/payvol-conformance
@@ -234,9 +234,9 @@ importers:
       cobe:
         specifier: 2.0.1
         version: 2.0.1
-      gsap:
-        specifier: 3.15.0
-        version: 3.15.0
+      jsqr:
+        specifier: 1.4.0
+        version: 1.4.0
       qrcode:
         specifier: 1.5.4
         version: 1.5.4
@@ -508,17 +508,11 @@ packages:
   '@canton-network/core-ledger-client@1.11.0':
     resolution: {integrity: sha512-eXynEpKQ6Jdl4ZuYxEMXurKQ7sfcxjOvDiZn3cyBY5YrZvUxZ+y9236hNQPPVGgxwyyoQ9f4gwVn9l8BuJS+uA==}
 
-  '@canton-network/core-ledger-proto@0.22.2':
-    resolution: {integrity: sha512-B7fWq9K13eXE/41XroBm6txNVLv/mtnUP5Z92olOSiXaD4x8fwqcMRSaytOq1Dhi+QTkVhpZpoVYRBhYILI13g==}
-
   '@canton-network/core-ledger-proto@1.10.0':
     resolution: {integrity: sha512-YIoiQDCaeUkuGuJhkoGKGTJI9t7OTT8Rga7ca4YUGaRHzpm8HY/2D90Om2k6bX3oOz1oY5uxBg6Xui5BPqXbIA==}
 
   '@canton-network/core-ledger-proto@1.13.0':
     resolution: {integrity: sha512-f7cQlAGO79Iy7QUEmFVWZazwdifIzjkTxq+EqthnsLs1hqI9NvMO31+Z11x+zwrA7NnkwgFLjojxkrNNnoOaGw==}
-
-  '@canton-network/core-provider-dapp@0.4.1':
-    resolution: {integrity: sha512-SP6B7UKL5Rp+mfWMZxh5EvEJxO/ywOhF0QliMzZlbmuveATNxLvtdY5toYiZqw8gvDG77LazXemC3WABPRH51g==}
 
   '@canton-network/core-provider-dapp@1.11.0':
     resolution: {integrity: sha512-9qZ6Ey10OJm7/TVinJNdaini1s+R2eKWI508tf+BRaYQrYVJhOaRD79LgPT0XZhDlJvsJcq8tSqFXEu7LtXtCQ==}
@@ -528,9 +522,6 @@ packages:
 
   '@canton-network/core-provider-ledger@1.11.0':
     resolution: {integrity: sha512-BC80/2Ih3Pm2bLI1WJ/HiX1Y7jBk3bJ63k/Us0TUd6Ip0Ln/FnnpQiC4O85p5h/mG8um+uuAmFasPQxuqMdtyQ==}
-
-  '@canton-network/core-rpc-errors@0.18.2':
-    resolution: {integrity: sha512-7uMsTQKpvF53SR/0VZVN6uDwRR6Xxn8y9uowIhawSsX0sgcJgT9VdtNlXdWRk7BhE0VkPwR8mIMg7PMzpep4NQ==}
 
   '@canton-network/core-rpc-errors@0.19.2':
     resolution: {integrity: sha512-KREVttVApu2egc5jiI3t3N3A8iCwb63SsfkaL3Gl1xLiN+YGjmqEKX+PBO9RLOoQxrkBl4KiDw6ilGxCkX2cNw==}
@@ -543,9 +534,6 @@ packages:
 
   '@canton-network/core-rpc-errors@1.19.0':
     resolution: {integrity: sha512-oKGvxzGG0KyHRlboTZ7wDjpfRi3VsWeV/C9sao6xyQWvMH3swwW3QwWJq+ngiSzygsiuzwqMF6BoRL5YdYdPzQ==}
-
-  '@canton-network/core-rpc-transport@0.8.1':
-    resolution: {integrity: sha512-ZUIhB3QN8KT+TEhFxjDYAxjQ/PUg8OwKajzIwaVxFU0SKkUJmac235ckEm8PyAcUq7sYaNpPq2BjBY6hKO4WJg==}
 
   '@canton-network/core-rpc-transport@0.9.2':
     resolution: {integrity: sha512-h2KDvuE3ULHLWBL8S+/t3Lu0Af1AohSf/Zkt57VbxhjHzdGqryjK0FcUa3SUN8ugn40knTGZIP5vJ7VVlWgsVg==}
@@ -564,9 +552,6 @@ packages:
 
   '@canton-network/core-splice-client@1.11.0':
     resolution: {integrity: sha512-BPlhTmxrWrbc8nRWAMziDlR3AssJwctHubpugwzTt0pP1obrfuxxnA9ox1rLMkoFS5UPlPF9FQ22XEO7IOQGEw==}
-
-  '@canton-network/core-splice-provider@0.28.1':
-    resolution: {integrity: sha512-Q5kAMU6W+B7EaQAMZCW02x12LgyCBJJimzoihx0x99lC7bEx8E9jqFsFV3XhmGPfY13IZfwmo6IuLdXII63BeQ==}
 
   '@canton-network/core-splice-provider@0.29.0':
     resolution: {integrity: sha512-TDip99JwSCUe0efizln10ewtl1GATh74YnBbxnOrelgLv4j7eWcOh6i/hsYy0oHucL5ld8JyrVaBMxv7LzV+/g==}
@@ -589,17 +574,11 @@ packages:
   '@canton-network/core-tx-parser@1.11.0':
     resolution: {integrity: sha512-+CQtAIBO0wreeNZ1+7F6wFSsZookby6LtCgRauWVypdmJ9qN8AnCcmmivB+xsOZWyxIE8qsvJASZAGiHRHRxLQ==}
 
-  '@canton-network/core-tx-visualizer@0.22.2':
-    resolution: {integrity: sha512-irwr8nZOGzf17MEygmjRTVENk/ZJ+QP7/cAY4Vvo05TGpMw0hKxx73uRs62bqCT5bRq3WKFr+BE4DWML4WuO8A==}
-
   '@canton-network/core-tx-visualizer@1.10.0':
     resolution: {integrity: sha512-7rscSloU8lX8l+UMrOrSD87XqPM4n4nyPbF/65XIDSrg3uiuwpqsh30mH90i+zRVNQxMIQg5SQNQ4JRLGVBjxw==}
 
   '@canton-network/core-tx-visualizer@1.13.0':
     resolution: {integrity: sha512-vHGnLsfNQhFLthKH9Ifz5dG40L3kBDksTius9VphpQtW3GqlN9jPtEfNPFkYHhMtvD7dCxombmkIxreS5IkvBg==}
-
-  '@canton-network/core-types@0.22.1':
-    resolution: {integrity: sha512-yhCHmd6ASPtm5A/oh2r20orcq46uZrvBM1wXE2OMSYU5qAZshNhCGvHgt4ep2X14cEUm1V3odJnGzgKDM34GIg==}
 
   '@canton-network/core-types@0.23.2':
     resolution: {integrity: sha512-QD1BJ7+vHiBy7B/edTq3PHL5uEr0VqWqw6EqLJo6SAuI8RKmifxz6WqVkBdwwG0XD/Yjnexhl9GRYzRcPGPYGQ==}
@@ -613,17 +592,11 @@ packages:
   '@canton-network/core-types@2.6.0':
     resolution: {integrity: sha512-trIt9k/GWni4QFqTva/8ytR9fIpeas59M5lUwz81O52l4BIFMSynDQITVKvppstk+VSlYC0CuhQkzjtlpwq/zQ==}
 
-  '@canton-network/core-wallet-auth@0.23.1':
-    resolution: {integrity: sha512-+o2l7jb4D1TZqAaU0t2scNAz5k5CpA8A+cB3DcAxslbmxDj0He03NfsKkIiVt416VhWvr9WoyM5FI6mpJuhtJQ==}
-
   '@canton-network/core-wallet-auth@1.11.0':
     resolution: {integrity: sha512-5Cj7onjP38J0JtIw1IedtvNwtMfQtb5pNEVGc4ZE0YcfxVLyj65FZ4u05/Ylq/d45RH25WLM6VSD5Xnit14QYQ==}
 
   '@canton-network/core-wallet-auth@1.14.0':
     resolution: {integrity: sha512-jeOTaAWpviiYRpE2GGuOdbGrqEMgHUo2iqkPxce8pZnx8sEqEAJS/OID6szZM8+TAQMz/6lvPRArUQzl5ihr1A==}
-
-  '@canton-network/core-wallet-dapp-remote-rpc-client@0.21.1':
-    resolution: {integrity: sha512-5cOu+KNd/12IGYTMJzFGLd/o535IbF9B2ItWQzgcfCkVg7Bghfsh0vyjDF7sWM5+eXgfXspqQh+tLiDv2QMjzw==}
 
   '@canton-network/core-wallet-dapp-remote-rpc-client@0.22.0':
     resolution: {integrity: sha512-7bpr+iCmeAlv9D6c3AeVDJBg16b7ZBEVa27/n1BVMs75jEfeR2Pljr81AbM0TnPI7/mDFmkxuv7mjIZ8GWJ5GA==}
@@ -633,9 +606,6 @@ packages:
 
   '@canton-network/core-wallet-dapp-remote-rpc-client@1.14.0':
     resolution: {integrity: sha512-vraztBpMf+YpEOFPdehF1VIrw/1srsU5x1jrDaMidGbGUysqaKZdsdfiNA4x9/+pzIT4TshBcXAD3MBYjrzQTA==}
-
-  '@canton-network/core-wallet-dapp-rpc-client@0.27.1':
-    resolution: {integrity: sha512-VkZWv6WLqJRtJ7dZzm9Cnlw1mLW4RiLSjxNPoJ0zIVgaVEkZyF3DL/w1jIWXGglQP7bx5cYzSlQ8ckGWSWuXOg==}
 
   '@canton-network/core-wallet-dapp-rpc-client@0.28.0':
     resolution: {integrity: sha512-AT8Hg5VPzyMH6wPy5YBGs7cdV2pI4p9jo/MYA65xSSahKb/ZwqocU4AW+m3hNNB+33xl+n5jX0/rMxM9uejDDw==}
@@ -649,9 +619,6 @@ packages:
   '@canton-network/core-wallet-dapp-rpc-client@1.20.0':
     resolution: {integrity: sha512-hrWWsrrVwbAaLxAwISkn4QgL99L2EISWAC4QaOkPePX9l9Q0sHjk31njYzIfrM4NsZ6Kk/OGd7h8c1HCCLnn3Q==}
 
-  '@canton-network/core-wallet-discovery@0.4.1':
-    resolution: {integrity: sha512-F23dO/tWgoyd4uTuL59+q0DFcahXg2FQ0Ce8tVgWzjKPIDNMrt1oO8tizh7UbAsABxSWtzL6IvPBr9ANbRb90g==}
-
   '@canton-network/core-wallet-discovery@0.5.0':
     resolution: {integrity: sha512-+qiNW3EJfS46yr6wNwk83jWHkFQQNlHQj71XDnrVj5h+rSrtALhBJZMN4RIJV2Zo24APm7LlfyPZXq1RORVHSg==}
 
@@ -661,26 +628,14 @@ packages:
   '@canton-network/core-wallet-discovery@1.20.0':
     resolution: {integrity: sha512-nawBXv1ZpWkqpG0k2NfmiWaxQtZKC3Xz91RjmZbQAdTmcVS/onwah47P/rF5vIp2sQLDx2/MfjGPb4Scnz/7BA==}
 
-  '@canton-network/core-wallet-store@0.26.1':
-    resolution: {integrity: sha512-nkAdGKuReKDfGKy41p+NZfqlWZxzNV+4TpvO/LTPKf+IfSp0m6qRC6PdyxOTSyhmuFSts+H98AscAuhIA+yHmw==}
-
   '@canton-network/core-wallet-store@1.15.0':
     resolution: {integrity: sha512-YImqV1zY3QMPpFnBT3FbTC7erloVI0QgnurJfuR8fqYHKMOEHp8jMj2UvKbcLD8AKaTzZc335E+EETutlksOEQ==}
-
-  '@canton-network/core-wallet-ui-components@0.27.1':
-    resolution: {integrity: sha512-CCDAi96QUKYp1qMAZgYq2Ei0ahOaQ8qIwlJB4R0RNCLVBTPnQl4qX7zn+oReALYQ8EtH7EQvYzC+/V9eiuS8dw==}
 
   '@canton-network/core-wallet-ui-components@1.16.0':
     resolution: {integrity: sha512-gUKAo1LDKywbOBW4guy7nm067hBB/n9OA/jOxysHRnT+CFKVYahMV4A+rrOSMH3xd1L5ccSFLl/ZuwpcxjvmBg==}
 
-  '@canton-network/core-wallet-user-rpc-client@0.27.1':
-    resolution: {integrity: sha512-0gfhGao4xjWo8Acua2HLxQyaLARJzOdaAuV5ekF/btPQY/KTY8IJCFkoDD6PwVsr3ML+odHctwlFmli5dJfUXA==}
-
   '@canton-network/core-wallet-user-rpc-client@1.15.0':
     resolution: {integrity: sha512-TKGtzUHBcIXGflECVgAnWgRui3eaaT41dc9AY9mEBPeJEgmnxwT3h9buABr7uu4g4s5P1Zor85LqtSe1Qa57Vg==}
-
-  '@canton-network/dapp-sdk@0.24.0':
-    resolution: {integrity: sha512-XihSbhh2c1YGg19ksFZ+qvH5PWyjhLopDikA1KRQQvAa2v6N1qwhEKNkCSaVOf00vE01umrUdue1dokZ4lKQ7g==}
 
   '@canton-network/dapp-sdk@1.8.0':
     resolution: {integrity: sha512-QunylILcZBUe4wjeHX/MC70xA0FhF6uD6BUZ8v5cJQW34H7AX8ZK/BL6mZa3oKqafAkN24FwfwE8+BxVTY8LVw==}
@@ -1448,26 +1403,26 @@ packages:
   '@oslojs/encoding@1.1.0':
     resolution: {integrity: sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ==}
 
-  '@partylayer/adapter-bron@0.7.2':
-    resolution: {integrity: sha512-aHo/PccKMaUcHlSzcWb0gj2YGe0angb9wwlkxib+p299mko6tJ0B+1/KMImdIhxFIKU2cDzQPByrKm0dcc+lLg==}
+  '@partylayer/adapter-bron@0.7.4':
+    resolution: {integrity: sha512-IZFQsdRs2GIJIQEdG8m5N48r3iE6buQkdAcKUuJM5J95whxXZ8sR//7r0pewQT3pwdWwDlxUdMfHuSblB8RGaA==}
 
-  '@partylayer/adapter-cantor8@0.6.2':
-    resolution: {integrity: sha512-zw8x4Kuf5Qdf1dHQrfDbIiyhGEyHdGWS97HUXGVEcloda4aCJJqE9MYiSN4+fLWdYfgkQdHnkEr5+kV5o9jJwQ==}
+  '@partylayer/adapter-cantor8@0.6.4':
+    resolution: {integrity: sha512-tYc46eBs3fz5MY9Ea13i/6od6w2EialqBxI4806JtYKoAjTMdQ+M3nTkt4DRtsh4TEQO+d0k3F6EvBPWkhyY+A==}
 
-  '@partylayer/adapter-console@0.5.5':
-    resolution: {integrity: sha512-ko/aG0AgTbNelST6mF1t9ogpXgpAJXqRvcUipUAyhq1YYAYW34hQEOfJGwYK1fhETSeXEd2vPwW3UcK3kDz3mw==}
+  '@partylayer/adapter-console@0.5.7':
+    resolution: {integrity: sha512-d5HepygcMvxNNpVLsdWo7TzBVeLIWhgXUWkMPJnYrTNQP8IwMIiGHgIGDMJGOsQZZSuJleWKBBm58PeKt2yKLA==}
 
-  '@partylayer/adapter-loop@0.7.1':
-    resolution: {integrity: sha512-GqyN/GFtfSXEdr2u7K8HAwO8aI/EOlsoRlWSkVQvNfhDRenq+qdRy9RKvMSkSjbhFqsqLH8wmeh4b8rb154WlQ==}
+  '@partylayer/adapter-loop@0.7.3':
+    resolution: {integrity: sha512-Y57QQmgsjaXVXmn4+OzfZOcrURLIJks4LVi6oHZV9mKMJb6W1L6OKPuBL8uf8qV4rSBdodgCxp8fPh/9C2se4Q==}
 
-  '@partylayer/adapter-nightly@0.3.5':
-    resolution: {integrity: sha512-QJLGl7bHJIZuehpmfJZANySFBGJug0m4mMA/uLLx+dd7P8NGZjgTNUqNkc8os89FMTjrG7kL+F3Su+A9G/QCoQ==}
+  '@partylayer/adapter-nightly@0.3.7':
+    resolution: {integrity: sha512-Vi4t/cSxDrkeQu8L9EvSVBO+I0DN3sh0XUy9S41+UqM31zDhllssx+BoUk6DohfauUQtLEjl2h8Kq+3iaUUAHQ==}
 
-  '@partylayer/adapter-send@1.2.13':
-    resolution: {integrity: sha512-WYfBd1AIS+6AvY8bUd0UbgX3K6kISbGSMo4F4C5NFBd+7UJg77TBPiMLdtR0EDiKhisZKZRDhqkKFnrrnoOl0w==}
+  '@partylayer/adapter-send@1.2.15':
+    resolution: {integrity: sha512-lvuekaVdufwsIluglZ4NwV2wejyoZXlcDuQu7n5KMbFNCCuln/09TkaL80ofyXWRL7TBcKRCASZ8XUWwky0Rbg==}
 
-  '@partylayer/adapter-walletconnect@0.5.4':
-    resolution: {integrity: sha512-8wKakyPqA02rXH07hvxBR8GC9WY1KhFVYAfahKDoSmkkqRpBiX9YZJTvR4mPm39xF9WxCiIs6vlPkTPwibGeqA==}
+  '@partylayer/adapter-walletconnect@0.5.6':
+    resolution: {integrity: sha512-owrkZs8Qwkfh8Aq60jNRbBbyWHD1i64fGrvyxgYDwqoGtPa7aylFzdXx5ZhciXIbIg7hyfU6t0K15uJXhQczAA==}
     peerDependencies:
       '@walletconnect/sign-client': ^2.26.0
       '@walletconnect/types': ^2.26.0
@@ -1477,26 +1432,26 @@ packages:
       '@walletconnect/types':
         optional: true
 
-  '@partylayer/core@0.18.0':
-    resolution: {integrity: sha512-cVfvQpaucync0vn0VpCJ1TpwJYUlhWn2ZBFyy+rH4jvuwoBXuglwJe4f1TYsT5CTLjvsytR0DJKDadNwfD/w3w==}
+  '@partylayer/core@0.20.0':
+    resolution: {integrity: sha512-Dwxj5tOnMcovTqovBunYLXQdrD1WShFNIiGX99YTDcqEfFM6OLv8kF3G7QdBBDL9A8px05uNK8egoE8ytB9pSQ==}
 
-  '@partylayer/provider@0.7.2':
-    resolution: {integrity: sha512-cgT3K7c/uMS4eGFTTQs//+NfP5NxF6nz0nnCBi7eytFW2JZW2NOuH0PIpyiM0FT5xVctulQ5xjOm+jAnTNKlTQ==}
+  '@partylayer/provider@0.8.1':
+    resolution: {integrity: sha512-l4/WtKglL/S2kgT+a1Gh/EhYuI/K8qTgn1apkQqVt5DcDd+JZxgphugw6UqDtWLRPhE5tdUwRgkHLB8Ha0sbfw==}
 
-  '@partylayer/react@3.6.1':
-    resolution: {integrity: sha512-lJY8MgdRPF8l8cd6JnmLmQdHs2vGAwKIm+7mfggwiJYPue+T+qp3fLrHFAzTo97SkowkjGeD5wDgLbD1R3a6gw==}
+  '@partylayer/react@3.7.0':
+    resolution: {integrity: sha512-Ma4WP8YRD0eRSnWWjGUxlet6lwvkiHCp9M6hFDr8RIDaD8RLcE867qr1zQrMJzC69HthtJylv1FspspVE3RGFw==}
     peerDependencies:
       '@tanstack/react-query': '>=5'
       react: '>=18.0.0'
 
-  '@partylayer/registry-client@0.8.1':
-    resolution: {integrity: sha512-LjTGaRtwcUFfSd8Mty0cKaV2Zag2zSEQkZ+g9cRZPCLaEreYT7tMMLr7HtRIlioHHUNSsPKur4qqxvcTPpiRRQ==}
+  '@partylayer/registry-client@0.8.3':
+    resolution: {integrity: sha512-LqMo/Z972KMrYWtSAw5UBo2UiemaU6L233yL2+P0v/0m8nYNwmwivcE7xUjIjZRfzHqFWLUYa7+QF+ZtzYrKAw==}
 
-  '@partylayer/sdk@0.24.1':
-    resolution: {integrity: sha512-sfDtgrzaVkcW0PNZ3BrL3bLFut0EMBw6otlUhqF/DTNxbTPnJtQIX/TfZu11jgtme+Uxe5x3h4pApNILhKNHQw==}
+  '@partylayer/sdk@0.26.0':
+    resolution: {integrity: sha512-AWGLocgLvTDGSBVf9q3LHDN5f8er0Bk2di3n5oJ7uPnQtpRjShQd+Jko0md4eojF2fJMOynOM7Odq9w71mV29A==}
 
-  '@partylayer/session@1.1.13':
-    resolution: {integrity: sha512-C2kjx0RFkq9bci0Eb+c5BkO3mzHAGJZtbappaG8+XppcoTPDxux0fk/lvidaIxwz1z2/NP7AxySck1AOz4Y/UA==}
+  '@partylayer/session@1.1.15':
+    resolution: {integrity: sha512-Hhmky3gIEVoR8ashd26NpaEflLdhBomsXhW2r2cz0GTj3fU8q0nO+C+UDemFwXQ15SPgRN8kFu0Ww2oZoT3DQA==}
 
   '@paulirish/trace_engine@0.0.65':
     resolution: {integrity: sha512-Qsm6F5C8xf6ZzQXbQc2+wcpe6sggfs/gvc/ytqSurdvYg3kyW0ECHCqE0CWBKZpqgjVfPNX9c7SCS3r2nEIRGg==}
@@ -3173,9 +3128,6 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
-
-  gsap@3.15.0:
-    resolution: {integrity: sha512-dMW4CWBTUK1AEEDeZc1g4xpPGIrSf9fJF960qbTZmN/QwZIWY5wgliS6JWl9/25fpTGJrMRtSjGtOmPnfjZB+A==}
 
   h3@1.15.11:
     resolution: {integrity: sha512-L3THSe2MPeBwgIZVSH5zLdBBU90TOxarvhK9d04IDY2AmVS8j2Jz2LIWtwsGOU3lu2I5jCN7FNvVfY2+XyF+mg==}
@@ -6178,11 +6130,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@canton-network/core-ledger-proto@0.22.2':
-    dependencies:
-      '@protobuf-ts/runtime': 2.11.1
-      '@protobuf-ts/runtime-rpc': 2.11.1
-
   '@canton-network/core-ledger-proto@1.10.0':
     dependencies:
       '@protobuf-ts/runtime': 2.11.1
@@ -6192,14 +6139,6 @@ snapshots:
     dependencies:
       '@protobuf-ts/runtime': 2.11.1
       '@protobuf-ts/runtime-rpc': 2.11.1
-
-  '@canton-network/core-provider-dapp@0.4.1':
-    dependencies:
-      '@canton-network/core-rpc-transport': 0.8.1
-      '@canton-network/core-splice-provider': 0.28.1
-      '@canton-network/core-types': 0.22.1
-      '@canton-network/core-wallet-dapp-remote-rpc-client': 0.21.1
-      '@canton-network/core-wallet-dapp-rpc-client': 0.27.1
 
   '@canton-network/core-provider-dapp@1.11.0':
     dependencies:
@@ -6232,12 +6171,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@canton-network/core-rpc-errors@0.18.2':
-    dependencies:
-      '@metamask/rpc-errors': 7.0.3
-    transitivePeerDependencies:
-      - supports-color
-
   '@canton-network/core-rpc-errors@0.19.2':
     dependencies:
       '@metamask/rpc-errors': 7.0.3
@@ -6261,11 +6194,6 @@ snapshots:
       '@metamask/rpc-errors': 7.0.3
     transitivePeerDependencies:
       - supports-color
-
-  '@canton-network/core-rpc-transport@0.8.1':
-    dependencies:
-      '@canton-network/core-types': 0.22.1
-      uuid: 11.1.1
 
   '@canton-network/core-rpc-transport@0.9.2':
     dependencies:
@@ -6312,13 +6240,6 @@ snapshots:
       zod: 4.5.4
     transitivePeerDependencies:
       - supports-color
-
-  '@canton-network/core-splice-provider@0.28.1':
-    dependencies:
-      '@canton-network/core-rpc-transport': 0.8.1
-      '@canton-network/core-types': 0.22.1
-      '@canton-network/core-wallet-dapp-remote-rpc-client': 0.21.1
-      '@canton-network/core-wallet-dapp-rpc-client': 0.27.1
 
   '@canton-network/core-splice-provider@0.29.0':
     dependencies:
@@ -6394,12 +6315,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@canton-network/core-tx-visualizer@0.22.2':
-    dependencies:
-      '@canton-network/core-ledger-proto': 0.22.2
-      '@types/node': 25.9.5
-      camelcase-keys: 10.0.2
-
   '@canton-network/core-tx-visualizer@1.10.0':
     dependencies:
       '@canton-network/core-ledger-proto': 1.10.0
@@ -6411,11 +6326,6 @@ snapshots:
       '@canton-network/core-ledger-proto': 1.13.0
       '@types/node': 25.9.5
       camelcase-keys: 10.0.2
-
-  '@canton-network/core-types@0.22.1':
-    dependencies:
-      uuid: 11.1.1
-      zod: 4.5.4
 
   '@canton-network/core-types@0.23.2':
     dependencies:
@@ -6439,15 +6349,6 @@ snapshots:
       '@daml/types': 3.8.1
       zod: 4.6.7
 
-  '@canton-network/core-wallet-auth@0.23.1':
-    dependencies:
-      '@canton-network/core-rpc-errors': 0.18.2
-      '@canton-network/core-types': 0.22.1
-      jose: 6.2.10
-      zod: 4.5.4
-    transitivePeerDependencies:
-      - supports-color
-
   '@canton-network/core-wallet-auth@1.11.0':
     dependencies:
       '@canton-network/core-rpc-errors': 1.10.0
@@ -6465,12 +6366,6 @@ snapshots:
       zod: 4.5.4
     transitivePeerDependencies:
       - supports-color
-
-  '@canton-network/core-wallet-dapp-remote-rpc-client@0.21.1':
-    dependencies:
-      '@canton-network/core-rpc-transport': 0.8.1
-      '@canton-network/core-types': 0.22.1
-      lodash: 4.18.1
 
   '@canton-network/core-wallet-dapp-remote-rpc-client@0.22.0':
     dependencies:
@@ -6490,12 +6385,6 @@ snapshots:
       '@canton-network/core-types': 1.14.0
     transitivePeerDependencies:
       - supports-color
-
-  '@canton-network/core-wallet-dapp-rpc-client@0.27.1':
-    dependencies:
-      '@canton-network/core-rpc-transport': 0.8.1
-      '@canton-network/core-types': 0.22.1
-      lodash: 4.18.1
 
   '@canton-network/core-wallet-dapp-rpc-client@0.28.0':
     dependencies:
@@ -6523,12 +6412,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@canton-network/core-wallet-discovery@0.4.1':
-    dependencies:
-      '@canton-network/core-splice-provider': 0.28.1
-      '@canton-network/core-types': 0.22.1
-      '@canton-network/core-wallet-dapp-rpc-client': 0.27.1
-
   '@canton-network/core-wallet-discovery@0.5.0':
     dependencies:
       '@canton-network/core-splice-provider': 0.29.0
@@ -6551,30 +6434,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@canton-network/core-wallet-store@0.26.1':
-    dependencies:
-      '@canton-network/core-wallet-auth': 0.23.1
-      zod: 4.5.4
-    transitivePeerDependencies:
-      - supports-color
-
   '@canton-network/core-wallet-store@1.15.0':
     dependencies:
       '@canton-network/core-wallet-auth': 1.14.0
       zod: 4.5.4
-    transitivePeerDependencies:
-      - supports-color
-
-  '@canton-network/core-wallet-ui-components@0.27.1':
-    dependencies:
-      '@canton-network/core-tx-visualizer': 0.22.2
-      '@canton-network/core-types': 0.22.1
-      '@canton-network/core-wallet-auth': 0.23.1
-      '@canton-network/core-wallet-store': 0.26.1
-      '@canton-network/core-wallet-user-rpc-client': 0.27.1
-      '@popperjs/core': 2.11.8
-      bootstrap: 5.3.8(@popperjs/core@2.11.8)
-      lit: 3.3.3
     transitivePeerDependencies:
       - supports-color
 
@@ -6592,28 +6455,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@canton-network/core-wallet-user-rpc-client@0.27.1':
-    dependencies:
-      '@canton-network/core-rpc-transport': 0.8.1
-      '@canton-network/core-types': 0.22.1
-      lodash: 4.18.1
-
   '@canton-network/core-wallet-user-rpc-client@1.15.0':
     dependencies:
       '@canton-network/core-rpc-transport': 1.14.0
       '@canton-network/core-types': 1.14.0
-    transitivePeerDependencies:
-      - supports-color
-
-  '@canton-network/dapp-sdk@0.24.0':
-    dependencies:
-      '@canton-network/core-provider-dapp': 0.4.1
-      '@canton-network/core-splice-provider': 0.28.1
-      '@canton-network/core-types': 0.22.1
-      '@canton-network/core-wallet-dapp-remote-rpc-client': 0.21.1
-      '@canton-network/core-wallet-dapp-rpc-client': 0.27.1
-      '@canton-network/core-wallet-discovery': 0.4.1
-      '@canton-network/core-wallet-ui-components': 0.27.1
     transitivePeerDependencies:
       - supports-color
 
@@ -7172,18 +7017,6 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@k2flabs/walley-dapp-sdk@1.2.0(@canton-network/dapp-sdk@0.24.0)':
-    dependencies:
-      '@canton-network/core-rpc-errors': 0.19.2
-      '@canton-network/core-splice-provider': 0.29.0
-      '@canton-network/core-types': 0.23.2
-      '@canton-network/core-wallet-dapp-rpc-client': 0.28.0
-      '@canton-network/core-wallet-discovery': 0.5.0
-      '@canton-network/dapp-sdk': 0.24.0
-      json-rpc-2.0: 1.8.0
-    transitivePeerDependencies:
-      - supports-color
-
   '@k2flabs/walley-dapp-sdk@1.2.0(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))':
     dependencies:
       '@canton-network/core-rpc-errors': 0.19.2
@@ -7192,6 +7025,18 @@ snapshots:
       '@canton-network/core-wallet-dapp-rpc-client': 0.28.0
       '@canton-network/core-wallet-discovery': 0.5.0
       '@canton-network/dapp-sdk': 1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2)
+      json-rpc-2.0: 1.8.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@k2flabs/walley-dapp-sdk@1.2.0(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2))':
+    dependencies:
+      '@canton-network/core-rpc-errors': 0.19.2
+      '@canton-network/core-splice-provider': 0.29.0
+      '@canton-network/core-types': 0.23.2
+      '@canton-network/core-wallet-dapp-rpc-client': 0.28.0
+      '@canton-network/core-wallet-discovery': 0.5.0
+      '@canton-network/dapp-sdk': 1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2)
       json-rpc-2.0: 1.8.0
     transitivePeerDependencies:
       - supports-color
@@ -7206,13 +7051,6 @@ snapshots:
     dependencies:
       '@canton-network/core-splice-provider': 1.20.0
       '@canton-network/core-types': 1.14.0
-      '@canton-network/core-wallet-dapp-rpc-client': 1.20.0
-      '@canton-network/core-wallet-discovery': 1.20.0
-
-  '@lithiumdigital/cauri-dapp-sdk@0.2.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-types@2.6.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/core-wallet-discovery@1.20.0)':
-    dependencies:
-      '@canton-network/core-splice-provider': 1.20.0
-      '@canton-network/core-types': 2.6.0
       '@canton-network/core-wallet-dapp-rpc-client': 1.20.0
       '@canton-network/core-wallet-discovery': 1.20.0
 
@@ -7281,9 +7119,9 @@ snapshots:
 
   '@noble/hashes@2.2.0': {}
 
-  '@oneswap/wallet-cip0103-adapter@0.2.0(@partylayer/core@0.18.0)':
+  '@oneswap/wallet-cip0103-adapter@0.2.0(@partylayer/core@0.20.0)':
     dependencies:
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
 
   '@opentelemetry/api-logs@0.220.0':
     dependencies:
@@ -7330,19 +7168,19 @@ snapshots:
 
   '@oslojs/encoding@1.1.0': {}
 
-  '@partylayer/adapter-bron@0.7.2':
+  '@partylayer/adapter-bron@0.7.4':
     dependencies:
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
 
-  '@partylayer/adapter-cantor8@0.6.2':
+  '@partylayer/adapter-cantor8@0.6.4':
     dependencies:
       '@cantor8/wallet-connect-sdk': 0.9.0
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
 
-  '@partylayer/adapter-console@0.5.5(magicast@0.5.4)(react@18.3.1)':
+  '@partylayer/adapter-console@0.5.7(magicast@0.5.4)(react@18.3.1)':
     dependencies:
       '@console-wallet/dapp-sdk': 2.2.8(magicast@0.5.4)(react@18.3.1)
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
     transitivePeerDependencies:
       - '@biomejs/wasm-bundler'
       - '@biomejs/wasm-web'
@@ -7353,55 +7191,55 @@ snapshots:
       - react
       - supports-color
 
-  '@partylayer/adapter-loop@0.7.1(typescript@6.0.3)':
+  '@partylayer/adapter-loop@0.7.3(typescript@6.0.3)':
     dependencies:
       '@fivenorth/loop-sdk': 0.18.0(typescript@6.0.3)
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
     transitivePeerDependencies:
       - node-forge
       - typescript
 
-  '@partylayer/adapter-nightly@0.3.5':
+  '@partylayer/adapter-nightly@0.3.7':
     dependencies:
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
 
-  '@partylayer/adapter-send@1.2.13':
+  '@partylayer/adapter-send@1.2.15':
     dependencies:
-      '@partylayer/core': 0.18.0
-      '@partylayer/provider': 0.7.2
+      '@partylayer/core': 0.20.0
+      '@partylayer/provider': 0.8.1
 
-  '@partylayer/adapter-walletconnect@0.5.4(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2)':
+  '@partylayer/adapter-walletconnect@0.5.6(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2)':
     dependencies:
       '@canton-network/dapp-sdk': 1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2)
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
     optionalDependencies:
       '@walletconnect/sign-client': 2.26.2(typescript@6.0.3)(zod@3.25.76)
       '@walletconnect/types': 2.26.2
     transitivePeerDependencies:
       - supports-color
 
-  '@partylayer/adapter-walletconnect@0.5.4(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2)':
+  '@partylayer/adapter-walletconnect@0.5.6(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2)':
     dependencies:
       '@canton-network/dapp-sdk': 1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2)
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
     optionalDependencies:
       '@walletconnect/sign-client': 2.26.2(typescript@6.0.3)(zod@4.6.7)
       '@walletconnect/types': 2.26.2
     transitivePeerDependencies:
       - supports-color
 
-  '@partylayer/core@0.18.0': {}
+  '@partylayer/core@0.20.0': {}
 
-  '@partylayer/provider@0.7.2':
+  '@partylayer/provider@0.8.1':
     dependencies:
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
 
-  '@partylayer/react@3.6.1(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@tanstack/react-query@5.102.8(react@18.3.1))(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)':
+  '@partylayer/react@3.7.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))(@tanstack/react-query@5.102.8(react@18.3.1))(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)':
     dependencies:
-      '@partylayer/core': 0.18.0
-      '@partylayer/registry-client': 0.8.1
-      '@partylayer/sdk': 0.24.1(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)
-      '@partylayer/session': 1.1.13
+      '@partylayer/core': 0.20.0
+      '@partylayer/registry-client': 0.8.3
+      '@partylayer/sdk': 0.26.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)
+      '@partylayer/session': 1.1.15
       '@tanstack/react-query': 5.102.8(react@18.3.1)
       qrcode: 1.5.4
       react: 18.3.1
@@ -7416,6 +7254,7 @@ snapshots:
       - '@biomejs/wasm-web'
       - '@canton-network/core-splice-provider'
       - '@canton-network/core-wallet-dapp-rpc-client'
+      - '@canton-network/dapp-sdk'
       - '@capacitor/preferences'
       - '@deno/kv'
       - '@netlify/blobs'
@@ -7440,29 +7279,28 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@partylayer/registry-client@0.8.1':
+  '@partylayer/registry-client@0.8.3':
     dependencies:
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
 
-  '@partylayer/sdk@0.24.1(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)':
+  '@partylayer/sdk@0.26.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@3.25.76)':
     dependencies:
       '@canton-network/core-types': 1.14.0
       '@canton-network/core-wallet-discovery': 1.20.0
-      '@canton-network/dapp-sdk': 0.24.0
       '@console-wallet/dapp-sdk': 3.0.0(magicast@0.5.4)(react@18.3.1)
       '@fivenorth/loop-sdk': 0.18.0(typescript@6.0.3)
-      '@k2flabs/walley-dapp-sdk': 1.2.0(@canton-network/dapp-sdk@0.24.0)
+      '@k2flabs/walley-dapp-sdk': 1.2.0(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2))
       '@lithiumdigital/cauri-dapp-sdk': 0.2.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-types@1.14.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/core-wallet-discovery@1.20.0)
-      '@partylayer/adapter-bron': 0.7.2
-      '@partylayer/adapter-cantor8': 0.6.2
-      '@partylayer/adapter-console': 0.5.5(magicast@0.5.4)(react@18.3.1)
-      '@partylayer/adapter-loop': 0.7.1(typescript@6.0.3)
-      '@partylayer/adapter-nightly': 0.3.5
-      '@partylayer/adapter-send': 1.2.13
-      '@partylayer/adapter-walletconnect': 0.5.4(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2)
-      '@partylayer/core': 0.18.0
-      '@partylayer/provider': 0.7.2
-      '@partylayer/registry-client': 0.8.1
+      '@partylayer/adapter-bron': 0.7.4
+      '@partylayer/adapter-cantor8': 0.6.4
+      '@partylayer/adapter-console': 0.5.7(magicast@0.5.4)(react@18.3.1)
+      '@partylayer/adapter-loop': 0.7.3(typescript@6.0.3)
+      '@partylayer/adapter-nightly': 0.3.7
+      '@partylayer/adapter-send': 1.2.15
+      '@partylayer/adapter-walletconnect': 0.5.6(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@3.25.76))(@walletconnect/types@2.26.2)
+      '@partylayer/core': 0.20.0
+      '@partylayer/provider': 0.8.1
+      '@partylayer/registry-client': 0.8.3
       '@vala-wallet/dapp-sdk': 0.1.0
       '@walletconnect/sign-client': 2.26.2(typescript@6.0.3)(zod@3.25.76)
       '@walletconnect/types': 2.26.2
@@ -7477,6 +7315,7 @@ snapshots:
       - '@biomejs/wasm-web'
       - '@canton-network/core-splice-provider'
       - '@canton-network/core-wallet-dapp-rpc-client'
+      - '@canton-network/dapp-sdk'
       - '@capacitor/preferences'
       - '@deno/kv'
       - '@netlify/blobs'
@@ -7502,25 +7341,24 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@partylayer/sdk@0.24.1(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(magicast@0.5.4)(react@18.3.1)(typescript@6.0.3)(zod@4.6.7)':
+  '@partylayer/sdk@0.26.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2))(magicast@0.5.4)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
       '@canton-network/core-types': 1.14.0
       '@canton-network/core-wallet-discovery': 1.20.0
-      '@canton-network/dapp-sdk': 0.24.0
       '@console-wallet/dapp-sdk': 3.0.0(magicast@0.5.4)(react@18.3.1)
       '@fivenorth/loop-sdk': 0.18.0(typescript@6.0.3)
-      '@k2flabs/walley-dapp-sdk': 1.2.0(@canton-network/dapp-sdk@0.24.0)
+      '@k2flabs/walley-dapp-sdk': 1.2.0(@canton-network/dapp-sdk@1.8.0(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2))
       '@lithiumdigital/cauri-dapp-sdk': 0.2.0(@canton-network/core-splice-provider@1.20.0)(@canton-network/core-types@1.14.0)(@canton-network/core-wallet-dapp-rpc-client@1.20.0)(@canton-network/core-wallet-discovery@1.20.0)
-      '@partylayer/adapter-bron': 0.7.2
-      '@partylayer/adapter-cantor8': 0.6.2
-      '@partylayer/adapter-console': 0.5.5(magicast@0.5.4)(react@18.3.1)
-      '@partylayer/adapter-loop': 0.7.1(typescript@6.0.3)
-      '@partylayer/adapter-nightly': 0.3.5
-      '@partylayer/adapter-send': 1.2.13
-      '@partylayer/adapter-walletconnect': 0.5.4(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2)
-      '@partylayer/core': 0.18.0
-      '@partylayer/provider': 0.7.2
-      '@partylayer/registry-client': 0.8.1
+      '@partylayer/adapter-bron': 0.7.4
+      '@partylayer/adapter-cantor8': 0.6.4
+      '@partylayer/adapter-console': 0.5.7(magicast@0.5.4)(react@18.3.1)
+      '@partylayer/adapter-loop': 0.7.3(typescript@6.0.3)
+      '@partylayer/adapter-nightly': 0.3.7
+      '@partylayer/adapter-send': 1.2.15
+      '@partylayer/adapter-walletconnect': 0.5.6(@walletconnect/sign-client@2.26.2(typescript@6.0.3)(zod@4.6.7))(@walletconnect/types@2.26.2)
+      '@partylayer/core': 0.20.0
+      '@partylayer/provider': 0.8.1
+      '@partylayer/registry-client': 0.8.3
       '@vala-wallet/dapp-sdk': 0.1.0
       '@walletconnect/sign-client': 2.26.2(typescript@6.0.3)(zod@4.6.7)
       '@walletconnect/types': 2.26.2
@@ -7535,6 +7373,7 @@ snapshots:
       - '@biomejs/wasm-web'
       - '@canton-network/core-splice-provider'
       - '@canton-network/core-wallet-dapp-rpc-client'
+      - '@canton-network/dapp-sdk'
       - '@capacitor/preferences'
       - '@deno/kv'
       - '@netlify/blobs'
@@ -7560,9 +7399,9 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@partylayer/session@1.1.13':
+  '@partylayer/session@1.1.15':
     dependencies:
-      '@partylayer/core': 0.18.0
+      '@partylayer/core': 0.20.0
 
   '@paulirish/trace_engine@0.0.65':
     dependencies:
@@ -9782,8 +9621,6 @@ snapshots:
   gopd@1.2.0: {}
 
   graceful-fs@4.2.11: {}
-
-  gsap@3.15.0: {}
 
   h3@1.15.11:
     dependencies:

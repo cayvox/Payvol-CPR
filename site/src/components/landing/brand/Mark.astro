@@ -1,0 +1,63 @@
+---
+/**
+ * The mark, then its drawing. Scrolling takes it apart on the kit's own grid and
+ * draws it again: one leg, the other leg, the block. Without a script, or with
+ * less motion asked for, the finished mark and its three lines stand still.
+ */
+import { LEG } from '../../../lib/landing-brand';
+
+/* One leg's outline: 12 wide with round ends, as long as the leg. */
+const turn = (Math.atan2(LEG.down, LEG.across) * 180) / Math.PI;
+const lines = (from: number, to: number): number[] =>
+  Array.from({ length: (to - from) / 10 + 1 }, (_, i) => from + i * 10);
+---
+
+<section class="bk-mark" aria-labelledby="bk-title" data-mark data-tone="blue">
+  <div class="bk-pin ld-on-dark" data-pin>
+    <div class="bk-say">
+      <h1 id="bk-title">Two routes.<br /> One block.</h1>
+      <ol>
+        <li data-line>The request goes out.</li>
+        <li data-line>The value comes back.</li>
+        <li data-line>They settle on the block.</li>
+      </ol>
+    </div>
+    <svg class="bk-draw" viewBox="16 16 68 58" role="img" aria-label="The Payvol mark: two strokes that meet in a small square">
+      <g class="bk-grid" aria-hidden="true">
+        {lines(-80, 200).map((x) => <path d={`M${x} -60V160`} />)}
+        {lines(-60, 160).map((y) => <path d={`M-80 ${y}H200`} />)}
+      </g>
+      <defs>
+        <mask id="bk-hole" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120">
+          <rect x="-10" y="-10" width="120" height="120" fill="#fff" />
+          <rect class="bk-open" x="43" y="57" width="14" height="14" rx="4.5" fill="#000" />
+        </mask>
+      </defs>
+      <g mask="url(#bk-hole)" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round">
+        <path class="bk-out" pathLength="1" d="M26,30 L50,62" />
+        <path class="bk-back" pathLength="1" d="M50,62 L74,30" />
+      </g>
+      <rect class="bk-inner" x="46.5" y="60.5" width="7" height="7" rx="2.5" fill="#fff" />
+      <g class="bk-plan" aria-hidden="true">
+        <rect x="20" y="24" width={LEG.long + 12} height="12" rx="6" transform={`rotate(${turn} 26 30)`} />
+        <rect x="68" y="24" width={LEG.long + 12} height="12" rx="6" transform={`rotate(${180 - turn} 74 30)`} />
+        <rect x="43" y="57" width="14" height="14" rx="4.5" />
+        <path class="is-dash" d="M26 30H50V62M74 30H50" />
+        <path class="is-dash" d="M57 57H72M57 71H72" />
+        <path d="M70.5 57V71" />
+        <circle cx="26" cy="30" r="0.7" /><circle cx="74" cy="30" r="0.7" /><circle cx="50" cy="62" r="0.7" />
+        <text x="38" y="28.6" text-anchor="middle">{LEG.across}</text>
+        <text x="51.2" y="45">{LEG.down}</text>
+        <text transform={`translate(26 30) rotate(${turn})`} x={LEG.long / 2} y="9.6" text-anchor="middle">{LEG.long}</text>
+        <text x="72.4" y="65">14</text>
+        <text x="26" y="22" text-anchor="middle">26,30</text>
+        <text x="74" y="22" text-anchor="middle">74,30</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<script>
+  import { initMark } from '../../../lib/landing-brand';
+  initMark();
+</script>

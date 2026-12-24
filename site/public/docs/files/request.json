@@ -1,0 +1,30 @@
+{
+  "version": "0.2-draft",
+  "type": "transfer",
+  "executionScope": {
+    "network": "canton-localnet",
+    "synchronizerPolicy": "any"
+  },
+  "payee": {
+    "party": "payvol-e2e-payee::122033278ba73730cef099d0747b74bc40ccb223bf8e003ea70edf793b56da3b9fd4"
+  },
+  "requestedReceive": {
+    "instrument": {
+      "admin": "DSO::12206147fb0537aef911b36a9fb75a3c469a0fda3d7db4226785b0efad7d9f66c1ec",
+      "id": "Amulet"
+    },
+    "amount": "1.5",
+    "destination": {
+      "owner": "payvol-e2e-payee::122033278ba73730cef099d0747b74bc40ccb223bf8e003ea70edf793b56da3b9fd4",
+      "provider": "DSO::12206147fb0537aef911b36a9fb75a3c469a0fda3d7db4226785b0efad7d9f66c1ec",
+      "id": ""
+    }
+  },
+  "securityRequirement": {
+    "mode": "unsignedAllowed",
+    "allowedSuites": [
+      "ed25519-raw"
+    ]
+  },
+  "expiry": "2026-09-12T20:12:11.922Z"
+}

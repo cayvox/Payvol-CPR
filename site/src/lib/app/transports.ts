@@ -16,6 +16,8 @@
  *              `docs/WALLET-INDEPENDENCE.md`, which records exactly what it
  *              needs to be exercised again.
  */
+import { parseLedgerApiResponse } from '@partylayer/sdk';
+
 import type { LedgerTransport } from './read-source';
 
 /** The shape any CIP-0103 provider exposes, named structurally rather than by wallet. */
@@ -125,26 +127,30 @@ export function resolveWalletTransport(
  * The label is the wallet's own name, supplied by the caller, because the screen
  * has to say which source is in use and "a wallet" is not an answer a person can
  * check.
+ *
+ * THE ANSWER IS UNWRAPPED BY PARTYLAYER, not here. A wallet's own provider may
+ * return the parsed body, and the client returns it as text in `response`; reading
+ * only the second made an unreadable answer look like an empty ledger, and "no
+ * payment" is a claim. What cannot be read, or is missing, throws.
  */
 export function walletTransport(provider: LedgerApiCapable, label: string): LedgerTransport {
   return {
     kind: 'wallet',
     label,
     async request(method, resource, body) {
-      const result = (await provider.request({
-        method: 'ledgerApi',
-        params: {
-          requestMethod: method,
-          resource,
-          ...(body ? { body: JSON.stringify(body) } : {}),
-        },
-      })) as { response?: string };
-      try {
-        return JSON.parse(String(result?.response));
-      } catch {
-        /* Not JSON. The text is the evidence and is passed through unaltered. */
-        return result?.response;
-      }
+      const answer = parseLedgerApiResponse(
+        await provider.request({
+          method: 'ledgerApi',
+          params: {
+            requestMethod: method,
+            resource,
+            ...(body ? { body: JSON.stringify(body) } : {}),
+          },
+        }),
+      );
+      if (answer === undefined || answer === null)
+        throw new Error('The wallet answered with nothing, so nothing was read.');
+      return answer;
     },
   };
 }

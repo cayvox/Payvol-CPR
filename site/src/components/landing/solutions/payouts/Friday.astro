@@ -1,0 +1,49 @@
+---
+/**
+ * One sum, cut into a hundred shares by the reader's scroll, each as large as
+ * what its seller is owed. Then they are gone, and on Monday one comes back.
+ *
+ * Without a script, or without motion, it stands cut and nothing has left yet.
+ */
+import Coin from '../../Coin.astro';
+import { cutUp, sizeOn } from '../../../../lib/landing-payouts';
+import { ASKER, SHARES, total } from '../../../../lib/product/payout-friday';
+
+const W = 1512;
+const H = 500;
+const { pieces, cuts } = cutUp(SHARES.map((s) => s.cents), W, H);
+const asker = SHARES.find((s) => s.n === ASKER)!;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const TONES = ['sun', 'sky', 'ember', 'deep', 'white', 'pine'];
+---
+
+<section class="mk-friday" aria-labelledby="mk-title" data-tone="blue" data-friday>
+  <div class="mk-pin" data-pin>
+    <header>
+      <h1 id="mk-title">Cut it a<br /> hundred ways.</h1>
+      <div class="mk-lede">
+        <p data-says>It’s Friday, and this week’s sales belong to a hundred sellers.</p>
+        <p data-says data-on>Each share goes out as a Canton payment request of its own, for its own sum, with its own number.</p>
+        <p data-says>All sent by the evening. On Monday, one of them has a question.</p>
+      </div>
+    </header>
+    <div class="mk-slab" aria-hidden="true" data-slab>
+      <p class="mk-total" data-total><b>{total}</b><Coin bare size="min(0.8em, 108px)" /></p>
+      {pieces.map((p, i) => {
+        const s = SHARES[i]!;
+        const size = sizeOn(p, s.sum.length);
+        return (
+          <span class={`is-${s.n === ASKER ? 'sun' : TONES[(i * 5 + 1) % 6]}`} data-piece={s.cents} data-mine={s.n === ASKER ? '' : undefined} data-own
+            style={`left:${pct(p.x, W)};top:${pct(p.y, H)};width:${pct(p.width, W)};height:${pct(p.height, H)};font-size:${((size / W) * 100).toFixed(3)}cqw`}>{s.sum}</span>
+        );
+      })}
+      {cuts.map((c) => <i data-cut data-down={c.down ? '' : undefined} style={`left:${pct(c.x, W)};top:${pct(c.y, H)};${c.down ? 'height' : 'width'}:${pct(c.length, c.down ? H : W)}`} />)}
+      <div class="mk-asker" data-asker><b class="ld-mono">{asker.reference}</b><p>{asker.sum}<Coin bare size="0.8em" /></p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCuts } from '../../../../lib/landing-payouts';
+  initCuts();
+</script>

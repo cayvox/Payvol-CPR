@@ -20,18 +20,28 @@
  * adapter passed, the announce path skips it and the list holds one Console
  * carrying the method.
  */
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
-import { useMemo } from 'react';
 
 import MatchLive from './MatchLive.tsx';
-import { resolveWalletTransport, walletTransport } from '../../lib/app/transports';
-import { classifySettlement, settlementCopy, type Settlement } from '../../lib/app/settlement';
+import { resolveWalletTransport } from '../../lib/app/transports';
+import { classifySettlement, settlementCopy } from '../../lib/app/settlement';
 import { readUpdateById } from '../../lib/app/read-source';
-import { knownReferences } from '../../lib/app/known-references';
+import { adviceFor } from '../../lib/app/advice';
+import { knownInstrument } from '../../lib/app/instruments';
 import {
   PartyLayerKit,
   ConnectButton,
+  WalletModal,
   createLocalStorage,
   useAccount,
   usePartyLayerContext,
@@ -42,9 +52,11 @@ import { ConsoleAdapter } from '@partylayer/adapter-console';
 import { cauriAdapterFactory } from '@lithiumdigital/cauri-dapp-sdk';
 import { WalleyAdapter } from '@k2flabs/walley-dapp-sdk';
 import { createOneSwapProviderAdapter } from '@oneswap/wallet-cip0103-adapter';
-import { themeFor, type AppTheme } from '../../lib/app/theme';
+import { payvolTheme } from '../../lib/app/theme';
 import { currentRequest, subscribeRequest } from '../../lib/app/intent-store';
-import { walletFailureReason, payControl, transferArgs } from '../../lib/app/wallet';
+import { payControl, transferArgs, walletFailure } from '../../lib/app/wallet';
+import { attemptKey, createAttempts, IDLE } from '../../lib/app/attempts';
+import { checkStatus, statusSentence } from '../../lib/app/check-status';
 import { NETWORK_ASKED, EXPLAIN_SILENCE_AFTER_MS } from '../../lib/app/partylayer';
 import { initRecommendedWallet } from '../../lib/app/recommended-wallet';
 
@@ -259,17 +271,28 @@ function SilenceNotice(): JSX.Element | null {
   );
 }
 
-/** Where a handover has got to. Owned here, because here is where it happens. */
-type Phase = 'idle' | 'awaiting' | 'settled' | 'failed';
+/** Opens the one wallet dialog. Every "connect" button on a page presses this. */
+const OpenWallets = createContext<() => void>(() => undefined);
+
+/** This tab's payments, one entry per request (`attempts.ts`). */
+const attempts = createAttempts(typeof sessionStorage === 'undefined' ? null : sessionStorage);
 
 function PayControl(): JSX.Element {
   const account = useAccount();
+  const openWallets = useContext(OpenWallets);
   const { client, session } = usePartyLayerContext();
   const request = useSyncExternalStore(subscribeRequest, currentRequest, currentRequest);
-  const [phase, setPhase] = useState<Phase>('idle');
-  const [said, setSaid] = useState<string>('');
-  const [updateId, setUpdateId] = useState<string | undefined>(undefined);
-  const [settlement, setSettlement] = useState<Settlement | null>(null);
+  const key =
+    request.kind === 'payable' ? attemptKey(request.intent.digest, request.intent.amount) : null;
+  const attempt = useSyncExternalStore(
+    attempts.subscribe,
+    () => attempts.get(key),
+    () => IDLE,
+  );
+  const { phase, reason: said, updateId, settlement } = attempt;
+  /* Which request the ledger is being read for, so the words of one never sit
+     under another. */
+  const [reading, setReading] = useState<string | null>(null);
 
   /*
    * CONNECTION from `useAccount`, CAPABILITIES from the session, because that
@@ -287,189 +310,248 @@ function PayControl(): JSX.Element {
   const declares = session?.capabilitiesSnapshot ?? [];
   const walletName = session?.walletId === undefined ? 'This wallet' : String(session.walletId);
 
+  /** The same reader Match uses, over the connected wallet (`transports.ts`). */
+  const ledger = useCallback(() => {
+    if (client === undefined || client === null) return null;
+    return (
+      resolveWalletTransport(
+        client as unknown as Parameters<typeof resolveWalletTransport>[0],
+        session?.walletId === undefined ? '' : String(session.walletId),
+        walletName,
+      )?.transport ?? null
+    );
+  }, [client, session?.walletId, walletName]);
+
   const sign = useCallback(() => {
-    if (request.kind !== 'payable') return;
-    const intent = request.intent;
+    if (request.kind !== 'payable' || key === null) return;
+    /* THE ONE CALL SITE, unchanged in shape by the move to the kit: an intent
+       goes out and a result comes back. Nothing here builds a transaction, holds
+       a hash, or touches a key.
+
+       The intent comes from `transferArgs`, the same builder `handOver` uses,
+       which splits the instrument with core's `splitInstrument`, the function
+       `validate()` checked it with.
+
+       THE REFERENCE TRAVELS AS `memo`, NOT AS `reference` (ADR-0076): the one
+       unkeyed string every wallet that implements `requestTransfer` accepts,
+       written by the wallet to `splice.lfdecentralizedtrust.org/reason`, the key
+       the read side already looks under. Evidence:
+       `packages/payvol-conformance/fixtures/wallet-memo-devnet.json`. */
+    const built = transferArgs(request.intent);
+    if (!built.ok || !client) {
+      attempts.set(key, {
+        phase: 'failed',
+        reason: built.ok ? 'No wallet client is available. Nothing was sent.' : built.reason,
+      });
+      return;
+    }
     void (async () => {
-      setPhase('awaiting');
+      attempts.set(key, { phase: 'awaiting' });
+      let sent: string;
       try {
-        /* THE ONE CALL SITE, unchanged in shape by the move to the kit: an
-           intent goes out and a result comes back. Nothing here builds a
-           transaction, holds a hash, or touches a key. */
-        /* The intent comes from `transferArgs`, the same builder `handOver`
-           uses, which splits the instrument with core's `splitInstrument`, the
-           function `validate()` checked it with. This site used to split at the
-           LAST `/` and had no guard for an empty part (see `transferArgs`). */
-        const built = transferArgs(intent);
-        if (!built.ok) {
-          setSaid(built.reason);
-          setPhase('failed');
-          return;
-        }
-        /*
-         * THE REFERENCE TRAVELS AS `memo`, NOT AS `reference` (ADR-0076).
-         *
-         * This sent `meta: { reference }` for as long as it has existed, and
-         * every wallet that implements `requestTransfer` refused it. That is
-         * not a bug in the wallets: the adapters' contract requires them to
-         * reject a metadata map they cannot carry rather than drop keys
-         * silently, and each of Console, Nightly and Loop carries exactly one
-         * unkeyed string called `memo`.
-         *
-         * A live devnet transfer settled where that string lands: the wallet
-         * writes it to `splice.lfdecentralizedtrust.org/reason`, the key
-         * Payvol already reads. So the one-key map is not a concession — it
-         * is the carrier that reaches the right place, evidenced by
-         * `packages/payvol-conformance/fixtures/wallet-memo-devnet.json`.
-         *
-         * THE READ SIDE IS UNCHANGED. It finds by key and always did, so it
-         * needs to know nothing about how the value got there.
-         */
-        if (!client) throw new Error('No wallet client is available.');
-        const result = await client.requestTransfer(built.args);
-        setUpdateId(result.updateId);
-        setPhase('settled');
-        /* The one flag the "simulated, not submitted" card keys off. Set on the
-           document rather than passed down, because the card is server-rendered
-           Astro in a different part of the tree. */
-        document.documentElement.setAttribute('data-submitted', 'true');
-
-        /*
-         * WHICH OF THE TWO THINGS HAPPENED, READ FROM THE LEDGER.
-         *
-         * Whether this settled or created an offer is a property of the
-         * RECIPIENT's preapproval, not of anything we sent. Pay said "Paid"
-         * either way, which is correct exactly half the time and silently wrong
-         * the other half: a payer told their money moved when it is sitting
-         * unaccepted has been misinformed about their own funds (ADR-0089).
-         *
-         * IT CANNOT BE READ FROM THE RETURN VALUE. `TransferResult` is
-         * `{ updateId, commandId?, completionOffset? }` -- the adapter extracts
-         * the id and **discards the tree**, the same way it discards Loop's
-         * `update_data`. A first attempt classified `result` directly and got
-         * `unreported` for both paths, on a stub that was returning the right
-         * shapes. The screenshot is what caught it.
-         *
-         * So the update is read back through the same transport Match uses, and
-         * the tree is classified. It is deliberately NOT awaited before showing
-         * the settled panel: the payer should not stare at a spinner because a
-         * follow-up read is slow, and `unreported` is an honest interim.
-         */
-        void (async () => {
-          const party = account.party;
-          if (client === undefined || client === null || party === undefined) return;
-          try {
-            const transport = walletTransport(
-              {
-                request: async (args) =>
-                  client.ledgerApi({
-                    requestMethod: args.params.requestMethod as 'GET' | 'POST',
-                    resource: args.params.resource,
-                    ...(args.params.body === undefined ? {} : { body: args.params.body }),
-                  }),
-              },
-              walletName,
-            );
-            const observed = await readUpdateById(transport, result.updateId, String(party));
-            setSettlement(classifySettlement(observed.raw, result.updateId));
-          } catch {
-            /* A wallet that proxies no updates route -- which some do not --
-               leaves this `unreported`, which is what it genuinely is. */
-          }
-        })();
+        sent = (await client.requestTransfer(built.args)).updateId;
       } catch (error) {
-        setSaid(walletFailureReason(error));
-        setPhase('failed');
+        /* Two different things: it did not go through, or nobody knows
+           (`walletFailure`). Only the first can be tried again. */
+        const { kind, reason } = walletFailure(error);
+        attempts.set(key, { phase: kind, reason });
+        return;
       }
-    })();
-  }, [client, request, account.party, walletName]);
+      attempts.set(key, { phase: 'settled', updateId: sent });
 
-  /*
-   * THE SIX STATES COME FROM `payControl`, NOT FROM THIS COMPONENT.
-   *
-   * A first draft reimplemented them here as a chain of conditionals, which
-   * would have been a second copy of a state machine that already exists and is
-   * tested. Two implementations of one rule is the defect this app has now had
-   * twice, in two different costumes. The component supplies the inputs and
-   * renders the answer.
-   */
+      /*
+       * WHICH OF THE TWO THINGS HAPPENED, READ FROM THE LEDGER.
+       *
+       * Whether this settled or created an offer is a property of the
+       * RECIPIENT's preapproval, not of anything we sent (ADR-0089), and it
+       * cannot be read from the return value: the adapter extracts the id and
+       * discards the tree. So the update is read back and classified, after the
+       * payer has been told it was submitted rather than before.
+       */
+      const transport = ledger();
+      if (transport === null || account.party === undefined) return;
+      setReading(key);
+      try {
+        const seen = await readUpdateById(transport, sent, String(account.party));
+        attempts.set(key, {
+          phase: 'settled',
+          updateId: sent,
+          settlement: classifySettlement(seen.raw, sent),
+        });
+      } catch {
+        /* A wallet that proxies no updates route leaves this `unreported`,
+           which is what it is. */
+      }
+      setReading(null);
+    })();
+  }, [client, request, key, account.party, ledger]);
+
+  /** Look for a payment nobody has an answer about. It never sends anything. */
+  const look = useCallback(() => {
+    if (request.kind !== 'payable' || key === null) return;
+    const transport = ledger();
+    void (async () => {
+      setReading(key);
+      const answer =
+        transport === null || account.party === undefined
+          ? { kind: 'cannot-look' as const, said: 'No wallet is connected.' }
+          : await checkStatus(transport, String(account.party), request.intent);
+      attempts.set(
+        key,
+        answer.kind === 'found'
+          ? {
+              phase: 'settled',
+              updateId: answer.updateId,
+              settlement: classifySettlement(answer.raw, answer.updateId),
+            }
+          : { phase: 'unknown', reason: statusSentence(answer, request.intent) },
+      );
+      setReading(null);
+    })();
+  }, [request, key, account.party, ledger]);
+
+  /* The card wears the ending: its stamp is CSS, keyed on what the ledger said. */
+  useEffect(() => {
+    const ending = phase === 'settled' ? (settlement?.kind ?? 'submitted') : phase;
+    document.documentElement.dataset['pay'] =
+      ending === 'idle' && request.kind === 'refused' ? 'refused' : ending;
+    /* On a phone the answer stands above the card, and the reader is at its button. */
+    if (ending !== 'idle' && matchMedia('(max-width: 56.25em)').matches)
+      scrollTo({ top: 0, behavior: 'smooth' });
+  }, [phase, settlement, request.kind]);
+
+  /* THE STATES COME FROM `payControl`, the tested machine, not from here. */
   const control = payControl({
     connection: connected ? { name: walletName, partyId: account.party ?? '', declares } : null,
     request,
     phase,
-    ...(said === '' ? {} : { failure: said }),
+    ...(said === undefined ? {} : { failure: said }),
   });
 
+  if (control.state === 'nothing-to-pay') return <div data-pay-state={control.state} />;
+
   if (control.state === 'settled') {
+    const busy = settlement === undefined && reading === key;
     /* `unreported` when a wallet returned nothing to classify, which is honest
        rather than optimistic. */
     const outcome = settlement ?? { kind: 'unreported' as const, updateId: updateId ?? null };
-    const copy = settlementCopy(outcome);
+    const copy = busy
+      ? { headline: 'Submitted.', detail: 'Reading your ledger to see whether it has settled.' }
+      : settlementCopy(outcome);
     return (
-      <div className="pva-note" data-pay-state="settled" data-settlement={outcome.kind}>
-        <p className="pva-settle-head">{copy.headline}</p>
-        <p className="pva-settle-detail">{copy.detail}</p>
+      <div
+        className="pva-end"
+        data-pay-state="settled"
+        data-settlement={busy ? 'reading' : outcome.kind}
+        role="status"
+      >
+        <h2>{copy.headline}</h2>
+        <p>{copy.detail}</p>
         {updateId !== undefined && (
-          <p className="pva-settle-id">
-            <span className="pva-lbl2">Update id</span> <code>{updateId}</code>
-          </p>
-        )}
-        {outcome.kind === 'pending' && outcome.instructionCid !== null && (
-          <p className="pva-settle-id">
-            <span className="pva-lbl2">Instruction</span> <code>{outcome.instructionCid}</code>
-          </p>
-        )}
-        {outcome.kind === 'completed' && outcome.receiverHoldings.length > 0 && (
-          <p className="pva-settle-id">
-            <span className="pva-lbl2">Receiver now holds</span>{' '}
-            <code>{outcome.receiverHoldings[0]}</code>
-          </p>
+          <details>
+            <summary>Its record on the ledger</summary>
+            <p>
+              Update id <code>{updateId}</code>
+            </p>
+            {outcome.kind === 'pending' && outcome.instructionCid !== null && (
+              <p>
+                Offer <code>{outcome.instructionCid}</code>
+              </p>
+            )}
+            {outcome.kind === 'completed' && outcome.receiverHoldings.length > 0 && (
+              <p>
+                The payee’s new holding <code>{outcome.receiverHoldings[0]}</code>
+              </p>
+            )}
+          </details>
         )}
       </div>
     );
   }
 
+  const act =
+    control.state === 'unknown' ? look : control.state === 'disconnected' ? openWallets : sign;
+  const busy = reading !== null && reading === key;
+  const advice = control.state === 'failed' ? adviceFor(said) : null;
+  const intent = request.kind === 'payable' ? request.intent : null;
+  const symbol = intent === null ? '' : (knownInstrument(intent.instrument)?.symbol ?? '');
   return (
-    <div data-pay-state={control.state}>
-      <button
-        className="pva-b pva-b-pri pva-b-lg"
-        type="button"
-        onClick={control.enabled ? sign : undefined}
-        disabled={!control.enabled}
-      >
-        {control.label}
-      </button>
-      <p className="pva-note" style={{ textAlign: 'center', marginTop: 12 }}>
-        {control.detail}
-      </p>
+    <div className="pva-act" data-pay-state={control.state} role="status">
+      {control.state === 'failed' && <h2>Not sent.</h2>}
+      {control.state === 'unknown' && <h2>Not known yet.</h2>}
+      <div className="pva-act-b">
+        <button
+          className="pva-b is-main"
+          type="button"
+          onClick={act}
+          disabled={!control.enabled || busy}
+        >
+          {busy ? 'Reading your ledger' : control.label}
+        </button>
+      </div>
+      <p>{control.detail}</p>
+      {advice !== null && <p>{advice}</p>}
+      {/* What the wallet's own screen must show, side by side with it: a wallet
+          that shows anything else is a reason to reject. */}
+      {control.state === 'awaiting-approval' && intent !== null && (
+        <dl className="pva-same">
+          <div>
+            <dt>Amount</dt>
+            <dd>
+              {intent.amount} {symbol}
+            </dd>
+          </div>
+          {intent.reference !== undefined && (
+            <div>
+              <dt>Invoice number</dt>
+              <dd>{intent.reference}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Paid to</dt>
+            <dd className="ld-mono">{intent.recipient}</dd>
+          </div>
+        </dl>
+      )}
     </div>
   );
 }
 
 /**
- * The theme the shell is showing, followed live.
+ * "Use my wallet's party" on Request.
  *
- * `AppBase` writes `data-theme` on `.pva` per route, and Verify's own control
- * flips that attribute at runtime, so this cannot be read once at mount. The
- * observer is what makes the dialog follow the toggle rather than only the
- * route it was loaded on.
- *
- * It starts at 'light' rather than at whatever the DOM says, because the first
- * render happens before the effect runs and a dark shell would otherwise flash
- * a light dialog. The effect corrects it on the same tick the island mounts.
+ * Pressed with no wallet connected it opens the wallets, and fills the field once
+ * one is. It writes the field only after a press: a payee nobody chose is never
+ * put there (ADR-0077).
  */
-function useShellTheme(): AppTheme {
-  const [mode, setMode] = useState<AppTheme>('light');
-  useEffect(() => {
-    const root = document.querySelector<HTMLElement>('.pva');
-    if (!root) return;
-    const read = (): void => setMode(root.dataset.theme === 'dark' ? 'dark' : 'light');
-    read();
-    const observer = new MutationObserver(read);
-    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
+function MyParty(): JSX.Element {
+  const { party } = useAccount();
+  const openWallets = useContext(OpenWallets);
+  const asked = useRef(false);
+  const fill = useCallback((value: string) => {
+    const field = document.querySelector<HTMLTextAreaElement>('#c-recipient');
+    if (field === null) return;
+    field.value = value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
   }, []);
-  return mode;
+  useEffect(() => {
+    if (!asked.current || party === undefined) return;
+    asked.current = false;
+    fill(String(party));
+  }, [party, fill]);
+  return (
+    <button
+      type="button"
+      className="pva-link"
+      onClick={() => {
+        if (party !== undefined) return fill(String(party));
+        asked.current = true;
+        openWallets();
+      }}
+    >
+      Use my wallet’s party
+    </button>
+  );
 }
 
 /**
@@ -510,15 +592,42 @@ function Surfaces(): JSX.Element | null {
   useEffect(() => initRecommendedWallet(), []);
   const bar = useTakeOver('[data-connect-bar]');
   const pay = useTakeOver('[data-connect-pay]');
+  const party = useTakeOver('[data-connect-party]');
+  const { isConnected } = useAccount();
+  const [open, setOpen] = useState(false);
+  const show = useCallback(() => setOpen(true), []);
+  const hide = useCallback(() => setOpen(false), []);
   return (
-    <>
-      {bar ? createPortal(<ConnectButton accountStatus="full" />, bar) : null}
+    <OpenWallets.Provider value={show}>
+      {/* White on the blue bar. Its size, menu and words stay the kit's. The
+          network is beside it, as asked for, so the kit does not repeat it. */}
+      {bar
+        ? createPortal(
+            <ConnectButton
+              label="Connect wallet"
+              accountStatus="full"
+              showNetwork="never"
+              {...(isConnected ? {} : { style: ON_BLUE })}
+            />,
+            bar,
+          )
+        : null}
       {pay ? createPortal(<PayControl />, pay) : null}
+      {party ? createPortal(<MyParty />, party) : null}
       <MatchLiveMount />
+      <WalletModal isOpen={open && !isConnected} onClose={hide} />
       <SilenceNotice />
-    </>
+    </OpenWallets.Provider>
   );
 }
+
+const ON_BLUE = {
+  background: '#fff',
+  color: '#0b0f1a',
+  boxShadow: 'none',
+  minWidth: 0,
+  borderRadius: 12,
+} as const;
 
 /**
  * MATCH'S LIVE PANEL, portalled in the same way the sign control is.
@@ -529,15 +638,7 @@ function Surfaces(): JSX.Element | null {
  */
 function MatchLiveMount(): JSX.Element | null {
   const target = useTakeOver('#pva-match-live');
-  /* One attribute the placeholder cards key off. They say "connect to see",
-     which stops being useful the moment you have, and the live panel below
-     states the real counts. */
-  const { session: liveSession } = usePartyLayerContext();
-  useEffect(() => {
-    const root = document.documentElement;
-    if (liveSession?.partyId === undefined) root.removeAttribute('data-ledger-connected');
-    else root.setAttribute('data-ledger-connected', 'true');
-  }, [liveSession?.partyId]);
+  const openWallets = useContext(OpenWallets);
   const { client, session } = usePartyLayerContext();
   const party = session?.partyId === undefined ? null : String(session.partyId);
   const label =
@@ -566,18 +667,19 @@ function MatchLiveMount(): JSX.Element | null {
 
   if (target === null) return null;
   return createPortal(
-    <MatchLive transport={transport} party={party} references={knownReferences()} />,
+    <MatchLive transport={transport} party={party} onConnect={openWallets} />,
     target,
   );
 }
 
 export default function AppConnect(): JSX.Element {
-  const mode = useShellTheme();
   return (
     <PartyLayerKit
       network={NETWORK_ASKED}
       appName="Payvol"
-      theme={themeFor(mode)}
+      theme={payvolTheme}
+      /* The kit's own footer line, with PartyLayer's mark as the kit draws it. */
+      showAttribution
       /*
        * THE WIDE LAYOUT (ADR-0129). `@partylayer/react@3.6.0` added `layout`:
        * `'wide'` keeps the grouped wallet list beside a pane that explains a

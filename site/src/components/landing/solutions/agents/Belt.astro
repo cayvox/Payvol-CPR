@@ -1,0 +1,46 @@
+---
+/** Requests ride a rail and drop into the bin of the one word the library answers with. */
+import { NEXT } from '../../../../lib/landing-agents';
+import { input } from '../../../../lib/landing-page';
+import { FAULTS, answerTo, jobInput, type Fault } from '../../../../lib/product/night-jobs';
+
+const job = jobInput(input);
+const SENDS: Record<Fault, { says: string; shows: string }> = {
+  none: { says: 'A good one', shows: job.amount! },
+  comma: { says: 'A comma', shows: FAULTS.comma.amount },
+  nobody: { says: 'No payee', shows: 'to: nobody' },
+  old: { says: 'Too old', shows: '21 August' },
+  future: { says: 'A future version', shows: FAULTS.future.version },
+};
+const faults = Object.keys(SENDS) as Fault[];
+const OPEN: Fault = 'comma';
+const code = answerTo(job, OPEN);
+---
+
+<section class="ag-belt" aria-labelledby="ag-belt-title" data-tone="solid" data-belt={JSON.stringify(job)} data-refused>
+  <div class="ld-w ld-top">
+    <h2 id="ag-belt-title">No, in one word.</h2>
+    <p>A person reads an error message and shrugs. A program needs one word that always means the same. Send it something bad.</p>
+  </div>
+  <div class="ag-send" role="group" aria-label="What to send">
+    {faults.map((f) => <button type="button" data-fault={f} aria-pressed={f === OPEN ? 'true' : 'false'} disabled>{SENDS[f].says}<span class="ld-mono" data-says>{SENDS[f].shows}</span></button>)}
+  </div>
+  <div class="ag-machine" aria-hidden="true">
+    <div class="ag-rail" data-run />
+    <div class="ag-bins">
+      {faults.map((f) => {
+        const c = answerTo(job, f);
+        return <div class={`is-${f}`} data-bin={c} data-held={f === OPEN ? '1' : '0'} data-on={f === OPEN ? '' : undefined}><i /><i /><i /><p class="ld-mono">{c}</p></div>;
+      })}
+    </div>
+  </div>
+  <div class="ag-answer" role="status" data-answer>
+    <p class="ld-mono" data-word>{code}</p>
+    <p data-next>{NEXT[code]}</p>
+  </div>
+</section>
+
+<script>
+  import { initBelt } from '../../../../lib/landing-agents';
+  initBelt();
+</script>

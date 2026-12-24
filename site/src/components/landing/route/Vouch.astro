@@ -1,0 +1,50 @@
+---
+/**
+ * After the money: the same two gates, and now the reader is the one who opens
+ * them. The answer is `reconcile()`'s. It asks for every condition on the
+ * request and has no input for the way that was taken.
+ */
+import { example } from '../../../lib/front';
+import { paidTold } from '../../../lib/landing-route';
+import { dayShown } from '../../../lib/product/route-day';
+import { ON_TIME_AT, PURCHASE_ORDER, SECOND_APPROVER, SETTLED_AT, terms } from '../../../lib/product/route-request';
+
+const names = { [PURCHASE_ORDER]: 'the purchase order number', [SECOND_APPROVER]: 'the second approval' };
+const doors = [
+  { id: PURCHASE_ORDER, a: 'Purchase order', b: 'number', yes: 'We have the number.' },
+  { id: SECOND_APPROVER, a: 'A second', b: 'approval', yes: 'We saw the approval.' },
+];
+const told = paidTold(terms, ON_TIME_AT, [], names);
+const short = (at: string) => dayShown(at).replace(/ \d{4}$/, '');
+---
+
+<section class="rt-vouch" aria-labelledby="rt-vouch-title" data-tone="solid" data-vouch={JSON.stringify(terms)} data-names={JSON.stringify(names)} data-ground={told.ground}>
+  <div class="ld-w ld-top">
+    <h2 id="rt-vouch-title">Once it’s paid,<br /> the yes is yours.</h2>
+    <div>
+      <p>Whichever way was taken, both conditions count. {example.invoice} really settled a day late. Try it both ways.</p>
+      <div class="rt-days" role="group" aria-label="The day it settled">
+        <button type="button" aria-pressed="true" data-at={ON_TIME_AT}>On time, {short(ON_TIME_AT)}</button>
+        <button type="button" aria-pressed="false" data-at={SETTLED_AT}>A day late, {short(SETTLED_AT)}</button>
+      </div>
+    </div>
+  </div>
+  <div class="rt-doors">
+    {doors.map((d) => (
+      <button type="button" aria-pressed="false" data-door={d.id}>
+        <span class="rt-yes">{d.yes}<small>Take it back</small></span>
+        <span class="rt-gate"><span class="is-a">{d.a}</span> <span class="is-b">{d.b}<small>Nobody has said. Press if you know.</small></span></span>
+      </button>
+    ))}
+    <div class="rt-answer" data-answer role="status">
+      <p data-word>{told.word}</p>
+      <p><code data-code>{told.code}</code></p>
+      <p data-why>{told.why}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initVouch } from '../../../lib/landing-route';
+  initVouch();
+</script>

@@ -1,0 +1,82 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Review from '../../../components/landing/docs/figs/Review.astro';
+---
+
+<DocsShell current="/docs/guides/wallet">
+  <p>
+    A request comes from a stranger. Your wallet’s job is to turn it into a screen a person can
+    judge, or to say why it won’t. Payvol gives you the reading and the reasons. The transfer, the
+    signature and the final say stay with you.
+  </p>
+
+  <h2 id="read">Read it as if it were hostile</h2>
+  <p>
+    The line may come from a QR code on a lamp post. Decode it, validate it, and stop at the first
+    answer you don’t like. This is everything between the camera and the screen.
+  </p>
+  <Run id="wallet-read" />
+  <p>
+    The sample refuses when there are warnings. A warning means the request is well written and names
+    something no network would recognise, such as a payee without a fingerprint. You can show those
+    with an explanation instead, but don’t build a transfer from them.
+  </p>
+
+  <h2 id="show">Show what will happen</h2>
+  <Review />
+  <ul>
+    <li><strong>Show the account, the asset, the amount and the signature state.</strong> The specification makes this a must. Show the reference too: nobody signs what they haven’t seen.</li>
+    <li><strong>Compare the asset by its registry.</strong> Anyone can issue something called <code>Amulet</code>. The party before the slash is what makes it Canton Coin.</li>
+    <li><strong>Keep the payee’s name in its place.</strong> <code>label</code> is free text from the sender.</li>
+    <li><strong>Say so when there is no amount.</strong> Then the payer types it, and it is their number, not the request’s.</li>
+    <li><strong>Write out the signature state.</strong> <code>absent</code> and <code>not-checked</code> both mean nobody has proved who sent this.</li>
+  </ul>
+
+  <h2 id="refuse">Refuse these</h2>
+  <table>
+    <thead><tr><th>You see</th><th>What to tell the payer</th></tr></thead>
+    <tbody>
+      <tr><td><code>EXPIRED</code></td><td>The deadline has passed. Ask for a new one.</td></tr>
+      <tr><td><code>UNKNOWN_VERSION</code></td><td>It uses a newer format than this wallet reads. Don’t try to read the parts you know.</td></tr>
+      <tr><td><code>BAD_AMOUNT</code></td><td>The amount isn’t a plain number. Never repair it.</td></tr>
+      <tr><td><code>DOMAIN_MISMATCH</code></td><td>The request points somewhere it doesn’t itself allow.</td></tr>
+      <tr><td>Anything else</td><td>It isn’t a valid request. Show the code, for whoever has to help.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="pay">Build the transfer</h2>
+  <p>
+    What the payer agreed to becomes an ordinary Canton Token Standard transfer, built with the
+    asset’s own registry. Three things tie it to the request.
+  </p>
+  <ul>
+    <li><strong>Copy the values, don’t recompute them.</strong> Receiver, asset and amount come straight from the request.</li>
+    <li>
+      <strong>Carry the reference.</strong> Write it to <code>splice.lfdecentralizedtrust.org/reason</code>
+      in the transfer’s metadata. That is the standard’s own key for a reason a person can read, and
+      it is what lets the payee find the invoice. If the request has a <code>reason</code> as well, the
+      specification wants that text under this key.
+    </li>
+    <li><strong>Set the deadline.</strong> The transfer’s <code>executeBefore</code> should not outlive the request’s <code>expiry</code>.</li>
+  </ul>
+  <p>
+    If your wallet builds the whole transfer itself, it can also write the request’s identifier.
+    <a href="/docs/reference/metadata">Settlement metadata</a> has the keys and the one place they
+    survive.
+  </p>
+
+  <h2 id="link">Open from a link</h2>
+  <p>
+    A native app can register <code>canton:</code>. A web page can’t: browsers let a site handle a short fixed list of schemes, which <code>canton:</code> isn’t on, and
+    any that begin with <code>web+</code>, so the link form is <code>web+canton:</code>.
+    <code>decode</code> reads both.
+  </p>
+
+  <h2 id="check">Check your work</h2>
+  <p>
+    If your wallet is written in another language, run the
+    <a href="/docs/reference/vectors">conformance vectors</a> against your reader. If it uses our
+    packages, paste requests into <a href="/app/verify">Verify</a> and compare what you both say.
+  </p>
+</DocsShell>

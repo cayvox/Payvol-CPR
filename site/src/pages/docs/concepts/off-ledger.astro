@@ -1,0 +1,50 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Offer from '../../../components/landing/docs/figs/Offer.astro';
+---
+
+<DocsShell current="/docs/concepts/off-ledger">
+  <p>
+    You could put the request itself on the ledger: a contract that says Acme owes Northwind
+    1,250.00. Some systems work that way. Payvol keeps the request off the ledger and lets only the
+    payment on. Here is the thinking, and the price.
+  </p>
+
+  <h2 id="asking">Asking isn’t paying</h2>
+  <p>
+    Most requests don’t end the way they started. They get corrected, sent twice, forgotten, or paid
+    some other way. Written on a ledger, each of those is a transaction somebody pays for, and each
+    needs another one to tidy it up. A line of text that nobody answers costs nothing and leaves
+    nothing behind.
+  </p>
+  <Offer />
+  <p>
+    What does belong on the ledger is the part where value moves, because that is the part two
+    parties have to agree on. It usually takes two updates, and the request needs none.
+  </p>
+
+  <h2 id="who">It would need the payer first</h2>
+  <p>
+    A contract has to name its parties before it exists. To put a request on Canton for somebody, you
+    need their party id before you ask. A shop counter doesn’t have one: whoever comes next can pay.
+    A line of text can be printed on a sticker and be answered by a stranger.
+  </p>
+
+  <h2 id="see">And others would see it</h2>
+  <p>
+    On Canton a contract is seen by its parties, and that isn’t only the two of you. A payment is
+    already seen by the asset’s registry. A request on the ledger would add who you invoice and for
+    how much, including every bill that is never paid.
+  </p>
+
+  <h2 id="cost">What it costs</h2>
+  <ul>
+    <li><strong>Nobody can prove a request was delivered.</strong> It is an email or a sticker. If you need a receipt, get one another way.</li>
+    <li><strong>It can’t be taken back.</strong> There is no contract to cancel. Set an <code>expiry</code>, because that is the only thing that ends it.</li>
+    <li><strong>The ledger won’t stop a second payment.</strong> It doesn’t know there was a request. You find out when you reconcile.</li>
+    <li><strong>The payment has to bring the link along.</strong> That is what the identifier is for, and it only works if the payer’s side writes it down.</li>
+  </ul>
+  <p>
+    If those matter more to you than reach, a request on the ledger may suit you better.
+  </p>
+</DocsShell>

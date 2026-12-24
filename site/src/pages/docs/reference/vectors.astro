@@ -1,0 +1,65 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Code from '../../../components/landing/docs/Code.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import { oneCase as shown } from '../../../lib/docs/one-case';
+---
+
+<DocsShell current="/docs/reference/vectors">
+  <p>
+    A conformance vector is one input and the one right answer to it. The suite is how you find out
+    whether two implementations agree, without reading each other’s code.
+  </p>
+  <Code name="terminal" tongue="sh" code={`npx @payvol/cli conformance`} />
+  <Run id="run-vectors" wrap />
+  <p>
+    The command exits with an error when a case fails, so it can guard a build.
+  </p>
+
+  <h2 id="case">What a case looks like</h2>
+  <Code name="one case" code={JSON.stringify(shown, null, 2)} wrap />
+  <table>
+    <thead><tr><th>Field</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Never reused. Quote it when you report a difference.</td></tr>
+      <tr><td><code>category</code></td><td>What is being asked: read a line, write one, check, hash.</td></tr>
+      <tr><td><code>specVersion</code></td><td>Which profile the case belongs to.</td></tr>
+      <tr><td><code>status</code></td><td><code>active</code>, or <code>deprecated</code> for a profile that gets no new rules. Both run, and both have to pass.</td></tr>
+      <tr><td><code>input</code>, <code>expect</code></td><td>What goes in, and what has to come out: a value, or a reason code.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="asked">What is covered</h2>
+  <table>
+    <thead><tr><th>Categories</th><th>What they pin down</th></tr></thead>
+    <tbody>
+      <tr><td><code>uri-encode</code>, <code>uri-decode</code>, <code>percent-decode</code></td><td>The line, both ways, character for character.</td></tr>
+      <tr><td><code>json-canonical</code>, <code>draft02-canonical</code></td><td>The exact canonical text.</td></tr>
+      <tr><td><code>validate</code>, <code>draft02-validate</code></td><td>What is accepted, and the code for what isn’t.</td></tr>
+      <tr><td><code>draft02-digest</code>, <code>draft02-signature-input</code></td><td>The identifier, and the bytes a signature will cover.</td></tr>
+      <tr><td><code>ndef-uri</code></td><td>The bytes of an NFC record.</td></tr>
+      <tr><td><code>draft02-observe</code>, <code>draft02-resolve</code>, <code>draft02-reconcile</code></td><td>Reading payments, and what they add up to.</td></tr>
+      <tr><td><code>cross-profile</code></td><td>That each profile refuses the other.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="yours">Run them on your own</h2>
+  <p>
+    The cases are JSON files. They come with the npm package, in <code>vectors</code>, under CC0, so
+    you may copy them anywhere. Load a file, give each <code>input</code> to your code, and compare
+    with <code>expect</code>. For a case that expects a refusal, compare the code and not the message.
+  </p>
+  <Code name="where-are-they.mjs" code={`import { VECTORS_DIR } from '@payvol/conformance/node';
+
+console.log(VECTORS_DIR);`} />
+  <p>
+    Start with <code>uri-decode</code> and <code>validate</code>. An implementation that agrees on those has most of 0.1 behind it.
+  </p>
+
+  <h2 id="limits">What passing doesn’t prove</h2>
+  <p>
+    That a payment works, that a screen is clear, or that a signature is real. No case checks a
+    signature, because nothing can yet. If you find an input where two readers disagree and no case
+    covers it, that is worth telling us.
+  </p>
+</DocsShell>

@@ -1,0 +1,67 @@
+---
+/**
+ * One request seen three ways: the call that writes it, the invoice that shows
+ * it, and the line both of them are. The part that is chosen is marked in all
+ * three. The amount and the number can be written over.
+ */
+import Co from '../Co.astro';
+import Coin from '../Coin.astro';
+import { codeLines } from '../../../lib/docs/code';
+import { litMarkup } from '../../../lib/front-qr';
+import { example, exampleInput, input, uri } from '../../../lib/landing-page';
+import { said } from '../../../lib/landing-request';
+
+const line = said(uri);
+const parts = [
+  ['payee', 'Who gets paid'],
+  ['asset', 'In what'],
+  ['amount', 'How much'],
+  ['number', 'For which invoice'],
+] as const;
+const code = `import { encode } from '@payvol/core';
+
+const line = encode({
+  version: '0.1',
+  type: 'transfer',
+  recipient,  // your party id
+  instrument, // the registry, a slash, the asset
+  amount: '${input.amount}',
+  reference: '${input.reference}',
+});`;
+/* The four places in the code that the four parts are marked at. */
+const places: [string, string][] = [
+  ['  recipient,', '  <b data-f="payee">recipient</b>,'],
+  ['  instrument,', '  <b data-f="asset">instrument</b>,'],
+  [`>'${input.amount}'<`, ` data-f="amount" data-as="code">'${input.amount}'<`],
+  [`>'${input.reference}'<`, ` data-f="number" data-as="code">'${input.reference}'<`],
+];
+const marked = places.reduce((html, [from, to]) => {
+  if (html.split(from).length !== 2) throw new Error(`docs: "${from}" is not once in the code.`);
+  return html.replace(from, () => to);
+}, codeLines(code).map((l) => `<span>${l}</span>`).join('\n'));
+---
+
+<section class="do" aria-label="One request, seen three ways" data-doc-one data-on="number" data-input={exampleInput} data-uri={uri}>
+  <pre class="ld-code do-code" tabindex="0" aria-label="The call that writes the request"><code set:html={marked} /></pre>
+  <div class="do-side">
+    <form class="do-paper" autocomplete="off">
+      <div class="do-from"><Co of="northwind" size="34px" /><b data-f="payee">{example.seller}</b></div>
+      <label class="do-sum">
+        <span>asks for</span>
+        <span><input name="amount" type="text" inputmode="decimal" value={input.amount} readonly spellcheck="false" autocomplete="off" aria-describedby="do-say" style={`--ch:${input.amount!.length}`} data-f="amount" /><i data-f="asset"><Coin bare size="30px" /></i></span>
+      </label>
+      <label class="do-number">
+        <span>for invoice</span>
+        <input class="ld-mono" name="reference" type="text" value={input.reference} readonly spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="do-say" style={`--ch:${input.reference!.length}`} data-f="number" />
+      </label>
+      <div class="do-qr" data-code aria-hidden="true" set:html={litMarkup(uri, 0)} />
+    </form>
+  </div>
+  <div class="do-line">
+    <div class="do-tabs" role="group" aria-label="Mark a part of the request">
+      {parts.map(([id, name]) => <button type="button" data-part={id} aria-pressed={id === 'number' ? 'true' : 'false'}>{name}</button>)}
+    </div>
+    <p class="ld-mono">{parts.map(([id]) => <Fragment>{line[id][0].startsWith('&') && <wbr />}{line[id][0]}<b data-f={id} data-as="line">{line[id][1]}</b></Fragment>)}</p>
+    <p class="do-say" id="do-say" role="status" data-say></p>
+  </div>
+</section>

@@ -1,0 +1,74 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+---
+
+<DocsShell current="/docs/guides/exceptions">
+  <p>
+    Most payments arrive as asked, and nobody needs a manual for those. This page is for the rest.
+    Below is one invoice to be paid on Canton, 1,250.00 due on 31 August, and eleven things that can happen to it.
+  </p>
+  <Run id="exceptions" />
+  <p>
+    The columns are amount, timing, asset, account and readiness, then the flags. Read a row from
+    left to right and you know why it wasn’t closed.
+  </p>
+
+  <h2 id="short">Short, or in parts</h2>
+  <p>
+    <code>partial</code> means the total so far is less than what was asked, by a cent or by half.
+    The bill stays open. When the rest arrives, run it again with both payments and it turns
+    <code>exact</code>. Deciding that a cent isn’t worth chasing is your call: the record will keep
+    saying <code>partial</code>, so note your decision beside it.
+  </p>
+
+  <h2 id="much">Too much, or twice</h2>
+  <p>
+    <strong>Paid twice</strong> and <strong>seen twice</strong> both read <code>overpaid</code>, and
+    they are opposite problems. In the first, two transfers happened and you owe money back. In the
+    second you read one transfer two times, and nobody owes anybody. The flag
+    <code>duplicate-candidate</code> marks the second: both records name the same update.
+  </p>
+  <p>
+    So look for the flag before you refund. If it is there, drop the repeated record and run it
+    again. If it isn’t, the money is really there twice. A refund is a new transfer, and nothing in
+    Payvol starts one.
+  </p>
+
+  <h2 id="late">Late</h2>
+  <p>
+    A due date lasts until the end of that day in UTC. From midnight on, a payment is
+    <code>late</code>. What counts is when the ledger settled it, never when you noticed, so a
+    machine that was off for a weekend doesn’t make your customers late. If no due date was set, the
+    expiry is used.
+  </p>
+  <p>
+    The money is still yours. Late payments go to review and not to rejection, because whether a day
+    matters depends on the customer.
+  </p>
+
+  <h2 id="wrong">The wrong asset or the wrong account</h2>
+  <p>
+    <code>mismatch</code> is a hard stop. The library won’t add up two different assets without a
+    rate you agreed to beforehand, so the amount reads <code>unknown</code> as well. Money in another
+    account may still be recoverable, but it didn’t pay this bill.
+  </p>
+
+  <h2 id="nothing">Nothing came</h2>
+  <p>
+    With no payments, amount, timing, asset and account are all <code>unknown</code>. The flag tells you how to read the silence.
+    No flag means the time you say you covered includes the moment the due date ended. It doesn’t
+    prove that you watched all along.
+    <code>missing-evidence</code> means you can’t say: your time doesn’t include that moment, or you didn’t give one. A bill that
+    isn’t due yet gets it too. Don’t send a reminder on that flag.
+  </p>
+  <Run id="nobody-looked" />
+
+  <h2 id="stray">A payment that matches nothing</h2>
+  <p>
+    Sometimes a payment names an identifier you don’t recognise. It may be a request that was
+    corrected and sent again, or one sent from another system. Keep the record, look up the old
+    versions of the invoice, and ask the payer for the line they paid from: hashing it gives the
+    identifier. Never attach it to an open bill because the amounts happen to match.
+  </p>
+</DocsShell>

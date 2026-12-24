@@ -1,0 +1,44 @@
+---
+/**
+ * Both updates of one payment, whole, as the node returns them, and the four
+ * values a record takes from them. Pressing one brings it up to the reader.
+ */
+import Coin from '../../Coin.astro';
+import { arrived, july, wall, type Pick } from '../../../../lib/product/node-bills';
+
+const PICKS: { id: Pick; asks: string; says: string; field: string; note: string }[] = [
+  { id: 'sum', asks: 'How much?', says: arrived.amount, field: 'record.amount', note: 'Added up from the coins that came, not copied from what was offered.' },
+  { id: 'bill', asks: 'What for?', says: july.payload.reference!, field: 'record.digest', note: 'The ledger holds these 64 characters and never your bill’s number. Your own list knows which bill they belong to.' },
+  { id: 'who', asks: 'To whom?', says: 'Your account', field: 'record.receiver', note: 'The account the coins belong to now.' },
+  { id: 'when', asks: 'When?', says: `${arrived.day}, ${arrived.time}`, field: 'record.effectiveAt', note: 'When it settled, in UTC. Not when you got round to looking.' },
+];
+---
+
+<section class="nr-wall" aria-labelledby="nr-wall-title" data-tone="ink" data-wall>
+  <div class="ld-w ld-top">
+    <h2 id="nr-wall-title">Somewhere in here<br /> you got paid.</h2>
+    <p>This is one payment, exactly as a node returns it. Observe reads it for you and keeps what a bill needs.</p>
+  </div>
+  <div class="nr-frame" data-frame>
+    <p class="nr-text ld-mono" aria-hidden="true" data-text>{wall.map((w) => (w.pick ? <b data-found={w.pick}>{w.text}</b> : w.text))}</p>
+    <button type="button" class="nr-back" data-whole hidden>Step back</button>
+  </div>
+  <div class="nr-picks" role="group" aria-label="What the record keeps">
+    {PICKS.map((p) => (
+      <button type="button" data-pick={p.id} aria-pressed="false" disabled>
+        <span>{p.asks}</span>
+        <b><span>{p.says}</span>{p.id === 'sum' && <Coin bare size="0.9em" />}</b>
+        <i aria-hidden="true">Find it</i>
+      </button>
+    ))}
+  </div>
+  <div class="nr-notes" role="status">
+    <p data-note="">Four things in there matter to a bill. Press one.</p>
+    {PICKS.map((p) => <p data-note={p.id} hidden>{p.note}<code>{p.field}</code></p>)}
+  </div>
+</section>
+
+<script>
+  import { initWall } from '../../../../lib/landing-node';
+  initWall();
+</script>

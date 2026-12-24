@@ -1,0 +1,49 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Digits from '../../../components/landing/docs/figs/Digits.astro';
+---
+
+<DocsShell current="/docs/concepts/derived-identifier">
+  <p>
+    Invoice numbers are handed out. Somebody keeps the list, and a number means what that list says.
+    A Payvol identifier is worked out from the request, so there is no list, and nobody to ask.
+  </p>
+  <Digits />
+
+  <h2 id="same">Two strangers, one answer</h2>
+  <p>
+    The payee works it out before sending. The payer works it out from what arrived. If the two agree,
+    both hold the same request: the same amount, the same account, the same deadline. They didn’t have
+    to talk to each other to know that, and they didn’t have to trust a service in between.
+  </p>
+
+  <h2 id="tie">It ties one payment to one bill</h2>
+  <p>
+    A payment that carries the identifier can’t be pointed at another bill later. If somebody changes
+    the invoice after the fact, its identifier changes too, and the payment no longer matches. A
+    number typed into a memo field has no such grip: it can be on any payment, for any amount.
+  </p>
+
+  <h2 id="twins">When two requests look the same</h2>
+  <p>
+    There are characters that take no room on a screen. Put one into a reference and a person sees no
+    difference, while the hash sees a different request.
+  </p>
+  <Run id="twins" />
+  <p>
+    So the 0.2 draft refuses control and format characters, this one included, instead of quietly
+    removing them. If a reader cleaned
+    up the text, the payer would hold a different request from the one that was sent, and neither
+    side would know. 0.1 still lets them through, and that is one of the reasons to move. Letters that only look alike
+    are another matter: a Cyrillic І in place of a Latin I passes in both.
+  </p>
+
+  <h2 id="cost">What it costs</h2>
+  <ul>
+    <li><strong>It means nothing to a person.</strong> Keep your invoice number, and show that. The identifier is for machines.</li>
+    <li><strong>Any change makes a new one.</strong> Fixing a typo in a note to the payer gives you a different request.</li>
+    <li><strong>It isn’t proof of who asked.</strong> Anyone can hash anything. It says what the request is, not where it came from.</li>
+    <li><strong>It isn’t a secret.</strong> Somebody who can guess every field of a request can work out its identifier and look for it.</li>
+  </ul>
+</DocsShell>

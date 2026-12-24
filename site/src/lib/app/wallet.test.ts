@@ -30,6 +30,7 @@ import {
   payControl,
   handOver,
   transferArgs,
+  walletFailure,
   walletFailureReason,
   REQUIRED_CAPABILITY,
   type WalletConnection,
@@ -111,10 +112,11 @@ describe('the capability we require is the one the SDK declares', () => {
 });
 
 describe('the six states, each reachable', () => {
-  it('disconnected is what ships, and it explains rather than apologising', () => {
+  it('disconnected offers to connect, and says whose wallet pays', () => {
     const c = payControl({ connection: null, request: PAYABLE, phase: 'idle' });
     expect(c.state).toBe('disconnected');
-    expect(c.enabled).toBe(false);
+    expect(c.enabled).toBe(true);
+    expect(c.label).toBe('Connect a wallet to pay');
     expect(c.detail).toContain('never holds your key');
   });
 
@@ -127,7 +129,7 @@ describe('the six states, each reachable', () => {
     expect(c.enabled).toBe(false);
   });
 
-  it('ready is the only state whose control does anything', () => {
+  it('ready can be pressed', () => {
     const c = payControl({ connection: capable, request: PAYABLE, phase: 'idle' });
     expect(c.state).toBe('ready');
     expect(c.enabled).toBe(true);
@@ -137,7 +139,7 @@ describe('the six states, each reachable', () => {
     const c = payControl({ connection: capable, request: PAYABLE, phase: 'awaiting' });
     expect(c.state).toBe('awaiting-approval');
     expect(c.enabled).toBe(false);
-    expect(c.detail).toContain('wallet');
+    expect(c.label).toContain('wallet');
   });
 
   it('settled is terminal and cannot be pressed again', () => {
@@ -296,10 +298,53 @@ describe('the one call site, now wired', () => {
     expect(walletFailureReason({})).toBe('Your wallet did not complete the transfer.');
   });
 
-  it('every classified failure still tells the payer nothing was sent', () => {
-    for (const code of ['USER_REJECTED', 'TIMEOUT', 'CAPABILITY_NOT_SUPPORTED']) {
+  it('says nothing was sent only where that is proven', () => {
+    for (const code of ['USER_REJECTED', 'CAPABILITY_NOT_SUPPORTED']) {
       expect(walletFailureReason({ code, message: 'x' })).toContain('Nothing was sent');
     }
+    expect(walletFailureReason({ code: 'TIMEOUT', message: 'x' })).not.toContain(
+      'Nothing was sent',
+    );
+  });
+});
+
+/*
+ * A TIMEOUT IS NOT A FAILURE, AND NOTHING MAY INVITE A SECOND PAYMENT.
+ *
+ * This file used to require "Nothing was sent" for a timeout, and the control
+ * offered "Try again" for every failure. `@partylayer/core` classifies a
+ * timeout, a lost connection and an internal error as unknown and says never to
+ * resend one, so the old behaviour could have paid twice.
+ */
+describe('an outcome nobody knows is never offered as a retry', () => {
+  it.each(['TIMEOUT', 'TRANSPORT_ERROR', 'INTERNAL_ERROR', 'SUBMISSION_OUTCOME_UNKNOWN'])(
+    '%s is unknown, in our words and then the wallet’s',
+    (code) => {
+      const out = walletFailure({ code, message: 'the specific thing' });
+      expect(out.kind).toBe('unknown');
+      expect(out.reason).toContain('may still go through');
+      expect(out.reason).toContain('the specific thing');
+      expect(out.reason).not.toContain('Nothing was sent');
+    },
+  );
+
+  it.each(['USER_REJECTED', 'NETWORK_MISMATCH', 'POPUP_BLOCKED', 'INVALID_REQUEST'])(
+    '%s is proven not sent, so it can be tried again',
+    (code) => {
+      expect(walletFailure({ code, message: 'x' }).kind).toBe('failed');
+    },
+  );
+
+  it('an error with no code at all is unknown, not a failure', () => {
+    expect(walletFailure(new Error('boom')).kind).toBe('unknown');
+    expect(walletFailure(undefined).kind).toBe('unknown');
+  });
+
+  it('the control looks, and does not say try again', () => {
+    const c = payControl({ connection: capable, request: PAYABLE, phase: 'unknown' });
+    expect(c.state).toBe('unknown');
+    expect(c.label).toBe('Check status');
+    expect(c.detail).toContain('before you pay again');
   });
 });
 
@@ -609,7 +654,7 @@ describe('the instrument is split once, the way validate() splits it', () => {
 
   it('the live call site uses the builder and splits nothing itself', () => {
     const src = codeOf(readFileSync(join(SRC, 'components', 'app', 'AppConnect.tsx'), 'utf8'));
-    expect(src).toContain('transferArgs(intent)');
+    expect(src).toContain('transferArgs(request.intent)');
     expect(src).toContain('requestTransfer(built.args)');
     expect(src).not.toMatch(/instrument\.(last)?[iI]ndexOf\('\/'\)/);
   });

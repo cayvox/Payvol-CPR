@@ -1,0 +1,13 @@
+{
+  "id": "nobody-looked",
+  "code": "import { readFileSync } from 'node:fs';\nimport { payloadDigest, reconcile } from '@payvol/core/draft02';\n\nconst invoice = JSON.parse(readFileSync('invoice.json', 'utf8'));\nconst digest = payloadDigest(invoice);\nconst ask = (evidenceWindow) =>\n  reconcile(invoice, digest, [], { allowPartial: false, evidenceWindow }).flags.join() || 'none';\n\n// The due date is 31 August. Does your window include the end of that day?\nconsole.log('watching all month   ', ask({ from: '2026-08-01T00:00:00Z' }));\nconsole.log('started in September ', ask({ from: '2026-09-10T00:00:00Z' }));\nconsole.log(\n  'pruned since         ',\n  ask({ from: '2026-08-01T00:00:00Z', prunedBefore: '2026-09-10T00:00:00Z' }),\n);\nconsole.log('did not say          ', ask(undefined));",
+  "output": "watching all month    none\nstarted in September  missing-evidence\npruned since          missing-evidence\ndid not say           missing-evidence",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

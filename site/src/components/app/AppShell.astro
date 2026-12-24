@@ -1,223 +1,64 @@
 ---
 /**
- * The app shell: a top bar, a centred column, and the status line.
+ * The app's frame: a bar, the words, and one white sheet on Payvol blue.
  *
- * Ported from `docs/design/app/payvol-app2-reference.html` at its authored
- * values: a 60px bar with a 12px backdrop blur, 28px side padding, the brand
- * lockup at 26px, tabs at 32px in an 8px radius, and a 960px column with 44px
- * of top padding. ADR-0052 records why this replaced the 28px glass shell with
- * its 238px sidebar: six peers do not need grouping, and there is no workspace
- * left to organise.
+ * The sheet is the request, in the place and the shape the home page draws it,
+ * so "Create a request" there and the form here are the same piece of paper. The
+ * words and the main button stand beside it, and on a phone the button and the
+ * four pages are at the bottom, where a thumb is.
  *
- * WHAT THE SHELL IS ALLOWED TO CLAIM. Two things sit in the bar and both are
- * facts rather than decoration:
- *
- *  - the network, which is where the fixtures came from and is read from the
- *    capture's own provenance rather than typed here;
- *  - the connection, which today is always "not connected", because no wallet
- *    adapter exists. It is rendered from the same `WalletConnection` the Pay
- *    screen reads, so the bar and the Pay control cannot disagree about whether
- *    a wallet is attached.
- *
- * The design source draws a party pill reading `0x7a…f2c1`. That is an
- * Ethereum-shaped address and Canton party ids are not hex (ADR-0053), so the
- * pill renders a real party id when there is one and says so when there is not.
+ * WHAT THE BAR MAY CLAIM. The network is the one this app asked for: no wallet
+ * we support reports the one it joined, and the bar says so. The account control
+ * is PartyLayer's, portalled in by `AppConnect`; what stands in its place until
+ * then is what a reader without JavaScript sees, and it names the reason
+ * (ADR-0063).
  */
 import AppIcon from './AppIcon.astro';
-import Toast from './Toast.astro';
 import AppConnect from './AppConnect.tsx';
-import { ACTIONS, NOT_BUILT } from '../../lib/app/nav';
-import { notBuiltNote } from '../../lib/app/not-built';
-import { STATUS_LINE } from '../../lib/app/flags';
+import { ACTIONS } from '../../lib/app/nav';
 import { NETWORK_SHOWN } from '../../lib/app/partylayer';
 
 interface Props {
-  /** The `id` of the tab to mark current. */
+  /** The `id` of the page to mark current. */
   current: string;
-  /** The screen's heading, and the label the main region carries. */
   title: string;
-  /** The line under the heading. */
-  sub?: string;
-  /**
-   * How wide the column runs.
-   *
-   * `column` is the source's 960 and is what the three actions use. `wide` is
-   * 1200 and exists for Verify, Proof and Spec, whose panels were authored
-   * against the old 1010px shell and would be cramped at 960. Re-authoring
-   * those three at the narrower measure is a design pass of its own, and doing
-   * it inside a change that is already replacing the frame would mean two
-   * uncontrolled variables at once. Recorded here rather than left as a magic
-   * number.
-   */
-  width?: 'column' | 'wide';
+  /** `split`: the words beside the sheet. `wide`: above it. `doors`: no sheet. */
+  shape?: 'split' | 'wide' | 'doors';
 }
 
-const { current, title, sub, width = 'column' } = Astro.props;
-const hasBar = Astro.slots.has('chips') || Astro.slots.has('actions');
-const hasRight = Astro.slots.has('right');
+const { current, title, shape = 'split' } = Astro.props;
+const here = (id: string) => (current === id ? 'page' : undefined);
 ---
 
 <div class="pva-page">
   <header class="pva-topbar">
-    <a class="pva-brand" href="/app/request" aria-label="Payvol app">
-      <span class="pva-bmk">
-        <svg width="15" height="15" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-          <path
-            d="M26,30 L50,62 L74,30"
-            fill="none"
-            stroke="#fff"
-            stroke-width="13"
-            stroke-linecap="round"
-            stroke-linejoin="round"></path>
-          <rect x="43" y="57" width="14" height="14" rx="4.5" fill="#2647E8"></rect>
-          <rect x="46.5" y="60.5" width="7" height="7" rx="2.5" fill="#fff"></rect>
-        </svg>
-      </span>
-      <span class="pva-wordmark">payvol</span>
+    <a class="pva-brand" href="/app" aria-label="Payvol app">
+      <img src="/logo/payvol-wordmark-white.svg" alt="" width="91" height="34" />
     </a>
-
-    <nav class="pva-tabsnav" aria-label="Sections">
-      <ul class="pva-tabs">
-        {
-          ACTIONS.map((item) => (
-            <li>
-              <a
-                class="pva-tab"
-                href={item.href}
-                aria-current={current === item.id ? 'page' : undefined}
-              >
-                <AppIcon name={item.icon} size={17} stroke={1.7} />
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
+    <nav class="pva-nav" aria-label="App">
+      <ul>
+        {ACTIONS.map((a) => <li class:list={{ 'is-apart': a.apart }}><a href={a.href} aria-current={here(a.id)}>{a.label}</a></li>)}
       </ul>
     </nav>
-
-    <div class="pva-topbar-right">
-      <!-- ASKED FOR, not confirmed: no wallet we support reports the network
-           it connected to, so the bar says what we requested. -->
-      <span class="pva-env" title="The network this app asked for. No wallet reports the one it connected to.">
-        <span class="pva-env-b">NETWORK ASKED</span>
-        <span class="pva-env-i">
-          <span class="pva-bars" aria-hidden="true">
-            <span style="height:4px"></span>
-            <span style="height:6px"></span>
-            <span style="height:9px"></span>
-          </span>
-          {NETWORK_SHOWN}
-        </span>
-      </span>
-
-      <!--
-        PartyLayer's own ConnectButton is portalled in here by `AppConnect`.
-        It truncates the party id itself and is a real control with a menu,
-        which is the other half of why the kit replaced our pill: ours was a
-        <span> with no max-width, and a devnet-length party id ran 593px wide
-        and painted across the tabs.
-
-        The fallback is what a reader sees with no JavaScript, and it NAMES THE
-        REASON rather than reporting a state (ADR-0063). It used to read "not
-        connected", which is a status readout for something the reader cannot
-        change: with no JavaScript there is no control to press, so "not
-        connected" invites the question "then connect it" and has no answer.
-        "needs JavaScript" is the same fact stated as its cause.
-
-        It is replaced the instant `AppConnect` mounts, so with JavaScript on
-        nobody sees it; measured, all six app routes show the kit's own control.
-      -->
-      <span class="pva-connect" data-connect-bar>
-        <span class="pva-pill">
-          <AppIcon name="wallet" size={15} stroke={1.7} />
-          <span class="pva-mono">needs JavaScript</span>
-        </span>
-      </span>
-    </div>
+    <span class="pva-net" title="The network this app asks for. No wallet confirms the one it joined.">{NETWORK_SHOWN}</span>
+    <div class="pva-connect" data-connect-bar><noscript>Wallets need JavaScript</noscript></div>
   </header>
 
-  <div class="pva-wrap" data-width={width}>
-    <h1 class="pva-h1">{title}</h1>
-    {sub && <p class="pva-sub">{sub}</p>}
+  <main id="main" class={`pva-main is-${shape}`} aria-labelledby="h1">
+    <div class="pva-say">
+      <h1 id="h1">{title}</h1>
+      <slot name="say" />
+    </div>
+    {shape !== 'doors' && <div class="pva-sheet"><slot /></div>}
+    {Astro.slots.has('side') && <div class="pva-side"><slot name="side" /></div>}
+    {shape === 'doors' && <slot />}
+  </main>
 
-    {
-      hasBar && (
-        <div class="pva-screenbar">
-          <div class="pva-screenbar-chips">
-            <slot name="chips" />
-          </div>
-          <div class="pva-screenbar-actions">
-            <slot name="actions" />
-          </div>
-        </div>
-      )
-    }
-
-    {
-      hasRight ? (
-        <div class="pva-grid">
-          <main id="main" aria-label={title}>
-            <slot />
-          </main>
-          <aside aria-label="Detail">
-            <slot name="right" />
-          </aside>
-        </div>
-      ) : (
-        <main id="main" aria-label={title}>
-          <slot />
-        </main>
-      )
-    }
-
-    <!--
-      NOT BUILT, IN THE PAGE RATHER THAN IN THE BAR (ADR-0057).
-
-      These two were tabs, which made the bar a promise board: six destinations
-      and two labels, told apart by a faint word. A navigation bar is a set of
-      places you can go, so something with nowhere to go is not one of them.
-
-      The wording is a fact about today and not a promise about a month. "Soon"
-      was a date we do not have, and saying it in a product is how a roadmap
-      becomes a commitment nobody made.
-    -->
-    <section class="pva-notbuilt" aria-label="Not built yet">
-      <span class="pva-notbuilt-k">Not built yet</span>
-      <ul class="pva-notbuilt-l">
-        {
-          NOT_BUILT.map((item) => (
-            <li>
-              <AppIcon name={item.icon} size={15} stroke={1.7} />
-              {item.label}
-            </li>
-          ))
-        }
-      </ul>
-      <p class="pva-notbuilt-n">{NOT_BUILT.map(notBuiltNote).join(' ')}</p>
-    </section>
-
-    <p class="pva-status">
-      {
-        STATUS_LINE.map((part, i) => (
-          <>
-            {i > 0 && <span class="pva-sep" aria-hidden="true" />}
-            <span>{part}</span>
-          </>
-        ))
-      }
-    </p>
-  </div>
+  <nav class="pva-tabs" aria-label="App pages">
+    {ACTIONS.map((a) => <a href={a.href} aria-current={here(a.id)}><AppIcon name={a.icon} size={22} stroke={1.8} />{a.label}</a>)}
+  </nav>
 </div>
 
-<Toast />
-
-<!--
-  ONE island, mounted once, holding the only PartyLayerKit on the page. It
-  portals the account control into the bar and the sign control into the Pay
-  screen, so both read one `useAccount()` from one provider and cannot hold
-  different answers. Two islands would be two React roots, two providers and
-  two sessions, which is the defect that shipped last time in better clothes.
--->
+{/* One island, mounted once, with the only PartyLayerKit on the page. It portals
+     every control that needs the wallet, so they all read one session (ADR-0056). */}
 <AppConnect client:load />
-
-

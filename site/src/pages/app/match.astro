@@ -1,131 +1,24 @@
 ---
 /**
- * MATCH: what came in, matched to the reference each payment carried.
+ * MATCH: which invoices are paid.
  *
- * This is where Observe and Reconcile live now (ADR-0052). They were two
- * screens asking one question, and the question a payee actually has is "did I
- * get paid, and for what".
- *
- * ---------------------------------------------------------------------------
- * ONE DEPARTURE FROM `payvol-app2-reference.html`, and it is the same reason
- * the four workspace screens were deleted.
- *
- * The source draws a four row table: two matched payments, one waiting, one
- * with no reference, and an "Awaiting payment" card reading 310.75 against one
- * request. THREE OF THOSE FOUR ROWS CANNOT EXIST. A Payvol request is stateless
- * until it is paid, so this application has no list of requests it is waiting
- * on, and a row reading "waiting, sent 2d ago" would be a record of something
- * nothing recorded.
- *
- * So the table shows what actually arrived, which is one captured settlement,
- * and the "Awaiting payment" card says why it is not a number rather than
- * showing a zero. A zero would read as "nothing is outstanding". The truth is
- * "this cannot be known from here", and it is the more interesting fact: it is
- * the property that lets the artifact work with no server and no session.
- *
- * The fourth row, the payment carrying no reference, is a real case and it is
- * kept as the scenario panel: the committed conformance cases run through the
- * real matcher, labelled as scenarios and kept out of the totals.
- * ------------------------------------------------------------------------- */
+ * Only the visitor's own ledger is on this page, and what is drawn before a
+ * wallet is connected is marked as an example: a figure about somebody else's
+ * payments was once read here as the visitor's own (ADR-0100). The requests come
+ * from this browser's own list (`lib/app/issued.ts`), the payments from the
+ * connected wallet, and `lib/app/book.ts` says which belong together.
+ */
 import AppBase from '../../layouts/AppBase.astro';
 import AppShell from '../../components/app/AppShell.astro';
-import ToolAbout from '../../components/app/ToolAbout.astro';
-import { READ_COST } from '../../lib/app/observation';
-
 ---
 
 <AppBase>
-  <AppShell
-    current="match"
-    title="What came in"
-    sub="Payments to your party, matched to the reference each one carried."
-  >
-    <!--
-      TWO CARDS, NOT THREE, AND NOTHING BUT THE VISITOR'S LEDGER ON THIS SCREEN.
-
-      "Awaiting payment: not knowable here" was a design note wearing a card. A
-      merchant scans these for numbers, and a card that explains why a number
-      cannot exist is prose in the one shape guaranteed to be read as data. It
-      moved to `SPEC.md`'s own account of statelessness, which is where someone
-      asking *why* is already looking.
-
-      The committed capture and the seventeen conformance scenarios are gone
-      from here too. A reconciliation screen shows the reader's own ledger and
-      nothing else; the capture is Proof's whole purpose, and the scenarios
-      belong on Spec beside the vectors, where a reader studying the engine
-      expects them.
-
-      NO FIGURES UNTIL THERE IS A LEDGER TO GET THEM FROM.
-
-      These cards showed the 2026-08-01 capture's totals -- "1.50 matched, 1
-      payment" -- to every visitor, connected or not. A stranger reads that as
-      THEIR money. It is the stale-verdict shape in its most expensive form: a
-      number about someone else's ledger, in the position a reader expects their
-      own.
-
-      So the cards state what each one WOULD count and carry no value UNTIL a
-      wallet is connected, at which point `MatchLive` portals the real counts
-      from the reader's own party into them (ADR-0100). They used to be hidden
-      outright once connected, which left the screen with no summary at all and
-      pushed the only totals into a run-on line inside the panel.
-
-      There is still only ONE set of numbers on this screen. That was the rule
-      the hiding was protecting, and portalling keeps it: these cards and the
-      panel below now show the same counts because they come from the same read.
-    -->
-    <div class="pva-sums">
-      <section class="pva-card pva-sum" aria-label="Matched">
-        <span class="pva-lbl2" style="margin-bottom:7px">Matched</span>
-        <p class="pva-sum-v" id="pva-sum-matched">
-          <span class="pva-sum-n pva-sum-idle">connect to see</span>
-          <span class="pva-sum-u">payments carrying a reference you issued</span>
-        </p>
-      </section>
-
-      <section class="pva-card pva-sum" aria-label="Needs a look">
-        <span class="pva-lbl2" style="margin-bottom:7px">Needs a look</span>
-        <p class="pva-sum-v" id="pva-sum-look">
-          <span class="pva-sum-idle-wrap">
-            <span class="pva-sum-n pva-sum-idle">connect to see</span>
-            <span class="pva-sum-u">arrived without a reference you can match</span>
-          </span>
-        </p>
-      </section>
-    </div>
-
-    <!--
-      WHERE THE LIVE READ LANDS.
-
-      `AppConnect` portals `MatchLive` in here when a wallet is connected, the
-      same way it portals the sign control into Pay. With JavaScript off, or
-      with no wallet, what stays is the paragraph below, which says what the
-      screen would do rather than showing an empty table that implies it is
-      watching and found nothing.
-
-      IT SITS ABOVE THE COMMITTED CAPTURE, and the two are labelled apart. A
-      live read of your own party and a fixture we shipped are different claims,
-      and stacking two tables both headed "what came in" would invite a reader
-      to take one for the other.
-    -->
-    <section class="pva-card pva-pad pva-live-card" aria-label="Your party's own view, read live">
-      <span class="pva-lbl2">Your party's own view</span>
-      <div id="pva-match-live">
-        <p class="pva-live-note">
-          Connect a wallet and Payvol reads your own party's view through it. Nothing is watched
-          in the background: one read when the wallet arrives, and one more each time you ask.
-        </p>
-      </div>
-    </section>
-
-
-    <p class="pva-note pva-mt2">
-      Read from your own party's view of the ledger, in {READ_COST.calls} calls off the update stream
-      rather than the active contract set. Payvol does not index the network and cannot show a
-      transfer you are not a party to. A payment made outside the standard carries no reference,
-      which is what would leave one unmatched here.
-    </p>
-
-  
-    <ToolAbout tool="match" />
+  <AppShell current="match" title="See who paid." shape="wide">
+    <Fragment slot="say">
+      <p class="pva-lede">Each Canton payment next to the invoice it is for, by the number it carries.</p>
+      <div id="pva-totals" class="pva-totals"></div>
+    </Fragment>
+    {/* `AppConnect` portals `MatchLive` in here. */}
+    <div id="pva-match-live"><noscript><p>Reading a ledger goes through a wallet, and wallets need JavaScript.</p></noscript></div>
   </AppShell>
 </AppBase>

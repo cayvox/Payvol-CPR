@@ -1,0 +1,86 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Code from '../../../components/landing/docs/Code.astro';
+---
+
+<DocsShell current="/docs/concepts/compared">
+  <p>
+    A line of text that asks for a payment is not our idea. Bitcoin has had one for years, and
+    Ethereum, Solana and Stellar have theirs. Payvol is one for Canton. Each belongs to its own
+    network, so the network you are paid on makes the choice for you.
+  </p>
+  <Code name="five-formats.txt" tongue="text" code={`bitcoin:<address>?amount=…&label=…&message=…
+ethereum:<address>?value=…
+solana:<recipient>?amount=…&reference=…&memo=…
+web+stellar:pay?destination=…&amount=…&memo=…
+canton:<party>?instrument=…&amount=…&reference=…`} />
+
+  <h2 id="table">Where the invoice number goes</h2>
+  <p>
+    They all say who is paid, and they can say how much. What we needed to know is what happens to the invoice
+    number, and how the payee finds the money again. This is what each specification says, read on 24
+    December 2026.
+  </p>
+  <table>
+    <thead><tr><th>Format</th><th>The invoice number</th><th>Finding the payment</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><a href="https://github.com/bitcoin/bips/blob/master/bip-0321.mediawiki" rel="noopener">BIP 321</a>, which replaces BIP 21</td>
+        <td>In <code>message</code>, a text shown to the payer.</td>
+        <td>By a new address for each payment, which it calls best practice. A wallet can also hand back a proof, where <code>pop</code> asks for one.</td>
+      </tr>
+      <tr>
+        <td><a href="https://eips.ethereum.org/EIPS/eip-681" rel="noopener">EIP-681</a></td>
+        <td>There is no field for it.</td>
+        <td>The specification doesn’t say.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/solana-foundation/solana-pay/blob/HEAD/typescript/packages/solana-pay/spec/SPEC1.1.md" rel="noopener">Solana Pay</a></td>
+        <td>In <code>memo</code>, which goes on the payment.</td>
+        <td>By <code>reference</code>, a key that Solana’s validators index.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0007.md" rel="noopener">SEP-7</a>, for Stellar</td>
+        <td>In <code>memo</code>, which goes on the payment.</td>
+        <td>By looking on the network, or by a callback.</td>
+      </tr>
+      <tr>
+        <td>Payvol 0.1, for Canton</td>
+        <td>In <code>reference</code>, which goes on the payment.</td>
+        <td>In the payee’s own view of the ledger.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="different">What Canton changes</h2>
+  <p>
+    On Canton a node shows you the contracts you are part of, and not everybody’s. So the payee
+    doesn’t search a public list. It reads its own node and matches the number there.
+    <a href="/docs/guides/reconcile">Reconcile</a> does that part. Canton Coin is an exception: its
+    transfers <a href="/docs/concepts/who-can-read">are published as well</a>.
+  </p>
+  <p>
+    An asset on Canton also needs two parts to its name, the registry that issues it and the asset’s
+    id. That is what <code>instrument</code> holds. Stellar’s links do the same with
+    <code>asset_code</code> and <code>asset_issuer</code>.
+  </p>
+
+  <h2 id="more">What we added</h2>
+  <ul>
+    <li><strong>An identifier.</strong> Both sides work out the same one <a href="/docs/concepts/derived-identifier">from the request itself</a>.</li>
+    <li><strong>Test cases.</strong> A wallet can check its reading against <a href="/docs/reference/vectors">the same cases</a> as everybody else’s.</li>
+    <li><strong>What happens after.</strong> The packages also read the payment, and say how it compares with what was asked.</li>
+  </ul>
+
+  <h2 id="not">Where the others are ahead</h2>
+  <p>
+    Payvol is new, and few wallets read it. Ask which one your customer uses. Ours is also the
+    longer line. A <code>bitcoin:</code> link can be nothing but an address, and where that is enough
+    it is the better idea.
+  </p>
+  <p>
+    It isn’t a bank message either. If you work with ISO 20022, the
+    <a href="https://github.com/cayvox/Payvol-CPR/blob/main/SPEC.md" rel="noopener">specification</a> has a table of which
+    field of a Request to Pay each of ours stands for.
+  </p>
+</DocsShell>

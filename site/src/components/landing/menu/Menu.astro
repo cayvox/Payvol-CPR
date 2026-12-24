@@ -1,0 +1,81 @@
+---
+/**
+ * One menu: six names on the left, and on the right a stage that turns into the
+ * one the hand or the keyboard is on (`lib/landing-nav.ts`).
+ *
+ * The stage repeats what the names say, so it is hidden from a screen reader;
+ * the line each scene opens with is read with its name instead.
+ */
+import type { CalmMenu } from '../../../lib/calm-links';
+import Icon from '../Icon.astro';
+import Scene from './Scene.astro';
+
+interface Props {
+  menu: CalmMenu;
+  path: string;
+}
+const { menu, path } = Astro.props;
+
+/** The ground each scene stands on. */
+const GROUND: Record<string, string> = {
+  request: 'blue',
+  verify: 'ink',
+  route: 'ember',
+  observe: 'sky',
+  reconcile: 'pine',
+  connect: 'sun',
+  'b2b-invoicing': 'pine',
+  'merchant-pos': 'sun',
+  treasury: 'ember',
+  'agent-payments': 'ink',
+  'validator-services': 'sky',
+  'marketplace-payouts': 'blue',
+  quickstart: 'ink',
+  install: 'blue',
+  'observe-guide': 'ink',
+  localnet: 'sky',
+  carriers: 'blue',
+  'reason-codes': 'ink',
+};
+const sceneOf = (href: string) => {
+  const last = href.split('/').pop()!;
+  return href.startsWith('/docs/guides/') && last === 'observe' ? 'observe-guide' : last;
+};
+const scenes = menu.links.map((l) => ({ ...l, scene: sceneOf(l.href) }));
+for (const s of scenes)
+  if (!GROUND[s.scene] || !s.desc) throw new Error(`menu: "${s.href}" has no scene or no line.`);
+const now = Math.max(0, scenes.findIndex((s) => s.href === path));
+const end = (line: string) => line.replace(/\.?$/, '.');
+---
+
+<div class="ld-menu" id={`calm-${menu.id}`} data-calm-panel>
+  <div class="ld-card" data-stage-menu style={`--on:${now}`}>
+    <div class:list={['ld-names', { 'is-long': menu.id === 'developers' }]}>
+      <ul>
+        {
+          scenes.map((s, i) => (
+            <li>
+              <a href={s.href} data-scene={i} data-on={i === now ? '' : undefined} aria-current={s.href === path ? 'page' : undefined}>
+                <strong>{s.label}</strong>
+                {s.more && <span>{s.more}</span>}
+                <span class="sr-only">. {s.desc}</span>
+                <Icon name="arrow" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="ld-all" href={menu.overview.href}>{menu.overview.label}<Icon name="arrow" /></a>
+    </div>
+    <div class="ld-scenes" aria-hidden="true">
+      {
+        scenes.map((s, i) => (
+          <a class={`ld-scene on-${GROUND[s.scene]}`} href={s.href} tabindex="-1" data-on={i === now ? '' : undefined}>
+            <p>{end(s.desc!)}</p>
+            <div class="ld-art-in"><Scene of={s.scene} /></div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</div>

@@ -19,7 +19,7 @@ import type { PaymentIntent } from './wallet';
 /**
  * What the decoder knows about the request currently in the box.
  *
- * THREE CASES, NAMED, BECAUSE TWO OF THEM WERE ONE (ADR-0057). This used to be
+ * NAMED CASES, BECAUSE TWO OF THEM WERE ONE (ADR-0057). This used to be
  * `{ intent: PaymentIntent | null, refusal?: string }`, and a null intent meant
  * two entirely different things: nothing has been pasted, and what was pasted
  * failed its checks. The control could not tell them apart, so an empty box
@@ -35,6 +35,8 @@ export type PayableRequest =
   | { readonly kind: 'empty' }
   /** Something was pasted and it cannot be paid. The reason is rendered as given. */
   | { readonly kind: 'refused'; readonly reason: string }
+  /** It can be paid once the payer has said how much: the request leaves that to them. */
+  | { readonly kind: 'needs-amount' }
   /** Something was pasted and it can be paid. */
   | {
       readonly kind: 'payable';

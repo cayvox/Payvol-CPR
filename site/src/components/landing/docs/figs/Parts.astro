@@ -1,0 +1,16 @@
+---
+/** The request's line with each part in its own colour, and what each one is. */
+import { uri } from '../../../../lib/landing-page';
+import { indexParts } from '../../../../lib/docs/line';
+
+const parts = indexParts(uri);
+const named = parts.filter((p) => p.name);
+---
+
+<figure class="df df-parts">
+  <p class="ld-mono">{parts.map((p) => <span data-part={p.id}>{p.text}</span>)}</p>
+  <dl>
+    {named.map((p) => <div><dt data-part={p.id}>{p.name}</dt><dd>{p.says}</dd></div>)}
+  </dl>
+  <figcaption>The whole request. There is no second half of it on a server somewhere.</figcaption>
+</figure>

@@ -55,4 +55,4 @@ export const CATEGORY_SHORT = 'the open payment layer for Canton';
  */
 export const OPEN_SOURCE_CLAIM =
   'The format, the SDK and the conformance suite are open source. Build your own ' +
-  'implementation and run it against the same vectors we run, in your own browser.';
+  'implementation and run it against the same vectors we run.';

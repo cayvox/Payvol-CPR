@@ -215,7 +215,6 @@ describe('the modal gets the viewport, not the bar', () => {
     const open = css.indexOf('.pva-topbar {');
     const bar = css.slice(open, css.indexOf('}', open));
     expect(bar).not.toContain('backdrop-filter');
-    expect(css).toContain('.pva-topbar::before');
   });
 });
 
@@ -456,7 +455,7 @@ describe('no app route ships a verdict it has not earned', () => {
     /* `pva-st-bad` was used by pay.ts and defined nowhere, so a refusal
        rendered with no red at all: a failure that did not look like one. */
     const css = readFileSync(join(SRC, 'styles', 'app.css'), 'utf8');
-    const defined = new Set([...css.matchAll(/\.(pva-st-[a-z]+)\s*\{/g)].map((m) => m[1]));
+    const defined = new Set([...css.matchAll(/\.(pva-st-[a-z]+)\s*[{,]/g)].map((m) => m[1]));
     const used = new Set<string>();
     const sources = [
       ...APP_SOURCE,

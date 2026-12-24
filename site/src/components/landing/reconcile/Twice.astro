@@ -1,0 +1,53 @@
+---
+/**
+ * The same sum reported two times. The ledger's update id is what tells a second
+ * payment from a second look, and which of them to count is never decided here.
+ */
+import { live } from '../../../lib/landing-page';
+import { OPENING, grouped, seenOf, weigh, type Asked } from '../../../lib/product/reconcile-run';
+
+const asked = JSON.parse(live) as Asked;
+const CASES = [
+  { times: 'reread', name: 'Seen twice', head: 'Counted twice, and flagged.', text: 'Both reports carry the same update id. Reconcile won’t pick one for you.' },
+  { times: 'twice', name: 'Paid twice', head: 'Two payments.', text: 'Two update ids mean two payments, so there is no flag. The invoice asked for one.' },
+  { times: 'once', name: 'Counted once', head: 'In full.', text: 'You dropped the second report and ran it again. That was your decision to make.' },
+] as const;
+const cases = CASES.map((c) => {
+  const { record } = weigh(asked, { ...OPENING, times: c.times });
+  const seen = seenOf(asked, { ...OPENING, times: c.times });
+  return { ...c, total: grouped(record.aggregate!.total), amount: record.status.amount, flags: record.flags, ids: seen.map((s) => s.updateId!) };
+});
+const facts = cases.map((c) => `${c.total} ${c.amount} ${c.flags.join('+')} ${c.ids.join('/')}`).join(' | ');
+if (facts !== '2,500.00 overpaid duplicate-candidate update-1/update-1 | 2,500.00 overpaid  update-1/update-2 | 1,250.00 exact  update-1')
+  throw new Error(`reconcile: a repeated payment no longer reads as drawn: ${facts}`);
+const sum = grouped(OPENING.amount);
+---
+
+<section class="rc-twice" aria-labelledby="rc-twice-title" data-tone="ink" data-twice="reread">
+  <div class="ld-w ld-top">
+    <h2 id="rc-twice-title">Paid twice?<br /> Or seen twice?</h2>
+    <div>
+      <p>Your system reports {sum} for <span class="rc-nb">{asked.payload.reference}</span> two times. The ledger’s update id says which it is.</p>
+      <div class="rc-picks" role="group" aria-label="What happened">
+        {cases.map((c, i) => <button type="button" data-times={c.times} data-second={c.ids[1] ?? c.ids[0]} aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
+      </div>
+    </div>
+  </div>
+  <div class="rc-pair">
+    <div class="rc-slab is-first"><p class="rc-big">{sum}</p><p><span>Ledger update</span><b class="ld-mono">{cases[0]!.ids[0]}</b></p></div>
+    <div class="rc-slab is-second" data-second-slab><p class="rc-big">{sum}</p><p><span>Ledger update</span><b class="ld-mono" data-second-id>{cases[0]!.ids[1]}</b></p></div>
+  </div>
+  <div class="rc-count" role="status">
+    {cases.map((c, i) => (
+      <div class="ld-w" data-case={c.times} hidden={i > 0}>
+        <p class="rc-big"><small>Counted</small>{c.total}</p>
+        <p><b>{c.head}</b>{c.text}<code>{[c.amount, ...c.flags].join(', ')}</code></p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { initTwice } from '../../../lib/landing-reconcile';
+  initTwice();
+</script>

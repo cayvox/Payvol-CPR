@@ -30,6 +30,8 @@
 
 /** The metadata key the Token Standard defines for a human-readable reason. */
 export const REASON_KEY = 'splice.lfdecentralizedtrust.org/reason';
+/** What kind of step a registry says it took, beside its reason. */
+const KIND_KEY = 'splice.lfdecentralizedtrust.org/tx-kind';
 
 /**
  * The one route that returns a tree carrying the reference.
@@ -154,22 +156,34 @@ export interface ObservedPayment {
  * each `EventLog_HoldingsChange` — and their positions differ between the
  * settled and the offer paths. Matching on a fixed path would work on one and
  * silently fail on the other.
+ *
+ * THE REGISTRY WRITES IN THE SAME KEY. Accepting or ending an offer first frees
+ * the payer's holding, and that step notes `holders released lock` as its reason,
+ * under a `tx-kind` that is not `transfer` (`fixtures/localnet-2026-09-12`). It is
+ * nobody's invoice number, so a reason such a step carries is left out, and so is
+ * an empty one, which is what a payment sent without a number has.
  */
 export function referencesIn(node: unknown): string[] {
   const found: string[] = [];
+  const notes = new Set<string>(['']);
   const walk = (n: unknown): void => {
     if (Array.isArray(n)) {
       n.forEach(walk);
       return;
     }
     if (n === null || typeof n !== 'object') return;
-    for (const [key, value] of Object.entries(n as Record<string, unknown>)) {
+    const of = n as Record<string, unknown>;
+    const kind = of[KIND_KEY];
+    const reason = of[REASON_KEY];
+    if (typeof kind === 'string' && kind !== 'transfer' && typeof reason === 'string')
+      notes.add(reason);
+    for (const [key, value] of Object.entries(of)) {
       if (key === REASON_KEY && typeof value === 'string') found.push(value);
       else walk(value);
     }
   };
   walk(node);
-  return found;
+  return found.filter((reason) => !notes.has(reason));
 }
 
 /**
@@ -480,7 +494,15 @@ export async function pollUpdates(
    * The entries for one update are kept together rather than the first winning,
    * because the reference can be on any leg and taking one leg would drop it.
    */
-  const entries = Array.isArray(raw) ? raw : [];
+  /* Anything but a list is a refusal wearing an answer's clothes: some sources
+     return the error as the body. Read as an empty list it became "no payments",
+     which is a claim about the reader's ledger that nobody made. */
+  if (!Array.isArray(raw)) {
+    throw new Error(
+      `The ledger did not answer with a list of updates: ${JSON.stringify(raw)?.slice(0, 300) ?? 'nothing'}`,
+    );
+  }
+  const entries: unknown[] = raw;
   const byUpdate = new Map<string, unknown[]>();
   for (const entry of entries) {
     const updateId = findUpdateId(entry);

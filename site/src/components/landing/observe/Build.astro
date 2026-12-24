@@ -1,0 +1,43 @@
+---
+/** The calls, and the updates they make no record of. */
+import Cmd from '../Cmd.astro';
+import ModuleOn from '../ModuleOn.astro';
+import { colour } from '../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../lib/product/modules';
+import { refusedUpdates } from '../../../lib/product/observe-refused';
+import { sampleFor } from '../../../lib/product/samples';
+
+const mod = moduleById('observe');
+---
+
+<section class="ob-build" aria-labelledby="ob-build-title" data-tone="solid">
+  <div class="ld-w ld-top" id="get-started">
+    <h2 id="ob-build-title">You bring<br /> the ledger.</h2>
+    <div>
+      <p>Observe fetches nothing and stores nothing. Your code asks your participant, hands over each update, and keeps the record it gets back.</p>
+      <div class="ob-get"><Cmd of={[mod]} /><span data-version>{versionsFor([mod])}</span></div>
+    </div>
+  </div>
+  <div class="ob-both">
+    <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(sampleFor(mod.id)).map((l) => `<span>${l}</span>`).join('')} /></pre>
+    <div class="ob-refused" data-refused>
+      <h3>What it won’t record</h3>
+      <ul>{refusedUpdates.map((r, i) => <li><button type="button" data-case={r.id} aria-pressed={i === 0 ? 'true' : 'false'}>{r.name}</button></li>)}</ul>
+      <div role="status">
+        {refusedUpdates.map((r, i) => (
+          <div data-said={r.id} hidden={i !== 0}><p>{r.why}</p><p class="ld-mono"><b>missing</b>{r.missing.map((m) => <span>{m}</span>)}</p></div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<ModuleOn of={mod.id} says="For whoever watches the account the money should reach.">
+  The invoice and both companies are invented. Their offer is a captured one with the invoice’s facts put in. The seven seconds, the two texts and the update ids are as LocalNet, a test ledger, returned them, and none of those is INV-0045. Everything here is the 0.2 draft. <a href="/docs/guides/observe">The Observe guide</a>, <a href="/products">all six modules</a>.
+  <Fragment slot="next">Reconcile matches it.</Fragment>
+</ModuleOn>
+
+<script>
+  import { initRefused } from '../../../lib/landing-observe';
+  initRefused();
+</script>

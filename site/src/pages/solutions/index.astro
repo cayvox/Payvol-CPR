@@ -1,163 +1,23 @@
 ---
 /**
- * The solution index: six situations, and which modules each needs.
+ * The Solutions page. Everyone who is paid asks what the money was for; six
+ * places answer, each with the thing itself, and then the six requests stand
+ * under one another as the one line they are.
  *
- * Ported from docs/design/mocks/10-solutions.html.
- *
- * THE MATRIX IS DERIVED. Each row's marks come from that solution's own
- * `modules` list, and each column header reads the module registry, so the map
- * cannot disagree with the pages it links to. `solutions.test.ts` asserts a
- * solution relying on a planned module says so in its limit.
- *
- * A cell for a module that is not yet built is marked differently from one that
- * is, because "this situation needs Connect" and "this situation works today"
- * are different claims and the matrix is where they are most easily blurred.
+ * The situations come from their registry, and every line went through encode().
  */
 import Base from '../../layouts/Base.astro';
-import SectionHead from '../../components/ds/SectionHead.astro';
-import Button from '../../components/ds/Button.astro';
-import Figure from '../../components/ds/Figure.astro';
-import Icon from '../../lib/Icon.astro';
-import LifecycleRail from '../../components/figures/LifecycleRail.astro';
-
-import { SOLUTIONS } from '../../lib/product/solutions';
-import { MODULES, isBuilt, NOT_BUILT } from '../../lib/product/modules';
+import Places from '../../components/landing/solutions/Places.astro';
+import Lines from '../../components/landing/solutions/Lines.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/solutions.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
 ---
 
 <Base>
-  <section class="pv-ds-vh">
-    <span class="orb o1" aria-hidden="true"></span>
-    <span class="orb o2" aria-hidden="true"></span>
-    <span class="mesh" aria-hidden="true"></span>
-    <span class="fade" aria-hidden="true"></span>
-    <div class="pv-container">
-      <p class="pv-ds-eyebrow">Solutions</p>
-      <h1 class="mt-4">Six situations where somebody has to ask for money.</h1>
-      <p class="pv-ds-lead mt-5" style="max-width:64ch">
-        The modules are the same in all of them. What changes is who is asking, how the request
-        travels, and which system has to hear about it afterwards.
-      </p>
-      <p class="pv-ds-cta mt-7">
-        <Button href="/solutions/b2b-invoicing" primary>Start with invoicing</Button>
-        <Button href="/products">See the modules</Button>
-      </p>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead
-        eyebrow="The same parts, arranged differently"
-        title="Which modules each situation actually needs."
-        lead="Nothing here requires the whole stack. A merchant never touches reconciliation exports; a treasury team never touches point of sale routing."
-      />
-
-      <div class="pv-ds-tbl-wrap">
-        <table class="pv-ds-tbl pv-ds-matrix">
-          <thead>
-            <tr>
-              <th scope="col">Situation</th>
-              {
-                MODULES.map((m) => (
-                  <th scope="col">
-                    <a href={m.href}>{m.name}</a>
-                  </th>
-                ))
-              }
-            </tr>
-          </thead>
-          <tbody>
-            {
-              SOLUTIONS.map((solution) => (
-                <tr>
-                  <th scope="row">
-                    <a href={solution.href}>
-                      <Icon name={solution.icon} class="h-[15px] w-[15px]" />
-                      {solution.name}
-                    </a>
-                  </th>
-                  {MODULES.map((m) => {
-                    const used = solution.modules.includes(m.id);
-                    return (
-                      <td data-used={used} data-built={used ? String(isBuilt(m)) : undefined}>
-                        <span class="mark" aria-hidden="true">
-                          {used ? (isBuilt(m) ? '\u2713' : '\u25CB') : ''}
-                        </span>
-                        <span class="sr-only">
-                          {used
-                            ? isBuilt(m)
-                              ? `${m.name}, used`
-                              : `${m.name}, used, ${NOT_BUILT.toLowerCase()}`
-                            : `${m.name}, not used`}
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <p class="pv-ds-status-note mt-6">
-        {`\u2713 used · \u25CB used, ${NOT_BUILT.toLowerCase()}`}
-      </p>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec soft">
-    <div class="pv-container pv-ds-split">
-      <div>
-        <p class="pv-ds-eyebrow pv-reveal">What they have in common</p>
-        <h2 class="pv-ds-title pv-reveal mt-4">
-          Somebody asks. Somebody pays. Somebody has to know which was which.
-        </h2>
-        <p class="pv-ds-lead pv-reveal mt-5">
-          Every one of these situations breaks in the same place: the moment money arrives and
-          nothing on it says what it was for. The usual answer is a reference typed into a free
-          text field and a person to check it afterwards.
-        </p>
-        <p class="pv-ds-cta mt-7">
-          <Button href="/how-it-works" primary>See it end to end</Button>
-          <Button href="/products">See the modules</Button>
-        </p>
-      </div>
-      <Figure><LifecycleRail /></Figure>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead eyebrow="The six" title="Pick the one that sounds like your week." />
-      <div class="pv-ds-sol-grid mt-10">
-        {
-          SOLUTIONS.map((solution) => (
-            <a class="pv-ds-card pv-reveal" href={solution.href}>
-              <span class="pv-ds-tile">
-                <Icon name={solution.icon} class="h-[19px] w-[19px]" />
-              </span>
-              <h3 class="mt-5">{solution.name}</h3>
-              <p class="pv-ds-sol-line">{solution.line}</p>
-              <span class="pv-ds-go">{solution.sentence}</span>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec soft">
-    <div class="pv-container pv-ds-close">
-      <h2 class="pv-ds-title pv-reveal">Your situation is probably one of these.</h2>
-      <p class="pv-ds-lead pv-reveal mt-5">
-        If it is not, the modules still are. Start with the request format and see how far it gets
-        you.
-      </p>
-      <p class="pv-ds-cta mt-7">
-        <Button href="/products/request" primary>Start with the request</Button>
-        <Button href="/docs">Read the docs</Button>
-      </p>
-    </div>
-  </section>
+  <div class="ld so">
+    <Places />
+    <Lines />
+  </div>
 </Base>

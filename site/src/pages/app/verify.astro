@@ -1,199 +1,50 @@
 ---
 /**
- * VERIFY: paste a request, get the package's verdict against the spec.
+ * VERIFY: paste a request, read the package's verdict.
  *
- * This is the screen a wallet implementer visits, and the reason the standard
- * is testable rather than only readable. So the rule here is stricter than
- * anywhere else in the app: THE SCREEN NEVER FORMS ITS OWN OPINION. Every
- * verdict is a value `@payvol/core` returned, and every diagnostic names the
- * reason code the package gave and the committed conformance vector that pins
- * it, so a reader can go and run the vector.
- *
- * Four parts, in the order the source authors them:
- *   the verdict bar, whose severity sets the tone of the whole screen
- *   the input, with the failing pieces marked in place
- *   the diff between what was pasted and what is canonical, with both hashes
- *   the simulation: what would leave, what would arrive, what signing authorises
- *
- * Authored in both themes, which is why the two-theme token set exists. OPENS
- * LIGHT (ADR-0100), and the toggle in the top bar switches it.
- *
- * It opened dark, alone among the app's five screens. The dark authoring is
- * genuinely better for reading a diff, which is why the toggle and the whole
- * second token set exist -- but a reader arriving from Request or Match met a
- * screen that looked like a different product, and one page disagreeing with
- * four is a defect wherever the individual page is prettier. The toggle keeps
- * the dark reading; only the door changed.
+ * For somebody building a wallet. THE PAGE NEVER FORMS ITS OWN OPINION: every
+ * verdict is a value `@payvol/core` returned, every finding names the reason code
+ * the package gave and the committed test case behind it, and whether it can be
+ * paid is Pay's own decision (`payRefusal`), so the two pages cannot disagree.
  */
 import AppBase from '../../layouts/AppBase.astro';
 import AppShell from '../../components/app/AppShell.astro';
-import ToolAbout from '../../components/app/ToolAbout.astro';
+import { SHIPPED_PROFILE } from '../../lib/product/profiles';
 import AppIcon from '../../components/app/AppIcon.astro';
-import { VECTOR_COUNT } from '../../lib/app/vectors';
-import { draft02Verdicts, NOT_CHECKABLE_TODAY } from '../../lib/app/draft02-verdicts';
-import capture from '../../../../packages/payvol-conformance/fixtures/metadata-digest-devnet.json';
-
-/*
- * THE 0.2 CONTRACT PANEL, and it is the reason a wallet team would open this
- * screen. The panel above verifies a v0.1 artifact the reader pastes. This one
- * asks the seven questions a wallet must answer under the drafted profile, and
- * it asks them against the payload that actually settled on devnet rather than
- * a sample: `metadata-digest-devnet.json`, fixture mode, no connection.
- *
- * The digest row shows the value the ledger carried. If the library ever
- * computed a different one, this screen would say so rather than the fixture
- * quietly disagreeing with it, because both come from the same committed file.
- */
-const draftVerdicts = draft02Verdicts({
-  artifact: { payload: capture.request as never },
-  // Fixed, and taken from the capture: an expiry check driven by the build clock
-  // would make this panel a function of when the site was built.
-  now: new Date(capture.provenance.capturedUtc),
-});
-const draftDigest = draftVerdicts.find((v) => v.id === 'digest')?.value;
-if (draftDigest !== capture.digest) {
-  throw new Error(
-    `verify: the library computed digest ${draftDigest} and the committed capture carries ` +
-      `${capture.digest}. One of them is wrong and the screen will not render either.`,
-  );
-}
-const TONE: Record<string, string> = { pass: 'ok', fail: 'no', 'not-checked': 'unknown' };
+import Wall from '../../components/app/Wall.astro';
 ---
 
-<AppBase
-  theme="light"
->
-  <AppShell current="verify" title="Verify" width="wide">
-    <span slot="chips" class="pva-st pva-st-act">checked against v0.1</span>
-    <span slot="chips" class="pva-st pva-st-act">{VECTOR_COUNT} vectors</span>
-
-    <button slot="actions" class="pva-b pva-b-ghost pva-b-sm" type="button" data-verify="theme">
-      <AppIcon name="theme" size={15} stroke={2} />Theme
-    </button>
-    <button slot="actions" class="pva-b pva-b-sec pva-b-sm" type="button" data-verify="example">
-      Load a vector
-    </button>
-    <button slot="actions" class="pva-b pva-b-pri pva-b-sm" type="button" data-verify="fix" hidden>
-      Apply fixes
-    </button>
-
-    <div style="display:flex;flex-direction:column;min-height:0;flex:1" data-verify-root>
-      <div class="pva-verdict" data-verify="verdict" data-tone="pass" role="status" aria-live="polite">
-        <span class="pva-vbadge" data-verify="badge">
-          <AppIcon name="check-heavy" size={15} stroke={2.6} />
-        </span>
-        <div style="min-width:0">
-          <p class="pva-vtitle" data-verify="vtitle">Paste a request to check it.</p>
-          <p class="pva-vsub" data-verify="vsub">
-            No payment data leaves your browser. The packages that answer are the same ones a wallet would
-            import.
-          </p>
-          <div class="pva-vstrip" data-verify="strip" aria-hidden="true"></div>
+<AppBase>
+  <AppShell current="verify" title="Check a request.">
+    <Fragment slot="say">
+      <p class="pva-lede">For whoever builds a Canton wallet. The published packages answer, and {SHIPPED_PROFILE.vectors} conformance vectors pin what they say.</p>
+      <div class="pva-paste">
+        <label for="v-input">The line, the link or the JSON</label>
+        <textarea id="v-input" data-verify="input" rows="7" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="canton:…"></textarea>
+        <div class="pva-acts">
+          <button class="pva-b is-main" type="button" data-verify="example">Load an example</button>
+          <button class="pva-b" type="button" data-verify="fix" hidden>Use the canonical spelling</button>
         </div>
       </div>
+    </Fragment>
 
-      <!--
-        THREE NUMBERED STEPS, NOT THREE UNLABELLED COLUMNS (ADR-0102).
-
-        The panes were headed INPUT, DIFF and SIMULATION, side by side, all three
-        present and two of them empty until something is pasted. A reader who has
-        never seen the screen could not tell which one to touch first, and the two
-        that were waiting looked broken rather than pending.
-
-        The work is sequential -- paste, then read what the packages say, then see
-        what a wallet would do with it -- so it is numbered and stacked in that
-        order. Every step carries what to do when it is empty, which is the thing
-        the columns never said.
-      -->
-      <ol class="pva-steps">
-        <!-- ---------------- 1. paste ---------------- -->
-        <li class="pva-step" aria-label="Step one, paste a request">
-          <span class="pva-step-n" aria-hidden="true">1</span>
-          <div class="pva-step-b">
-            <div class="pva-step-h">
-              <h2 class="pva-step-t">Paste a request</h2>
-              <span class="pva-clbl pva-push" data-verify="chars">0 CHARS</span>
-            </div>
-            <p class="pva-step-hint">
-              A <code>canton:</code> URI, or the canonical JSON on its own. No payment data leaves
-              your browser &mdash; no request is made and nothing is stored.
-            </p>
-
-            <label class="sr-only" for="v-input">The request to check</label>
-            <textarea
-              class="pva-inp pva-step-inp"
-              id="v-input"
-              data-verify="input"
-              rows="5"
-              spellcheck="false"
-              autocomplete="off"
-              placeholder="canton:..."></textarea>
-
-            <p class="pva-step-alt">
-              Nothing to hand? <b>Load a vector</b>, above, fills this with a committed conformance
-              case.
-            </p>
-
-            <div class="pva-step-out">
-              <p class="pva-lbl" data-verify="findings-label">WHAT THE PACKAGES SAY</p>
-              <div class="pva-col pva-g2 pva-mt2" data-verify="findings"></div>
-              <p class="pva-hint" data-verify="further"></p>
-            </div>
-          </div>
-        </li>
-
-        <!-- ---------------- 2. canonical ---------------- -->
-        <li class="pva-step" aria-label="Step two, what is canonical">
-          <span class="pva-step-n" aria-hidden="true">2</span>
-          <div class="pva-step-b">
-            <div class="pva-step-h">
-              <h2 class="pva-step-t">See what is canonical</h2>
-              <span class="pva-clbl pva-push">INPUT &rarr; CANONICAL</span>
-            </div>
-            <p class="pva-step-hint">
-              Two implementations must agree on the exact bytes an identifier is taken over. This is
-              what yours would become, and what changes on the way.
-            </p>
-
-            <div class="pva-diff" data-verify="diff"></div>
-
-            <div class="pva-hashes">
-              <div class="pva-metric">
-                <p class="pva-lbl">HASH AS PASTED</p>
-                <p class="pva-mono pva-step-hash" data-verify="hash-a">&mdash;</p>
-              </div>
-              <div class="pva-metric">
-                <p class="pva-lbl">HASH WHEN FIXED</p>
-                <p class="pva-mono pva-step-hash" data-verify="hash-b">&mdash;</p>
-              </div>
-            </div>
-
-            <p class="pva-hint" data-verify="hashnote"></p>
-          </div>
-        </li>
-
-        <!-- ---------------- 3. what a wallet would do ---------------- -->
-        <li class="pva-step" aria-label="Step three, what a wallet would do">
-          <span class="pva-step-n" aria-hidden="true">3</span>
-          <div class="pva-step-b">
-            <div class="pva-step-h">
-              <h2 class="pva-step-t">See what a wallet would do</h2>
-              <span class="pva-clbl pva-push">IF IT WERE PAID AS PASTED</span>
-            </div>
-            <p class="pva-step-hint">
-              What would leave, what would arrive, and what a signature would authorise. Nothing is
-              signed and nothing is sent.
-            </p>
-            <div data-verify="sim">
-              <p class="pva-step-wait">Paste a request above and this fills in.</p>
-            </div>
-          </div>
-        </li>
-      </ol>
-
+    <div class="pva-verdict" role="status">
+      <span class="pva-tick" aria-hidden="true"><AppIcon name="check" size={26} stroke={2.6} /><AppIcon name="alert" size={30} stroke={2.6} /></span>
+      <h2 data-verify="vtitle">Paste a request to check it.</h2>
+      <p data-verify="vsub">Nothing leaves your browser.</p>
     </div>
-  
-    <ToolAbout tool="verify" />
+    <p class="pva-line ld-mono" data-verify="line"></p>
+    <dl class="pva-fields" data-verify="fields"></dl>
+    <ul class="pva-checks is-long" data-verify="findings" aria-label="What the packages say"></ul>
+    <a class="pva-b is-ink" data-verify="pay" href="/app/pay" hidden>Open it in Pay</a>
+    <details class="pva-more">
+      <summary>Canonical form and digest<AppIcon name="chevron-down" size={18} /></summary>
+      <p class="pva-hint">Two implementations must agree on these exact bytes, because the digest is taken over them.</p>
+      <pre class="pva-code" data-verify="canonical" tabindex="0" aria-label="Canonical JSON"></pre>
+      <dl class="pva-facts"><div><dt>Digest</dt><dd class="ld-mono" data-verify="digest">—</dd></div></dl>
+      <p class="pva-hint" data-verify="further"></p>
+    </details>
+    <Wall />
   </AppShell>
 </AppBase>
 

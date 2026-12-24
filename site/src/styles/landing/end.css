@@ -1,0 +1,175 @@
+/* The end: the last words, a white band to write on, and the way everywhere. */
+.nd {
+  container-type: inline-size;
+  background: var(--brand);
+  color: #fff;
+  overflow: hidden;
+}
+.nd-say {
+  padding-block: 128px 56px;
+}
+.nd-say h2 {
+  margin-left: -0.035em;
+  font-size: clamp(48px, 10.2cqw, 134px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.062em;
+}
+.nd-band {
+  --edge: max(24px, calc(50cqw - 600px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.nd-band label {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  height: 168px;
+  padding-left: var(--edge);
+  background: #fff;
+  color: var(--ink);
+  cursor: text;
+}
+.nd-band label span {
+  color: var(--fg-2);
+  font-size: 16px;
+}
+.nd-band input {
+  width: 100%;
+  height: 1.16em;
+  margin-left: -0.03em;
+  padding: 0;
+  border: 0;
+  outline: 0 !important;
+  background: none;
+  color: var(--brand);
+  caret-color: var(--ink);
+  font-size: clamp(16px, calc(50cqw / (var(--len, 8) * 0.62)), 84px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.055em;
+}
+.nd-band label:focus-within {
+  box-shadow: inset 0 -8px 0 #ffc53d;
+}
+.nd-band button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0 var(--edge) 0 48px;
+  border: 0;
+  background: #0b0d14;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.044em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+.nd-band button svg {
+  width: 0.9em;
+  height: 0.9em;
+  stroke-width: 1.8;
+  transition: transform 320ms var(--rise);
+}
+.nd-band button:hover {
+  background: #232a3b;
+}
+.nd-band button:hover svg {
+  transform: translateX(0.25em);
+}
+.nd-band button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+}
+.nd-groups {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 40px 24px;
+  padding-block: 88px 104px;
+}
+.nd-groups h3 {
+  margin-bottom: 14px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.nd-groups li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: #e9edff;
+  font-size: 16px;
+}
+.nd-groups li a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.nd-word,
+.nd-word img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.nd-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 44px 0 36px !important;
+  color: #e9edff;
+  font-size: 15px;
+}
+.nd-legal > span {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+.nd-by a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  transition: opacity 150ms var(--ease);
+}
+.nd-by a:hover {
+  opacity: 0.8;
+}
+.nd-by img {
+  width: 98px;
+  height: 28px;
+}
+@media (max-width: 56.25em) {
+  .nd-say {
+    padding-block: 84px 34px;
+  }
+  .nd-say h2 {
+    font-size: clamp(44px, 14.4cqw, 120px);
+    text-wrap: balance;
+  }
+  .nd-band {
+    --edge: 20px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nd-band label {
+    height: 132px;
+  }
+  .nd-band input {
+    font-size: clamp(16px, calc(88cqw / (var(--len, 8) * 0.62)), 60px);
+  }
+  .nd-band button {
+    justify-content: space-between;
+    height: 84px;
+    padding: 0 var(--edge);
+    font-size: 25px;
+  }
+  .nd-groups {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 60px 72px;
+  }
+  .nd-groups li a {
+    min-height: 42px;
+  }
+}

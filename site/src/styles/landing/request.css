@@ -1,0 +1,767 @@
+/* Request. The code fills the first screen to its edges; everything after it is
+   the one line that is in the code. */
+.rq {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --ember: #cf420b;
+  --sky: #d5dfff;
+  --sun: #ffc53d;
+  --deep: #0b0d14;
+}
+.rq > section {
+  container-type: inline-size;
+}
+
+/* ---- the code ---- */
+.rq-open {
+  /* As large as the screen lets a square be, with a line of words under it. */
+  --side: max(420px, min(54vw, 100svh - 76px - 58px));
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  background: var(--blue);
+  color: #fff;
+}
+.rq > .rq-open {
+  container-type: normal;
+}
+.rq-code {
+  background: #fff;
+}
+.rq-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rq-code figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 58px;
+  /* The quiet ground of the code, so the words start where its squares do. */
+  padding: 0 0 18px calc(var(--side) * 0.047);
+  color: var(--fg-2);
+  font-size: 16px;
+  letter-spacing: -0.014em;
+}
+.rq-code figcaption i {
+  width: 12px;
+  height: 12px;
+  background: var(--blue);
+}
+.rq-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 40px max(24px, 50vw - 600px) 48px clamp(28px, 4.4vw, 72px);
+}
+.rq-words h1 {
+  margin-left: -0.03em;
+  font-size: clamp(44px, min(6.1vw, 10.6svh), 104px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.058em;
+}
+.rq-words > p {
+  max-width: 25em;
+  margin-top: 1.3em;
+  font-size: clamp(16px, 1.32vw, 20px);
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.rq-words form {
+  margin-top: clamp(22px, 4.4svh, 44px);
+}
+.rq-words label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  padding: 13px 0 17px;
+  border-top: 1px solid rgb(255 255 255 / 0.34);
+  font-size: 16px;
+  cursor: text;
+}
+.rq-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(32px, min(3.7vw, 6.4svh), 60px);
+}
+.rq-field input {
+  width: calc(var(--ch) * (1ch - 0.05em) + 0.06em);
+  min-width: 0;
+  max-width: 100%;
+  height: 1.24em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  caret-color: currentColor;
+  box-shadow: 0 0.06em 0 rgb(255 255 255 / 0.5);
+}
+.rq-field input:hover {
+  box-shadow: 0 0.06em 0 #fff;
+}
+.rq-words .is-number input {
+  width: calc(var(--ch) * (1ch - 0.05em) + 0.48em);
+  padding: 0 0.22em;
+  border-radius: 0.2em;
+  background: #fff;
+  box-shadow: none;
+  color: var(--blue);
+}
+.rq-field input:focus {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  border-radius: 0.1em;
+}
+.rq-words .is-number input:focus {
+  border-radius: 0.2em;
+}
+.rq-field .ld-coin {
+  flex: none;
+}
+.rq-field .ld-coin img {
+  box-shadow: none;
+}
+.rq-status {
+  min-height: 3em;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rq-status b {
+  margin-right: 0.3em;
+  padding: 0.18em 0.5em;
+  border-radius: 0.4em;
+  background: var(--sun);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  font-weight: 700;
+}
+.rq-open[data-refused] .rq-code svg {
+  opacity: 0.24;
+}
+.rq-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  align-items: center;
+  margin-top: 8px;
+}
+.rq-acts[inert] {
+  opacity: 0.4;
+}
+.rq-acts .ld-btn {
+  height: 54px;
+  padding: 0 24px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 17px;
+}
+.rq-save {
+  padding: 10px 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  text-decoration: underline rgb(255 255 255 / 0.5) 1.5px !important;
+  text-underline-offset: 5px;
+}
+.rq-save:hover {
+  text-decoration-color: #fff !important;
+}
+.rq-open :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---- the tape ---- */
+.rq-tape {
+  position: relative;
+}
+.rq-tape[data-held] {
+  height: calc(100svh + var(--hold, 0px));
+}
+.rq-pin {
+  height: max(560px, 100svh);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.rq-tape[data-held] .rq-pin {
+  position: sticky;
+  top: 0;
+  overflow-x: hidden;
+}
+.rq-pin:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: -6px;
+}
+.rq-run {
+  --strip: clamp(92px, 17svh, 168px);
+  --edge: max(24px, calc(50cqw - 600px));
+  display: flex;
+  width: max-content;
+  height: 100%;
+}
+.rq-run article {
+  display: flex;
+  flex-direction: column;
+  min-width: 100cqw;
+  overflow-x: clip;
+  color: #fff;
+}
+.rq-run .is-payee {
+  background: var(--pine);
+}
+.rq-run .is-asset {
+  background: var(--sky);
+  color: var(--ink);
+}
+.rq-run .is-amount {
+  background: var(--ember);
+}
+.rq-run .is-number {
+  background: var(--blue);
+}
+/* What a part says stands still for as long as its part of the line goes by. */
+.rq-says {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: clamp(32px, 5cqw, 76px);
+  width: 100cqw;
+  padding: 76px var(--edge) 0;
+}
+.rq-says > .ld-co {
+  font-size: min(27cqw, 46svh);
+}
+.rq-id {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  padding: 0.3em 0.42em 0.3em 0.34em;
+  background: var(--ink);
+  color: #fff;
+  font-size: min(6.6cqw, 13svh, 104px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.rq-id img {
+  box-shadow: none;
+}
+.rq-says h3 {
+  margin-left: -0.03em;
+  font-size: clamp(44px, 6.6cqw, 96px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.058em;
+  white-space: nowrap;
+}
+.rq-says p {
+  max-width: 23em;
+  margin-top: 1em;
+  font-size: clamp(17px, 1.5cqw, 21px);
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.rq-sum {
+  padding: 0.1em 0.24em 0.14em calc(var(--edge));
+  margin-left: calc(-1 * var(--edge));
+  background: var(--sun);
+  color: var(--ink);
+  font-size: min(11.4cqw, 22svh, calc(94cqw / var(--c)));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.06em;
+}
+.rq-line {
+  flex: none;
+  height: var(--strip);
+  margin-bottom: calc(var(--strip) * 0.52);
+  background: #fff;
+  color: var(--ink);
+  font-size: calc(var(--strip) * 0.42);
+  font-weight: 500;
+  line-height: var(--strip);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.is-payee .rq-line {
+  padding-left: var(--edge);
+}
+.is-asset .rq-line {
+  padding-right: 0;
+}
+.rq-line i {
+  color: #757c8a;
+  font-style: normal;
+}
+.is-amount .rq-line,
+.is-number .rq-line {
+  position: relative;
+}
+.is-number .rq-line {
+  width: max-content;
+  padding-right: calc(var(--strip) * 0.3);
+}
+.rq-line b {
+  padding: 0.12em 0.26em;
+  border-radius: 0.24em;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+.rq-letters {
+  /* All the letters stand in one row, and a very long number in a few. */
+  --row: min(38cqw, 550px);
+  --cell: min(8.6svh, calc(var(--row) / var(--n) / 2.7), 46px);
+  display: flex;
+  flex-wrap: wrap;
+  max-width: var(--row);
+  flex: none;
+  gap: calc(var(--cell) * 0.7);
+  align-items: end;
+}
+.rq-letters li {
+  display: grid;
+  gap: calc(var(--cell) * 0.42);
+  justify-items: center;
+}
+.rq-squares {
+  display: grid;
+  gap: calc(var(--cell) * 0.24);
+}
+.rq-squares i {
+  display: grid;
+  grid-template-columns: repeat(2, var(--cell));
+}
+.rq-squares b {
+  width: var(--cell);
+  height: var(--cell);
+  background: #4f6df3;
+}
+.rq-squares .is-dark {
+  background: #fff;
+}
+.rq-letters em {
+  height: 1em;
+  font-size: calc(var(--cell) * 1.6);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---- three things that carry it ---- */
+.rq-three {
+  --edge: max(24px, calc(50cqw - 600px));
+  display: grid;
+  grid-template-columns: calc(var(--edge) + min(400px, 32cqw)) 1fr calc(
+      var(--edge) + min(400px, 32cqw)
+    );
+}
+.rq-three article {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  padding: 44px 36px 48px;
+  overflow: hidden;
+}
+.rq-three article:first-child {
+  padding-left: var(--edge);
+}
+.rq-three article:last-child {
+  padding-right: var(--edge);
+}
+.rq-three .is-paper {
+  background: var(--sun);
+}
+.rq-three .is-message {
+  background: var(--pine);
+  color: #fff;
+}
+.rq-three .is-tag {
+  background: var(--deep);
+  color: #fff;
+}
+.rq-three h3 {
+  font-size: clamp(30px, 3.1cqw, 42px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.rq-three h3 + p {
+  margin-top: 6px;
+  font-size: 17px;
+}
+.rq-three article > div {
+  flex: 1;
+  width: 100%;
+  margin: 36px 0;
+}
+.rq-three .ld-btn {
+  margin-top: auto;
+  background: var(--ink);
+  color: #fff;
+}
+.rq-three :is(.is-message, .is-tag) .ld-btn {
+  background: #fff;
+  color: var(--ink);
+}
+.rq-three :is(.is-message, .is-tag) .ld-btn:focus-visible {
+  outline-color: #fff;
+}
+.rq .ld-btn .is-done,
+.rq .ld-btn[data-copied] .is-copy {
+  display: none;
+}
+.rq .ld-btn[data-copied] .is-done {
+  display: inline;
+}
+.rq-three article > .rq-sheet {
+  flex: none;
+  max-width: 330px;
+  padding: 22px 22px 14px;
+  background: #fff;
+}
+.rq-sheet p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+/* A long sum goes under its number. */
+.rq-sheet .rq-due {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 18px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.rq-due b,
+.rq-chat b,
+.rq-back b {
+  /* A number stands on one line where it fits on one, and is never cut. */
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.rq-due span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rq-due b,
+.rq-chat b {
+  padding: 0.08em 0.36em;
+  border-radius: 0.32em;
+  background: var(--blue);
+  color: #fff;
+}
+.rq-sheet svg {
+  display: block;
+  width: calc(100% + 24px);
+  margin: 4px -12px 0;
+}
+.rq-chat {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.rq-chat p {
+  padding: 16px 20px;
+  border-radius: 22px 22px 22px 5px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.rq-chat .ld-mono {
+  background: var(--sky);
+  font-size: clamp(14px, 1.16cqw, 17px);
+  line-height: 1.7;
+  word-break: break-all;
+}
+.rq-chat .ld-mono b {
+  font-weight: 700;
+}
+.rq-three article > .rq-nfc {
+  aspect-ratio: 1;
+  flex: none;
+  container-type: inline-size;
+  max-width: 372px;
+  border-radius: 50%;
+  background: #1c2233;
+  overflow: hidden;
+}
+/* The bytes are set to the shape of the tag. */
+.rq-nfc u {
+  float: left;
+  width: 50%;
+  height: 100%;
+  shape-outside: radial-gradient(circle farthest-side at 100% 50%, transparent 95%, #000 95%);
+}
+.rq-nfc u + u {
+  float: right;
+  shape-outside: radial-gradient(circle farthest-side at 0 50%, transparent 95%, #000 95%);
+}
+.rq-nfc p {
+  /* As large as lets every byte of the line stand inside the circle. */
+  padding-top: 3.4%;
+  color: #a4adbf;
+  font-size: 11px;
+  font-size: calc(100cqw * sqrt(0.262 / var(--b)));
+  line-height: 1.42;
+  text-align: center;
+}
+.rq-nfc i {
+  display: inline-block;
+  width: 1.7em;
+  font-style: normal;
+}
+.rq-nfc .is-no {
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ---- asks, cannot take ---- */
+.rq-asks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  color: #fff;
+}
+.rq-asks > div {
+  padding: clamp(72px, 9cqw, 132px) 36px clamp(64px, 7cqw, 104px);
+}
+.rq-asks .is-can {
+  padding-left: max(24px, calc(50cqw - 600px));
+  background: var(--blue);
+}
+.rq-asks .is-cannot {
+  padding-left: clamp(28px, 4.4cqw, 72px);
+  padding-right: max(24px, calc(50cqw - 600px));
+  background: var(--ember);
+}
+.rq-asks h3 {
+  margin-left: -0.03em;
+  font-size: clamp(48px, 7.4cqw, 112px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.rq-asks ul {
+  max-width: 470px;
+  margin-top: clamp(32px, 4.6cqw, 64px);
+}
+.rq-asks li {
+  padding: 16px 0 18px;
+  border-top: 1px solid rgb(255 255 255 / 0.36);
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+
+/* ---- the two calls ---- */
+.rq-get {
+  margin-top: 20px;
+}
+.rq-both {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.rq-both pre {
+  padding: 56px 36px 60px max(24px, calc(50cqw - 600px));
+  background: var(--deep);
+  font-size: clamp(13px, 1.25cqw, 17px);
+  line-height: 1.72;
+}
+.rq-both pre:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+}
+.rq-back {
+  padding: 56px max(24px, calc(50cqw - 600px)) 60px 40px;
+  background: var(--blue);
+  color: #fff;
+}
+.rq-back > p:first-child {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.rq-back .ld-mono {
+  margin-top: 24px;
+  font-size: clamp(16px, 1.92cqw, 26px);
+  line-height: 1.6;
+  word-break: break-all;
+}
+.rq-back b {
+  padding: 0.12em 0.34em;
+  border-radius: 0.3em;
+  background: #fff;
+  color: var(--blue);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rq-code svg {
+    transition: opacity 200ms var(--ease);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .rq-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The words first, then the code from edge to edge under the hand that
+     writes it, and what to do with it last. */
+  .rq-words {
+    display: contents;
+  }
+  .rq-words h1 {
+    margin: 26px 20px 0 18px;
+    font-size: min(15.4vw, 96px);
+  }
+  .rq-words > p {
+    margin: 14px 20px 0;
+  }
+  .rq-words form {
+    margin: 20px 20px 0;
+  }
+  .rq-words label {
+    grid-template-columns: 134px minmax(0, 1fr);
+    align-items: center;
+    padding: 9px 0;
+    line-height: 1.25;
+  }
+  .rq-field {
+    font-size: min(9.6vw, 56px);
+  }
+  .rq-status {
+    min-height: 52px;
+    padding: 2px 0 10px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .rq-code {
+    order: 1;
+  }
+  .rq-code figcaption {
+    height: auto;
+    padding: 0 20px 22px;
+  }
+  .rq-acts {
+    order: 2;
+    justify-content: space-between;
+    margin: 0;
+    padding: 24px 20px 30px;
+  }
+
+  .rq-run {
+    --strip: 88px;
+    --edge: 20px;
+  }
+  .rq-pin {
+    height: max(520px, 100svh);
+  }
+  .rq-says {
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    gap: 34px;
+    padding-top: 64px;
+  }
+  .rq-id {
+    width: fit-content;
+    font-size: 15cqw;
+  }
+  .rq-says > .ld-co {
+    font-size: min(44cqw, 24svh);
+  }
+  .rq-says h3 {
+    font-size: 15cqw;
+  }
+  .rq-says p {
+    padding-right: 20px;
+  }
+  .rq-sum {
+    font-size: min(19cqw, calc(156cqw / var(--c)));
+  }
+  .rq-letters {
+    --row: 88cqw;
+    --cell: min(4.4svh, calc(var(--row) / var(--n) / 2.7), 40px);
+  }
+
+  .rq-three,
+  .rq-asks,
+  .rq-both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rq-three article,
+  .rq-three article:first-child,
+  .rq-three article:last-child {
+    padding: 36px 20px 40px;
+  }
+  .rq-three article > div {
+    margin: 28px 0;
+  }
+  .rq-three article > .rq-sheet {
+    max-width: none;
+    width: calc(100% + 20px);
+  }
+  .rq-three article > .rq-nfc {
+    width: 100%;
+    align-self: center;
+  }
+  .rq-three .ld-btn {
+    width: 100%;
+    height: 54px;
+    font-size: 17px;
+  }
+  .rq-asks .is-can,
+  .rq-asks .is-cannot {
+    padding: 64px 20px 56px;
+  }
+  .rq-asks h3 {
+    font-size: 17cqw;
+  }
+  .rq-both pre {
+    padding: 36px 20px 40px;
+  }
+  .rq-back {
+    padding: 36px 20px 44px;
+  }
+}
+
+/* Between a phone and a desk the paper and the buttons keep their own size. */
+@media (min-width: 37.5em) and (max-width: 56.25em) {
+  .rq-three article > .rq-sheet {
+    width: 400px;
+  }
+  .rq-three .ld-btn {
+    width: auto;
+  }
+  .rq-three article > .rq-nfc {
+    align-self: start;
+  }
+}
+
+/* The narrowest phones: the whole number still stands in its field. */
+@media (max-width: 23em) {
+  .rq-words label {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+  .rq-field {
+    gap: 10px;
+    font-size: 8.8vw;
+  }
+}

@@ -1,0 +1,48 @@
+---
+/**
+ * Two numbers as wide as the screen. One of them ends in a character that draws
+ * nothing, and the reader is asked which. Both rows are answered by the 0.2
+ * draft's own check, in the page; the 0.1 check accepts both, and it says so.
+ */
+import { SAMPLE_CLOCK } from '../../../lib/product/request-shape';
+import { invoice } from '../../../lib/product/invoice-0045';
+import { HIDDEN } from '../../../lib/product/verify-twins';
+import { twinsOf } from '../../../lib/landing-verify';
+import Icon from '../Icon.astro';
+
+const twins = twinsOf(invoice, HIDDEN[0]!, SAMPLE_CLOCK);
+if (twins[1].ground !== 'open') throw new Error('verify: the hidden character is no longer refused.');
+---
+
+<section class="vy-open" aria-labelledby="vy-title" data-tone="ink" data-twins data-state="rest" data-payload={JSON.stringify(invoice)} data-now={SAMPLE_CLOCK.toISOString()}>
+  <div class="ld-w vy-head">
+    <h1 id="vy-title">One of these<br /> is false.</h1>
+    <div>
+      <p class="vy-ask">Two Canton payment requests. Same supplier, same amount and, to look at, the same number. Which one would you refuse?</p>
+      <p class="vy-said" role="status" data-said>It is the second one. Nothing on the screen could have told you.</p>
+    </div>
+  </div>
+  <div class="vy-rows">
+    {twins.map((t, i) => (
+      <button type="button" class="vy-row" data-pick={i} data-ground={t.ground}>
+        <span class="vy-num" data-number>{t.number}</span>
+        <span class="vy-side">
+          <span class="vy-this">This one<Icon name="arrow" /></span>
+          <span class="vy-told"><strong data-word>{t.word}</strong><code data-code>{t.code}</code><span data-says>{t.says}</span></span>
+        </span>
+      </button>
+    ))}
+  </div>
+  <div class="ld-w vy-more">
+    <div role="group" aria-label="What is hidden in the number">
+      <p>Hide something else in it</p>
+      {HIDDEN.map((h, i) => <button type="button" data-hide={h.id} aria-pressed={i === 0 ? 'true' : 'false'}>{h.name}</button>)}
+    </div>
+    <p>This rule is in the 0.2 draft. The 0.1 check accepts both.</p>
+  </div>
+</section>
+
+<script>
+  import { initTwins } from '../../../lib/landing-verify';
+  initTwins();
+</script>

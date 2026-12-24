@@ -18,7 +18,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MODULES } from './modules';
+import { versionOf } from './publication';
 import { RELEASE, GATED_CLAIMS } from './release';
+import { shippedIn } from './release-record';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const SITE = join(ROOT, 'site');
@@ -164,9 +167,14 @@ describe('the release check itself still refuses', () => {
     }
 
     if (RELEASE.packagesPublished && RELEASE.repositoryPublic) {
-      /* When both flags are legitimately set this passes, and that is correct.
-         The assertion adapts rather than pinning today's answer forever. */
-      expect(failed).toBe(false);
+      /* Both flags are set, so only a module whose code is not released yet can
+         stop it. The assertion adapts rather than pinning today's answer. */
+      const ahead = MODULES.some((m) => {
+        const [since, has] = [m.carrier?.since, versionOf(shippedIn(m)!.pkg)];
+        return since !== undefined && since.localeCompare(has, 'en', { numeric: true }) > 0;
+      });
+      expect(failed).toBe(ahead);
+      if (ahead) expect(output).toContain('module-ahead-of-package');
       return;
     }
 

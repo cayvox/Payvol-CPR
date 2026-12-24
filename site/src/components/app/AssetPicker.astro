@@ -1,0 +1,50 @@
+---
+/**
+ * What to be paid in: a button with the asset's own mark, and a dialog.
+ *
+ * It writes the canonical `admin/id` string into `#c-instrument` and nothing
+ * else, so picking an asset and pasting its string give identical bytes
+ * (`instruments.test.ts`). A custom asset has no mark: borrowing one would say it
+ * is that asset.
+ */
+import AppIcon from './AppIcon.astro';
+import { CANTON_COIN, CBTC } from '../../lib/app/instruments';
+import cantonCoin from '../../assets/canton-coin.png';
+/* BitSafe's own file, byte for byte (brand/assets/README.md). Rendered as an
+   <img>, never inlined or restyled: their kit asks for the files as supplied. */
+/* BitSafe's CBTC mark is loaded from BitSafe's brand kit, not shipped (cbtc-mark.ts). */
+import { CBTC_MARK_URL } from '../../lib/app/cbtc-mark';
+
+const assets = [
+  { of: CANTON_COIN, mark: cantonCoin.src, round: true },
+  { of: CBTC, mark: CBTC_MARK_URL, round: false },
+];
+---
+
+<button type="button" class="pva-asset" data-coin="toggle" aria-haspopup="dialog">
+  <img src={cantonCoin.src} alt="" width="44" height="44" referrerpolicy="no-referrer" data-coin="mark" class="is-round" />
+  <span class="sr-only">Paid in </span><span data-coin="sym">{CANTON_COIN.symbol}</span>
+  <AppIcon name="chevron-down" size={18} stroke={2.2} />
+</button>
+<input type="hidden" id="c-instrument" name="instrument" data-field />
+
+<dialog class="pva-dialog" data-coin="dialog" aria-labelledby="asset-t">
+  <header><h2 id="asset-t">Paid in</h2><button type="button" data-coin="close" aria-label="Close"><AppIcon name="plus" size={22} /></button></header>
+  {
+    assets.map(({ of, mark, round }) => (
+      <button type="button" class="pva-asset-row" data-coin="option" data-coin-key={of.key}>
+        <img src={mark} alt="" width="44" height="44" referrerpolicy="no-referrer" class:list={{ 'is-round': round }} />
+        <span><strong>{of.symbol}</strong>{of.subtitle}</span>
+        <AppIcon name="check" size={20} stroke={2.4} />
+      </button>
+    ))
+  }
+  <details data-coin="custom">
+    <summary>Another asset</summary>
+    <p>Its two ids, as the asset’s registry gives them.</p>
+    <label>Admin party<input type="text" data-coin="admin" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="name::1220…" /></label>
+    <label>Asset id<input type="text" data-coin="id" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Amulet" /></label>
+    <p class="pva-err" data-coin="custom-said" aria-live="polite"></p>
+    <button type="button" class="pva-b is-ink" data-coin="use" disabled>Use this asset</button>
+  </details>
+</dialog>

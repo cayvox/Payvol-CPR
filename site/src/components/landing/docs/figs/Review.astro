@@ -1,0 +1,20 @@
+---
+/** What a wallet shows before anyone signs, and where each line comes from. */
+import Co from '../../Co.astro';
+import Coin from '../../Coin.astro';
+---
+
+<figure class="df df-review">
+  <div class="df-review-ask">
+    <small>You are paying</small>
+    <strong>1,250.00</strong>
+    <Coin size="26px" />
+  </div>
+  <dl>
+    <div><dt>To</dt><dd class="ld-mono">northwind-supply::1220…0000</dd></div>
+    <div><dt>They call themselves</dt><dd class="df-self"><Co of="northwind" size="24px" />Northwind Supply<em>Not verified</em></dd></div>
+    <div><dt>For</dt><dd>INV-0045</dd></div>
+    <div><dt>Signature</dt><dd>None on this request</dd></div>
+  </dl>
+  <figcaption>The account is a fact. The name is only what the request says about itself, so it stands under the account and never in place of it.</figcaption>
+</figure>

@@ -1,0 +1,32 @@
+---
+/**
+ * The library's own tests, one bar each, in the lane of what they ask. They are
+ * all unlit until the reader runs them in this tab, and none is counted before.
+ */
+import Icon from './Icon.astro';
+import { loadVectors } from '../../lib/product/suite';
+import { groupVectors } from '../../lib/product/suite-words';
+
+const groups = groupVectors(await loadVectors());
+---
+
+<section class="ts ld-on-dark" id="tests" data-tone="solid" aria-labelledby="ld-tests" data-suite>
+  <div class="ld-w ld-top">
+    <h2 id="ld-tests">Do not take<br /> our word for it.</h2>
+    <div>
+      <p>Every bar is a test we hold our own code to. Run them all, here in this tab.</p>
+      <button class="ts-go" type="button" data-suite-run><Icon name="play" /><span>Run the tests</span></button>
+    </div>
+  </div>
+  <div class="ld-w">
+    <ul class="ts-lanes" aria-hidden="true">
+      {groups.map((g) => <li><span>{g.name}</span><div>{g.vectors.map((v) => <i data-id={v.id} />)}</div></li>)}
+    </ul>
+    <p class="ts-said"><strong data-suite-said role="status">Not run yet.</strong><span data-suite-now aria-hidden="true">Press the button and each one says what it asks.</span></p>
+  </div>
+</section>
+
+<script>
+  import { initSuite } from '../../lib/landing-tests';
+  initSuite();
+</script>

@@ -20,9 +20,9 @@
  *                    registry. It is read from the manifest, and it is the npm
  *                    version: the profile version is a different number and is
  *                    not claimed here.
- *   sameAs           the four npm package pages, and NOTHING else. The
- *                    repository is private and answers 404 anonymously, so
- *                    listing it would assert an identity a reader cannot open.
+ *   sameAs           the four npm package pages and the repository, each of which
+ *                    a signed-out visitor can open. The repository joined them
+ *                    when it became public (2026-12-17).
  *   downloadUrl      still omitted. `sameAs` says these package pages are this
  *                    product; a downloadUrl would name one tarball as THE
  *                    download, and there are four packages with no single one.
@@ -40,6 +40,8 @@
  */
 import { ORIGIN, type RouteSeo, ogUrl } from './routes';
 import { versionOf } from '../product/publication';
+import { REPO_URL } from '../nav-data';
+import { trailOf } from '../docs/trail';
 
 const ORG_ID = `${ORIGIN}/#organization`;
 const SITE_ID = `${ORIGIN}/#website`;
@@ -50,7 +52,8 @@ const organization = {
   '@type': 'Organization',
   '@id': ORG_ID,
   name: 'Cayvox Labs',
-  url: ORIGIN,
+  /* Its own site, not this one: this is a product of theirs. */
+  url: 'https://cayvox.com',
   description: 'Open-source infrastructure for programmable payments on the Canton Network.',
 };
 
@@ -66,18 +69,8 @@ const website = {
 };
 
 /*
- * THE ONLY EXTERNAL IDENTITIES WE CAN VOUCH FOR ARE THE PACKAGE PAGES.
- *
- * `sameAs` asserts that two URLs are the same entity, so every entry has to be
- * a page a signed-out visitor can actually open. The four npm pages qualify:
- * the registry answers for all four at the version below, checked rather than
- * assumed.
- *
- * `github.com/cayvox/Payvol-CPR` DOES NOT, and is deliberately absent. It
- * returns 404 to an anonymous request because the repository is private.
- * Claiming it as an identity of this product would be asserting a relationship
- * a reader cannot verify, which is the one thing structured data must not do.
- * `seo.test.ts` fails if a GitHub URL appears here while that is true.
+ * `sameAs` asserts that two URLs are the same entity, so every entry has to be a
+ * page a signed-out visitor can open: the four packages, and the repository.
  */
 const PACKAGES = ['core', 'qr', 'conformance', 'cli'] as const;
 
@@ -90,12 +83,12 @@ const softwareApplication = {
   /* Derived from the manifests through `publication.ts`, so a release moves it
      without an edit here. It is the npm version, not a profile version. */
   softwareVersion: versionOf('@payvol/core'),
-  sameAs: PACKAGES.map((name) => `https://www.npmjs.com/package/@payvol/${name}`),
+  sameAs: [REPO_URL, ...PACKAGES.map((name) => `https://www.npmjs.com/package/@payvol/${name}`)],
   applicationCategory: 'FinanceApplication',
   applicationSubCategory: 'Payment request and reconciliation',
   operatingSystem: 'Any',
   description:
-    'An open, session-less payment request format for the Canton Network, with modules that carry a payment from the request through settlement to reconciliation.',
+    'An open, session-less payment request format for the Canton Network, with modules that follow a payment from the request through settlement to reconciliation.',
   author: { '@id': ORG_ID },
   publisher: { '@id': ORG_ID },
   license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -129,8 +122,27 @@ export function graphFor(entry: RouteSeo): string {
     inLanguage: 'en',
   };
 
+  /* The trail a documentation page shows above its title, and only there. */
+  const trail = trailOf(entry.route);
+  const breadcrumb = trail && {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: trail.map((step, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: step.name,
+      item: `${ORIGIN}${step.href}`,
+    })),
+  };
+
   return JSON.stringify({
     '@context': 'https://schema.org',
-    '@graph': [organization, website, softwareApplication, webPage],
+    '@graph': [
+      organization,
+      website,
+      softwareApplication,
+      breadcrumb ? { ...webPage, breadcrumb: { '@id': breadcrumb['@id'] } } : webPage,
+      ...(breadcrumb ? [breadcrumb] : []),
+    ],
   });
 }

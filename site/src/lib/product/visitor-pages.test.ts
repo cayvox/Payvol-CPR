@@ -28,7 +28,15 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MODULES, NOT_BUILT_LINE, installLine, isBuilt, moduleById, versionsFor } from './modules';
+import {
+  MODULES,
+  NOT_BUILT_LINE,
+  installLine,
+  isBuilt,
+  momentOf,
+  moduleById,
+  versionsFor,
+} from './modules';
 import { packageOf, shippedIn } from './release-record';
 import { versionOf } from './publication';
 import { SOLUTIONS } from './solutions';
@@ -191,7 +199,7 @@ describe('a module sample is a typechecked file, and imports what the page insta
   }
 
   it('a module no release carries has no install line', () => {
-    expect(installLine([moduleById('connect')])).toBeNull();
+    expect(installLine([{ ...moduleById('connect'), carrier: null }])).toBeNull();
   });
 });
 
@@ -219,10 +227,20 @@ describe.skipIf(!built)('the built site', () => {
       const count = TEXT.get(m.href)!.split(NOT_BUILT_LINE).length - 1;
       expect(count, m.href).toBe(isBuilt(m) ? 0 : 1);
     }
-    expect(
-      MODULES.some((m) => !isBuilt(m)),
-      'no unbuilt module, so this checks nothing',
-    ).toBe(true);
+    /* Every module has code since ADR-0131, so the rule is held by one made up. */
+    expect(isBuilt({ ...MODULES[0]!, carrier: null })).toBe(false);
+  });
+
+  it('a module no code carries is spoken of in the future tense', () => {
+    for (const module of MODULES.filter((m) => !isBuilt(m))) {
+      expect(momentOf(module)).toMatch(/^will /);
+      for (const [route, text] of TEXT) {
+        expect(text, `${route}: ${module.name} ${module.moment}`).not.toContain(
+          `${module.name} ${module.moment}`,
+        );
+        if (route === module.href) expect(text, route).not.toContain('It is part of');
+      }
+    }
   });
 
   it('a module that ships names its package and manifest version where it says what to install', () => {
@@ -267,10 +285,6 @@ describe.skipIf(!built)('the built site', () => {
     for (const m of MODULES) {
       const page = html(m.href);
       expect(page, `${m.href} who it is for`).toMatch(/id="used-by"/);
-      if (m.id === 'request') {
-        expect(page).toMatch(/id="developers"/);
-        continue;
-      }
       expect(page, `${m.href} how to start`).toMatch(/id="get-started"/);
       const install = installLine([m]);
       if (install === null) {
@@ -315,7 +329,7 @@ describe.skipIf(!built)('the built site', () => {
       ['/app', 'No wallet we support reports the network it actually joined'],
       [
         '/app/pay',
-        '`signatureVerified: not-checked` means nothing was cryptographically verified, and it is not a pass.',
+        'signatureVerified: not-checked means nothing was cryptographically verified, and it is not a pass.',
       ],
       [
         '/docs/reference/carriers',

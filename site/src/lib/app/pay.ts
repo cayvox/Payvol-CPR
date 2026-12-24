@@ -1,28 +1,25 @@
 /**
- * The Pay screen's island: decode a request, describe it, publish it.
+ * Pay, in the browser: read a request, show it whole, publish it.
  *
- * WHAT IT NO LONGER DOES, and this is the whole of the change. It used to own
- * the connection, the wallet picker and the sign control. Those are now
- * PartyLayer's, in the React island `AppConnect`, which holds the only provider
- * on the page and portals the sign control into this screen (ADR-0056).
+ * It has one job and no opinion about wallets (ADR-0056): it reads what was
+ * opened, fills the card, and publishes the intent through `intent-store`. The
+ * traffic is one way. It never reads the connection, and the wallet control never
+ * writes the request.
  *
- * So this file has one job and no opinion about wallets: it reads what was
- * pasted, computes what a transfer would do, fills the detail rows, and
- * publishes the intent through `intent-store`. The traffic is one way. It never
- * reads the connection, and the control never writes the request, which is the
- * property that keeps two runtimes on one page from disagreeing.
- *
- * IT COMPUTES, IT DOES NOT ASSERT. Every line still comes off the decoded
- * request through `diagnose()` and `simulate()`, the same two functions Verify
- * uses, so Pay cannot form an opinion Verify would not.
+ * IT COMPUTES, IT DOES NOT ASSERT. Every line comes off the decoded request
+ * through `diagnose()`, the function Verify uses, so the two cannot disagree.
  */
 import type { TransferPayvol } from '@payvol/core';
-import { diagnose, simulate, type Verdict } from './diagnose';
+import { diagnose, type Verdict } from './diagnose';
+import { fit, keepFitted } from './fit';
+import { amountProblem, dayInWords, isZero } from './form';
 import { publishRequest } from './intent-store';
+import { pastedRequest, requestInHash } from './link';
 import { fractionalDigits, knownInstrument, scaleProblem, shortParty } from './instruments';
 import type { KnownInstrument } from './instruments';
 import { currentReading, readingLine, registryHost, watchRegistry } from './registry';
 import type { RegistryReading } from './registry';
+import { hasCamera, readPicture, watchCamera } from './scan';
 import type { PaymentIntent } from './wallet';
 
 const el = <T extends HTMLElement = HTMLElement>(root: ParentNode, key: string): T | null =>
@@ -31,22 +28,6 @@ const el = <T extends HTMLElement = HTMLElement>(root: ParentNode, key: string):
 const set = (root: ParentNode, key: string, text: string): void => {
   const node = el(root, key);
   if (node) node.textContent = text;
-};
-
-/**
- * Write a value that CSS may visually truncate, and keep the whole of it
- * reachable.
- *
- * `.pva-bigamt > .pva-note` ellipsises the instrument beside the amount, because
- * a 68-character party id next to a 42px number cannot both fit and stay
- * readable. Truncating text without carrying the full value somewhere is how a
- * screen ends up showing half a party id as if that were the party id.
- */
-const setTitled = (root: ParentNode, key: string, text: string): void => {
-  const node = el(root, key);
-  if (node === null) return;
-  node.textContent = text;
-  node.setAttribute('title', text);
 };
 
 /**
@@ -71,9 +52,8 @@ export function expiresIn(expiry: string | undefined, now: Date): string {
 /**
  * The deadline as a date a payer can compare, then how far off it is.
  *
- * "in 2 days" alone hides which day: a request expiring at 06:45 UTC on the
- * 22nd reads "in 2 days" for most of the 19th. The absolute time comes first,
- * in UTC, and says it is UTC.
+ * "in 2 days" alone hides which day. The date comes first, with its time, and
+ * says it is UTC.
  */
 export function deadlineLine(expiry: string | undefined, now: Date): string {
   const relative = expiresIn(expiry, now);
@@ -81,7 +61,7 @@ export function deadlineLine(expiry: string | undefined, now: Date): string {
   const at = new Date(expiry);
   if (Number.isNaN(at.getTime())) return relative;
   const iso = at.toISOString();
-  return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC · ${relative}`;
+  return `${dayInWords(iso)}, ${iso.slice(11, 16)} UTC, ${relative}`;
 }
 
 /** One line of the review's checks. `none` is a check this screen did not make. */
@@ -113,7 +93,7 @@ export function reviewChecks(
   if (payvol.label !== undefined && payvol.label !== '') {
     checks.push({
       tone: 'warn',
-      text: `“${payvol.label}” is a name the requester typed. Nothing verifies it; the party id under Pay to is who receives the payment.`,
+      text: `“${payvol.label}” is a name the requester typed. Nobody has checked it. The party id under Paid to is who receives the money.`,
     });
   }
 
@@ -130,7 +110,7 @@ export function reviewChecks(
   } else if (known === null) {
     checks.push({
       tone: 'none',
-      text: 'Not an instrument this app knows, so its registrar and decimal places are not checked here. Compare the identifier below with what the payee gave you.',
+      text: 'Not an instrument this app knows, so its registrar and decimal places are not checked here. Compare its id, under Technical details, with what the payee gave you.',
     });
   } else {
     checks.push({
@@ -177,9 +157,7 @@ export function reviewChecks(
  * is not verified (`pay.astro`).
  */
 export function askingLine(label: string | undefined): string {
-  return label === undefined || label === ''
-    ? 'from a requester who gave no name'
-    : `from “${label}”`;
+  return label === undefined || label === '' ? 'A requester who gave no name' : `“${label}”`;
 }
 
 /**
@@ -202,45 +180,52 @@ export function askingLine(label: string | undefined): string {
  *     it (ADR-0123). Core accepts any number; the instrument cannot carry them,
  *     and rounding would pay a different amount from the one requested;
  *  4. it has no deadline (ADR-0055);
- *  5. it states no amount. The profile allows that, and leaves the amount to the
- *     payer (SPEC.md section 6), but this screen has no field to enter one. It
- *     used to publish the request as payable with `amount: ''`, which put an
- *     empty amount in front of a wallet. The rows said "any amount" and "the
- *     amount you enter", about a field that does not exist.
+ *  5. it asks for zero, which is not a payment;
+ *
+ * A request that states no amount is not refused. The profile leaves the amount
+ * to the payer (SPEC.md section 6), and this page asks for it before anything
+ * reaches a wallet (`needs-amount` in `intent-store.ts`).
  */
 export function payRefusal(
   payvol: TransferPayvol,
-  verdict: Pick<Verdict, 'tone' | 'warnings'>,
+  verdict: Pick<Verdict, 'tone' | 'warnings'> & Partial<Pick<Verdict, 'findings'>>,
   scale: string | null = null,
 ): string | null {
-  if (verdict.tone === 'error') return 'This request does not pass its checks against v0.1.';
+  if (verdict.tone === 'error') {
+    /* The package's own first reason, so the button says what is wrong. */
+    const first = verdict.findings?.find((f) => f.severity === 'error');
+    if (first?.rule === 'EXPIRED')
+      return 'Its date has passed, so no wallet should pay it. Ask for a new one.';
+    return `This request does not pass its checks. ${first?.detail ?? ''}`.trim();
+  }
   const notSettleable = verdict.warnings[0];
   if (notSettleable !== undefined) return notSettleable.message;
   if (scale !== null) return `This amount cannot be paid in this instrument: ${scale}`;
   if (payvol.expiry === undefined || payvol.expiry === '') {
     return 'This request carries no expiry, so it cannot be paid. A request with no deadline stays payable forever, and a conforming wallet refuses one rather than inventing a deadline you never set.';
   }
-  if (payvol.amount === undefined || payvol.amount === '') {
-    return 'This request states no amount and leaves it to the payer, and this screen has no field to enter one, so it cannot be paid here. Ask the requester for a request that states the amount.';
+  if (payvol.amount !== undefined && isZero(payvol.amount)) {
+    return 'This request asks for 0, so there is nothing to pay.';
   }
   return null;
 }
 
 export async function initPay(): Promise<void> {
-  const found = document.querySelector<HTMLElement>('[data-pay-root]');
-  if (!found) return;
-  const root: ParentNode = found;
-
-  const input = el<HTMLInputElement>(root, 'input');
-  const detail = el(root, 'found');
-  const marks = JSON.parse(found.dataset['payMarks'] ?? '{}') as Record<string, string>;
+  const page = document.querySelector<HTMLElement>('[data-pay-root]');
+  const input = document.querySelector<HTMLTextAreaElement>('[data-pay="input"]');
+  if (!page || !input) return;
+  const root: ParentNode = document;
+  const marks = JSON.parse(page.dataset['payMarks'] ?? '{}') as Record<string, string>;
+  const main = page.closest<HTMLElement>('main') ?? page;
+  const amountIn = el<HTMLInputElement>(root, 'your-amount');
+  const sumRow = el(root, 'sum');
+  const refRow = el(root, 'ref-row');
+  keepFitted(sumRow);
+  keepFitted(refRow);
 
   /*
-   * ONE REGISTRY WATCH PER INSTRUMENT, STARTED BY THE FIRST REQUEST THAT NAMES IT.
-   *
-   * Pay reads CBTC's registry only once a CBTC request is on screen, and every
-   * answer re-renders, so the decimal check and the chip move together.
-   * Nothing is read for a page with nothing pasted.
+   * One registry watch per asset, started by the first request that names it, so
+   * nothing is read for a page with nothing open. The page says that it reads.
    */
   const watched = new Set<string>();
   const ensureWatched = (known: KnownInstrument): void => {
@@ -248,213 +233,293 @@ export async function initPay(): Promise<void> {
     if (host === null || watched.has(known.key)) return;
     watched.add(known.key);
     watchRegistry(known, () => void render());
-    const read = el(root, 'registry-read');
-    if (read !== null) {
-      read.hidden = false;
-      read.textContent =
-        `To check ${known.symbol}'s decimal places, your browser reads its public registry ` +
-        `metadata from ${host}. No part of this request is sent.`;
-    }
+    set(
+      root,
+      'registry-read',
+      `To check ${known.symbol}’s decimal places, your browser reads its public registry at ${host}. No part of this request is sent.`,
+    );
   };
 
+  /** `empty`, `unread` or `found`. The page's CSS shows one of the three. */
+  const show = (state: 'empty' | 'unread' | 'found', said = ''): void => {
+    main.dataset['state'] = state;
+    set(root, 'unread', said);
+  };
+
+  /* Reading is asynchronous, so a slow answer about the last request could land
+     after a quick one about this. Only the newest is shown. */
+  let newest = 0;
+
   async function render(): Promise<void> {
-    const text = input?.value.trim() ?? '';
+    const mine = ++newest;
+    const text = input!.value.trim();
     if (text === '') {
-      if (detail) detail.hidden = true;
-      /* Empty box: nothing to judge, and explicitly not a verdict. */
+      show('empty');
       publishRequest({ kind: 'empty' });
       return;
     }
-
     const verdict = await diagnose(text);
+    if (mine !== newest) return;
     const payvol = verdict.payvol;
 
     if (payvol === null || payvol.type !== 'transfer') {
-      if (detail) detail.hidden = true;
-      publishRequest({
-        kind: 'refused',
-        reason: 'This is not a request that can be paid: it did not decode as a transfer.',
-      });
+      show(
+        'unread',
+        payvol === null
+          ? 'This is not a payment request. A request starts with canton: or comes as a payvol.xyz link.'
+          : 'This request asks for its details from a server, and this page does not open that kind.',
+      );
+      /* Nothing was decoded, so there is nothing to refuse: the words by the
+         field say what is wrong with what was pasted. */
+      publishRequest({ kind: 'empty' });
       return;
     }
-
-    if (detail) detail.hidden = false;
 
     const now = new Date();
     const known = knownInstrument(payvol.instrument);
     if (known !== null) ensureWatched(known);
     const reading = known === null ? null : currentReading(known);
-    const scale =
-      known === null || reading === null || payvol.amount === undefined
+    const scaleOf =
+      reading === null || known === null
         ? null
-        : scaleProblem(payvol.amount, reading.decimals, known.symbol);
+        : { decimals: reading.decimals, symbol: known.symbol };
 
+    /* The amount is the request's, or the payer's when it states none. */
+    const asks = payvol.amount === undefined || payvol.amount === '';
+    const typed = amountIn?.value.trim() ?? '';
+    const wrong = asks ? amountProblem(typed, scaleOf) : null;
+    const amount = asks ? (wrong === null ? typed : '') : payvol.amount!;
+    const paid: TransferPayvol = { ...payvol, ...(amount === '' ? {} : { amount }) };
+    const scale =
+      known === null || reading === null || asks
+        ? null
+        : scaleProblem(payvol.amount!, reading.decimals, known.symbol);
+    const refusal = payRefusal(payvol, verdict, scale);
+
+    show('found');
     set(root, 'who', askingLine(payvol.label));
-    const whoTag = el(root, 'who-tag');
-    if (whoTag !== null) whoTag.hidden = payvol.label === undefined || payvol.label === '';
-    set(root, 'amount', payvol.amount ?? 'not stated');
+    const tag = el(root, 'who-tag');
+    if (tag !== null) tag.hidden = payvol.label === undefined || payvol.label === '';
 
-    /* A known instrument shows its mark and symbol beside the amount; an
-       unknown one keeps the raw id, truncated by CSS (`.pva-bigamt > .pva-note`)
-       with the whole of it in `title`, which is what a hover and a screen
-       reader get. */
-    const asset = el(root, 'asset');
-    const assetMark = el<HTMLImageElement>(root, 'asset-mark');
-    if (asset !== null) asset.hidden = known === null;
-    if (known !== null) {
-      set(root, 'asset-sym', known.symbol);
-      if (assetMark !== null && marks[known.key] !== undefined)
-        assetMark.src = marks[known.key] as string;
-      set(root, 'instrument-short', '');
-      el(root, 'instrument-short')?.removeAttribute('title');
-    } else {
-      setTitled(root, 'instrument-short', payvol.instrument);
+    /* ---- the amount, and what it is an amount of ---- */
+    const amountOut = el(root, 'amount');
+    const amountBox = el(root, 'your-amount-box');
+    if (amountOut !== null) {
+      amountOut.hidden = asks;
+      amountOut.toggleAttribute('data-fit', !asks);
+      amountOut.textContent = payvol.amount ?? '';
     }
+    if (amountBox !== null) {
+      amountBox.hidden = !asks;
+      amountBox.toggleAttribute('data-fit', asks);
+      amountBox.dataset['value'] = amountIn?.value || amountIn?.placeholder || '';
+    }
+    const amountSaid = el(root, 'your-amount-said');
+    if (amountSaid !== null) {
+      amountSaid.hidden = !asks;
+      amountSaid.dataset['tone'] = wrong === null ? '' : 'err';
+      amountSaid.textContent =
+        wrong === null
+          ? 'The request leaves the amount to you.'
+          : [wrong.text, wrong.offers.join(' or ')].filter(Boolean).join(' ');
+    }
+    const markOut = el<HTMLImageElement>(root, 'asset-mark');
+    const mark = known === null ? undefined : marks[known.key];
+    if (markOut !== null) {
+      markOut.hidden = mark === undefined;
+      if (mark !== undefined) markOut.src = mark;
+      markOut.classList.toggle('is-round', known?.key === 'cc');
+    }
+    set(root, 'asset-sym', known?.symbol ?? '');
+    fit(sumRow);
+
+    set(root, 'reference', payvol.reference ?? '');
+    refRow?.toggleAttribute('data-none', payvol.reference === undefined || payvol.reference === '');
+    fit(refRow);
+    set(root, 'message', payvol.message ?? '');
+    const messageRow = el(root, 'message-row');
+    if (messageRow !== null) messageRow.hidden = (payvol.message ?? '') === '';
 
     set(root, 'to', payvol.recipient);
     set(
       root,
       'asset-line',
       known === null
-        ? 'Not an instrument this app knows. Its full identifier is below.'
-        : `${known.symbol} ${known.subtitle === known.symbol ? '' : `${known.subtitle} `}· ${known.source.network}`,
+        ? 'An asset this app does not know'
+        : `${known.subtitle.startsWith('by ') ? `${known.symbol} ${known.subtitle}` : known.subtitle}`,
     );
-    const registrarRow = el(root, 'registrar-row');
-    if (registrarRow !== null) registrarRow.hidden = known === null;
-    if (known !== null) setTitled(root, 'registrar', shortParty(known.source.admin));
+    set(root, 'expiry', deadlineLine(payvol.expiry, now));
+    set(root, 'instrument', payvol.instrument);
     set(
       root,
-      'exact',
-      payvol.amount === undefined || payvol.amount === ''
-        ? 'not stated'
-        : `${payvol.amount}${known === null ? '' : ` ${known.symbol}`}`,
+      'registrar',
+      known === null ? 'not one this app knows' : shortParty(known.source.admin),
     );
-    set(root, 'instrument', payvol.instrument);
     set(
       root,
       'decimals-source',
       known === null || reading === null
-        ? 'not checked: the app does not read this instrument’s registry'
-        : `${reading.decimals}, ${readingLine(known, reading)}`,
+        ? 'not checked: this app does not read this asset’s registry'
+        : `up to ${reading.decimals}, ${readingLine(known, reading)}`,
     );
-    /* Open by default when there is no name to show instead: then the raw
-       identifier IS the review, not a detail of it. */
-    const ids = el<HTMLDetailsElement>(root, 'ids');
-    if (ids !== null) ids.open = known === null;
-    set(root, 'reference', payvol.reference ?? 'none');
-    set(root, 'expiry', deadlineLine(payvol.expiry, now));
+    set(root, 'digest', verdict.canonical?.digest ?? '—');
+    set(root, 'line', pastedRequest(text));
 
-    const checks = el(root, 'checks');
-    if (checks !== null) {
-      checks.replaceChildren(
-        ...reviewChecks(payvol, verdict, known, reading, now).map((check) => {
+    /* ---- the checks: the ones that need a look stand out, the rest are counted ---- */
+    const checks = reviewChecks(paid, verdict, known, reading, now);
+    const list = (key: string, of: readonly ReviewCheck[]): void =>
+      el(root, key)?.replaceChildren(
+        ...of.map((check) => {
           const li = document.createElement('li');
           li.dataset['tone'] = check.tone;
           li.textContent = check.text;
           return li;
         }),
       );
-    }
-
-    const sim = simulate(payvol);
-    set(
-      root,
-      'closes',
-      sim?.reconciles === true
-        ? 'yes, by the reference it carries'
-        : 'no reference, so the payee matches it another way',
+    const passed = checks.filter((c) => c.tone === 'ok');
+    list(
+      'checks',
+      checks.filter((c) => c.tone !== 'ok'),
     );
+    list('passed', passed);
+    set(root, 'passed-count', `${passed.length} check${passed.length === 1 ? '' : 's'} passed`);
 
-    /* The chip claims what the packages establish and no more. ADR-0053: it
-       used to say "signature verified", and nothing verifies a signature. */
-    const errored = verdict.tone === 'error';
-    /* The chip cannot say "valid" over a control that is refusing. A screen whose
-       verdict and whose button disagree is worse than either alone. So both read
-       the same decision, `payRefusal`, for every reason, not two of them. */
-    const refusal = payRefusal(payvol, verdict, scale);
-    const unpayable = refusal !== null;
-    /* What leaves is what the control would send, and a refused request sends
-       nothing. Showing the claimed figure here beside "Cannot be paid" was the
-       contradiction Verify already avoids ("WHAT WOULD LEAVE THE PAYER: nothing"). */
-    set(
-      root,
-      'leaves',
-      unpayable
-        ? 'nothing, it cannot be paid here'
-        : sim?.leaves === null || sim === null
-          ? 'not stated'
-          : `${sim.leaves}${known === null ? '' : ` ${known.symbol}`}`,
-    );
+    /* One decision behind the chip and the button (`payRefusal`). It says what
+       was checked, the form, and never who sent it (ADR-0053). */
     const chip = el(root, 'verdict');
-    if (chip) {
-      /* `pva-st-err`, not `pva-st-bad`, which is defined nowhere: the failure
-         chip has been rendering with only the base `.pva-st` and no red at all,
-         so a refusal did not look like one. Found in the ADR-0063 sweep by
-         comparing every `pva-st-*` used in source against those defined in
-         `app.css`; that comparison is now a test. */
-      chip.className = unpayable ? 'pva-st pva-st-err' : 'pva-st pva-st-ok';
-      chip.textContent = unpayable ? 'not payable' : 'well formed';
+    if (chip !== null) {
+      chip.className = `pva-st ${refusal === null ? 'pva-st-ok' : 'pva-st-err'}`;
+      chip.textContent = refusal === null ? 'well formed' : 'not payable';
     }
-    set(
-      root,
-      'checked',
-      errored
-        ? `Its form fails ${verdict.findings.filter((f) => f.severity === 'error').length} check(s) against profile v0.1`
-        : verdict.warnings.length > 0
-          ? 'Well formed, and not settleable as written'
-          : unpayable
-            ? 'Form checked against profile v0.1; it cannot be paid here'
-            : 'Form checked against profile v0.1. Who sent it is not checked',
-    );
+    main.toggleAttribute('data-expired', expiresIn(payvol.expiry, now) === 'expired');
 
-    /*
-     * Both reasons below are decided in `payRefusal`; the reasoning stays here,
-     * beside the screen it governs.
-     *
-     * A REQUEST WITH NO DEADLINE IS REFUSED HERE, NOT AT SIGNING TIME.
-     *
-     * Console refuses a transfer whose intent has no `executeBefore` rather
-     * than inventing a deadline the payer would then be shown. On a real run
-     * that surfaced only after the payer had committed. ADR-0055 made expiry
-     * required; this is the screen half, and the control says so before it can
-     * be pressed.
-     */
-    /*
-     * NOT SETTLEABLE IS REFUSED HERE, BEFORE ANY WALLET IS INVOLVED.
-     *
-     * `validate()` returns `RECIPIENT_NOT_A_PARTY_ID` and
-     * `INSTRUMENT_ADMIN_NOT_A_PARTY_ID` as WARNINGS beside `valid: true`, because
-     * such a request is well formed -- it just names something no ledger can
-     * resolve. Pay gated only on errors and on a missing expiry, so it read the
-     * warning-free `valid` and enabled the sign control.
-     *
-     * The maintainer hit it on payvol.xyz. A recipient Request had corrupted
-     * (`paste the party ywalley-anil::1220c054…ou are asking to pay you`) was
-     * shown as valid here, and the refusal arrived from his wallet at prepare --
-     * the furthest point from the mistake, in the wallet's words rather than in
-     * words that say what to do.
-     *
-     * Every wallet refuses this afterwards and with a worse message, so the
-     * screen refuses it first. The reason is the warning's OWN sentence: the
-     * package already wrote the rule, the example and the qualifier, and a
-     * paraphrase would say something slightly different from what was checked.
-     */
+    if (refusal !== null) {
+      publishRequest({ kind: 'refused', reason: refusal });
+      return;
+    }
+    if (amount === '') {
+      publishRequest({ kind: 'needs-amount' });
+      return;
+    }
     const intent: PaymentIntent = {
       recipient: payvol.recipient,
       instrument: payvol.instrument,
-      amount: payvol.amount ?? '',
+      amount,
       ...(payvol.reference === undefined ? {} : { reference: payvol.reference }),
       ...(payvol.expiry === undefined ? {} : { expiry: payvol.expiry }),
-      digest: verdict.fixed?.digest ?? verdict.pasted?.digest ?? '',
+      digest: verdict.canonical?.digest ?? '',
     };
-
-    publishRequest(
-      refusal !== null
-        ? { kind: 'refused', reason: refusal }
-        : { kind: 'payable', intent, asking: askingLine(payvol.label) },
-    );
+    publishRequest({ kind: 'payable', intent, asking: askingLine(payvol.label) });
   }
 
-  input?.addEventListener('input', () => void render());
-  await render();
+  /** Open a request, whichever way it arrived. */
+  const open = (text: string): void => {
+    input.value = text;
+    if (amountIn !== null) amountIn.value = '';
+    void render();
+  };
+
+  /*
+   * THE REQUEST IN THE ADDRESS. A link that ends in `#canton:…` opens here with
+   * the request already read. The part after `#` stays in the browser: the server
+   * that hands out this page is never sent it.
+   */
+  const fromAddress = (): boolean => {
+    const held = requestInHash(location.hash);
+    if (held !== '') open(held);
+    /* A link that broke on its way says so, rather than opening an empty page.
+       `#main` is the skip link, not a request. */ else if (
+      location.hash.length > 1 &&
+      document.getElementById(location.hash.slice(1)) === null
+    )
+      show(
+        'unread',
+        'The link that opened this page holds no request. Ask for it again, or paste it here.',
+      );
+    return held !== '';
+  };
+  window.addEventListener('hashchange', fromAddress);
+  input.addEventListener('input', () => void render());
+  amountIn?.addEventListener('input', () => void render());
+  el(root, 'another')?.addEventListener('click', () => {
+    if (location.hash !== '') history.replaceState(null, '', location.pathname + location.search);
+    open('');
+    input.focus();
+  });
+
+  /* ---- a picture of the code: chosen, dropped or pasted ---- */
+  const picture = async (file: Blob): Promise<void> => {
+    show('unread', 'Reading the picture…');
+    const said = await readPicture(file);
+    if (said !== null) open(said);
+    else
+      show(
+        'unread',
+        'No code could be read in that picture. Try one where the whole code is sharp.',
+      );
+  };
+  const file = el<HTMLInputElement>(root, 'file');
+  file?.addEventListener('change', () => {
+    const chosen = file.files?.[0];
+    file.value = '';
+    if (chosen) void picture(chosen);
+  });
+  const dropped = (list: DataTransfer | null): File | undefined =>
+    [...(list?.files ?? [])].find((f) => f.type.startsWith('image/'));
+  document.addEventListener('dragover', (event) => {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    main.toggleAttribute('data-over', true);
+  });
+  document.addEventListener('dragleave', (event) => {
+    if (event.relatedTarget === null) main.removeAttribute('data-over');
+  });
+  document.addEventListener('drop', (event) => {
+    if (!event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    main.removeAttribute('data-over');
+    const image = dropped(event.dataTransfer);
+    if (image) void picture(image);
+  });
+  document.addEventListener('paste', (event) => {
+    const image = dropped(event.clipboardData);
+    if (image === undefined) return;
+    event.preventDefault();
+    void picture(image);
+  });
+
+  /* ---- the camera ---- */
+  const scan = el<HTMLButtonElement>(root, 'scan');
+  const camera = el<HTMLDialogElement>(root, 'camera');
+  const video = camera?.querySelector('video') ?? null;
+  if (scan !== null && camera !== null && video !== null && hasCamera()) {
+    scan.hidden = false;
+    let stop: (() => void) | null = null;
+    scan.addEventListener('click', () => {
+      camera.showModal();
+      set(root, 'camera-said', 'Hold the code in front of the camera.');
+      watchCamera(video, (text) => {
+        camera.close();
+        open(text);
+      }).then(
+        (end) => {
+          stop = end;
+          if (!camera.open) end();
+        },
+        () =>
+          set(
+            root,
+            'camera-said',
+            'The camera could not be used. You can choose a picture instead.',
+          ),
+      );
+    });
+    el(root, 'camera-close')?.addEventListener('click', () => camera.close());
+    camera.addEventListener('close', () => {
+      stop?.();
+      stop = null;
+    });
+  }
+
+  if (!fromAddress() && main.dataset['state'] !== 'unread') await render();
 }

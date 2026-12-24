@@ -1,0 +1,63 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Note from '../../../components/landing/docs/Note.astro';
+import Prune from '../../../components/landing/docs/figs/Prune.astro';
+---
+
+<DocsShell current="/docs/operate/retention">
+  <p>
+    A Canton node doesn’t have to remember everything. Operators prune old history to save space, and
+    with it goes the only place that says which payment belonged to which request. The coins stay. What
+    they were for doesn’t.
+  </p>
+  <Prune />
+
+  <h2 id="keep">What to keep</h2>
+  <table>
+    <thead><tr><th>Keep</th><th>Because</th></tr></thead>
+    <tbody>
+      <tr><td>The request, exactly as you sent it</td><td>Its identifier can only be worked out from the exact text.</td></tr>
+      <tr><td>The identifier, beside your invoice</td><td>This is what a payment is looked up by.</td></tr>
+      <tr><td>Every observation record</td><td>It holds what the update said: both update ids, the times, the asset, the amount, the receiver.</td></tr>
+      <tr><td>Every reconciliation record</td><td>Old ones too. Together they show what was known on which day.</td></tr>
+      <tr><td>How long you have been watching</td><td>Without it you can’t tell “never paid” from “never looked”.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="hash">What the hashes prove</h2>
+  <p>
+    An observation record has a <code>sourceHash</code> taken over the offer’s update. Once the offer
+    has ended there is a second one in <code>resolution</code>, for the update that ended it. If you
+    kept both updates, the hashes show that your copies haven’t changed. They don’t show where the copies came from. For an auditor who wants the source, keep both raw
+    updates beside the record.
+  </p>
+
+  <h2 id="gap">Saying “I don’t know”</h2>
+  <p>
+    A machine that was off for a week has a hole in its memory. Tell <code>reconcile()</code> what you
+    covered, and it will flag an empty result instead of calling the bill unpaid.
+  </p>
+  <Run id="nobody-looked" />
+  <Note tone="sun">
+    <p>
+      <strong>One thing this doesn’t catch.</strong> It only asks whether your window includes the end of the due date. If a customer paid early, before you started watching, there is no flag. Start watching before
+      you send the first request.
+    </p>
+  </Note>
+
+  <h2 id="order">In which order</h2>
+  <ol>
+    <li>Follow the stream and store each record before you move your bookmark forward.</li>
+    <li>Compare your bookmark with the node’s pruning point, every day.</li>
+    <li>Let the operator prune only what you have already stored.</li>
+    <li>Back your records up like the rest of your books. The ledger can’t give them back.</li>
+  </ol>
+
+  <h2 id="long">For how long</h2>
+  <p>
+    As long as you have to keep the invoices they belong to. The library has no opinion and deletes
+    nothing. Records name parties and amounts, so whatever rules you have for customer data apply to
+    them too.
+  </p>
+</DocsShell>

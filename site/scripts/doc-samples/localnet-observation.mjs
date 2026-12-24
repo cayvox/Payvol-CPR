@@ -1,14 +1,13 @@
 // The reconciliation half of a LocalNet payment, in the shape the adapter reads.
 //
 // THE UPDATES BELOW ARE REPRESENTATIVE, NOT A REPLAY. They carry the structure
-// of what a Ledger API `update-by-id` returns, and stand-in identifiers —
-// `pkg`, `iface`, `holding-iface`, `offer-contract`, `payee-holding` — chosen
+// of what a Ledger API `update-by-id` returns, and stand-in identifiers,
+// `pkg`, `iface`, `holding-iface`, `offer-contract`, `payee-holding`, chosen
 // so the sample reads. A real network's package ids are 64 hex characters and
 // are its own; never copy these into a trust policy.
 //
-// The genuine captures, with real package ids and real interface views, are not
-// part of the published packages, so a sample that installs them cannot read
-// them.
+// The real captures, with their long ids, are the ones "Watch a settlement"
+// reads.
 //
 // No network is touched either way.
 import {

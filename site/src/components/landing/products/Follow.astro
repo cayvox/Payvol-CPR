@@ -1,0 +1,76 @@
+---
+/**
+ * One number, six ways of looking at it. The six keys along the bottom are the
+ * modules; each one's colour rises out of its key, fills the scene and draws the
+ * number again as that module sees it.
+ *
+ * Without a script, or without motion, the opening stands over its keys and the
+ * six grounds follow one another down the page.
+ */
+import Icon from '../Icon.astro';
+import Coin from '../Coin.astro';
+import Number from './Number.astro';
+import { example, exampleAmount, files, offer, options, taken, uri, weighed } from '../../../lib/landing-page';
+import { GROUNDS } from '../../../lib/landing-products';
+import { type PayvolModule } from '../../../lib/product/modules';
+
+interface Props {
+  modules: readonly PayvolModule[];
+}
+const { modules } = Astro.props;
+
+if (modules.length !== GROUNDS) throw new Error('products: a key for every module, and a module for every key.');
+if (options.map((o) => `${o.id} ${o.needs.length}`).join() !== 'standard 1,same-day 2') throw new Error('products: the two ways changed.');
+const ways = [{ name: 'Standard', asks: 'Asks for one thing' }, { name: 'Same day', asks: 'Asks for two' }];
+const DRAWN = { request: 'squares', verify: 'letters', route: 'ways', observe: 'filled', reconcile: 'halves', connect: 'cell' } as const;
+const SAYS: Record<string, string> = {
+  request: 'Who to pay, how much and what for, in one line. A QR code, a link or a tap carries it.',
+  verify: 'It reads every character, so a number that only looks right is refused.',
+  route: 'One request can offer more than one way to pay, and say what each asks for.',
+  observe: `${example.buyer} offers the coins. They count once ${example.seller} has accepted.`,
+  reconcile: 'It holds the payment against the request and gives each question its own answer.',
+  connect: 'The payment becomes one line, in the columns your own books already use.',
+};
+const body = uri.slice(0, -example.invoice.length);
+const line = files[0]!.text.trimEnd().split('\n')[1]!;
+if (!line.startsWith(example.invoice)) throw new Error('products: the line for the books does not open with the number.');
+const short = (d: string) => d.replace(/ \d{4}$/, '');
+---
+
+<section class="pd-follow" aria-labelledby="pd-title" data-tone="solid" data-follow>
+  <div class="pd-pin" data-pin>
+    <div class="pd-ground is-start">
+      <header>
+        <h1 id="pd-title">Follow<br /> the number.</h1>
+        <p>Six modules, and each has one job in the life of a Canton payment. Use one, or use them all.</p>
+      </header>
+      <Number drawn="chip" />
+      <p class="pd-foot">{example.seller} asks {example.buyer} for {exampleAmount} <Coin bare size="1.3em" /></p>
+    </div>
+
+    <nav class="pd-keys" aria-label="The six modules">
+      {modules.map((m) => <a class={`is-${m.id}`} href={`#${m.id}`} data-key><b>{m.name}</b><span>{m.moment}</span></a>)}
+    </nav>
+
+    {modules.map((m, n) => (
+      <article class={`pd-ground is-${m.id}`} id={m.id} style={`--i:${n}`} data-ground>
+        <header>
+          <h2><a href={m.href}>{m.name}<Icon name="arrow" /></a><br /> {m.moment}.</h2>
+          <p>{SAYS[m.id]}</p>
+        </header>
+        <Number drawn={DRAWN[m.id as keyof typeof DRAWN]} says={ways} />
+        {m.id === 'request' && <p class="pd-foot is-tape ld-mono"><span>{body}<b>{example.invoice}</b></span></p>}
+        {m.id === 'verify' && <p class="pd-foot">{example.invoice.length} characters, and all of them are drawn.</p>}
+        {m.id === 'route' && <p class="pd-foot">{example.buyer} picks one. Payvol only writes them down.</p>}
+        {m.id === 'observe' && <p class="pd-foot"><span>Offered {short(offer.offered)}</span><span>Settled {short(taken.on)}</span></p>}
+        {m.id === 'reconcile' && <p class="pd-foot is-answers">{weighed.answers.filter((a) => a.axis !== 'policy').map((a) => <b data-off={a.standing === 'on' ? undefined : ''}>{a.says}</b>)}</p>}
+        {m.id === 'connect' && <p class="pd-foot ld-mono">{line}</p>}
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { initFollow } from '../../../lib/landing-products';
+  initFollow();
+</script>

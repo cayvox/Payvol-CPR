@@ -1,0 +1,131 @@
+---
+/**
+ * How it works, as the way one number goes: out of the seller's system on a line
+ * of text, past the buyer's checks, through Canton, and back into the books.
+ *
+ * The white tape is the request itself, every character `encode()` returned. The
+ * yellow one is the money. Both are drawn from the track in `lib/landing-how.ts`,
+ * once for a desk and once for a phone, and the reader's scroll pulls them along.
+ * The ground is the company whose system it runs in.
+ *
+ * As written here the way stands drawn to its end, for a reader without
+ * JavaScript or without motion.
+ */
+import Co from './Co.astro';
+import Coin from './Coin.astro';
+import Icon from './Icon.astro';
+import { ADVANCE, WAYS, placeAt, sizeFor, track, type Way } from '../../lib/landing-how';
+import { calls, captured, example, exampleAmount, rules, uri, weighed } from '../../lib/landing-page';
+
+const body = uri.slice(0, -example.invoice.length);
+if (body + example.invoice !== uri) throw new Error('how: the line does not end in the number.');
+
+const PHRASE = `${exampleAmount} for ${example.invoice}`;
+const WORD_SIZE = { desk: 19, phone: 14.5 };
+const ways = (['desk', 'phone'] as const).map((name) => {
+  const way: Way = WAYS[name];
+  const wordSize = WORD_SIZE[name];
+  return {
+    name,
+    way,
+    wordSize,
+    size: Number(sizeFor(way, uri.length).toFixed(3)),
+    end: placeAt(way, way.asked.length + way.paid.length),
+    words: way.words.map((w) => {
+      const line = track(w.points, 0);
+      const room = Math.floor(line.length / (wordSize * ADVANCE));
+      /* As many whole phrases as fit, spread over the run. */
+      const times = Math.floor(room / (PHRASE.length + 4));
+      const between = Math.floor((room - times * PHRASE.length) / (times - 1));
+      return { d: line.d, text: Array(times).fill(PHRASE).join('\u00a0'.repeat(between)) };
+    }),
+  };
+});
+
+const answers = weighed.answers.filter((a) => a.axis !== 'policy');
+---
+
+<section class="hw" id="how" aria-labelledby="hw-h" data-how data-tone="solid" data-found>
+  <div class="ld-w hw-top">
+    <h2 id="hw-h">How the number gets there and back.</h2>
+    <p>Two companies and one line of text. They do not need a connection to each other, or to be online at the same time.</p>
+  </div>
+
+  <div class="hw-map" data-map>
+    <article class="hw-part is-ask">
+      <p class="hw-who"><Co of="northwind" size="100%" />{example.seller}</p>
+      <h3>Northwind writes<br /> one line.</h3>
+      <p class="hw-body">Who to pay, how much, and the invoice number. It goes out as a link, a QR code or a tap.</p>
+      <p class="hw-run ld-mono"><span>{calls.ask.call}</span><b>{calls.ask.gives}</b></p>
+    </article>
+
+    <article class="hw-part is-check">
+      <p class="hw-who"><Co of="acme" size="100%" />{example.buyer}</p>
+      <h3>Acme checks it<br /> and pays.</h3>
+      <p class="hw-body">Its wallet reads the line before anyone signs. Acme approves there, and Payvol never holds a key.</p>
+      <ul class="hw-checks">
+        {rules.map((r) => <li data-check data-on><i><Icon name="check" /></i>{r.asks}</li>)}
+      </ul>
+      <p class="hw-run ld-mono"><span>{calls.check.call}</span><b>{calls.check.gives}</b></p>
+    </article>
+
+    <article class="hw-part is-canton">
+      <p class="hw-who"><Coin bare size="100%" />Canton</p>
+      <h3>Canton records<br /> the payment.</h3>
+      <p class="hw-body">Northwind accepts and the money moves. The invoice number is written on the payment itself.</p>
+      <div class="hw-real" id="real">
+        <h4>A real one, on {captured.network}</h4>
+        <dl>
+          <div><dt>Amount</dt><dd>{captured.shown} <Coin bare size="1.25em" /></dd></div>
+          <div><dt>Reference</dt><dd class="is-no">{captured.reference}</dd></div>
+          <div><dt>Recorded</dt><dd>{captured.on}, {captured.recordTime.slice(11, 19)} UTC</dd></div>
+          <div><dt>Update</dt><dd class="ld-mono">{captured.updateShort}</dd></div>
+        </dl>
+      </div>
+    </article>
+
+    <article class="hw-part is-match">
+      <p class="hw-who"><Co of="northwind" size="100%" />{example.seller}</p>
+      <h3>Northwind finds<br /> the invoice.</h3>
+      <p class="hw-body">The money says which one it paid, and the rest is compared with what was asked.</p>
+      <p class="hw-run ld-mono"><span>{calls.match.call}</span><b>{calls.match.gives}</b></p>
+      <div class="hw-books">
+        <h4>Northwind’s books</h4>
+        <p><span>INV-0043</span><span>480.00</span></p>
+        <p><span>INV-0044</span><span>2,075.50</span></p>
+        <p class="is-ours"><span>{example.invoice}</span><span>{exampleAmount}</span></p>
+        <dl>{answers.map((a, i) => <div style={`--i:${i}`}><dt>{a.asks}</dt><dd class:list={{ 'is-off': a.standing === 'off' }}>{a.says}</dd></div>)}</dl>
+      </div>
+    </article>
+
+    {
+      ways.map(({ name, way, size, wordSize, words, end }) => (
+        <svg class={`hw-way is-${name}`} viewBox={`0 0 ${way.wide} ${way.tall}`} aria-hidden="true" focusable="false" data-way={name} data-size={size} data-word-size={wordSize}>
+          <defs>
+            <path id={`hw-${name}`} d={way.asked.d} />
+            {words.map((w, i) => <path id={`hw-${name}-${i}`} d={w.d} />)}
+          </defs>
+          <g fill="none" stroke-width={way.tape}>
+            <path d={way.asked.d} stroke="#fff" stroke-dasharray={way.asked.length} data-asked />
+            <path d={way.paid.d} stroke="#ffc53d" stroke-dasharray={way.paid.length} data-paid />
+          </g>
+          <g class="ld-mono" fill="#0b0f1a">
+            <text font-size={size} dy="0.355em" xml:space="preserve"><textPath href={`#hw-${name}`} startOffset={way.lead} data-line><tspan>{body}</tspan><tspan class="is-no">{example.invoice}</tspan></textPath></text>
+            {words.map((w, i) => (
+              <text font-size={wordSize} dy="0.355em" xml:space="preserve"><textPath href={`#hw-${name}-${i}`} data-words>{w.text}</textPath></text>
+            ))}
+          </g>
+          <g class="hw-no" transform={`translate(${end[0]} ${end[1]})`} data-number>
+            <rect x={-way.chip.w / 2} y={-way.chip.h / 2} width={way.chip.w} height={way.chip.h} rx={way.chip.h * 0.25} />
+            <text text-anchor="middle" dy="0.36em" font-size={way.chip.h * 0.47}>{example.invoice}</text>
+          </g>
+        </svg>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { initHow } from '../../lib/landing-how';
+  initHow();
+</script>

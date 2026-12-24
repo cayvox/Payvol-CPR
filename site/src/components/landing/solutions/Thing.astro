@@ -1,0 +1,101 @@
+---
+/**
+ * What each payment was for, drawn: a sheet of paper, a cup, a binder, a job a
+ * program wrote, a rack, and parcels. The number is written on every one, and
+ * every number and amount on them went through the encoder.
+ */
+import { grouped } from '../../../lib/product/reconcile-run';
+import * as M from '../../../lib/landing-menu';
+
+interface Props {
+  of: string;
+}
+const { of } = Astro.props;
+
+/** A number on its chip, `size` high; `x`,`y` is the chip's corner. */
+const chip = (x: number, y: number, says: string, size: number, back = '#2f51ed', ink = '#fff') => {
+  const w = says.length * size * 0.6 + size * 0.72;
+  return `<rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="${(size * 1.42).toFixed(1)}" rx="${size * 0.28}" fill="${back}"/><text x="${x + size * 0.36}" y="${(y + size * 1.06).toFixed(1)}" class="so-n" font-size="${size}" fill="${ink}">${says}</text>`;
+};
+const spine = (x: number, w: number, top: number, fill: string, label: string, says: string, sum = '') => `
+  <rect x="${x}" y="${top}" width="${w}" height="${640 - top}" rx="8" fill="${fill}"/>
+  <rect x="${x + w * 0.16}" y="${top + 34}" width="${w * 0.68}" height="404" rx="6" fill="${label}"/>
+  <text transform="translate(${x + w * (sum ? 0.47 : 0.6)} ${top + 418}) rotate(-90)" class="so-n" font-size="${sum ? 45 : 34}" fill="${sum ? '#2f51ed' : '#0b0d14'}" fill-opacity="${sum ? 1 : 0.62}">${says}</text>
+  ${sum && `<text transform="translate(${x + w * 0.74} ${top + 418}) rotate(-90)" font-size="29" font-weight="600" fill="#0b0d14">${sum}</text>`}
+  ${sum && `<circle cx="${x + w / 2}" cy="${top + 490}" r="22" fill="none" stroke="${label}" stroke-width="9"/>`}`;
+const parcel = (x: number, y: number, w: number, h: number, fill: string, tape: string, p: { reference: string; amount: string }, size: number) => `
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>
+  <rect x="${x + w / 2 - w * 0.08}" y="${y}" width="${w * 0.16}" height="${h}" fill="${tape}"/>
+  <rect x="${x + 16}" y="${y + h - size * 3.6 - 16}" width="${p.reference.length * size * 0.6 + size * 1.1}" height="${size * 3.6}" rx="5" fill="#fff"/>
+  <text x="${x + 16 + size * 0.55}" y="${y + h - 16 - size * 2.18}" class="so-n" font-size="${size}" fill="#2f51ed">${p.reference}</text>
+  <text x="${x + 16 + size * 0.55}" y="${y + h - 16 - size * 0.62}" font-size="${size * 1.32}" font-weight="700" letter-spacing="-.04em" fill="#0b0d14">${grouped(p.amount)}</text>`;
+const [p1, p2, p3, p4] = M.payouts;
+---
+
+<svg class={`so-thing is-${of}`} viewBox="0 0 620 600" aria-hidden="true">
+  {of === 'b2b-invoicing' && (
+    <>
+      <path d="m196 62 402 48-62 520-402-48z" fill="#a9cfc2" />
+      <path d="M78 30h414v590H78z" fill="#fff" />
+      <rect x="110" y="62" width="58" height="58" rx="16" fill="#0d5c4a" />
+      <g transform="translate(110 62) scale(1.45)"><path d="M20 7.5v17.7l-8.4 6z" fill="#fff" /><path d="m20 7.5 8.4 23.7-8.4-6z" fill="#fff" fill-opacity=".5" /></g>
+      <text x="184" y="100" font-size="28" font-weight="700" letter-spacing="-.04em" fill="#0b0d14">{M.example.seller}</text>
+      <g set:html={chip(110, 146, M.example.invoice, 62)} />
+      {M.lines.map((l, i) => (
+        <g font-size="20" fill="#0b0d14"><text x="110" y={290 + i * 40}>{l.item}</text><text x="460" y={290 + i * 40} text-anchor="end">{grouped(l.sum)}</text><path d={`M110 ${303 + i * 40}h350`} stroke="#0b0d14" stroke-opacity=".16" /></g>
+      ))}
+      <svg x="102" y="404" width="184" height="184" viewBox={`-2 -2 ${M.invoiceQr.size + 4} ${M.invoiceQr.size + 4}`} shape-rendering="crispEdges"><path fill="#0b0d14" d={M.invoiceQr.d} /></svg>
+      <text x="460" y="440" font-size="20" text-anchor="end" fill="#0b0d14">Total</text>
+      <text x="460" y="482" font-size="40" font-weight="700" letter-spacing="-.05em" text-anchor="end" fill="#0b0d14">{grouped(M.example.total)}</text>
+    </>
+  )}
+  {of === 'merchant-pos' && (
+    <>
+      <path d="M118 116h384l-46 484H164z" fill="#fff" />
+      <path d="M430 116h72l-46 484h-58z" fill="#0b0d14" fill-opacity=".1" />
+      <path d="M129.400 236h361.200l-20.400 214H149.800z" fill="#cf420b" />
+      <path d="M154 20h312l12 40H142z" fill="#0b0d14" />
+      <rect x="96" y="56" width="428" height="62" rx="14" fill="#0b0d14" />
+      <rect x="186" y="262" width="248" height="162" rx="10" fill="#fff" />
+      <g set:html={chip(204, 280, M.counter.reference, 34)} />
+      <text x="203" y="404" font-size="68" font-weight="700" letter-spacing="-.055em" fill="#0b0d14">{M.counter.amount}</text>
+    </>
+  )}
+  {of === 'treasury' && (
+    <g set:html={`${spine(34, 142, 132, '#0b0d14', '#d5dfff', 'TREASURY-0916')}${spine(184, 188, 50, '#ffc53d', '#fff', M.internal.reference, grouped(M.internal.amount))}<g transform="rotate(9 380 600)">${spine(386, 142, 118, '#d5dfff', '#fff', 'TREASURY-0918')}</g>`} />
+  )}
+  {of === 'agent-payments' && (
+    <g font-size="33" class="so-n">
+      <path d="M150 44h-26c-34 0-50 18-50 52v150c0 40-14 58-52 64 38 6 52 24 52 64v150c0 34 16 52 50 52h26" fill="none" stroke="#ffc53d" stroke-width="38" />
+      <path d="M470 44h26c34 0 50 18 50 52v150c0 40 14 58 52 64-38 6-52 24-52 64v150c0 34-16 52-50 52h-26" fill="none" stroke="#ffc53d" stroke-width="38" />
+      <text x="136" y="152" fill="#aebadb">"amount":</text>
+      <text x="136" y="222" font-size="74" letter-spacing="-.04em" fill="#fff">{M.job.amount}</text>
+      <text x="136" y="342" fill="#aebadb">"reference":</text>
+      <g set:html={chip(134, 368, M.job.reference, 62)} />
+      <text x="136" y="520" fill="#8fe0bd">valid: true</text>
+    </g>
+  )}
+  {of === 'validator-services' && (
+    <>
+      <rect x="66" y="22" width="488" height="600" rx="16" fill="#0b0d14" />
+      {[0, 1, 2, 3, 4].map((n) => {
+        const y = 48 + n * 110;
+        const bill = M.nodeBills[n];
+        return bill ? (
+          <g>
+            <rect x="90" y={y} width="440" height="98" rx="8" fill="#262d42" />
+            <g set:html={chip(106, y + 14, bill.reference, 27)} />
+            <text x="107" y={y + 82} font-size="23" font-weight="500" fill="#fff">{n === 2 ? 'Offered' : 'Settled'}</text>
+            <text x="512" y={y + 82} font-size="34" font-weight="700" letter-spacing="-.045em" text-anchor="end" fill="#fff">{grouped(bill.amount)}</text>
+            <circle cx="502" cy={y + 30} r="11" fill={n === 2 ? '#ffc53d' : '#5fd6a4'} />
+          </g>
+        ) : (
+          <g><rect x="90" y={y} width="440" height="98" rx="8" fill="#181d2c" />{[0, 1, 2, 3].map((r) => <path d={`M112 ${y + 24 + r * 17}h300`} stroke="#39425c" stroke-width="7" stroke-linecap="round" />)}<circle cx="502" cy={y + 30} r="11" fill="#39425c" /></g>
+        );
+      })}
+    </>
+  )}
+  {of === 'marketplace-payouts' && (
+    <g set:html={`${parcel(24, 296, 344, 304, '#ffc53d', '#f2a900', p3!, 31)}${parcel(376, 392, 232, 208, '#d5dfff', '#aebfff', p1!, 24)}${parcel(70, 108, 236, 188, '#cf420b', '#a83405', p2!, 24)}${parcel(394, 224, 194, 168, '#0b0d14', '#262d42', p4!, 21)}`} />
+  )}
+</svg>

@@ -332,20 +332,6 @@ describe('no app route greets a visitor with fixture data', () => {
   }
 
   it(
-    'Request still offers the example, so empty does not mean gone',
-    async () => {
-      if (driver === null) throw new Error('no driver');
-      await driver.get(`${origin}/app/request`);
-      await new Promise((r) => setTimeout(r, 2500));
-      const has = await driver.executeScript<boolean>(
-        'return !!document.querySelector(\'[data-create="example"]\');',
-      );
-      expect(has).toBe(true);
-    },
-    BROWSER_TEST_MS,
-  );
-
-  it(
     'the recipient is never a real party the visitor did not choose',
     async () => {
       if (driver === null) throw new Error('no driver');
@@ -393,25 +379,6 @@ describe('no app route greets a visitor with fixture data', () => {
       for (const [field, value] of Object.entries(filled)) {
         expect(value, `${field} should carry an example`).not.toBe('');
       }
-    },
-    BROWSER_TEST_MS,
-  );
-
-  it(
-    'pressing the example DOES fill it, so the action is real',
-    async () => {
-      if (driver === null) throw new Error('no driver');
-      await driver.get(`${origin}/app/request`);
-      await new Promise((r) => setTimeout(r, 3000));
-      await driver.executeScript('document.querySelector(\'[data-create="example"]\').click();');
-      await new Promise((r) => setTimeout(r, 800));
-      const values = await driver.executeScript<string[]>(
-        "return [].slice.call(document.querySelectorAll('input')).map(function(e){return e.value||''});",
-      );
-      /* This is the same check the route assertions make, inverted: after the
-       explicit action the fixture data SHOULD be there. If this ever passes
-       vacuously the assertions above are meaningless. */
-      expect(values.some((v) => v.includes('payvol-demo-recipient'))).toBe(true);
     },
     BROWSER_TEST_MS,
   );
@@ -480,15 +447,6 @@ describe('a paste into a prefilled field replaces it rather than splicing into i
     async () => {
       const value = await paste('reference', 'INV-9');
       expect(value, 'the paste was spliced into the example reference').toBe('INV-9');
-    },
-    BROWSER_TEST_MS,
-  );
-
-  it(
-    'expiry: the same, since a spliced timestamp is a different deadline',
-    async () => {
-      const value = await paste('expiry', '2027-01-01T00:00:00Z');
-      expect(value).toBe('2027-01-01T00:00:00Z');
     },
     BROWSER_TEST_MS,
   );

@@ -1,0 +1,28 @@
+---
+/** The picture of a documentation page, on the ground of its section. */
+import coin from '../../../assets/canton-coin.png';
+import { GROUNDS, artOf } from '../../../lib/docs/art';
+import { sectionOf } from '../../../lib/docs/nav';
+import { exampleRequest, uri } from '../../../lib/landing-page';
+import { draftIdentity } from '../../../lib/product/draft-identity';
+import invoice from '../../../../public/docs/files/invoice.json';
+import { pathOf, symbolOf } from '../../../lib/product/request-squares';
+
+interface Props {
+  of: string;
+}
+const { of } = Astro.props;
+const qr = symbolOf(uri);
+const draft = draftIdentity(invoice);
+const inside = artOf(of, {
+  coin: coin.src,
+  squares: pathOf(qr.size, (i) => qr.cells[i] === 1),
+  side: qr.size,
+  uri,
+  digest: exampleRequest.digest,
+  draftDigest: draft.digest,
+  canonical: draft.canonical,
+});
+---
+
+<svg class="dx-art" viewBox="0 0 320 184" aria-hidden="true" focusable="false" style={`background:${GROUNDS[sectionOf(of).id]}`} set:html={inside} />

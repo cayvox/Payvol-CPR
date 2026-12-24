@@ -1,0 +1,13 @@
+{
+  "id": "wallet-read",
+  "code": "import { decode, validate, PayvolError } from '@payvol/core';\n\n/** Everything a screen needs, or the reason there is no screen. */\nfunction open(scanned) {\n  let request;\n  try {\n    request = decode(scanned);\n  } catch (error) {\n    if (error instanceof PayvolError) return { refuse: error.code };\n    throw error;\n  }\n  const result = validate(request);\n  if (!result.valid) return { refuse: result.code };\n  if (request.type !== 'transfer') return { refuse: 'not a transfer' };\n  if (result.warnings.length > 0) return { refuse: result.warnings[0].code };\n\n  const cut = request.instrument.indexOf('/');\n  return {\n    pay: request.recipient,\n    amount: request.amount ?? 'ask the payer',\n    admin: request.instrument.slice(0, cut),\n    asset: request.instrument.slice(cut + 1),\n    memo: request.reference,\n    signature: result.signatureVerified,\n  };\n}\n\nconst party = 'northwind-supply%3A%3A1220' + '0'.repeat(64);\nconst coin =\n  'DSO%3A%3A1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a%2FAmulet';\n\nconst review = open(`canton:${party}?instrument=${coin}&amount=1250.00&reference=INV-0045`);\nconsole.log(review.amount, review.asset, 'for', review.memo, '/ signature', review.signature);\n\nconsole.log(open(`canton:${party}?instrument=${coin}&amount=1,250`));\nconsole.log(open('canton:northwind-supply?instrument=Amulet&amount=1250.00'));\nconsole.log(open('https://example.com/pay'));",
+  "output": "1250.00 Amulet for INV-0045 / signature absent\n{ refuse: 'BAD_AMOUNT' }\n{ refuse: 'RECIPIENT_NOT_A_PARTY_ID' }\n{ refuse: 'MALFORMED' }",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

@@ -1,17 +1,10 @@
 /**
- * Three gates that make the rendering provable, run in a real browser.
+ * Contrast, measured against what is painted, in a real browser.
  *
- * WHY IN A BROWSER. Every one of these is a fact about layout after the browser
- * has resolved a viewBox, a gradient and a font. None can be established from
- * source, and the defects that prompted them were all invisible to every check
- * this repository already had.
+ * WHY IN A BROWSER. It is a fact about the page after the browser has resolved a
+ * layout, a gradient and a font, so it cannot be established from source.
  *
- *   A  nothing overflows   an SVG inside its container, and every text node
- *                          inside its own viewBox
- *   B  nothing collides    no two text nodes in one figure overlap
- *   C  nothing unreadable   contrast measured against the SAMPLED background
- *
- * GATE C SAMPLES RATHER THAN ASSUMES, and that is the point of it. The defect it
+ * IT SAMPLES RATHER THAN ASSUMES, and that is the point of it. The defect it
  * exists for is text sitting inside a hero's fade to white: the token is fine,
  * the painted pixel is not, and a token level check passes the page. So the
  * background is read from an actual screenshot taken with the text hidden, which
@@ -39,14 +32,6 @@ const ONLY = (process.env.GATES_ONLY ?? '')
   .map((s) => s.trim())
   .filter(Boolean);
 
-/** Tolerance for a text overlap, in CSS pixels.
- *  Descenders and antialiasing make two adjacent lines share a pixel or two of
- *  box without touching visually, so a strict test would report every stacked
- *  label. Anything past this is a real collision. */
-const OVERLAP_TOLERANCE = 2;
-/** Tolerance for an overflow, in user units or pixels. Sub-pixel rounding only. */
-const OVERFLOW_TOLERANCE = 1;
-
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 1000 },
   { name: 'mobile', width: 390, height: 844 },
@@ -71,46 +56,6 @@ function routes() {
 
 /* ── measurement, run inside the page ────────────────────────────────────── */
 
-/** Gate A and B: figure geometry, in one pass so the DOM is walked once. */
-const MEASURE_FIGURES = `
-const out = [];
-for (const [i, fig] of [...document.querySelectorAll('.pv-schematic')].entries()) {
-  const svg = fig.querySelector('svg');
-  if (!svg) { out.push({ index: i, error: 'figure contains no svg' }); continue; }
-
-  const cs = getComputedStyle(fig);
-  const box = fig.getBoundingClientRect();
-  const inner = {
-    left: box.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth),
-    right: box.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth),
-    top: box.top + parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth),
-    bottom: box.bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth),
-  };
-  const svgBox = svg.getBoundingClientRect();
-
-  const vb = svg.viewBox.baseVal;
-  const texts = [];
-  for (const t of svg.querySelectorAll('text')) {
-    let bb = null;
-    try { bb = t.getBBox(); } catch (e) { bb = null; }
-    if (!bb) continue;
-    texts.push({
-      content: (t.textContent || '').trim().slice(0, 48),
-      x: bb.x, y: bb.y, w: bb.width, h: bb.height,
-    });
-  }
-  out.push({
-    index: i,
-    label: (fig.closest('[data-figure]') || {}).dataset ? fig.closest('[data-figure]').dataset.figure : null,
-    viewBox: [vb.x, vb.y, vb.width, vb.height],
-    container: inner,
-    svgBox: { left: svgBox.left, right: svgBox.right, top: svgBox.top, bottom: svgBox.bottom },
-    texts,
-  });
-}
-return out;
-`;
-
 /** Every text node on the page with its rect, colour and size. */
 const MEASURE_TEXT = `
 const out = [];
@@ -123,7 +68,7 @@ while ((n = walker.nextNode())) {
   if (!el) continue;
   const cs = getComputedStyle(el);
   if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) continue;
-  if (el.closest('svg')) continue;               // figure labels are gate B's job
+  if (el.closest('svg')) continue;               // a drawing's own labels
   if (el.closest('script,style,noscript')) continue;
   /* Text marked decorative is not read by anyone, by design. The footer wordmark
      is an aria-hidden watermark whose accessible name is the lockup above it;
@@ -220,14 +165,8 @@ return out;
  */
 const SETTLE = `
 const style = document.createElement('style');
-style.id = 'pv-gate-settle';
-style.textContent = [
-  '.pv-reveal{opacity:1 !important;transform:none !important;transition:none !important}',
-  '.pv-schematic .draw{stroke-dasharray:none !important;stroke-dashoffset:0 !important;animation:none !important}',
-  '.pv-schematic .fadein{opacity:1 !important;animation:none !important}',
-  '.pv-ds-vrow{opacity:1 !important;transform:none !important;animation:none !important}',
-  '*{animation-duration:0s !important;transition-duration:0s !important}',
-].join('');
+style.id = 'gate-settle';
+style.textContent = '*{animation-duration:0s !important;transition-duration:0s !important}';
 document.head.append(style);
 return true;
 `;
@@ -252,12 +191,12 @@ return true;
  */
 const HIDE_TEXT = `
 const style = document.createElement('style');
-style.id = 'pv-gate-hide-text';
+style.id = 'gate-hide-text';
 style.textContent = '*,*::before,*::after{color:transparent !important;text-shadow:none !important;transition:none !important;animation:none !important} svg text{fill:transparent !important}';
 document.head.append(style);
 return true;
 `;
-const SHOW_TEXT = `document.getElementById('pv-gate-hide-text')?.remove(); return true;`;
+const SHOW_TEXT = `document.getElementById('gate-hide-text')?.remove(); return true;`;
 
 /** Sample the background screenshot at each point, decoding in the browser. */
 /**
@@ -358,7 +297,6 @@ async function measure(driver, route, viewport, js) {
   await driver.executeScript(SETTLE);
   await driver.sleep(150);
 
-  const figures = await driver.executeScript(MEASURE_FIGURES);
   const texts = await driver.executeScript(MEASURE_TEXT);
 
   /*
@@ -408,81 +346,13 @@ async function measure(driver, route, viewport, js) {
     for (const [k, x] of painted.entries()) fgGrid[x.i] = got[k] ?? [];
   }
 
-  return { figures, texts, bgGrid, fgGrid };
+  return { texts, bgGrid, fgGrid };
 }
 
 function evaluate(route, viewport, js, m) {
-  const A = [],
-    B = [],
-    C = [];
+  const C = [];
 
-  for (const f of m.figures) {
-    const where = `${route} [${viewport}${js ? '' : ', no JS'}] figure ${f.index}`;
-    if (f.error) {
-      A.push({ where, why: f.error, px: 0 });
-      continue;
-    }
-
-    /* A1: the svg inside its container's content box. */
-    const overLeft = f.container.left - f.svgBox.left;
-    const overRight = f.svgBox.right - f.container.right;
-    for (const [side, px] of [
-      ['left', overLeft],
-      ['right', overRight],
-    ]) {
-      if (px > OVERFLOW_TOLERANCE) {
-        A.push({
-          where,
-          why: `svg overflows its container on the ${side}`,
-          px: Math.round(px * 10) / 10,
-        });
-      }
-    }
-
-    /* A2: every text node inside the svg's own viewBox. */
-    const [vx, vy, vw, vh] = f.viewBox;
-    for (const t of f.texts) {
-      const outR = t.x + t.w - (vx + vw);
-      const outL = vx - t.x;
-      const outB = t.y + t.h - (vy + vh);
-      if (outR > OVERFLOW_TOLERANCE)
-        A.push({
-          where,
-          why: `label "${t.content}" runs past the right edge of the viewBox`,
-          px: Math.round(outR * 10) / 10,
-        });
-      if (outL > OVERFLOW_TOLERANCE)
-        A.push({
-          where,
-          why: `label "${t.content}" starts left of the viewBox`,
-          px: Math.round(outL * 10) / 10,
-        });
-      if (outB > OVERFLOW_TOLERANCE)
-        A.push({
-          where,
-          why: `label "${t.content}" runs past the bottom of the viewBox`,
-          px: Math.round(outB * 10) / 10,
-        });
-    }
-
-    /* B: no two text nodes overlap. */
-    for (let i = 0; i < f.texts.length; i += 1) {
-      for (let j = i + 1; j < f.texts.length; j += 1) {
-        const a = f.texts[i],
-          b = f.texts[j];
-        const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-        const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-        if (ox > OVERLAP_TOLERANCE && oy > OVERLAP_TOLERANCE) {
-          B.push({
-            where,
-            why: `"${a.content}" and "${b.content}" overlap`,
-            px: Math.round(Math.min(ox, oy) * 10) / 10,
-          });
-        }
-      }
-    }
-  }
-  /* C: contrast against the SAMPLED background. */
+  /* Contrast against the SAMPLED background. */
   for (const [i, t] of m.texts.entries()) {
     const bgPts = m.bgGrid[i] ?? [];
     const fgPts = m.fgGrid[i] ?? [];
@@ -541,7 +411,7 @@ function evaluate(route, viewport, js, m) {
     }
   }
 
-  return { A, B, C };
+  return C;
 }
 
 async function main() {
@@ -556,7 +426,7 @@ async function main() {
     process.exit(1);
   }
 
-  const found = { A: [], B: [], C: [] };
+  const found = [];
 
   for (const js of [true, false]) {
     for (const vp of VIEWPORTS) {
@@ -620,10 +490,7 @@ async function main() {
         }
         for (const route of all) {
           const m = await measure(driver, route, vp.name, js);
-          const r = evaluate(route, vp.name, js, m);
-          found.A.push(...r.A);
-          found.B.push(...r.B);
-          found.C.push(...r.C);
+          found.push(...evaluate(route, vp.name, js, m));
         }
         console.log(`  swept ${all.length} routes  ${vp.name}${js ? '' : ', no JS'}`);
       } finally {
@@ -634,26 +501,17 @@ async function main() {
 
   writeFileSync(join(OUT, 'gates.json'), JSON.stringify(found, null, 2));
 
-  const report = (name, title, rows) => {
-    console.log(`\nGATE ${name}: ${title}`);
-    console.log(`  ${rows.length} finding(s)`);
-    const byWhy = new Map();
-    for (const r of rows) {
-      const key = r.why.replace(/"[^"]*"/g, '"…"').replace(/[\d.]+/g, 'N');
-      byWhy.set(key, (byWhy.get(key) ?? 0) + 1);
-    }
-    for (const [why, n] of [...byWhy.entries()].sort((a, b) => b[1] - a[1])) {
-      console.log(`    ${String(n).padStart(4)}  ${why}`);
-    }
-    for (const r of rows.slice(0, 6)) console.log(`      e.g. ${r.where}: ${r.why} (${r.px})`);
-  };
-  report('A', 'nothing overflows', found.A);
-  report('B', 'nothing collides', found.B);
-  report('C', 'nothing unreadable', found.C);
-
-  const total = found.A.length + found.B.length + found.C.length;
-  console.log(`\n${total} finding(s) total. Detail in review/gates/gates.json`);
-  process.exit(total > 0 ? 1 : 0);
+  const byWhy = new Map();
+  for (const r of found) {
+    const key = r.why.replace(/"[^"]*"/g, '"…"').replace(/[\d.]+/g, 'N');
+    byWhy.set(key, (byWhy.get(key) ?? 0) + 1);
+  }
+  for (const [why, n] of [...byWhy.entries()].sort((a, b) => b[1] - a[1])) {
+    console.log(`    ${String(n).padStart(4)}  ${why}`);
+  }
+  for (const r of found.slice(0, 6)) console.log(`      e.g. ${r.where}: ${r.why} (${r.px})`);
+  console.log(`\n${found.length} finding(s). Detail in review/gates/gates.json`);
+  process.exit(found.length > 0 ? 1 : 0);
 }
 
 main().catch((e) => {

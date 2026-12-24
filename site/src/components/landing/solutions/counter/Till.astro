@@ -1,0 +1,52 @@
+---
+/**
+ * A till that works. What is pressed goes on the receipt and stays there; the
+ * code is written again for the total and the order number, and carries nothing
+ * else about the sale.
+ */
+import Coin from '../../Coin.astro';
+import Good from './Good.astro';
+import { litMarkup } from '../../../../lib/front-qr';
+import { input } from '../../../../lib/landing-page';
+import { GOODS, YOURS, counterInput, decimal, goodOf, lineFor, orderOf, totalOf } from '../../../../lib/product/counter-sales';
+
+const base = counterInput(input);
+const rung = ['flat-white', 'doughnut'];
+const total = totalOf(rung);
+const NOTE = 'What they had stays on your receipt.';
+---
+
+<section class="ps-ring" aria-labelledby="ps-ring-title" data-tone="solid">
+  <div class="ld-w ld-top">
+    <h2 id="ps-ring-title">Ring it up.</h2>
+    <p>Press what they want. Your till keeps the list. The code takes the total and the order number, and nothing about what was bought.</p>
+  </div>
+  <div class="ps-till" data-till={JSON.stringify(base)} data-rung={JSON.stringify(rung)}>
+    <div class="ps-keys" role="group" aria-label="What the counter sells">
+      {GOODS.map((g) => (
+        <button type="button" class={`is-${g.id}`} data-key={g.id} disabled><Good of={g.id} /><b>{g.name}</b><span>{decimal(g.cents)}</span></button>
+      ))}
+    </div>
+    <div class="ps-roll">
+      <h3>Stays with you</h3>
+      <div class="ps-paper ld-mono">
+        <p>Receipt<b data-order>{orderOf(YOURS)}</b></p>
+        <ul data-list aria-label="On the receipt">{rung.map((id) => <li><span>{goodOf(id).name}</span><span>{decimal(goodOf(id).cents)}</span></li>)}</ul>
+        <p class="is-total">Total<b data-total>{decimal(total)}</b></p>
+      </div>
+      <button type="button" class="ld-btn is-line" data-next disabled>Next order</button>
+    </div>
+    <div class="ps-goes" role="status">
+      <h3>Goes on the payment</h3>
+      <p class="ps-total"><span data-total>{decimal(total)}</span><Coin bare size=".72em" /></p>
+      <p class="ps-order ld-mono"><b data-order>{orderOf(YOURS)}</b></p>
+      <div class="ps-code" data-code set:html={litMarkup(lineFor(base, total, YOURS), 3)} />
+      <p data-note={NOTE}>{NOTE}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initTill } from '../../../../lib/landing-counter';
+  initTill();
+</script>

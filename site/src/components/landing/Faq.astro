@@ -1,0 +1,109 @@
+---
+/**
+ * Six questions people ask first. Native disclosure, one open at a time. On a
+ * desk the open answer takes the whole right half, on its own ground, with a
+ * picture of what it says; on a phone it opens under its question.
+ */
+import Co from './Co.astro';
+import Coin from './Coin.astro';
+import Icon from './Icon.astro';
+import { REPO_URL } from '../../lib/nav-data';
+import { captured, example, exampleAmount, live } from '../../lib/landing-page';
+import { OPENING, weigh, type Asked } from '../../lib/product/reconcile-run';
+
+const asked = JSON.parse(live) as Asked;
+const says = (axis: string, over: Partial<typeof OPENING>) =>
+  weigh(asked, { ...OPENING, ...over }).answers.find((a) => a.axis === axis)!.says;
+const OFF = [says('timing', {}), says('amount', { amount: '1249.99' }), says('amount', { amount: '1500.00' })];
+---
+
+<section class="fq" id="faq" aria-labelledby="ld-faq" data-tone="solid">
+  <div class="fq-in" data-faq>
+    <header>
+      <h2 id="ld-faq">Questions,<br /> answered.</h2>
+      <p>Something else? <a href={`${REPO_URL}/issues`} rel="noopener">Ask on GitHub</a></p>
+    </header>
+
+    <details open name="faq">
+      <summary><span>What is Payvol?</span><Icon name="arrow" /></summary>
+      <div class="fq-a is-sun">
+        <p>An open format for asking to be paid on the Canton Network, with free npm packages that write requests, check them and match payments to them. It is made by Cayvox Labs. A request says who to pay, how much, in what, and for which invoice.</p>
+        <div class="fq-art is-slip" aria-hidden="true">
+          <p><span>Pay</span><b><Co of="northwind" size="1.25em" />{example.seller}</b></p>
+          <p><span>How much</span><b>{exampleAmount}<Coin bare size="1.1em" /></b></p>
+          <p><span>For</span><b class="fq-no">{example.invoice}</b></p>
+        </div>
+      </div>
+    </details>
+
+    <details name="faq">
+      <summary><span>Does Payvol hold or move my money?</span><Icon name="arrow" /></summary>
+      <div class="fq-a is-ember">
+        <p>No. Payvol writes and reads requests. The payer looks at the transfer in their own wallet and signs it there. Payvol never holds a key.</p>
+        <div class="fq-art is-road" aria-hidden="true">
+          <svg class="fq-key" viewBox="0 0 120 52"><path fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="M46 26h66v15M88 26v11" /><circle cx="26" cy="26" r="18.5" fill="none" stroke="#fff" stroke-width="11" /></svg>
+          <Co of="acme" size="100%" />
+          <b>{exampleAmount}</b>
+          <Co of="northwind" size="100%" />
+        </div>
+      </div>
+    </details>
+
+    <details name="faq">
+      <summary><span>What does my customer need?</span><Icon name="arrow" /></summary>
+      <div class="fq-a is-sky">
+        <p>A wallet that reads Payvol requests. Support is still early, so ask which wallet your customer uses before you rely on it.</p>
+        <div class="fq-art is-wallet" aria-hidden="true">
+          <b class="fq-no">{example.invoice}</b>
+          <svg viewBox="0 0 440 250">
+            <path fill="#0b0f1a" d="M0 44a44 44 0 0 1 44-44h352a44 44 0 0 1 44 44v206H0z" />
+            <path fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="3" stroke-dasharray="11 9" stroke-linecap="round" d="M20 250V46a26 26 0 0 1 26-26h348a26 26 0 0 1 26 26v204" />
+            <path fill="#2b3346" d="M440 88v96H314a48 48 0 0 1 0-96z" />
+          </svg>
+          <Coin bare size="100%" />
+        </div>
+      </div>
+    </details>
+
+    <details name="faq">
+      <summary><span>Who can see the invoice number?</span><Icon name="arrow" /></summary>
+      <div class="fq-a is-ink">
+        <p>The number is visible to anyone who can read the transfer, and Canton Coin transfers are visible to everyone. Your customer’s name and the line items stay with you. <a href="/docs/concepts/who-can-read">Who can see a payment</a></p>
+        <div class="fq-art is-write" aria-hidden="true">
+          <p><i class="is-yes"><Icon name="check" /></i><b class="fq-no">{example.invoice}</b></p>
+          <p><i><Icon name="cross" /></i><s>Rent, flat 4, Elm Road</s></p>
+        </div>
+      </div>
+    </details>
+
+    <details name="faq">
+      <summary><span>What if the payment is late or short?</span><Icon name="arrow" /></summary>
+      <div class="fq-a is-ember">
+        <p>Reconcile answers amount, asset, receiver, timing and conditions one by one, and says when a person should look. Closing the invoice stays with your own system. <a href="/products/reconcile">See Reconcile</a></p>
+        <div class="fq-art is-off" aria-hidden="true">
+          {OFF.map((t) => <b>{t}</b>)}
+        </div>
+      </div>
+    </details>
+
+    <details name="faq">
+      <summary><span>Has it run on a real network?</span><Icon name="arrow" /></summary>
+      <div class="fq-a is-sun">
+        <p>Yes, on Canton {captured.network}. A payment of {captured.shown} Canton Coin was recorded there on {captured.on.replaceAll(' ', '\u00a0')}, with its reference on it. <a href="#real">See that payment</a></p>
+        <div class="fq-art is-real" aria-hidden="true">
+          <p>{captured.shown}<Coin bare size="0.78em" /></p>
+          <b class="fq-no">{captured.reference}</b>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<script>
+  /* Where the answer has half the page to itself, one is always open. */
+  const wide = matchMedia('(min-width: 68.001em)');
+  document.querySelector('[data-faq]')?.addEventListener('click', (e) => {
+    const summary = (e.target as Element).closest('summary');
+    if (summary && wide.matches && (summary.parentElement as HTMLDetailsElement).open) e.preventDefault();
+  });
+</script>

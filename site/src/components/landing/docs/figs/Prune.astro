@@ -1,0 +1,11 @@
+---
+/** A node's memory and your own, side by side. */
+const MONTHS = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+const FROM = 4;
+---
+
+<figure class="df df-prune">
+  <div><p>Your node</p><ol>{MONTHS.map((m, i) => <li data-gone={i < FROM ? '' : undefined}>{m}</li>)}</ol></div>
+  <div><p>Your records</p><ol>{MONTHS.map((m) => <li>{m}</li>)}</ol></div>
+  <figcaption>A node pruned up to July. Ask it about April and it can’t answer. Your own record from April still can.</figcaption>
+</figure>

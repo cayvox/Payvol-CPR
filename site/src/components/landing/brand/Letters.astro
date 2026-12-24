@@ -1,0 +1,16 @@
+---
+/** The three typefaces, each saying its own name and what it is for. */
+const FACES = [
+  { id: 'inter', name: 'Inter', says: 'Everything you read.' },
+  { id: 'mono', name: 'JetBrains Mono', says: 'Everything you compare: numbers, amounts, code.' },
+  { id: 'brico', name: 'Bricolage Grotesque', says: 'The wordmark was drawn from it. Use the file, and never type it.' },
+];
+---
+
+<section class="bk-letters ld-on-dark" aria-labelledby="bk-letters-title" data-tone="ink">
+  <h2 class="sr-only" id="bk-letters-title">The letters</h2>
+  <ul>
+    {FACES.map((f) => <li class={`is-${f.id}`}><b>{f.name}</b><p>{f.says}</p></li>)}
+  </ul>
+  <p class="bk-ofl">All three are open source, under the SIL Open Font License 1.1.</p>
+</section>

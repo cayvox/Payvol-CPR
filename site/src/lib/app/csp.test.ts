@@ -1,8 +1,8 @@
 /**
  * THE APP'S `connect-src`, CHECKED WHERE IT ACTS: IN THE BUILT PAGES AND IN A BROWSER.
  *
- * The maintainer's decision on PR #216: the registry reader is admitted, and the browser
- * must be held to the registry URLs that were recorded. Three things pin that:
+ * The registry reader is admitted, and the browser must be held to the registry
+ * URLs that were recorded. Three things pin that:
  *
  *  1. Every app page carries the policy, first in <head>, built from the same
  *     value as the URLs the reader fetches.

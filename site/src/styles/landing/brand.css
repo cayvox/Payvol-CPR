@@ -1,0 +1,815 @@
+/* The brand page. The mark on its own grid, then everything there is to take. */
+.bk {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --sky: #d5dfff;
+  --sun: #ffc53d;
+  --night: var(--pv-ink-950);
+}
+.bk > :is(section, a) {
+  --edge: max(24px, calc(50cqw - 600px));
+
+  container-type: inline-size;
+}
+.bk button {
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---- the mark ---- */
+.bk-mark {
+  /* The finished mark, until a script says otherwise. */
+  --plan: 0;
+  --gone: 0;
+  --out: 1;
+  --back: 1;
+  --block: 1;
+
+  background: var(--blue);
+  color: #fff;
+}
+.bk-mark[data-held] {
+  height: calc(100svh + 190svh);
+}
+.bk-pin {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
+  height: max(560px, calc(100svh - 62px));
+  padding-left: var(--edge);
+  overflow: hidden;
+}
+.bk-mark[data-held] .bk-pin {
+  position: sticky;
+  top: 62px;
+  height: max(560px, calc(100svh - 62px));
+}
+.bk-say {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(28px, 7svh, 72px) clamp(28px, 6svh, 60px);
+}
+.bk-say h1 {
+  margin-left: -0.035em;
+  font-size: clamp(52px, min(7.9cqw, 16svh), 122px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.068em;
+  white-space: nowrap;
+}
+.bk-say ol {
+  margin-top: auto;
+  font-size: clamp(21px, min(2.2cqw, 4.2svh), 32px);
+  font-weight: 700;
+  line-height: 1.36;
+  letter-spacing: -0.04em;
+}
+.bk-say li {
+  transition: color 240ms var(--ease);
+}
+.bk-mark[data-told] li:not([data-on]) {
+  color: rgb(255 255 255 / 0.6);
+}
+.bk-draw {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bk-grid path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.1;
+  opacity: calc(0.16 + 0.34 * var(--plan));
+}
+.bk-out,
+.bk-back {
+  stroke-dasharray: 1 2;
+}
+/* A leg of no length would still show its round end. */
+.bk-out {
+  stroke-dashoffset: calc((1 - var(--out)) * min(1, max(0, (var(--gone) - 0.999) * 1000)));
+  opacity: min(1, var(--out) * (1 + 40 * var(--gone)));
+}
+.bk-back {
+  stroke-dashoffset: calc((1 - var(--back)) * min(1, max(0, (var(--gone) - 0.999) * 1000)));
+  opacity: min(1, var(--back) * (1 + 40 * var(--gone)));
+}
+.bk-open,
+.bk-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.bk-open {
+  transform: scale(var(--block));
+}
+.bk-inner {
+  opacity: min(1, var(--block) * 2);
+  transform: translateY(calc((1 - var(--block)) * -14px)) scale(calc(0.6 + 0.4 * var(--block)));
+}
+.bk-plan {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.32;
+  opacity: var(--plan);
+}
+.bk-plan .is-dash {
+  stroke-dasharray: 1 1;
+}
+.bk-plan :is(circle, text) {
+  fill: #fff;
+  stroke: none;
+}
+.bk-plan text {
+  fill: var(--sun);
+  font: 700 2.9px/1 var(--mono);
+  letter-spacing: -0.02em;
+}
+
+/* ---- the files ---- */
+.bk-files ul {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  padding-block: 2px;
+  background: #dfe2ea;
+}
+.bk-files li {
+  position: relative;
+  display: grid;
+  grid-column: span 3;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 340px;
+  background: #fff;
+  color: var(--ink);
+}
+.bk-files :is(.is-lockup-horizontal, .is-lockup-horizontal-dark) {
+  grid-column: span 7;
+  height: 460px;
+}
+.bk-files :is(.is-lockup-stacked, .is-tile) {
+  grid-column: span 5;
+  height: 460px;
+}
+.bk-files :is(.is-wordmark-blue, .is-wordmark-ink, .is-wordmark-white) {
+  grid-column: span 4;
+}
+.bk-files .on-grey {
+  background: #f1f2f6;
+}
+.bk-files .on-night {
+  background: var(--night);
+  color: #fff;
+}
+.bk-files .on-blue {
+  background: var(--blue);
+  color: #fff;
+}
+.bk-files img {
+  place-self: center;
+  width: 132px;
+  max-width: 62%;
+  transition: transform 420ms var(--rise);
+}
+.bk-files :is(.is-lockup-horizontal, .is-lockup-horizontal-dark) img {
+  width: 440px;
+}
+.bk-files .is-lockup-stacked img {
+  width: 226px;
+}
+.bk-files .is-tile img {
+  width: 188px;
+}
+.bk-files [class*='is-mark'] img {
+  width: 190px;
+}
+.bk-files [class*='is-wordmark'] img {
+  width: 250px;
+}
+.bk-files li p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px 14px 24px;
+  font-size: 16px;
+}
+.bk-files strong {
+  margin-right: auto;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.bk-files li p a {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 150ms var(--ease);
+}
+.bk-files li p a:hover {
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+.bk .bk-files .ld-on-dark a:focus-visible {
+  outline-color: #fff;
+}
+.bk-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 184px;
+  padding: 32px max(24px, calc(50cqw - 600px));
+  background: var(--sun);
+  color: var(--ink);
+}
+.bk-all span {
+  font-size: clamp(38px, 5.4cqw, 78px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.058em;
+}
+.bk-all small {
+  display: inline-block;
+  margin-left: 1.4em;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+.bk-all svg {
+  flex: none;
+  width: clamp(34px, 4.6cqw, 64px);
+  height: clamp(34px, 4.6cqw, 64px);
+  transform: rotate(90deg);
+}
+.bk .bk-all:focus-visible {
+  outline-width: 4px;
+  outline-offset: -10px;
+}
+
+/* ---- room and size ---- */
+.bk-room {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bk-room > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 660px;
+  padding-block: 84px 72px;
+}
+.bk-clear {
+  padding-inline: var(--edge) 64px;
+  background: var(--sky);
+}
+.bk-small {
+  padding-inline: 64px var(--edge);
+  background: #fff;
+}
+.bk-room h2,
+.bk-rules h2 {
+  margin-left: -0.03em;
+  font-size: clamp(38px, 4.5cqw, 66px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.056em;
+}
+.bk-room p {
+  max-width: 24em;
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: -0.014em;
+}
+.bk-clear svg {
+  width: 100%;
+  margin-block: auto;
+}
+.bk-band {
+  fill: #b4c3fb;
+}
+.bk-own {
+  fill: #fff;
+}
+.bk-clear g path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.2;
+}
+.bk-clear text {
+  fill: var(--blue);
+  font: 700 15px/1 var(--sans);
+}
+.bk-small ul {
+  display: grid;
+  margin-top: auto;
+}
+.bk-small li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 76px;
+  border-top: 1px solid var(--line-2);
+}
+.bk-small li:first-child {
+  min-height: 132px;
+}
+.bk-small li img {
+  max-width: none;
+}
+.bk-small li:first-child img {
+  width: min(312px, 56%);
+  height: auto;
+}
+.bk-small li span {
+  color: var(--fg-2);
+  font-size: 16px;
+}
+.bk-small b {
+  margin-right: 10px;
+  color: var(--fg);
+  font-family: var(--mono);
+  letter-spacing: -0.03em;
+}
+
+/* ---- the colours ---- */
+.bk-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26cqw);
+}
+.bk-colour button {
+  text-align: left;
+  transition: box-shadow 160ms var(--ease);
+}
+.bk .bk-colour :is(.bk-pair, .bk-ramp, .bk-words) button:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: -9px;
+}
+.bk-pair button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: min(620px, 78svh);
+  min-height: 460px;
+  padding-block: 40px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+.bk-blue {
+  padding-inline: var(--edge) 32px;
+  background: var(--blue);
+  color: #fff;
+}
+.bk-white {
+  padding-inline: 32px;
+  background: #fff;
+  color: var(--ink);
+}
+.bk-pair strong {
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+.bk-blue strong {
+  margin-left: -0.03em;
+  font-size: 14.4cqw;
+  line-height: 0.9;
+  letter-spacing: -0.072em;
+}
+.bk-white strong {
+  margin-bottom: 28px;
+  font-size: clamp(28px, 3.5cqw, 52px);
+  line-height: 1;
+}
+.bk-blue i {
+  margin-left: 28px;
+  font-style: normal;
+}
+.bk-colour button[data-copied]:is(.bk-blue, .bk-white, .bk-ramp *, .bk-words *) {
+  box-shadow: inset 0 -10px 0 currentcolor;
+}
+.bk-ramp {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+.bk-ramp button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 176px;
+  padding: 18px 14px 18px 16px;
+}
+.bk-ramp b {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+}
+.bk-ramp span,
+.bk-words span:last-child,
+.bk-states button span {
+  font: 500 13.5px/1.3 var(--mono);
+  letter-spacing: -0.03em;
+}
+.bk-words {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bk-words button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: space-between;
+  width: 100%;
+  height: 232px;
+  padding: 26px 28px;
+  font-size: 16px;
+}
+.bk-words li:first-child button {
+  padding-left: max(28px, var(--edge));
+}
+.bk-words b {
+  grid-column: 1 / -1;
+  font-size: clamp(30px, 3.2cqw, 46px);
+  line-height: 1;
+  letter-spacing: -0.052em;
+}
+.bk-states {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px 56px;
+  align-items: center;
+  padding-block: 56px;
+}
+.bk-states > p {
+  max-width: 20em;
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: -0.014em;
+}
+.bk-states ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bk-states button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 16px 0 12px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-size: 15px;
+}
+.bk-states button:hover {
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.36);
+}
+.bk-states i {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+.bk-states svg {
+  width: 16px;
+  height: 16px;
+  color: var(--fg-3);
+}
+.bk-states .is-ok,
+.bk-states [data-copied] .is-copy {
+  display: none;
+}
+.bk-states [data-copied] .is-ok {
+  display: block;
+  color: var(--ok);
+}
+
+/* ---- the letters ---- */
+.bk-letters {
+  background: #0b0d14;
+  color: #fff;
+}
+.bk-letters li {
+  padding: 48px var(--edge) 44px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+}
+.bk-letters b {
+  display: block;
+  margin-left: -0.03em;
+  font-size: min(8.2cqw, 124px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.bk-letters .is-inter b {
+  font-size: min(17cqw, 256px);
+  line-height: 0.86;
+  letter-spacing: -0.075em;
+}
+.bk-letters .is-mono b {
+  color: var(--sun);
+  font-family: var(--mono);
+  letter-spacing: -0.07em;
+}
+.bk-letters .is-brico b {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  letter-spacing: -0.035em;
+}
+.bk-letters p {
+  margin-top: 26px;
+  font-size: 18px;
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.bk-letters .bk-ofl {
+  margin: 0;
+  padding: 28px var(--edge) 32px;
+  font-size: 15px;
+}
+
+/* ---- what you may do ---- */
+.bk-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bk-rules > div {
+  padding-block: 84px 72px;
+}
+.bk-yes {
+  padding-inline: var(--edge) 64px;
+  background: var(--pine);
+  color: #fff;
+}
+.bk-first {
+  padding-inline: 64px var(--edge);
+  background: var(--sun);
+}
+.bk-rules p {
+  margin-top: 16px;
+  font-size: 18px;
+  letter-spacing: -0.014em;
+}
+.bk-rules ul {
+  margin-top: 56px;
+}
+.bk-rules li {
+  padding-block: 20px;
+  border-top: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.026em;
+}
+.bk-open-too .ld-w {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px 64px;
+  align-items: end;
+  padding-block: 104px;
+}
+.bk-open-too p {
+  max-width: 17em;
+  font-size: clamp(27px, 3.1cqw, 42px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.046em;
+}
+.bk-open-too a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.bk-open-too a:hover {
+  color: var(--brand);
+}
+.bk-open-too svg {
+  width: 18px;
+  height: 18px;
+}
+.bk-ask {
+  display: block;
+  background: #0b0d14;
+  color: #fff;
+}
+.bk-ask > span {
+  display: block;
+  padding: 64px var(--edge) 68px;
+  font-size: clamp(34px, 8cqw, 116px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+}
+.bk-ask small {
+  display: block;
+  margin: 0 0 16px 0.2em;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+.bk-ask > svg {
+  display: none;
+}
+.bk .bk-ask:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bk-files li:hover img {
+    transform: scale(1.045);
+  }
+  .bk-all svg,
+  .bk-open-too svg {
+    transition: transform 320ms var(--rise);
+  }
+  .bk-all:hover svg {
+    transform: rotate(90deg) translateX(6px);
+  }
+  .bk-open-too a:hover svg {
+    transform: translateX(5px);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .bk-pin {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 20px;
+  }
+  .bk-say {
+    display: contents;
+  }
+  .bk-say h1 {
+    z-index: 1;
+    padding-top: 28px;
+    font-size: min(16cqw, 104px);
+  }
+  .bk-draw {
+    min-height: 0;
+    grid-row: 2;
+  }
+  .bk-say ol {
+    z-index: 1;
+    grid-row: 3;
+    margin: 0;
+    padding-block: 8px 28px;
+    font-size: 22px;
+  }
+  .bk-files ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bk-files li,
+  .bk-files :is(.is-wordmark-blue, .is-wordmark-ink, .is-wordmark-white) {
+    grid-column: span 1;
+    height: 216px;
+  }
+  .bk-files :is(.is-lockup-horizontal, .is-lockup-horizontal-dark, .is-wordmark-blue) {
+    grid-column: span 2;
+    height: 260px;
+  }
+  .bk-files :is(.is-lockup-stacked, .is-tile) {
+    grid-column: span 2;
+    height: 300px;
+  }
+  .bk-files li img {
+    width: 104px;
+  }
+  .bk-files :is(.is-lockup-horizontal, .is-lockup-horizontal-dark) img {
+    width: 270px;
+    max-width: 76%;
+  }
+  .bk-files .is-lockup-stacked img {
+    width: 170px;
+  }
+  .bk-files .is-tile img {
+    width: 132px;
+  }
+  .bk-files [class*='is-mark'] img {
+    width: 128px;
+    max-width: 80%;
+  }
+  .bk-files [class*='is-wordmark'] img {
+    width: 200px;
+    max-width: 78%;
+  }
+  .bk-files li p {
+    flex-wrap: wrap;
+    padding: 0 8px 8px 16px;
+    font-size: 15px;
+  }
+  .bk-files strong {
+    width: 100%;
+  }
+  .bk-files li p a {
+    margin-left: -12px;
+    margin-right: 12px;
+  }
+  .bk-all {
+    min-height: 148px;
+    padding-inline: 20px;
+  }
+  .bk-all small {
+    display: block;
+    margin: 12px 0 0 0.1em;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .bk-room,
+  .bk-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-room > div {
+    min-height: 0;
+    padding: 60px 20px 48px;
+  }
+  .bk-clear svg {
+    margin-block: 44px 8px;
+  }
+  .bk-small ul {
+    margin-top: 40px;
+  }
+  .bk-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-pair button {
+    height: 340px;
+    min-height: 0;
+    padding: 24px 20px;
+  }
+  .bk-blue strong {
+    font-size: 22cqw;
+  }
+  .bk-pair .bk-white {
+    height: 150px;
+  }
+  .bk-pair .bk-white strong {
+    margin: 0;
+    font-size: 40px;
+  }
+  .bk-blue i {
+    display: block;
+    margin: 4px 0 0;
+  }
+  .bk-ramp {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(5, auto);
+    grid-auto-flow: column;
+  }
+  .bk-ramp button {
+    flex-direction: row;
+    align-items: center;
+    height: 60px;
+    padding-inline: 20px;
+  }
+  .bk-words {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk-words :is(button, li:first-child button) {
+    height: 132px;
+    padding: 22px 20px;
+  }
+  .bk-states {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 44px;
+  }
+  .bk-letters li {
+    padding: 32px 20px 26px;
+  }
+  .bk-letters .is-inter b {
+    font-size: 38cqw;
+  }
+  .bk-letters :is(.is-mono, .is-brico) b {
+    font-size: 15.6cqw;
+    line-height: 0.96;
+    white-space: normal;
+  }
+  .bk-letters p {
+    margin-top: 18px;
+  }
+  .bk-letters .bk-ofl {
+    padding: 22px 20px 28px;
+  }
+  .bk-rules > div {
+    padding: 60px 20px 40px;
+  }
+  .bk-rules ul {
+    margin-top: 32px;
+  }
+  .bk-rules li {
+    font-size: 19px;
+  }
+  .bk-open-too .ld-w {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 68px 52px;
+  }
+  .bk-ask > span {
+    padding: 44px 20px 48px;
+    font-size: 11cqw;
+  }
+}

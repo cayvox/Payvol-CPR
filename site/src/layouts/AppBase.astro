@@ -8,25 +8,20 @@
  * so the two design systems live in one stylesheet without colliding: the
  * landing's classes are `pv-`, the app's are `pva-`.
  *
- * Light is the default and, for the workspace views, the only theme. The theme
- * attribute is written on the shell root rather than on `html`, so a screen that
- * is authored in both can switch without the page ground flashing.
+ * It wears the site's own system (`landing/base.css`, `.ld`), so the app and the
+ * pages that lead to it are one product.
  */
 import '../styles/global.css';
+import '../styles/landing/base.css';
 import '../styles/app.css';
+import bold from '../assets/fonts/Inter-Bold.latin.woff2?url';
+import regular from '../assets/fonts/Inter-Regular.latin.woff2?url';
 import { seoForPath, ogUrl, ORIGIN } from '../lib/seo/routes';
 import { graphFor } from '../lib/seo/jsonld';
 import { contentSecurityPolicy, registrySourcesJson } from '../lib/app/registry-sources';
 import { SOURCES_ELEMENT_ID } from '../lib/app/registry';
 
 /** Title and description come from `lib/seo/routes.ts`, as on every layout. */
-interface Props {
-  /** Screens authored in both themes pass 'dark' to open there. */
-  theme?: 'light' | 'dark';
-}
-
-const { theme = 'light' } = Astro.props;
-
 const seo = seoForPath(Astro.url.pathname);
 const { title, description } = seo;
 const canonical = `${ORIGIN}${seo.route}`;
@@ -41,7 +36,7 @@ const registrySources = registrySourcesJson();
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!--
+    {/*
       WHERE THIS PAGE MAY CONNECT, AND NOWHERE ELSE (`registry-sources.ts`).
 
       First in <head>, because a meta policy governs only what comes after it.
@@ -49,32 +44,27 @@ const registrySources = registrySourcesJson();
       registry is admitted by its exact recorded URLs, so no other registrar
       and no other network's registry is reachable from these screens; the
       wallet SDKs by their hosts. `csp.test.ts` proves the refusal in a browser.
-    -->
+    */}
     <meta http-equiv="Content-Security-Policy" content={csp} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {/* A result may show this page's own card at full size. */}
+    <meta name="robots" content="max-image-preview:large" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#2F51ED" />
 
-    <!-- The app leads with Inter SemiBold titles and mono identifiers rather
-         than a Bricolage headline, so it preloads a different pair to the
-         landing. Bricolage is used for amounts only and can arrive late. -->
-    <link rel="preload" href="/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link
-      rel="preload"
-      href="/fonts/JetBrainsMono-Regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    {/* What the first screen is set in: the heading, the amount and the text. */}
+    <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bold} as="font" type="font/woff2" crossorigin />
 
-    <!--
-      INDEXED, by the maintainer's decision, 2026-09-06.
+    {/*
+      INDEXED, since 2026-09-06.
 
       These four were `noindex` on the reasoning that a workspace behind a wallet
       is not a search result. Two of them need no wallet at all: Request builds an
@@ -86,11 +76,11 @@ const registrySources = registrySourcesJson();
       What this changes beyond the tag: they enter `sitemap.xml`, and Lighthouse
       stops scoring them 66 for being uncrawlable. What it does not change is the
       screens, which already refuse to do anything a visitor has not asked for.
-    -->
+    */}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Payvol" />
-    <meta property="og:locale" content="en" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -112,16 +102,16 @@ const registrySources = registrySourcesJson();
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-white focus:px-3 focus:py-2"
       >Skip to content</a
     >
-    <div class="pva" data-theme={theme}>
+    <div class="pva ld">
       <slot />
     </div>
 
-    <!-- End of body rather than head, matching Base.astro: a script block before
+    {/* End of body rather than head, matching Base.astro: a script block before
          the inlined stylesheet delays it for no benefit, and structured data is
-         read wherever it sits. -->
+         read wherever it sits. */}
     <script type="application/ld+json" is:inline set:html={jsonLd} />
-    <!-- The DevNet registry sources `registry.ts` reads: data, not code, and only
-         this network's, so the other networks' identities never reach the page. -->
+    {/* The DevNet registry sources `registry.ts` reads: data, not code, and only
+         this network's, so the other networks' identities never reach the page. */}
     <script type="application/json" id={SOURCES_ELEMENT_ID} is:inline set:html={registrySources} />
   </body>
 </html>

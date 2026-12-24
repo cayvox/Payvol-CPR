@@ -1,0 +1,48 @@
+---
+/**
+ * The request and its payment as three sentences, with every answer blacked
+ * out. A question uncovers its own words, and two of them uncover nothing:
+ * the sheet does not hold an approval, and it does not hold an opinion.
+ */
+import { dayName } from '../../../../lib/landing-treasury';
+import { input } from '../../../../lib/landing-page';
+import { grouped } from '../../../../lib/product/reconcile-run';
+import { DESK, LANDED, UNTIL, askInput } from '../../../../lib/product/treasury-ask';
+
+const ask = askInput(input);
+const REQUEST = 'The request says.';
+const NOBODY = 'Nothing here says.';
+const QUESTIONS = [
+  { id: 'why', asks: 'What was it for?', word: REQUEST, why: 'The desk that asked wrote it down before anybody paid.' },
+  { id: 'who', asks: 'Who asked?', word: REQUEST, why: 'It is the name the request gives itself. Know who sent it before you pay.' },
+  { id: 'sum', asks: 'How much?', word: REQUEST, why: 'An exact decimal, and which coin.' },
+  { id: 'into', asks: 'Into which account?', word: REQUEST, why: 'This is the short name. The request holds the whole account.' },
+  { id: 'paid', asks: 'When was it paid?', word: 'The payment says.', why: 'Your own node holds that, under the same number.' },
+  { id: 'approved', asks: 'Who approved it?', word: NOBODY, why: 'The sheet has no line for it. Keep approvals where you keep them now, under the same number.' },
+  { id: 'wise', asks: 'Was it a good idea?', word: NOBODY, why: 'That one is still yours.' },
+];
+const [first] = QUESTIONS;
+---
+
+<section class="tr-ask" aria-labelledby="tr-ask-title" data-tone="solid" data-sheet>
+  <div class="tr-asks">
+    <h2 id="tr-ask-title">Go on, ask it.</h2>
+    <ul>
+      {QUESTIONS.map((q, i) => <li><button type="button" data-asks={q.id} data-word={q.word} data-why={q.why} aria-pressed={i === 0 ? 'true' : 'false'} disabled>{q.asks}</button></li>)}
+    </ul>
+  </div>
+  <div class="tr-sheet">
+    <b class="ld-mono">{ask.reference}</b>
+    <div class="tr-text">
+      <p><mark data-row="who">{ask.label}</mark> asks for <mark data-row="sum">{grouped(ask.amount!)} Canton Coin</mark> for <mark data-row="why" data-read data-now>{ask.reason}</mark>.</p>
+      <p>It goes into <mark data-row="into">{DESK}</mark> and closes on {dayName(new Date(UNTIL))}.</p>
+      <p>It was paid on <mark data-row="paid">{dayName(new Date(LANDED))}</mark>.</p>
+    </div>
+    <div class="tr-about" role="status" data-about><p data-word>{first!.word}</p><p data-why>{first!.why}</p></div>
+  </div>
+</section>
+
+<script>
+  import { initSheet } from '../../../../lib/landing-treasury';
+  initSheet();
+</script>

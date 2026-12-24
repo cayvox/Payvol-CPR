@@ -1,0 +1,45 @@
+---
+/**
+ * A walk down the operator's own row of machines. The scroll takes the steps,
+ * and the machine the payment landed on opens: a drawer comes out across the
+ * aisle with the coins on it.
+ *
+ * Drawn finished, so without a script, or without motion, it stands open.
+ */
+import coin from '../../../../assets/canton-coin.png';
+import { onDrawer, roomAt, type Layer } from '../../../../lib/landing-node';
+import { arrived } from '../../../../lib/product/node-bills';
+
+const W = 1512;
+const H = 728;
+const { d, drawer } = roomAt({ width: W, height: H, walked: 1, pulled: 1, edge: 156 });
+const under: Layer[] = ['floor', 'joints', 'shade', 'gaps', 'machines', 'units', 'steady', 'other', 'blink', 'numbers', 'mine', 'hole', 'top', 'end'];
+const right = (drawer.width / drawer.height) * 100 - 26;
+---
+
+<section class="nr-room" aria-labelledby="nr-title" data-tone="solid" data-room>
+  <div class="nr-pin" data-pin>
+    <svg class="nr-row" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+      {under.map((l) => <path class={`is-${l}`} data-layer={l} d={d[l]} />)}
+      <rect class="nr-drawer" data-drawer x={drawer.x} y={drawer.y} width={drawer.width} height={drawer.height} />
+      <clipPath id="nr-front"><rect data-clip width={(drawer.width / drawer.height) * 100} height="100" /></clipPath>
+      <g data-words clip-path="url(#nr-front)" transform={onDrawer(drawer, W - drawer.x)}>
+        <text class="nr-sum" x="16" y="74">{arrived.amount}</text>
+        <g class="nr-coin"><image href={coin.src} x="0" y="0" width="54" height="54" style="clip-path:circle(50%)" /></g>
+        <text class="nr-day" data-arrived x={right} y="60">Arrived {arrived.day}</text>
+      </g>
+    </svg>
+    <header>
+      <h1 id="nr-title">The money’s<br /> in the room.</h1>
+      <div class="nr-says">
+        <p data-says>Your customer pays you on Canton, the network you run a node for. If your account lives on that node, the payment lands there too.</p>
+        <p data-says data-on>There it is, on your own machine. Observe helps you read it.</p>
+      </div>
+    </header>
+  </div>
+</section>
+
+<script>
+  import { initRoom } from '../../../../lib/landing-node';
+  initRoom();
+</script>

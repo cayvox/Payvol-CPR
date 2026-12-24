@@ -1,0 +1,13 @@
+{
+  "id": "first-request",
+  "code": "import { encode } from '@payvol/core';\n\nconst uri = encode({\n  version: '0.1',\n  type: 'transfer',\n  recipient:\n    'northwind-supply::12200000000000000000000000000000000000000000000000000000000000000000',\n  instrument: 'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a/Amulet',\n  amount: '1250.00',\n  reference: 'INV-0045',\n});\n\nconsole.log(uri);",
+  "output": "canton:northwind-supply%3A%3A12200000000000000000000000000000000000000000000000000000000000000000?instrument=DSO%3A%3A1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a%2FAmulet&amount=1250.00&reference=INV-0045",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

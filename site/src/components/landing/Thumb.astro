@@ -1,0 +1,36 @@
+---
+/**
+ * The menu's pictures: what each page is about, drawn small in the page's own
+ * colours. One 150 x 84 scene each; the blue in every one is the invoice number.
+ */
+interface Props {
+  of: string;
+}
+const { of } = Astro.props;
+const B = '#2f51ed';
+const I = '#0b0f1a';
+const G = '#c9cfda';
+const L = '#e3e7ee';
+const row = (y: number, w = 52) => `<rect x="34" y="${y}" width="${w}" height="5" rx="2.5" fill="${G}"/>`;
+const tick = (x: number, y: number, c = '#1f9d62') => `<circle cx="${x}" cy="${y}" r="6.5" fill="${c}"/><path d="m${x - 2.8} ${y + 0.2} 2 2 3.7-4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const card = (x: number, y: number, w: number, h: number) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="rgb(15 23 42/.1)"/>`;
+const finder = (x: number, y: number) => `<rect x="${x + 1.5}" y="${y + 1.5}" width="13" height="13" rx="3" fill="none" stroke="${I}" stroke-width="3"/><rect x="${x + 5.5}" y="${y + 5.5}" width="5" height="5" rx="1" fill="${I}"/>`;
+const SCENE: Record<string, string> = {
+  request: `${card(45, 10, 60, 64)}${finder(53, 18)}${finder(81, 18)}${finder(53, 46)}<g fill="${I}"><rect x="73" y="20" width="4" height="4"/><rect x="73" y="30" width="4" height="8"/><rect x="55" y="38" width="8" height="4"/></g><g fill="${B}"><rect x="77" y="42" width="8" height="8"/><rect x="89" y="42" width="8" height="4"/><rect x="85" y="54" width="8" height="8"/><rect x="73" y="54" width="4" height="8"/></g>`,
+  verify: `${card(22, 10, 106, 64)}${tick(40, 26)}${tick(40, 42)}${tick(40, 58)}<g transform="translate(20)">${row(23.5, 70)}${row(39.5, 48)}</g><rect x="54" y="55.5" width="60" height="5" rx="2.5" fill="${B}"/>`,
+  route: `<path d="M38 42h14c18 0 12-20 32-20h12M52 42c18 0 12 20 32 20h12" fill="none" stroke="${B}" stroke-width="2.5"/><circle cx="32" cy="42" r="11" fill="#d9480f"/><path d="m26.5 46.5 5.5-10 5.5 10z" fill="#fff"/>${card(94, 11, 40, 22)}${card(94, 51, 40, 22)}<rect x="102" y="19.5" width="24" height="5" rx="2.5" fill="${G}"/><rect x="102" y="59.5" width="16" height="5" rx="2.5" fill="${G}"/>`,
+  observe: `<path d="M24 42h102" stroke="${L}" stroke-width="4" stroke-linecap="round"/><path d="M24 42h76" stroke="${B}" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="42" r="6" fill="#fff" stroke="${B}" stroke-width="3"/><circle cx="100" cy="42" r="9" fill="${B}"/><path d="m96 42.3 3 2.9 5.3-5.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="58" width="24" height="5" rx="2.5" fill="${G}"/><rect x="84" y="58" width="32" height="5" rx="2.5" fill="${I}"/>`,
+  reconcile: `${card(20, 14, 48, 56)}${card(82, 14, 48, 56)}<g fill="${G}"><rect x="29" y="25" width="30" height="5" rx="2.5"/><rect x="29" y="54" width="20" height="5" rx="2.5"/><rect x="91" y="25" width="30" height="5" rx="2.5"/><rect x="91" y="54" width="20" height="5" rx="2.5"/></g><path d="M59 42h32" stroke="${B}" stroke-width="2.5"/><g fill="${B}"><rect x="29" y="38" width="30" height="8" rx="4"/><rect x="91" y="38" width="30" height="8" rx="4"/></g>`,
+  connect: `${card(18, 12, 114, 60)}<path d="M18 28h114M18 43h114M18 58h114M54 12v60M94 12v60" stroke="${L}" stroke-width="1.5"/><g fill="${G}"><rect x="26" y="18" width="18" height="4" rx="2"/><rect x="62" y="18" width="22" height="4" rx="2"/><rect x="102" y="18" width="20" height="4" rx="2"/></g><rect x="24" y="31.5" width="25" height="8" rx="3" fill="${B}"/><rect x="62" y="33.5" width="20" height="4" rx="2" fill="${I}"/><rect x="102" y="33.5" width="16" height="4" rx="2" fill="${I}"/>`,
+  'b2b-invoicing': `${card(48, 8, 54, 68)}<rect x="57" y="18" width="14" height="14" rx="4" fill="#0d5c4a"/><g fill="${G}"><rect x="57" y="40" width="36" height="4" rx="2"/><rect x="57" y="48" width="28" height="4" rx="2"/></g><rect x="57" y="59" width="36" height="8" rx="4" fill="${B}"/>`,
+  'merchant-pos': `<path d="M26 72h98" stroke="${I}" stroke-width="3" stroke-linecap="round"/><path d="m54 70 6-46h36l6 46z" fill="#fff" stroke="rgb(15 23 42/.16)"/><g transform="translate(16.5 5.5) scale(.78)">${finder(56, 32)}${finder(76, 32)}${finder(56, 52)}<rect x="78" y="54" width="12" height="12" fill="${B}"/></g>`,
+  treasury: `<path d="M75 27v14M75 41H40v12M75 41h35v12" fill="none" stroke="${G}" stroke-width="2.5"/><rect x="58" y="10" width="34" height="19" rx="6" fill="${I}"/><rect x="65" y="17" width="20" height="5" rx="2.5" fill="#fff"/>${card(23, 53, 34, 20)}${card(93, 53, 34, 20)}<rect x="30" y="60.500" width="20" height="5" rx="2.5" fill="${B}"/><rect x="100" y="60.500" width="20" height="5" rx="2.5" fill="${G}"/>`,
+  'agent-payments': `<rect x="26" y="12" width="98" height="60" rx="9" fill="${I}"/><g><rect x="36" y="24" width="22" height="4" rx="2" fill="#9db0ff"/><rect x="62" y="24" width="38" height="4" rx="2" fill="#5b6577"/><rect x="44" y="35" width="30" height="4" rx="2" fill="#5b6577"/><rect x="78" y="35" width="20" height="4" rx="2" fill="#8fd6b4"/><rect x="36" y="50" width="44" height="10" rx="5" fill="${B}"/></g>`,
+  'validator-services': `${card(40, 10, 70, 18)}${card(40, 33, 70, 18)}${card(40, 56, 70, 18)}<g fill="${G}"><rect x="50" y="16.500" width="30" height="5" rx="2.5"/><rect x="50" y="39.500" width="38" height="5" rx="2.5"/><rect x="50" y="62.500" width="24" height="5" rx="2.5"/></g><circle cx="99" cy="19" r="3.500" fill="#1f9d62"/><circle cx="99" cy="42" r="3.500" fill="#1f9d62"/><circle cx="99" cy="65" r="3.500" fill="${B}"/>`,
+  'marketplace-payouts': `<path d="M42 42h22c14 0 10-24 26-24h8M64 42h34M64 42c14 0 10 24 26 24h8" fill="none" stroke="${G}" stroke-width="2.500"/><circle cx="34" cy="42" r="11" fill="${I}"/><rect x="98" y="11" width="30" height="13" rx="6.500" fill="${B}"/><rect x="98" y="35.500" width="30" height="13" rx="6.500" fill="${B}" opacity=".72"/><rect x="98" y="60" width="30" height="13" rx="6.500" fill="${B}" opacity=".45"/>`,
+};
+const scene = SCENE[of];
+if (!scene) throw new Error(`thumb: no picture for "${of}".`);
+---
+
+<svg class="ld-thumb" viewBox="0 0 150 84" aria-hidden="true" set:html={scene} />

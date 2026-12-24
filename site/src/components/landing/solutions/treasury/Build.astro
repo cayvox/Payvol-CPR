@@ -1,0 +1,51 @@
+---
+/** What the desk that asks has to call, and what is left of it a year later. */
+import Cmd from '../../Cmd.astro';
+import SolutionOn from '../SolutionOn.astro';
+import { colour, input } from '../../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../../lib/product/modules';
+import { readBack } from '../../../../lib/product/request-run';
+import { solutionById } from '../../../../lib/product/solutions';
+import { DESK, askInput, written } from '../../../../lib/product/treasury-ask';
+
+const s = solutionById('treasury');
+const takes = s.modules.map(moduleById);
+const ask = askInput(input);
+const { uri } = written(ask);
+if (readBack(uri) !== ask.reference || !decodeURIComponent(uri).includes(ask.reason!))
+  throw new Error('treasury: the reason does not read back out of the line.');
+const code = `import { decode, encode } from '@payvol/core';
+
+// the day you ask
+const line = encode({
+  version: '0.1',
+  type: 'transfer',
+  recipient: '${DESK}::1220${'0'.repeat(8)}…',
+  instrument: '${ask.instrumentAdmin.slice(0, 17)}…/${ask.instrumentId}',
+  amount: '${ask.amount}',
+  reference: '${ask.reference}',
+  reason: '${ask.reason}',
+  label: '${ask.label}',
+  expiry: '${ask.expiry}',
+});
+
+// a year later
+const ask = decode(line);
+if (ask.type === 'transfer') {
+  ask.reason; // '${ask.reason}'
+}`;
+---
+
+<section class="tr-build" aria-labelledby="tr-build-title" data-tone="ink">
+  <div class="tr-write" id="get-started">
+    <h2 id="tr-build-title">Write down<br /> why.</h2>
+    <p>One field more than you write today. File the line next to the approval: it is plain text, and it needs no system of ours to be read again.</p>
+    <div class="tr-get"><Cmd of={takes} /><span data-version>{versionsFor(takes)}</span></div>
+    <a class="ld-btn" href="/app/request">Make one without code</a>
+  </div>
+  <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(code).map((l) => `<span>${l}</span>`).join('')} /></pre>
+</section>
+
+<SolutionOn of={s.id} says={s.sentence} next="Now, nobody is looking." guide={{ href: '/docs/concepts/who-can-read', says: 'Who can see a payment' }}>
+  The desks, the sum, the other binders and the days are invented. The request is not: its line, its 64 characters and every answer about its age come from @payvol/core, in the 0.1 profile. A name on a request is not proof of who sent it, and Payvol does not verify signatures. The reason travels with the payment, and whoever can read the payment can read it.
+</SolutionOn>

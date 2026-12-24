@@ -1,0 +1,54 @@
+---
+/**
+ * The invoice Northwind already sends, with one square more, and what comes out
+ * of that square on the other side. The number on it is a field: the code and
+ * the reading follow it.
+ */
+import Co from '../../Co.astro';
+import Coin from '../../Coin.astro';
+import Icon from '../../Icon.astro';
+import { litMarkup } from '../../../../lib/front-qr';
+import { example, exampleAmount, exampleInput, uri, PAYEE_SHORT } from '../../../../lib/landing-page';
+import { day } from '../../../../lib/product/posting-line';
+import { grouped } from '../../../../lib/product/reconcile-run';
+---
+
+<section class="iv-send" aria-labelledby="iv-send-title" data-tone="solid">
+  <div class="ld-w ld-top">
+    <h2 id="iv-send-title">Same invoice.<br /> One more square.</h2>
+    <p>Your billing system prints a code on the invoice it already makes. The PDF, the email and the customer stay as they are.</p>
+  </div>
+  <div class="iv-two" data-bill={exampleInput} data-uri={uri}>
+    <div class="iv-desk">
+      <form class="iv-paper" autocomplete="off" onsubmit="return false">
+        <header><Co of="northwind" size="46px" /><b>{example.seller}</b><p>To {example.buyer},<br /> due {day(example.due)}</p></header>
+        <label class="iv-no"><span class="sr-only">Invoice number</span><input class="ld-mono" type="text" value={example.invoice} spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="iv-why" style={`--ch:${example.invoice.length}`} readonly /><Icon name="pen" /></label>
+        <table>
+          <tbody>
+            {example.lines.map((l) => <tr><th scope="row">{l.item}</th><td>{l.qty}</td><td>{grouped((l.qty * Number(l.price)).toFixed(2))}</td></tr>)}
+          </tbody>
+        </table>
+        <footer>
+          <div class="iv-code" data-code set:html={litMarkup(uri, 4)} />
+          <p>Total in Canton Coin<b>{exampleAmount}</b></p>
+        </footer>
+      </form>
+      <p class="iv-why" id="iv-why" role="status" data-why></p>
+    </div>
+    <div class="iv-reads">
+      <h3><Co of="acme" size="40px" />What {example.buyer} sees</h3>
+      <dl>
+        <div><dt>Pay</dt><dd>{exampleAmount}<Coin bare size=".8em" /></dd></div>
+        <div><dt>To</dt><dd>{example.seller}<small class="ld-mono">{PAYEE_SHORT}</small></dd></div>
+        <div><dt>For</dt><dd class="ld-mono" data-own style={`--ch:${example.invoice.length}`}>{example.invoice}</dd></div>
+      </dl>
+      <p>Nobody types an address or a number. The name comes from your invoice, the rest from the code, and {example.buyer} decides whether to sign.</p>
+      <a class="ld-btn" href="/app/request" data-make>Make one with your number</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initPaper } from '../../../../lib/landing-invoicing';
+  initPaper();
+</script>

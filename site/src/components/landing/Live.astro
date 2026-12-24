@@ -1,0 +1,109 @@
+---
+/**
+ * One payment the reader can change, and what `reconcile()` says about it.
+ *
+ * It is drawn before it is judged: the band is as thick as the money, turns to
+ * another colour with another asset, doubles when it arrives twice and bends
+ * away to the wrong account. The ground under the answer is the verdict's. The
+ * build prints the first answer, so the section is whole without JavaScript.
+ */
+import Icon from './Icon.astro';
+import Co from './Co.astro';
+import Coin from './Coin.astro';
+import { CHOICES, OPENING, type Word } from '../../lib/product/reconcile-run';
+import { books, example, exampleAmount, live, weighed } from '../../lib/landing-page';
+import { LANES, drawn, told } from '../../lib/landing-pay';
+
+const first = drawn(OPENING);
+const rule = weighed.answers.find((a) => a.axis === 'policy')!;
+const ASK: { word: Word; asks: string }[] = [
+  { word: 'amount', asks: 'Acme sends' },
+  { word: 'asset', asks: 'In' },
+  { word: 'day', asks: 'It settles on' },
+  { word: 'times', asks: 'It arrives' },
+  { word: 'account', asks: 'It goes to' },
+];
+const lanes = (['desk', 'phone'] as const).map((name) => ({ name, ...LANES[name], at: LANES[name].end(0) }));
+---
+
+<section class="py" id="try" data-tone="ink" aria-labelledby="ld-try" data-pay-live data-asked={live} data-ground="look" data-was="look" data-asset="coin" data-times="once" data-account="asked" style={`--share:${first.share}`}>
+  <div class="ld-w ld-top">
+    <h2 id="ld-try">Change the payment.<br /> Watch the answer.</h2>
+    <p>{example.buyer} owes {exampleAmount} Canton Coin on {example.invoice}, due by 31 August. Pay it any way you like.</p>
+  </div>
+
+  <div class="py-live">
+    <form class="py-map" autocomplete="off">
+      <div class="py-doors" aria-hidden="true">
+        <p class="is-asked" data-pick="account:asked"><Co of="northwind" size="1.9em" /><span>Northwind Supply</span></p>
+        <p class="is-old" data-pick="account:old"><span>An old account</span></p>
+      </div>
+      {
+        lanes.map(({ name, wide, tall, band, text, road, at }) => (
+          <svg class={`py-lane is-${name}`} viewBox={`0 0 ${wide} ${tall}`} data-lane={name} aria-hidden="true" focusable="false" style={`--band:${band}px`}>
+            <path class="is-bed" d={road(0)} stroke-width={band} />
+            {['is-two', 'is-one'].map((which) => (
+              <g class={which} data-step="amount">
+                <path d={road(0)} data-road />
+                <text transform={name === 'phone' ? `translate(44 ${text}) rotate(90)` : `translate(${text} 92)`}><tspan dy="0.36em" data-sum>{first.sum}</tspan></text>
+              </g>
+            ))}
+            {['is-two', 'is-one'].map((which) => (
+              <g data-head data-step="times" transform={`translate(${at[0]} ${at[1]})`}>
+                <g class={`py-head ${which}`}>
+                  <rect class="is-chip" />
+                  <text class="is-chip-t" text-anchor="middle" dy="0.36em">{example.invoice}</text>
+                </g>
+              </g>
+            ))}
+          </svg>
+        ))
+      }
+      <span class="py-from" aria-hidden="true"><Co of="acme" size="100%" /></span>
+      <span class="py-coin" aria-hidden="true" data-step="asset"><i><Coin bare size="100%" /></i><i class="is-other">$</i></span>
+      <span class="py-leaf" aria-hidden="true" data-leaf data-step="day"><i data-month>{first.month}</i><b data-date>{first.date}</b></span>
+      <p class="py-bill" aria-hidden="true">Asked: {exampleAmount}</p>
+      <p class="py-days" aria-hidden="true">
+        {CHOICES.day.map((d) => (
+          <Fragment>
+            <b data-pick={`day:${d.value}`} data-now={d.value === OPENING.day ? '' : undefined}>{Number(d.value.slice(8))}</b>
+            {d.value === books.dueDate && <i><em>Due</em></i>}
+          </Fragment>
+        ))}
+      </p>
+      {
+        ASK.map(({ word, asks }) => (
+          <fieldset class={`is-${word}`}>
+            <legend>{asks}</legend>
+            <div>
+              {CHOICES[word].map((c) => (
+                <label><input type="radio" name={word} value={c.value} checked={c.value === OPENING[word]} /><span>{c.says}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        ))
+      }
+    </form>
+
+    <div class="py-answer">
+    <i class="py-wash" aria-hidden="true" />
+    <p class="py-word" aria-live="polite"><span data-word>{weighed.ready.replace('\n', ' ')}</span></p>
+    <div class="py-told">
+      <dl>
+        {told(weighed).map((a) => <div data-told data-off={a.off ? '' : undefined}><dt>{a.asks}</dt><dd><b>{a.says}</b><small>{a.cause}</small></dd></div>)}
+      </dl>
+    </div>
+    <div class="py-fix"><button type="button" data-fix>Pay it right</button></div>
+    <div class="py-foot">
+      <p class="ld-mono"><span>reconcile(…).closureReadiness</span><b data-code>'{weighed.record.closureReadiness}'</b></p>
+      <p data-rule>{`${rule.asks} ${rule.says}. ${rule.cause}`}</p>
+      <a href="/products/reconcile">See Reconcile<Icon name="arrow" /></a>
+    </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initPay } from '../../lib/landing-pay';
+  initPay();
+</script>

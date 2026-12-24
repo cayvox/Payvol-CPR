@@ -1,0 +1,45 @@
+---
+/** The three systems that hear about it, and the one call each of them makes. */
+import Cmd from '../../Cmd.astro';
+import Icon from '../../Icon.astro';
+import SolutionOn from '../SolutionOn.astro';
+import { example, files, taken, uri } from '../../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../../lib/product/modules';
+import { solutionById } from '../../../../lib/product/solutions';
+
+const s = solutionById('b2b-invoicing');
+const takes = s.modules.map(moduleById);
+const line = files[0]!.text.trimEnd().split('\n')[1]!;
+if (taken.lifecycle !== 'settled') throw new Error('invoicing: the accepted offer is not settled.');
+const PLACES = [
+  { id: 'request', name: 'Billing', does: 'Make the request when you make the invoice. It becomes a code, a link or a tap.', call: 'encode(request)', gives: `${uri.slice(0, 27)}…` },
+  { id: 'observe', name: 'Your node', does: 'Read what arrived from a participant you already use. Nothing new listens for it.', call: 'resolveOffer(…).record', gives: `lifecycle: '${taken.lifecycle}'` },
+  { id: 'connect', name: 'Your books', does: 'Import one line for each payment, in your own columns. You close the invoice.', call: 'writePostings([draft], format)', gives: line },
+];
+---
+
+<section class="iv-jobs" aria-labelledby="iv-jobs-title" data-tone="solid">
+  <div class="ld-w ld-top" id="get-started">
+    <h2 id="iv-jobs-title">It plugs in<br /> at three places.</h2>
+    <div>
+      <p>No account with us, and no service of ours between you and your money. Your approvals stay where they are.</p>
+      <div class="iv-get"><Cmd of={takes} /><span data-version>{versionsFor(takes)}</span></div>
+    </div>
+  </div>
+  <ol class="iv-three">
+    {PLACES.map((p) => (
+      <li class={`is-${p.id}`}>
+        <a href={moduleById(p.id).href}>
+          <h3>{p.name}</h3>
+          <p>{p.does}</p>
+          <div class="ld-mono"><code>{p.call}</code><code>{p.gives.split(/(?<=,)/).map((part) => <i>{part}</i>)}</code></div>
+          <span>Payvol {moduleById(p.id).name}<Icon name="arrow" /></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<SolutionOn of={s.id} says={s.sentence} next="Now, a coffee." guide={{ href: '/docs/guides/invoice', says: 'Send a request with an invoice' }}>
+  Both companies, the invoices and the payments are invented. The code is what encode() wrote, and every answer is what reconcile() returned, with the evidence for the invoice’s two conditions held. The invoice is written in the 0.1 profile, which carries the number on the payment; Observe, Reconcile and Connect read it in the 0.2 draft. On a Canton Coin payment the invoice number is visible to everyone. A payment that comes without a number still needs a person.
+</SolutionOn>

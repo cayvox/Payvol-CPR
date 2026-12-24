@@ -38,7 +38,9 @@
  */
 
 import { splitInstrument } from '@payvol/core';
+import { submissionErrorOutcome } from '@partylayer/core';
 import type { CapabilityKey, TransferIntent } from '@partylayer/core';
+import type { AttemptPhase } from './attempts';
 import type { PayableRequest } from './intent-store';
 
 /**
@@ -81,13 +83,22 @@ export interface Failed {
   readonly reason: string;
 }
 
+/**
+ * The wallet stopped answering, or answered with something that proves nothing.
+ * The transfer may still go through, so this is never offered as a retry.
+ */
+export interface Unknown {
+  readonly kind: 'unknown';
+  readonly reason: string;
+}
+
 /** No wallet path exists to hand this to. Today's answer, and it is not an error. */
 export interface Unavailable {
   readonly kind: 'unavailable';
   readonly reason: string;
 }
 
-export type PaymentOutcome = Settled | Failed | Unavailable;
+export type PaymentOutcome = Settled | Failed | Unknown | Unavailable;
 
 /**
  * A connected wallet, as the app is allowed to know it.
@@ -144,7 +155,7 @@ export interface WalletConnection {
 export const REQUIRED_CAPABILITY: CapabilityKey = 'transfer';
 
 /** Where a handover has got to. The screen owns this; the boundary does not. */
-export type SubmissionPhase = 'idle' | 'awaiting' | 'settled' | 'failed';
+export type SubmissionPhase = AttemptPhase;
 
 /**
  * The six states the Pay control can be in, plus the one that is true today.
@@ -156,13 +167,17 @@ export type SubmissionPhase = 'idle' | 'awaiting' | 'settled' | 'failed';
 export type PayState =
   /** Nothing is pasted. Not a verdict, and not a wallet problem. */
   | 'nothing-to-pay'
+  /** The request leaves the amount to the payer, who has not entered one. */
+  | 'needs-amount'
   | 'disconnected'
   | 'connected'
   | 'capability-missing'
   | 'ready'
   | 'awaiting-approval'
   | 'settled'
-  | 'failed';
+  | 'failed'
+  /** Nobody knows yet. The control looks; it never sends again. */
+  | 'unknown';
 
 export interface PayControl {
   readonly state: PayState;
@@ -186,7 +201,7 @@ export interface PayInputs {
    */
   readonly request: PayableRequest;
   readonly phase: SubmissionPhase;
-  /** Set when the phase is 'failed'. */
+  /** Set when the phase is 'failed' or 'unknown'. */
   readonly failure?: string;
 }
 
@@ -219,11 +234,20 @@ export function payControl(input: PayInputs): PayControl {
     };
   }
 
+  if (input.phase === 'unknown') {
+    return {
+      state: 'unknown',
+      label: 'Check status',
+      detail: input.failure ?? OUTCOME_UNKNOWN,
+      enabled: true,
+    };
+  }
+
   if (input.phase === 'awaiting') {
     return {
       state: 'awaiting-approval',
       label: 'Waiting for your wallet',
-      detail: 'Your wallet is showing you the transfer. Approve or reject it there.',
+      detail: 'Approve or reject it there. Check that it shows these:',
       enabled: false,
     };
   }
@@ -240,8 +264,17 @@ export function payControl(input: PayInputs): PayControl {
   if (input.request.kind === 'empty') {
     return {
       state: 'nothing-to-pay',
-      label: 'Paste a request to pay',
-      detail: 'Nothing is pasted yet, so there is nothing to check.',
+      label: 'Open a request first',
+      detail: 'Nothing is open yet, so there is nothing to check.',
+      enabled: false,
+    };
+  }
+
+  if (input.request.kind === 'needs-amount') {
+    return {
+      state: 'needs-amount',
+      label: 'Enter the amount',
+      detail: 'This request leaves the amount to you.',
       enabled: false,
     };
   }
@@ -259,9 +292,8 @@ export function payControl(input: PayInputs): PayControl {
     return {
       state: 'disconnected',
       label: 'Connect a wallet to pay',
-      detail:
-        'No wallet is connected. Payvol never holds your key, so paying happens in your wallet.',
-      enabled: false,
+      detail: 'You pay from your own wallet. Payvol never holds your key.',
+      enabled: true,
     };
   }
 
@@ -279,8 +311,8 @@ export function payControl(input: PayInputs): PayControl {
 
   return {
     state: 'ready',
-    label: 'Review and sign',
-    detail: `${input.connection.name} will show you this transfer and ask you to confirm it. Payvol never holds your key.`,
+    label: 'Review in your wallet',
+    detail: `${input.connection.name} shows you the payment, and nothing is sent until you approve it there.`,
     enabled: true,
   };
 }
@@ -400,8 +432,32 @@ export async function handOver(intent: PaymentIntent): Promise<PaymentOutcome> {
        is the reason the Proof screen can be trusted. */
     return { kind: 'settled', updateId: result.updateId };
   } catch (error) {
+    return walletFailure(error);
+  }
+}
+
+/** Said whenever the outcome is not known, with the wallet's words after it. */
+export const OUTCOME_UNKNOWN =
+  'Your wallet did not say how this ended. It may still go through, so check before you pay again.';
+
+/**
+ * What a failed `requestTransfer` proves, and what the payer is told.
+ *
+ * EVERY failure used to be offered as "Try again", and a timeout was reported as
+ * "Nothing was sent." The wallet library says the opposite: a timeout, a lost
+ * connection or an internal error is unknown, it "may still commit", and it must
+ * never be resent. Pressing the button then could have paid twice. Which of the
+ * two it is comes from the library's own classifier, not from a list of ours.
+ */
+export function walletFailure(error: unknown): Failed | Unknown {
+  if (submissionErrorOutcome(error) !== 'unknown') {
     return { kind: 'failed', reason: walletFailureReason(error) };
   }
+  const said = ((error as { message?: string } | null)?.message ?? '').trim();
+  return {
+    kind: 'unknown',
+    reason: said === '' ? OUTCOME_UNKNOWN : `${OUTCOME_UNKNOWN} It said: ${said}`,
+  };
 }
 
 /**
@@ -434,7 +490,7 @@ export function walletFailureReason(error: unknown): string {
   /* Context for a code, never a replacement for the message. */
   const context: Record<string, string> = {
     USER_REJECTED: 'You rejected this in your wallet. Nothing was sent.',
-    TIMEOUT: 'Your wallet did not answer in time. Nothing was sent.',
+    TIMEOUT: 'Your wallet did not answer in time. It may still have sent this.',
     CAPABILITY_NOT_SUPPORTED: 'Your wallet refused this. Nothing was sent.',
     NETWORK_MISMATCH: 'Your wallet is on a different network from the one this request names.',
     INSUFFICIENT_TRAFFIC: 'Your wallet reported not enough traffic credit to submit this.',

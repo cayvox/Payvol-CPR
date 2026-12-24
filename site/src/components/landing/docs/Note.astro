@@ -1,0 +1,9 @@
+---
+/** Something a reader must not miss. */
+interface Props {
+  tone?: 'sky' | 'sun' | 'ember';
+}
+const { tone = 'sky' } = Astro.props;
+---
+
+<div class:list={['dx-note', `is-${tone}`]}><slot /></div>

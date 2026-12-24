@@ -1,0 +1,24 @@
+---
+/** The marks of the page's two invented companies, drawn for this site. */
+interface Props {
+  of: 'northwind' | 'acme';
+  size?: string;
+}
+const { of, size = '40px' } = Astro.props;
+---
+
+<span class={`ld-co is-${of}`} style={`--co:${size}`} aria-hidden="true">
+  {
+    of === 'northwind' ? (
+      <svg viewBox="0 0 40 40">
+        <path d="M20 7.5v17.7l-8.4 6z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="m20 7.5 8.4 23.7-8.4-6z" fill="#fff" fill-opacity=".5" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 40 40">
+        <path d="m22 30.5 6.2-10.9 6.2 10.9z" fill="#fff" fill-opacity=".5" />
+        <path fill-rule="evenodd" d="m6.4 30.5 10.4-19.9 10.4 19.9zm7 0L16.8 24l3.4 6.5z" fill="#fff" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" />
+      </svg>
+    )
+  }
+</span>

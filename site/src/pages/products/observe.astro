@@ -1,182 +1,31 @@
 ---
 /**
- * Observe: what it does, who it is for, how to start, which package to install.
+ * Observe: when money is money. An offer is not, an empty list may not be an
+ * answer, and the coins themselves will not say what they paid.
  *
- * WHAT IT DOES IS WHAT THE LIBRARY DOES. The earlier columns read "Subscribe to
- * the participant's update stream", "Resume from the last offset you recorded"
- * and "Emit it locally for whatever matches it". The package subscribes to
- * nothing and stores nothing: the reader's code fetches updates, and
- * `recordFromUpdate()` and `resolveOffer()` turn each one into a record. The
- * columns now say who does which part.
- *
- * The measurement sentence ("We fetched the same settlement as four different
- * parties") and the citation row under the cards described how the visibility
- * finding was reached rather than what it is. The finding itself stays, as
- * `CLAIMS.visibility.text`. No stage is stated (ADR-0122).
+ * WHAT IT DOES IS WHAT THE LIBRARY DOES. The package subscribes to nothing and
+ * stores nothing: the reader's code fetches updates and Observe turns each one
+ * into a record or names what is missing. The page says so as large as the rest,
+ * and never links to the app's Match screen as if it ran these calls.
  */
 import Base from '../../layouts/Base.astro';
-import ModuleHero from '../../components/ds/ModuleHero.astro';
-import SectionHead from '../../components/ds/SectionHead.astro';
-import Bento from '../../components/ds/Bento.astro';
-import BentoCell from '../../components/ds/BentoCell.astro';
-import Figure from '../../components/ds/Figure.astro';
-import ThreeColumn from '../../components/ds/ThreeColumn.astro';
-import Boundaries from '../../components/ds/Boundaries.astro';
-import UsedBy from '../../components/product/UsedBy.astro';
-import GetStarted from '../../components/product/GetStarted.astro';
-
-import ObserveOverview from '../../components/figures/ObserveOverview.astro';
-import StreamNotContracts from '../../components/figures/StreamNotContracts.astro';
-import EvidenceLifetime from '../../components/figures/EvidenceLifetime.astro';
-import ThreeReaders from '../../components/figures/ThreeReaders.astro';
-import NoIndexBetween from '../../components/figures/NoIndexBetween.astro';
-
-import { moduleById, installLine, versionsFor } from '../../lib/product/modules';
-import { CLAIMS } from '../../lib/product/claims';
-import { sampleFor } from '../../lib/product/samples';
-
-const module = moduleById('observe');
-const install = installLine([module]);
-const version = versionsFor([module]);
-
-const how = [
-  {
-    n: '01',
-    title: 'Read',
-    points: [
-      "Your code fetches updates from your participant's Ledger API",
-      'Pass each one to recordFromUpdate with your trust configuration',
-      'A response missing a required field comes back naming it, not dropped',
-    ],
-  },
-  {
-    n: '02',
-    title: 'Resolve',
-    points: [
-      'A transfer offer is recorded as offered, never as paid',
-      'resolveOffer reads the accept, reject or withdraw that follows',
-      'Only an accepted transfer becomes settled, with its effective time',
-    ],
-  },
-  {
-    n: '03',
-    title: 'Keep',
-    points: [
-      'Store each record before update history is pruned',
-      'Check with windowCovers that your history reaches the deadline',
-      'Hand settled records to Reconcile with toSettlementObservation',
-    ],
-  },
-];
-
-const boundaries = [
-  {
-    title: 'It does not run a node for you',
-    line: 'Observe works on updates from a participant you already operate or already have access to. Running Canton infrastructure stays with you and your validator.',
-  },
-  {
-    title: 'It does not index the network',
-    line: "Only what your participant is party to. There is no crawler, no aggregate view, and no way to ask it about somebody else's payment.",
-  },
-  {
-    title: 'It does not decide what a sighting means',
-    line: "Observe records what arrived. Whether that satisfies an invoice is the next module's question, and a deliberately separate one.",
-  },
-  {
-    title: 'It does not produce portable proof',
-    line: 'A record says this participant saw this settlement at this time. It is evidence for you and your auditor, not a certificate a third party can verify on its own.',
-  },
-];
+import Fall from '../../components/landing/observe/Fall.astro';
+import Seconds from '../../components/landing/observe/Seconds.astro';
+import Forgets from '../../components/landing/observe/Forgets.astro';
+import History from '../../components/landing/observe/History.astro';
+import Build from '../../components/landing/observe/Build.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/observe.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
 ---
 
 <Base>
-  <ModuleHero
-    module={module}
-    title="See your own money arrive. Nobody else has to."
-    lead="Observe turns updates from your own participant into records you can match. No relay, no public index, and no third party watching your payments in order to tell you about them."
-    primary={{ href: '#get-started', label: 'Turn an update into a record' }}
-    secondary={{ href: '/docs/guides/observe', label: 'Read the guide' }}
-    chips={['@payvol/core/draft02', 'your node', 'no relay']}
-  >
-    <Figure><ObserveOverview /></Figure>
-  </ModuleHero>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead
-        eyebrow="What it does"
-        title="On Canton, the answer is not sitting where you would look for it."
-        lead="Other networks let you scan a public index for a reference and find your payment. Canton has no such index, by design. And once a transfer is accepted, the identifier is no longer on an active contract at all: it survives in the participant's update history, which is a different thing to read and a different thing to keep."
-      />
-
-      <Bento class="mt-12">
-        <BentoCell span={3} title="Read the stream, not the contracts" icon="ledger">
-          <p class="pv-ds-kicker">Where it actually is</p>
-          <p>
-            Before the accept, the identifier travels with the transfer. After it, the contract is
-            gone and only the update history still carries it. Reading active contracts finds
-            nothing, which looks exactly like a payment that never arrived.
-          </p>
-          <Figure><StreamNotContracts /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Evidence has a lifetime" icon="privacy">
-          <p class="pv-ds-kicker">Write before the window closes</p>
-          <p>
-            Update history is pruned, so a record has to be written while the window is open.
-            {' '}{CLAIMS.missedWindow.text}
-          </p>
-          <Figure><EvidenceLifetime /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Three parties can read it, and no more" icon="sign">
-          <p class="pv-ds-kicker">Who sees a settlement</p>
-          <p>{CLAIMS.visibility.text}</p>
-          <Figure><ThreeReaders /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Nobody stands between you and your ledger" icon="globe" dark>
-          <p class="pv-ds-kicker">No middle</p>
-          <p>
-            A relay would have to see every payment it forwards. An index would have to be told
-            about yours. On Canton you already have an authorised view of everything you are party
-            to, so Observe reads that and adds nothing in between.
-          </p>
-          <Figure><NoIndexBetween /></Figure>
-        </BentoCell>
-      </Bento>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec soft">
-    <div class="pv-container">
-      <SectionHead eyebrow="How it works" title="Read, resolve, keep." />
-      <ThreeColumn columns={how} />
-    </div>
-  </section>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead eyebrow="Scope" title="What Observe leaves to you." />
-      <Boundaries items={boundaries} />
-    </div>
-  </section>
-
-  <UsedBy
-    module={module.id}
-    audience="Operations and finance teams, and validator operators, with access to the participant their payments settle on."
-  />
-
-  <GetStarted
-    title="Turn an update into a record."
-    lead="Install the package, fetch updates from your participant, and pass each one in with your trust configuration. A settled record is what Reconcile weighs."
-    install={install ?? undefined}
-    version={version ?? undefined}
-    code={sampleFor('observe')}
-    links={[
-      { href: '/docs/guides/observe', label: 'Observe settlements and reconcile them' },
-      { href: '/docs/guides/localnet', label: 'A payment end to end on LocalNet' },
-      { href: '/app/match', label: 'Watch a settlement land in the app' },
-    ]}
-  />
+  <div class="ld ob">
+    <Fall />
+    <Seconds />
+    <Forgets />
+    <History />
+    <Build />
+  </div>
 </Base>

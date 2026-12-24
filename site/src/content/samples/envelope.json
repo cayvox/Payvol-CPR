@@ -1,0 +1,13 @@
+{
+  "id": "envelope",
+  "code": "import { readFileSync } from 'node:fs';\nimport { payloadDigest, signatureInputHex, validateArtifact } from '@payvol/core/draft02';\n\nconst payload = JSON.parse(readFileSync('invoice.json', 'utf8'));\npayload.securityRequirement = { mode: 'signatureRequired', allowedSuites: ['ed25519-raw'] };\n\nconst digest = payloadDigest(payload);\nconst context = { signer: payload.payee.party, signedAt: '2026-08-20T08:00:00Z' };\nconst envelope = { suite: 'ed25519-raw', context, signature: 'c2lnbmF0dXJl' };\nconst now = new Date('2026-08-20T09:00:00Z');\n\n// Without its envelope this request is refused, not quietly read as unsigned.\nconsole.log('no envelope ', validateArtifact({ payload }, { now }).code);\n\n// With one, the shape is right. Nobody has checked who made it.\nconst sealed = validateArtifact({ payload, envelope }, { now });\nconsole.log('sealed      ', sealed.valid, sealed.signatureVerified);\nconsole.log(\n  'identifier  ',\n  payloadDigest(sealed.artifact.payload) === digest ? 'unchanged' : 'changed',\n);\n\n// The bytes a signature has to cover: who, when, and the identifier.\nconsole.log('to be signed', signatureInputHex(context, digest).length / 2, 'bytes');",
+  "output": "no envelope  MISSING_ENVELOPE\nsealed       true not-checked\nidentifier   unchanged\nto be signed 245 bytes",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

@@ -1,0 +1,77 @@
+---
+/**
+ * One counter, three customers. The stand stays; the scroll brings the next one
+ * up to it. Each has another wallet, and each wallet writes the same line its
+ * own way. The wallets are drawn, not copied: none of them is a product.
+ */
+import Coin from '../../Coin.astro';
+import Good from './Good.astro';
+import { litMarkup } from '../../../../lib/front-qr';
+import { input } from '../../../../lib/landing-page';
+import { COUNTER, QUEUE, counterInput, decimal, goodOf, lineFor, orderOf } from '../../../../lib/product/counter-sales';
+
+const base = counterInput(input);
+const sales = QUEUE.map(({ order, good }) => ({
+  good,
+  order: orderOf(order),
+  amount: decimal(goodOf(good).cents),
+  line: lineFor(base, goodOf(good).cents, order),
+}));
+const [a, b, c] = sales;
+---
+
+<section class="ps-queue" aria-labelledby="ps-title" data-tone="solid" data-queue={JSON.stringify(sales.map((s) => s.line))} data-read>
+  <div class="ps-pin" data-pin>
+    <header>
+      <h1 id="ps-title">Next,<br /> please.</h1>
+      <p>Put a code for a Canton payment on the counter. Any wallet that reads the format can pay it, and there is nothing of yours to install first.</p>
+    </header>
+    <div class="ps-stage" aria-hidden="true">
+      {sales.map((s, i) => <div class="ps-item" data-good={s.good} style={i ? '--here:0' : undefined}><Good of={s.good} /></div>)}
+      <div class="ps-stand">
+        <div class="ps-card">
+          <div data-code set:html={litMarkup(a!.line, 3)} />
+          {sales.map((s, i) => <p data-sale={i} data-on={i === 0 ? '' : undefined}><b>{s.amount}</b><span class="ld-mono">{s.order}</span></p>)}
+          <i /><i /><i /><i />
+        </div>
+      </div>
+      <div class="ps-phone is-one" data-customer>
+        <div>
+          <p>You pay</p>
+          <p class="ps-large">{a!.amount}</p>
+          <Coin size="1.4em" />
+          <p>to <b>{COUNTER}</b><br />for <b>{a!.order}</b></p>
+          <u>Approve</u>
+        </div>
+      </div>
+      <div class="ps-phone is-two" data-customer style="--here:0">
+        <div>
+          <h4>One request</h4>
+          <dl><dt>To</dt><dd>{COUNTER}</dd><dt>Amount</dt><dd>{b!.amount}</dd><dt>Asset</dt><dd>Canton Coin</dd><dt>For</dt><dd>{b!.order}</dd></dl>
+          <u>Sign</u><s>Not now</s>
+        </div>
+      </div>
+      <div class="ps-phone is-three" data-customer style="--here:0">
+        <div class="ld-mono">
+          <p>&gt; read</p>
+          <p>{COUNTER}</p>
+          <p class="ps-large">{c!.amount}</p>
+          <p>Amulet</p>
+          <p><b>{c!.order}</b></p>
+          <p>&gt; pay? <u>y</u>/n</p>
+        </div>
+      </div>
+    </div>
+    <div class="ps-top">
+      <p data-says="0" data-on>One wallet writes it large.</p>
+      <p data-says="1">The next one writes a list.</p>
+      <p data-says="2">Another one likes the dark.</p>
+      <span>Same kind of line, read three ways.</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initQueue } from '../../../../lib/landing-counter';
+  initQueue();
+</script>

@@ -1,0 +1,45 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Stand from '../../../components/landing/docs/figs/Stand.astro';
+---
+
+<DocsShell current="/docs/concepts/no-engine">
+  <p>
+    Look for our API key, our sandbox or our status page and you won’t find them. Payvol is a format
+    and a library. When a payment happens, nothing of ours is involved.
+  </p>
+  <Stand />
+
+  <h2 id="why">Why we left it out</h2>
+  <p>
+    Canton already has what an engine would do. The asset’s registry decides how the asset moves. The
+    payer’s wallet holds the key. The ledger settles. A service in the middle would add someone to
+    trust, someone who sees every bill, and someone who can be down on the last day of the month.
+  </p>
+  <p>
+    It also keeps the important promise simple. Payvol can’t move your money, because there is no
+    point at which it could. Only the payer’s signature does that, on a transfer their wallet has
+    shown them.
+  </p>
+
+  <h2 id="yours">What that leaves for you</h2>
+  <ul>
+    <li><strong>A node, or access to one.</strong> Reading payments means reading a ledger, and that is your view of it.</li>
+    <li><strong>A place to keep records.</strong> The library returns them and forgets them.</li>
+    <li><strong>The loop.</strong> We give you the functions. Something of yours has to call them.</li>
+    <li><strong>The decision.</strong> Whether a bill is closed, refunded or chased is up to you.</li>
+  </ul>
+
+  <h2 id="not">What you won’t get from us</h2>
+  <p>
+    Nobody retries a payment for you, sends a reminder, converts between assets or holds money until
+    the goods arrive. If your business needs that, use a product that does it, and let it read and
+    write the same requests.
+  </p>
+
+  <h2 id="site">And this site?</h2>
+  <p>
+    The app here runs the same packages in your browser. You can do everything it does without it:
+    take the page away, and every request ever made with it still works.
+  </p>
+</DocsShell>

@@ -1,105 +1,102 @@
 ---
 /**
- * The three column documentation shell: sidebar tree, content at a ~74ch
- * measure, right rail with on-page anchors and the three page tools.
+ * Every documentation page: the pages of its section on the left, its title
+ * beside a picture of what it is about, the text, and its own headings.
  *
- * THE SIDEBAR SHOWS THE WHOLE TREE, and links only the pages that exist. An
- * unwritten page renders as dimmed text with a "soon" marker rather than an
- * anchor, because the shape of the documentation is useful information and a
- * link that goes nowhere is not.
- *
- * THE ANCHORS ARE BUILT FROM THE HEADINGS the page passes in, rather than
- * scraped from the DOM at runtime, so they are present with JavaScript off. The
- * scroll tracking is the only part that needs a script, and without it the rail
- * is still a working table of contents.
+ * The title, the one line under it and the pages before and after come from the
+ * docs tree, so a page only writes its own text. The list of headings is read
+ * from the text itself. All of it works without JavaScript.
  */
 import Base from './Base.astro';
-import { DOC_SECTIONS } from '../lib/docs/nav';
-
-export interface Anchor {
-  id: string;
-  label: string;
-}
+import Icon from '../components/landing/Icon.astro';
+import Art from '../components/landing/docs/Art.astro';
+import Tree from '../components/landing/docs/Tree.astro';
+import Foot from '../components/landing/docs/Foot.astro';
+import { docPlace } from '../lib/docs/nav';
+import { trailOf } from '../lib/docs/trail';
+import { anchorsOf, readyTables } from '../lib/docs/page';
+import '../styles/landing/page.css';
+import '../styles/landing/docs.css';
 
 interface Props {
-  /** Shown above the h1. */
-  eyebrow: string;
-  /** On-page anchors for the right rail. */
-  anchors?: readonly Anchor[];
-  /** The route this page is at, so the sidebar can mark it current. */
+  /** The route this page is at. */
   current: string;
 }
-
-const { eyebrow, anchors = [], current } = Astro.props;
-
-/* The markdown affordance: every documentation URL also serves its source when
-   `.md` is appended. Built here so every docs page carries it without asking. */
-const markdownHref = `${current}.md`;
+const { current } = Astro.props;
+const { section, page, previous, next } = docPlace(current);
+const text = readyTables(await Astro.slots.render('default'));
+const anchors = anchorsOf(text);
+const above = trailOf(current)!.slice(0, -1);
 ---
 
-<Base>
-  <div class="pv-doc-shell">
-    <nav class="pv-doc-side" aria-label="Documentation">
-      {
-        DOC_SECTIONS.map((section) => (
-          <div class="pv-doc-grp">
-            <p class="pv-doc-grp-t">{section.title}</p>
-            <ul>
-              {section.pages.map((page) =>
-                page.written ? (
-                  <li>
-                    <a href={page.href} aria-current={page.href === current ? 'page' : undefined}>
-                      {page.title}
-                    </a>
-                  </li>
-                ) : (
-                  <li>
-                    <span class="pv-doc-soon">
-                      {page.title}
-                      <em>soon</em>
-                    </span>
-                  </li>
-                ),
-              )}
-            </ul>
-          </div>
-        ))
-      }
-    </nav>
+<Base docs>
+  <div class="ld dx" data-section={section.title}>
+    <div class="ld-w dx-grid">
+      <nav class="dx-side" aria-label={`${section.title}, pages`}><Tree current={current} /></nav>
 
-    <main class="pv-doc-main" id="main">
-      <p class="pv-doc-crumb">{eyebrow}</p>
-      <slot />
-    </main>
+      <header class="dx-head">
+        <div>
+          <nav class="dx-trail" aria-label="Breadcrumb">
+            <ol>{above.map((step) => <li><a href={step.href}>{step.name}</a></li>)}</ol>
+          </nav>
+          <h1>{page.title}</h1>
+          <p class="dx-lead">{page.blurb}</p>
+          <nav class="dx-take" aria-label="This page as text">
+            <button type="button" data-doc-md={`${current}.md`}><Icon name="copy" class="is-copy" /><Icon name="check" class="is-ok" /><span>Copy page</span></button>
+            <a href={`${current}.md`}><Icon name="file" />View as Markdown</a>
+          </nav>
+        </div>
+        <Art of={current} />
+      </header>
 
-    <aside class="pv-doc-rail" aria-label="On this page">
-      {
-        anchors.length > 0 && (
-          <>
-            <p class="pv-doc-rail-t">On this page</p>
-            <ul class="pv-doc-toc">
-              {anchors.map((a) => (
-                <li>
-                  <a href={`#${a.id}`} data-doc-anchor={a.id}>
-                    {a.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      }
+      <div class="dx-page">
+        {
+          anchors.length > 1 && (
+            <nav class="dx-fold" aria-label="On this page, folded">
+              <details>
+                <summary>
+                  On this page
+                  <Icon name="chev" />
+                </summary>
+                <ul>
+                  {anchors.map((a) => (
+                    <li><a href={`#${a.id}`}>{a.label}</a></li>
+                  ))}
+                </ul>
+              </details>
+            </nav>
+          )
+        }
+        <article class="dx-text"><Fragment set:html={text} /></article>
+        <nav class="dx-on" aria-label="Previous and next page">
+          <a class="is-next" href={next?.href ?? '/docs'}>
+            <span><small>{next ? 'Next' : 'That was the last page'}</small><strong>{next?.title ?? 'All documentation'}</strong></span>
+            {next && <Art of={next.href} />}
+          </a>
+          {previous && <a class="is-back" href={previous.href}><Icon name="back" />Back to {previous.title}</a>}
+        </nav>
+      </div>
 
-      <p class="pv-doc-rail-t mt-8">Page tools</p>
-      <ul class="pv-doc-tools">
-        <li><a href={markdownHref}>View as Markdown</a></li>
-        <li><a href="/llms.txt">llms.txt for this site</a></li>
-      </ul>
-    </aside>
+      <aside class="dx-toc" aria-label="On this page">
+        {
+          anchors.length > 1 && (
+            <>
+              <p>On this page</p>
+              <ul>
+                {anchors.map((a) => (
+                  <li><a href={`#${a.id}`} data-doc-anchor={a.id}>{a.label}</a></li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </aside>
+    </div>
+    <Foot />
   </div>
 </Base>
 
 <script>
-  import { initDocAnchors } from '../lib/docs/anchors';
-  initDocAnchors();
+  import { initDocs } from '../lib/landing-docs';
+  initDocs();
 </script>

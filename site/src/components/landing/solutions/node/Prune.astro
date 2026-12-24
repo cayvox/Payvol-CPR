@@ -1,0 +1,50 @@
+---
+/**
+ * The operator's own node forgets when the operator prunes it. One question is
+ * asked before, after, and after having written the records down first; all
+ * three answers are `reconcile()`'s.
+ */
+import { MONTHS, PRUNED, monthName, pruned, slabs } from '../../../../lib/product/node-bills';
+
+const WAYS = [
+  { id: 'before', name: 'Leave it' },
+  { id: 'lost', name: 'Prune it' },
+  { id: 'written', name: 'Write it down, then prune' },
+];
+const ANSWERS = [
+  { id: 'before', says: `Yes, on ${pruned.day}.`, note: 'The node still has it. That lasts until you prune.', word: pruned.before },
+  { id: 'lost', says: 'Nobody can tell.', note: 'The node forgot, and nobody wrote it down. That isn’t a no, and Reconcile flags the gap.', word: pruned.lost },
+  { id: 'written', says: `Yes, on ${pruned.day}.`, note: 'The node forgot. Your own record didn’t.', word: pruned.written },
+];
+---
+
+<section class="nr-prune" aria-labelledby="nr-prune-title" data-tone="solid" data-prune="before">
+  <div class="ld-w ld-top">
+    <h2 id="nr-prune-title">Nodes forget.<br /> Write it down.</h2>
+    <p>Prune your node and the old updates go for good. Observe turns each one into a record that still means something afterwards. Keeping it is up to you.</p>
+  </div>
+  <div class="nr-ways" role="group" aria-label="What to do with the history before July">
+    {WAYS.map((w, i) => <button type="button" data-way={w.id} aria-pressed={i === 0 ? 'true' : 'false'} disabled>{w.name}</button>)}
+  </div>
+  <div class="nr-stack">
+    <p class="nr-label">On your node</p>
+    <ol class="nr-slabs" aria-hidden="true">
+      {slabs.map((s, i) => <li style={`--x:${i}`} data-old={i + 1 < PRUNED ? '' : undefined}><b>{s.name}</b><span class="ld-mono">{s.text}</span></li>)}
+    </ol>
+    <div class="nr-kept">
+      <p class="nr-label">In your records</p>
+      <ol aria-hidden="true">{MONTHS.map((m, i) => <li style={`--x:${i}`}><b>{m}</b></li>)}</ol>
+    </div>
+  </div>
+  <div class="nr-asked">
+    <p>Was {monthName(3)} paid?</p>
+    <div role="status">
+      {ANSWERS.map((a, i) => <div data-answer={a.id} hidden={i > 0}><p>{a.says}</p><p>{a.note}<code>{a.word}</code></p></div>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initPrune } from '../../../../lib/landing-node';
+  initPrune();
+</script>

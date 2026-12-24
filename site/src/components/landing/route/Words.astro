@@ -1,0 +1,42 @@
+---
+/**
+ * Four words a person would write beside a condition, each tried as a field and
+ * refused by name. The last row is the limit, as large as the claim: the word can
+ * be typed into the description, and nothing reads it there.
+ */
+import { ON_TIME_AT, PURCHASE_ORDER, SECOND_APPROVER, terms } from '../../../lib/product/route-request';
+import { readPaid, readTerms, writeWord } from '../../../lib/product/route-terms';
+
+const words = ['approved', 'satisfied', 'confirmed', 'waived'].map((word) => {
+  const answer = writeWord(terms, SECOND_APPROVER, word);
+  if (answer.ok || answer.code !== 'UNKNOWN_FIELD') throw new Error(`route: a condition now has a field called ${word}.`);
+  return { word, ...answer };
+});
+const said = { ...terms, requirementDefs: terms.requirementDefs!.map((d) => (d.id === SECOND_APPROVER ? { ...d, description: 'APPROVED' } : d)) };
+if (!readTerms(said).ok || readPaid(said, ON_TIME_AT, [PURCHASE_ORDER]).status.policy !== 'unknown')
+  throw new Error('route: the word in a description is read as something now.');
+---
+
+<section class="rt-words" aria-labelledby="rt-words-title" data-tone="ink">
+  <div class="ld-w ld-top">
+    <h2 id="rt-words-title">There’s no field<br /> for yes.</h2>
+    <p>A request says what is asked for. Whether it was given is never on it, so nobody can send you one that approves itself.</p>
+  </div>
+  <ul>
+    {words.map((w) => (
+      <li data-word>
+        <p class="rt-word"><span>{w.word}</span></p>
+        <p class="rt-no"><b class="ld-mono">{w.code}</b><span>{w.message}</span></p>
+      </li>
+    ))}
+  </ul>
+  <div class="rt-limit">
+    <p>Someone can still type <b>APPROVED</b> into a description.</p>
+    <p>The request stays valid, and the condition stays open. A description is for people to read. Nothing acts on it.</p>
+  </div>
+</section>
+
+<script>
+  import { initWords } from '../../../lib/landing-route';
+  initWords();
+</script>

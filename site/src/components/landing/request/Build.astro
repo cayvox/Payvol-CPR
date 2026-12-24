@@ -1,0 +1,33 @@
+---
+/** The two calls, what both give back, who it is for, and the way on. */
+import Cmd from '../Cmd.astro';
+import ModuleOn from '../ModuleOn.astro';
+import { colour, example, uri } from '../../../lib/landing-page';
+import { moduleById } from '../../../lib/product/modules';
+import { versionOf } from '../../../lib/product/publication';
+import { sampleFor } from '../../../lib/product/samples';
+
+const mod = moduleById('request');
+---
+
+<section class="rq-build" aria-labelledby="rq-build-title" data-tone="solid">
+  <div class="ld-w ld-top" id="get-started">
+    <h2 id="rq-build-title">Two calls,<br /> one line.</h2>
+    <div>
+      <p>Install {mod.pkg}, version {versionOf(mod.pkg)}. It brings @payvol/core with it.</p>
+      <div class="rq-get"><Cmd of={[mod]} /></div>
+    </div>
+  </div>
+  <div class="rq-both">
+    <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(sampleFor(mod.id)).map((l) => `<span>${l}</span>`).join('')} /></pre>
+    <div class="rq-back">
+      <p>Both give back</p>
+      <p class="ld-mono" data-rq="line">{uri.slice(0, -example.invoice.length)}<b>{example.invoice}</b></p>
+    </div>
+  </div>
+</section>
+
+<ModuleOn of={mod.id} says="For anyone who asks to be paid on Canton.">
+  The invoice and both companies are invented. The code, the line and the bytes are what the packages made of them. A request is written in the 0.1 profile. <a href="/docs/reference/carriers">How it is carried</a>, <a href="/products">all six modules</a>.
+  <Fragment slot="next">Verify checks it.</Fragment>
+</ModuleOn>

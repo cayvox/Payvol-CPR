@@ -1,0 +1,41 @@
+---
+/**
+ * Twelve payments, each held against its own invoice by the library. The ones
+ * that fit fold down to a line, and the ones that do not get the room.
+ */
+import Icon from '../../Icon.astro';
+import { numberOf } from '../../../../lib/landing-invoicing';
+import { morning, toRead } from '../../../../lib/product/invoice-morning';
+
+const WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+if (toRead.length !== 3) throw new Error(`invoicing: ${toRead.length} payments to read, and three colours for them.`);
+---
+
+<section class="iv-day" aria-labelledby="iv-day-title" data-tone="ink" data-morning>
+  <div class="iv-pin" data-pin>
+    <header>
+      <h2 id="iv-day-title">{WORDS[morning.length]} came in.<br /> {WORDS[toRead.length]} to read.</h2>
+      <div>
+        <p>Each payment is held against the invoice it names. What fits folds away. What doesn’t arrives with its reason.</p>
+        <a class="ld-text" href="/products/reconcile">How Reconcile answers<Icon name="arrow" /></a>
+      </div>
+    </header>
+    <ol>
+      {morning.map((m) => (
+        <li class:list={[m.fits ? 'is-fit' : `is-look is-${toRead.indexOf(m) + 1}`]} data-row data-told>
+          <div>
+            <b class="ld-mono">{numberOf(m.n)}</b>
+            <span class="iv-paid">{m.paid}</span>
+            <strong>{m.says}</strong>
+            {m.cause && <em>{m.cause}</em>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initMorning } from '../../../../lib/landing-invoicing';
+  initMorning();
+</script>

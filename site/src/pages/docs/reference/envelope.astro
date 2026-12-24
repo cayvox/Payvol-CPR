@@ -1,0 +1,68 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Code from '../../../components/landing/docs/Code.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Note from '../../../components/landing/docs/Note.astro';
+import Covers from '../../../components/landing/docs/figs/Covers.astro';
+---
+
+<DocsShell current="/docs/reference/envelope">
+  <Note tone="ember">
+    <p>
+      <strong>Nothing can verify a signature yet.</strong> The envelope says what has to be signed,
+      byte for byte. How a Canton party’s key signs it is still an open question, so today a signed
+      request reads <code>not-checked</code>, never verified.
+    </p>
+  </Note>
+  <p>
+    The envelope belongs to the 0.2 draft. It goes around the payload and carries what a signature
+    needs: which scheme, who signed, when, and the signature.
+  </p>
+  <Covers />
+
+  <h2 id="fields">Fields</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Needed</th><th>What it takes</th></tr></thead>
+    <tbody>
+      <tr><td><code>suite</code></td><td>Yes</td><td>The scheme’s name. It has to be one the payload allows.</td></tr>
+      <tr><td><code>context.signer</code></td><td>Yes</td><td>The party that signed.</td></tr>
+      <tr><td><code>context.signedAt</code></td><td>Yes</td><td>A date and time with an offset.</td></tr>
+      <tr><td><code>context.keyId</code></td><td>No</td><td>Which of the signer’s keys.</td></tr>
+      <tr><td><code>signature</code></td><td>Yes</td><td>Standard base64. The URL-safe alphabet is refused.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="asks">The payload says if it needs one</h2>
+  <p>
+    <code>securityRequirement.mode</code> is part of the payload, so it is inside the identifier.
+    With <code>signatureRequired</code>, a request that arrives bare is refused with
+    <code>MISSING_ENVELOPE</code>. Taking the envelope off can’t turn it into an ordinary unsigned
+    request.
+  </p>
+  <Run id="envelope" />
+
+  <h2 id="signed">What gets signed</h2>
+  <p>
+    Not the payload, and not the identifier alone. The signature covers the envelope’s own context
+    together with the identifier, so it can’t be lifted off and presented under another name or
+    another date.
+  </p>
+  <Code name="the bytes" tongue="text" wrap code={`length of the domain      4 bytes, big end first
+the domain                payvol.signature.envelope.v0.2-draft
+length of the context     4 bytes
+the context               canonical JSON of { signer, signedAt, keyId }
+length of the identifier  4 bytes
+the identifier            64 hex characters, as text`} />
+  <p>
+    <code>signatureInput()</code> returns these bytes and <code>signatureInputHex()</code> the same
+    in hex. Neither signs anything. The conformance vectors pin the result, so two implementations
+    can already agree on what a signature will have to cover.
+  </p>
+
+  <h2 id="suites">Suite names</h2>
+  <p>
+    A suite is only a name here, and the library compares it with the payload’s list. The samples use
+    <code>ed25519-raw</code> as a placeholder. Until the scheme is settled, no name on the list makes
+    a signature checkable.
+  </p>
+</DocsShell>

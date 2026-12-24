@@ -1,0 +1,480 @@
+/*
+ * The home page's system: tokens, type, buttons, windows.
+ *
+ * The page is a flat off-white canvas, near-black type set tight, and one brand
+ * colour used at full strength. What stands on it are product windows that work.
+ * Put `.ld` on any root that uses the tokens.
+ */
+.ld {
+  --canvas: #fafaf9;
+  --surface: #fff;
+  --fg: #0b0f1a;
+  --fg-2: #3d4452;
+  --fg-3: #626977; /* 5.3:1 on the canvas */
+  --muted: #f1f2f5;
+  --line: rgb(15 23 42 / 0.09);
+  --line-2: rgb(15 23 42 / 0.16);
+  --brand: var(--pv-blue-600);
+  --brand-hover: #2443d6;
+  --brand-50: #f3f5ff;
+  --brand-100: #e1e8ff;
+  --ink: #0b0f1a;
+  --ink-hover: #262b36;
+  --ok: #12794a;
+  --ok-bg: #e6f6ed;
+  --warn: #935409;
+  --warn-bg: #fdf1dc;
+  --bad: #b3261e;
+  --bad-bg: #fdeceb;
+  --shadow-btn: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-frame:
+    0 0 0 1px rgb(15 23 42 / 0.07), 0 1px 1px -0.5px rgb(15 23 42 / 0.05),
+    0 2px 4px -1px rgb(15 23 42 / 0.06), 0 12px 24px -4px rgb(15 23 42 / 0.07),
+    0 32px 64px -12px rgb(15 23 42 / 0.1);
+  --shadow-stage:
+    0 0 0 1px rgb(11 15 40 / 0.08), 0 1px 2px rgb(11 15 40 / 0.08),
+    0 12px 24px -10px rgb(11 15 60 / 0.22), 0 48px 88px -32px rgb(6 14 74 / 0.55);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --rise: cubic-bezier(0.16, 1, 0.3, 1);
+  --sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --sec: 128px;
+
+  background: var(--canvas);
+  color: var(--fg);
+  font: 400 16px/1.55 var(--sans);
+  letter-spacing: -0.006em;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.ld *,
+.ld *::before,
+.ld *::after {
+  box-sizing: border-box;
+}
+.ld :where(h1, h2, h3, p, ul, ol, dl, dd, figure, pre) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.ld :where(button, input) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.ld :where(p, li, dd) {
+  text-wrap: pretty;
+}
+.ld :where(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.ld-on-dark :where(a, button, input, summary):focus-visible {
+  outline-color: #fff;
+}
+.ld [hidden] {
+  display: none !important;
+}
+
+.ld-w {
+  width: 100%;
+  max-width: 1248px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+.ld-mono {
+  font-family: var(--mono);
+  letter-spacing: -0.02em;
+}
+.ld-ref {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* ---- type ---- */
+.ld-h1 {
+  max-width: 11em;
+  font-size: clamp(2.625rem, 0.95rem + 5vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+.ld-mark {
+  text-decoration: underline var(--brand) 0.085em;
+  text-underline-offset: 0.115em;
+  text-decoration-skip-ink: none;
+}
+.ld-h2 {
+  font-size: clamp(2rem, 1.2rem + 2.4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+.ld-lede {
+  max-width: 32em;
+  font-size: 18px;
+  line-height: 1.55;
+  letter-spacing: -0.012em;
+  color: var(--fg-2);
+}
+.ld-sec {
+  padding-block: var(--sec);
+}
+.ld-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px 64px;
+  align-items: end;
+  margin-bottom: 56px;
+}
+
+/* What a full-width section opens with: its name, and one line about it. */
+.ld-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 360px);
+  justify-content: space-between;
+  gap: 24px 48px;
+  align-items: end;
+  padding-block: 120px 60px;
+}
+.ld-top h2 {
+  margin-left: -0.03em;
+  font-size: clamp(36px, 5.6cqw, 80px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.054em;
+}
+.ld-top p {
+  color: var(--fg-2);
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: -0.014em;
+}
+@media (max-width: 56.25em) {
+  .ld-top {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 76px 44px;
+  }
+}
+
+/* ---- buttons ---- */
+.ld-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+.ld-btn:hover {
+  background: var(--ink-hover);
+}
+.ld-btn:active {
+  transform: translateY(1px);
+}
+.ld-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.ld-btn.is-brand {
+  background: var(--brand);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(10 24 110 / 0.3);
+}
+.ld-btn.is-brand:hover {
+  background: var(--brand-hover);
+}
+.ld-btn.is-line {
+  background: transparent;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.ld-btn.is-line:hover {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.32);
+}
+.ld-cmd {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font: 500 14px/1 var(--mono);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow 150ms var(--ease);
+}
+.ld-cmd:hover {
+  box-shadow: inset 0 0 0 1px rgb(15 23 42 / 0.32);
+}
+.ld-cmd > span {
+  padding: 0 16px;
+}
+.ld-cmd > span::before {
+  content: '$ ';
+  color: var(--fg-3);
+}
+.ld-cmd > i {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 44px;
+  border-left: 1px solid var(--line);
+  color: var(--fg-3);
+}
+.ld-cmd svg {
+  width: 16px;
+  height: 16px;
+}
+.ld-cmd .is-done {
+  display: none;
+  color: var(--ok);
+}
+.ld-cmd[data-copied] .is-copy {
+  display: none;
+}
+.ld-cmd[data-copied] .is-done {
+  display: block;
+}
+.ld-text {
+  font-weight: 500;
+  text-decoration: underline var(--line-2) 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms var(--ease);
+}
+.ld-text:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---- shared parts ---- */
+.ld-win {
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-frame);
+  overflow: hidden;
+}
+.ld-co {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--co, 40px);
+  height: var(--co, 40px);
+  border-radius: 28%;
+}
+.ld-co svg {
+  width: 100%;
+  height: 100%;
+}
+.ld-co.is-northwind {
+  background: #0d5c4a;
+}
+.ld-co.is-acme {
+  background: #d9480f;
+}
+.ld-coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  white-space: nowrap;
+}
+.ld-coin img {
+  width: var(--coin, 1.25em);
+  height: var(--coin, 1.25em);
+  max-width: none;
+  flex: none;
+  border-radius: 50%;
+}
+.ld-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--muted);
+  color: var(--fg-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ld-tag.is-ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.ld-tag.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.ld-tag.is-bad {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.ld-tag.is-ref {
+  background: var(--brand-100);
+  color: #2039bd;
+}
+.ld-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgb(15 23 42 / 0.06);
+}
+.ld-seg button {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    color 150ms var(--ease);
+}
+.ld-seg button:hover {
+  color: var(--fg);
+}
+.ld-seg [aria-selected='true'] {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgb(15 23 42 / 0.08);
+}
+.ld-tick {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ok);
+}
+
+/* The ground code stands on. */
+.ld-dark {
+  min-width: 0;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: #0b0d14;
+}
+.ld-code {
+  color: #cdd5e1;
+  font: 400 13.5px/1.7 var(--mono);
+  letter-spacing: -0.01em;
+  overflow-x: auto;
+  counter-reset: l;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+.ld-code code {
+  font: inherit;
+}
+.ld-code span {
+  display: block;
+  min-height: 1.7em;
+  white-space: pre;
+  counter-increment: l;
+}
+.ld-code span::before {
+  content: counter(l);
+  display: inline-block;
+  width: 1.4em;
+  margin-right: 1.4em;
+  text-align: right;
+  color: #596273;
+}
+.ld-code i {
+  font-style: normal;
+}
+.ld-code .t-c {
+  color: #8590a3;
+}
+.ld-code .t-s {
+  color: #8fd6b4;
+}
+.ld-code .t-k,
+.ld-code .t-b {
+  color: #9db0ff;
+}
+.ld-code .t-f {
+  color: #fff;
+}
+.ld-code .t-p {
+  color: #b7c3d8;
+}
+
+@media (max-width: 1023px) {
+  .ld {
+    --sec: 104px;
+  }
+  .ld-split {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-bottom: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .ld {
+    --sec: 80px;
+  }
+  .ld-w {
+    padding-inline: 20px;
+  }
+  .ld-lede {
+    font-size: 17px;
+  }
+  .ld-split {
+    margin-bottom: 32px;
+  }
+  .ld-win {
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 359px) {
+  .ld-side,
+  .ld-ask,
+  .ld-comp > * {
+    min-width: 0;
+  }
+  .ld-comp {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .ld-in .ld-coin {
+    font-size: 0;
+  }
+  .ld-in input {
+    padding-right: 48px;
+  }
+}
+
+/* The coin's own ground is near black: a hairline keeps its edge on a dark window. */
+.ld-on-dark .ld-coin img {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.32);
+}

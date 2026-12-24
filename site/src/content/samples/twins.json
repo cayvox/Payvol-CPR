@@ -1,0 +1,13 @@
+{
+  "id": "twins",
+  "code": "import { readFileSync } from 'node:fs';\nimport { payloadDigest, validateArtifact } from '@payvol/core/draft02';\n\nconst invoice = JSON.parse(readFileSync('invoice.json', 'utf8'));\nconst twin = { ...invoice, reference: 'INV-0045\\u200B' }; // a space with no width\n\nconsole.log('on screen ', invoice.reference, '|', twin.reference.replace('\\u200B', ''));\nconsole.log('one       ', payloadDigest(invoice).slice(0, 16));\nconsole.log('the other ', payloadDigest(twin).slice(0, 16));\n\nconst now = new Date('2026-08-20T09:00:00Z');\nconsole.log('refused   ', validateArtifact({ payload: twin }, { now }).code);",
+  "output": "on screen  INV-0045 | INV-0045\none        7121d972ec30c69f\nthe other  982567d6e3dbad0e\nrefused    INVISIBLE_CHARACTER",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

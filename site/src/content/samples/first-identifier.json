@@ -1,0 +1,13 @@
+{
+  "id": "first-identifier",
+  "code": "import { decode, encode, sha256, toCanonical } from '@payvol/core';\n\nconst uri = encode({\n  version: '0.1',\n  type: 'transfer',\n  recipient:\n    'northwind-supply::12200000000000000000000000000000000000000000000000000000000000000000',\n  instrument: 'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a/Amulet',\n  amount: '1250.00',\n  reference: 'INV-0045',\n});\n\n// The same fields always give the same bytes, and the same bytes the same name.\nconst request = decode(uri);\nconsole.log('INV-0045 ', sha256(toCanonical(request)));\n\n// One character of one field, and it is a different request.\nconst other = { ...request, reference: 'INV-0046' };\nconsole.log('INV-0046 ', sha256(toCanonical(other)));",
+  "output": "INV-0045  526fd461b7e4c314975068983b8a2a4a32a616a5838d0ef2598293ea31203793\nINV-0046  9d98308b1015f412fa5e388c9758a131ece3c35d3c4e858b71dccfc69bd8cded",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

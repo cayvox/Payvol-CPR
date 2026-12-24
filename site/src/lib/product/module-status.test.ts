@@ -91,9 +91,10 @@ describe('a planned module page carries no measurement', () => {
   const pages = readdirSync(PRODUCT_PAGES).filter((f) => f.endsWith('.astro'));
 
   // A verification that cannot fail is worse than none.
-  it('found product pages, and at least one planned module', () => {
+  it('found product pages, and would refuse a planned module', () => {
     expect(pages.length).toBeGreaterThan(0);
-    expect(MODULES.filter((m) => !mayShowEvidence(m)).length).toBeGreaterThan(0);
+    /* None is planned since ADR-0131, so the rule is held by one made up. */
+    expect(mayShowEvidence({ ...MODULES[0]!, status: 'planned' })).toBe(false);
   });
 
   for (const module of MODULES.filter((m) => !mayShowEvidence(m))) {

@@ -1,0 +1,796 @@
+/* The Marketplace payouts page. One sum in a hundred pieces, a belt of parcels,
+   a row of dominoes, and a parcel that opens. */
+.mk {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --ember: #cf420b;
+  --sky: #d5dfff;
+  --sun: #ffc53d;
+  --deep: #0b0d14;
+}
+.mk > section {
+  --edge: max(24px, calc(50cqw - 600px));
+
+  container-type: inline-size;
+}
+.mk button {
+  cursor: pointer;
+}
+.mk button:disabled {
+  cursor: default;
+}
+.mk code {
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: -0.03em;
+}
+.mk :is(.is-sun, .is-sky, .is-ember, .is-deep, .is-white, .is-pine) {
+  --of: var(--sun);
+  --tape: #f2a900;
+  --on: var(--ink);
+}
+.mk .is-sky {
+  --of: var(--sky);
+  --tape: #aebfff;
+}
+.mk .is-ember {
+  --of: var(--ember);
+  --tape: #a83405;
+  --on: #fff;
+}
+.mk .is-deep {
+  --of: var(--deep);
+  --tape: #262d42;
+  --on: #fff;
+}
+.mk .is-white {
+  --of: #fff;
+}
+.mk .is-pine {
+  --of: var(--pine);
+  --on: #fff;
+}
+.mk-big {
+  font-size: clamp(36px, 5.4cqw, 78px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.062em;
+}
+
+/* ---- a hundred ways ---- */
+.mk-friday {
+  background: var(--blue);
+  color: #fff;
+}
+.mk-pin {
+  display: flex;
+  flex-direction: column;
+  height: max(560px, calc(100svh - 62px));
+  overflow: hidden;
+}
+.mk-friday header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 330px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding: clamp(20px, 4.8svh, 44px) var(--edge) clamp(20px, 4.4svh, 40px);
+}
+.mk-friday h1 {
+  margin-left: -0.035em;
+  font-size: clamp(50px, min(7.8cqw, 13.4svh), 124px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.068em;
+}
+.mk-lede {
+  display: grid;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+.mk-lede p {
+  grid-area: 1 / 1;
+  align-self: end;
+  text-wrap: balance;
+}
+.mk-lede p:not([data-on]) {
+  visibility: hidden;
+  opacity: 0;
+}
+.mk-slab {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  background: var(--sun);
+  color: var(--ink);
+}
+.mk-slab[data-parted] {
+  background: none;
+}
+.mk-slab > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  /* Until it is cut free, what shows here is the whole sum underneath. */
+  color: transparent;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.mk-slab > span[data-own] {
+  background: var(--of);
+  color: var(--on);
+}
+/* The one that stays is in front of those that leave. */
+.mk-slab > :is(span[data-mine], i, .mk-asker) {
+  z-index: 1;
+}
+.mk-slab > i {
+  position: absolute;
+  height: 5px;
+  margin-top: -2.5px;
+  background: var(--blue);
+  transform-origin: 0 0;
+}
+.mk-slab > i[data-down] {
+  width: 5px;
+  margin: 0 0 0 -2.5px;
+}
+/* Once the pieces move, the gaps between them have to move along. */
+.mk-slab[data-parted] > i {
+  display: none;
+}
+.mk-slab[data-parted] > span {
+  box-shadow: inset 0 0 0 2.5px var(--blue);
+}
+.mk-total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  font-size: min(18.4cqw, 44svh);
+  line-height: 1;
+  letter-spacing: -0.075em;
+}
+.mk-asker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 600px;
+  height: 250px;
+  padding: min(30px, 5cqw) min(36px, 6cqw);
+  background: var(--sun);
+  color: var(--ink);
+  visibility: hidden;
+  transform-origin: 0 0;
+}
+.mk-asker b {
+  color: #2443d6;
+  font-size: min(30px, 5.6cqw);
+}
+.mk-asker p {
+  display: flex;
+  align-items: center;
+  gap: 0.14em;
+  font-size: min(118px, 15.4cqw);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.07em;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* It opens whole, before the script has run as well. */
+  .mk-friday:not([data-drawn]) :is(.mk-slab > span, .mk-slab > i) {
+    visibility: hidden;
+  }
+  .mk-lede p {
+    transition: opacity 300ms var(--ease);
+  }
+  .mk-slab > span {
+    transition:
+      background-color 260ms var(--ease),
+      color 260ms var(--ease);
+  }
+}
+.mk-friday[data-held] {
+  height: calc(100svh - 62px + 340svh);
+}
+.mk-friday[data-held] .mk-pin {
+  position: sticky;
+  top: 62px;
+  height: max(560px, calc(100svh - 62px));
+}
+
+/* ---- the belt ---- */
+.mk-monday {
+  background: var(--pine);
+  color: #fff;
+  overflow: hidden;
+}
+.mk-monday .ld-top {
+  padding-block: 84px 12px;
+}
+.mk-monday .ld-top p {
+  color: #d9ece6;
+}
+.mk-belt {
+  position: relative;
+}
+.mk-belt::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  background: #06382d;
+}
+.mk-rail {
+  --w: min(360px, 66cqw);
+
+  display: flex;
+  align-items: end;
+  height: calc(var(--w) * 0.86 + 58px);
+  padding: 0 calc(50cqw - var(--w) / 2) 22px;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.mk-rail:active {
+  cursor: grabbing;
+}
+.mk-rail::-webkit-scrollbar {
+  display: none;
+}
+.mk .mk-rail:focus-visible {
+  outline: none;
+}
+.mk .mk-rail:focus-visible [data-on] {
+  outline: 4px solid #fff;
+}
+.mk-rail li {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 0.86);
+  margin: 0;
+  background: linear-gradient(var(--tape) 0 0) 50% 0 / 16% 100% no-repeat var(--of);
+  scroll-snap-align: center;
+  /* Those that are not asked about are smaller, and all of them stand on the belt. */
+  transform: scale(calc(1 - 0.36 * var(--off)));
+  transform-origin: 50% 100%;
+}
+.mk-rail li p {
+  position: absolute;
+  bottom: 6%;
+  left: 5%;
+  display: grid;
+  gap: 2px;
+  padding: 12px 18px 14px;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+.mk-rail li b {
+  color: var(--blue);
+  font-size: calc(var(--w) * 0.058);
+}
+.mk-rail li span {
+  font-size: calc(var(--w) * 0.135);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.mk-told {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 40px;
+  min-height: 232px;
+  padding: 30px var(--edge) 28px;
+  background: var(--sun);
+  color: var(--ink);
+}
+[data-unsettled] .mk-told {
+  background: var(--deep);
+  color: #fff;
+}
+.mk :is(.mk-answer, .mk-line code) {
+  transition: opacity 180ms var(--ease);
+}
+[data-running] :is(.mk-answer, .mk-line code) {
+  opacity: 0;
+}
+.mk-answer > p:last-child {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+[data-unsettled] .mk-told .ld-btn {
+  background: var(--sun);
+  color: var(--ink);
+}
+[data-unsettled] .mk-told .ld-btn:enabled:hover {
+  background: #ffd470;
+}
+[data-unsettled] .mk-told .ld-btn:focus-visible {
+  outline-color: #fff;
+}
+.mk-line {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  padding-top: 16px;
+  border-top: 2px solid currentcolor;
+  font-size: 15px;
+  font-weight: 500;
+}
+.mk-line code {
+  overflow-wrap: anywhere;
+}
+
+/* ---- the dominoes ---- */
+.mk-row {
+  background: var(--sky);
+  color: var(--ink);
+  overflow: hidden;
+}
+.mk-row .ld-top {
+  padding-block: 88px 30px;
+}
+.mk-row .ld-top p {
+  color: inherit;
+}
+.mk-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-inline: var(--edge);
+}
+.mk-do > div {
+  display: flex;
+  gap: 8px;
+  margin-right: auto;
+}
+.mk-do > div button {
+  min-height: 46px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.mk-do > div button[aria-pressed='true'] {
+  background: var(--deep);
+  color: #fff;
+}
+.mk-do > div button:enabled:not([aria-pressed='true']):hover {
+  background: #eef2ff;
+}
+.mk-do [data-push] {
+  background: var(--ember);
+}
+.mk-do [data-push]:enabled:hover {
+  background: #b83808;
+}
+.mk-do .is-quiet {
+  background: #fff;
+  color: var(--ink);
+}
+.mk-do .is-quiet:enabled:hover {
+  background: #eef2ff;
+}
+.mk-do .ld-btn:disabled {
+  background: #b9c6ee;
+  color: #3b4560;
+}
+.mk-dominoes {
+  --tall: clamp(150px, 29svh, 250px);
+  --pitch: 1cqw;
+
+  position: relative;
+  height: calc(var(--tall) + 110px);
+  margin-top: 8px;
+  background: linear-gradient(#a9bcff 0 0) 0 100% / 100% 62px no-repeat;
+  cursor: pointer;
+}
+.mk-dominoes i {
+  position: absolute;
+  bottom: 40px;
+  left: calc((var(--i) + 0.24) * var(--pitch));
+  width: calc(var(--pitch) * 0.52);
+  height: var(--tall);
+  border-radius: 2px;
+  background: var(--deep);
+  transform-origin: 50% 100%;
+}
+[data-ready] .mk-dominoes i[data-first] {
+  z-index: 1;
+  background: var(--ember);
+}
+.mk-dominoes i[data-down] {
+  transform: translateY(26px) rotate(87deg);
+}
+[data-tied] .mk-dominoes i[data-down] {
+  transform: rotate(calc(var(--lean, 1) * 69deg));
+}
+.mk-count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 390px);
+  align-items: center;
+  gap: 12px 40px;
+  min-height: 176px;
+  padding: 26px var(--edge);
+  background: var(--deep);
+  color: #fff;
+}
+.mk-count > p:last-child {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+.mk-count code {
+  display: block;
+  margin-top: 8px;
+  color: var(--sun);
+}
+
+/* ---- the parcel ---- */
+.mk-parcel {
+  background: var(--ember);
+  color: #fff;
+  overflow: hidden;
+}
+.mk-both {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 32px 72px;
+}
+.mk-words {
+  align-self: center;
+  padding-block: 80px;
+}
+.mk-words h2 {
+  margin-left: -0.03em;
+  font-size: clamp(38px, 5.4cqw, 78px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+}
+.mk-words dl {
+  display: grid;
+  gap: 18px;
+  margin: 34px 0 28px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+.mk-words dt {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.mk-words .ld-btn {
+  background: var(--deep);
+}
+.mk .mk-words .ld-btn:focus-visible {
+  outline-color: #fff;
+}
+.mk-stage {
+  --w: min(560px, 44cqw);
+
+  position: relative;
+  min-height: calc(var(--w) * 1.24);
+}
+.mk-box {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--w);
+  height: calc(var(--w) * 0.66);
+  margin-left: calc(var(--w) / -2);
+}
+.mk-front {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#f2a900 0 0) 50% 0 / 15% 100% no-repeat var(--sun);
+}
+.mk-back,
+.mk-flap {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: calc(var(--w) * 0.19);
+}
+.mk-back {
+  bottom: 100%;
+  background: #c98a00;
+  clip-path: polygon(0 100%, 5% 0, 95% 0, 100% 100%);
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+.mk-flap {
+  top: 0;
+  height: calc(var(--w) * 0.13);
+  margin-inline: calc(var(--w) * -0.028);
+  background: #ffd772;
+  clip-path: polygon(4.4% 0, 95.6% 0, 100% 100%, 0 100%);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+[data-open] :is(.mk-back, .mk-flap) {
+  transform: none;
+}
+.mk-slip {
+  position: absolute;
+  bottom: 4%;
+  left: 9%;
+  width: 82%;
+  height: calc(var(--w) * 0.6);
+  padding: calc(var(--w) * 0.05) calc(var(--w) * 0.055);
+  background: #fff;
+  color: var(--ink);
+}
+.mk-slip b {
+  color: var(--blue);
+  font-size: calc(var(--w) * 0.044);
+}
+.mk-slip p {
+  margin-top: calc(var(--w) * 0.018);
+  font-size: calc(var(--w) * 0.074);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+.mk-slip p:last-child {
+  font-size: calc(var(--w) * 0.044);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.mk-slip span {
+  display: block;
+}
+[data-open] .mk-slip {
+  transform: translateY(-75%);
+}
+.mk-label {
+  position: absolute;
+  bottom: 6%;
+  left: 6%;
+  width: 66%;
+  padding: calc(var(--w) * 0.032) calc(var(--w) * 0.038);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+.mk-label p:first-child {
+  display: flex;
+  gap: 0.6em;
+  font-size: calc(var(--w) * 0.03);
+}
+.mk-label code {
+  font-size: 1em;
+  font-weight: 500;
+}
+.mk-sum {
+  font-size: calc(var(--w) * 0.12);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.065em;
+}
+.mk-digest {
+  margin-top: calc(var(--w) * 0.012);
+  font-size: calc(var(--w) * 0.0345);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mk-digest span {
+  display: block;
+  letter-spacing: 0.02em;
+}
+
+/* ---- same time next Friday ---- */
+.mk-build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.mk-half {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 88px clamp(24px, 5cqw, 72px) 80px max(24px, calc(50vw - 600px));
+  background: var(--blue);
+  color: #fff;
+}
+.mk-half h2 {
+  margin-left: -0.03em;
+  font-size: clamp(46px, 6.4vw, 96px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.062em;
+}
+.mk-half > p {
+  max-width: 25em;
+  margin-top: 26px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.016em;
+}
+.mk-get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: auto 0 18px;
+  padding-top: 32px;
+}
+.mk-get .ld-cmd {
+  color: var(--ink);
+}
+.mk-get [data-version] {
+  font-size: 14px;
+}
+.mk-half .ld-btn {
+  background: var(--deep);
+}
+.mk .mk-half :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+}
+.mk-build .ld-code {
+  align-content: center;
+  padding: 64px clamp(20px, 3cqw, 48px);
+  background: var(--deep);
+}
+
+@media (scripting: none) {
+  .mk-rail [data-on] {
+    scroll-initial-target: nearest;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk-told,
+  .mk-do button {
+    transition: background-color 240ms var(--ease);
+  }
+  :is(.mk-answer, .mk-count)[data-new] > * {
+    animation: mk-up 440ms var(--rise);
+  }
+  .mk-dominoes i {
+    transition:
+      transform 420ms var(--rise),
+      background-color 200ms var(--ease);
+  }
+  .mk-dominoes i[data-down] {
+    transition:
+      transform 460ms cubic-bezier(0.5, 0, 0.9, 0.6),
+      background-color 120ms;
+  }
+  [data-tied] .mk-dominoes i[data-down] {
+    transition-delay: calc(var(--after, 0) * 15ms), 0s;
+  }
+  :is(.mk-back, .mk-flap) {
+    transition: transform 420ms 260ms var(--rise);
+  }
+  .mk-slip {
+    transition: transform 520ms cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  [data-open] :is(.mk-back, .mk-flap) {
+    transition-delay: 0s;
+  }
+  [data-open] .mk-slip {
+    transition: transform 900ms 260ms var(--rise);
+  }
+}
+@keyframes mk-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .mk-friday header {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 24px 22px;
+  }
+  .mk-friday h1 {
+    font-size: clamp(44px, min(14.6cqw, 10.6svh), 108px);
+  }
+  .mk-lede {
+    font-size: 17px;
+  }
+  .mk-monday .ld-top,
+  .mk-row .ld-top {
+    padding-top: 72px;
+  }
+  .mk-told,
+  .mk-count {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .mk-told {
+    min-height: 376px;
+    padding: 26px 24px;
+  }
+  .mk-told .ld-btn {
+    justify-self: start;
+  }
+  .mk-big {
+    font-size: min(11cqw, 64px);
+  }
+  .mk-answer {
+    min-height: 122px;
+  }
+  .mk-do > div {
+    width: 100%;
+  }
+  .mk-do > div button {
+    padding-inline: min(17px, 3.6cqw);
+    white-space: nowrap;
+  }
+  .mk-dominoes {
+    --tall: 74px;
+    --pitch: 4cqw;
+
+    height: 460px;
+    margin-top: 20px;
+    background: none;
+  }
+  .mk-dominoes i {
+    top: calc(var(--r) * 112px + 14px);
+    bottom: auto;
+    left: calc((var(--c) + 0.26) * var(--pitch));
+    width: calc(var(--pitch) * 0.48);
+  }
+  .mk-dominoes i[data-down] {
+    transform: translateY(12px) rotate(87deg);
+  }
+  .mk-count {
+    min-height: 210px;
+    padding: 26px 24px;
+  }
+  .mk-both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-words {
+    padding-block: 72px 0;
+  }
+  .mk-stage {
+    --w: min(520px, 100cqw - 76px);
+
+    min-height: calc(var(--w) * 1.2);
+  }
+  .mk-build {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mk-half {
+    padding: 64px 24px 56px;
+  }
+  .mk-get .ld-cmd {
+    max-width: 100%;
+    font-size: min(13px, 3.4cqw);
+  }
+  .mk-build .ld-code {
+    padding: 40px 20px;
+  }
+}

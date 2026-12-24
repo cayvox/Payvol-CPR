@@ -104,10 +104,8 @@ export function stageClaims(route: string, page: string, html = ''): Claim[] {
   }
   // "in development" is a stage wherever it appears on this site.
   for (const m of page.matchAll(/\bin development\b/gi)) add('(anywhere)', m[0], m[0]);
-  // A stage chip or status span in the markup, whatever text surrounds it.
-  for (const m of html.matchAll(
-    /class="[^"]*(?:pv-ds-chip|pv-pc-status)[^"]*"[^>]*>\s*(Available|In development|Planned)\s*</g,
-  )) {
+  // An element that says a stage and nothing else, whatever text surrounds it.
+  for (const m of html.matchAll(/<[a-z][^>]*>\s*(Available|In development|Planned)\s*</g)) {
     add('(chip)', m[1]!, m[0]);
   }
   for (const m of html.matchAll(/data-status="(available|in-development|planned)"/g)) {
@@ -170,7 +168,7 @@ describe('the collector recognises the shapes it claims to', () => {
     const page =
       'Route · in development. Observe, available. Connect (planned). Route, which would let one ' +
       'code offer several ways to settle, is planned and not built. 2 available, 3 in development.';
-    const html = '<span class="pv-ds-chip ok">Available</span><a data-status="planned">';
+    const html = '<span class="chip">Available</span><a data-status="planned">';
     const got = stageClaims('/x', page, html).map((c) => `${c.subject}=${c.value}`);
     expect(got).toEqual([
       'Route=in development',
@@ -189,7 +187,7 @@ describe('the collector recognises the shapes it claims to', () => {
     const page =
       'Connect is not built yet; the other five install from npm. Connect · not built yet. ' +
       'Route and Connect (not built yet) are not in the four beats above. 8 pages written, 21 planned.';
-    expect(stageClaims('/x', page, '<span class="pv-pc-status">Not built yet</span>')).toEqual([]);
+    expect(stageClaims('/x', page, '<span class="chip">Not built yet</span>')).toEqual([]);
   });
 
   it('not built yet is attributed to the module it names', () => {

@@ -1,0 +1,64 @@
+---
+/**
+ * A city in the evening. The scroll puts the sun down and the lights out, until
+ * two rooms are left with a program in each: one asks, the other pays.
+ *
+ * Without a script, or without motion, it is already night and the request is
+ * on its way.
+ */
+import coin from '../../../../assets/canton-coin.png';
+import { CITY, ROOM, clockAt, roomOf, thrown, windowsOf } from '../../../../lib/landing-agents';
+import { input } from '../../../../lib/landing-page';
+import { ASKS, FIELDS, PAYS, identified, jobInput } from '../../../../lib/product/night-jobs';
+
+const job = jobInput(input);
+identified(FIELDS, job);
+const midway = thrown(0.5);
+---
+
+<section class="ag-city" aria-labelledby="ag-title" data-tone="solid" data-city>
+  <div class="ag-pin" data-pin>
+    <div class="ag-sky" aria-hidden="true"><i /><i /></div>
+    <header>
+      <h1 id="ag-title">Nobody<br /> is looking.</h1>
+      <p>At night two programs do business on Canton. One asks, the other pays, and there is no screen between them. So nothing in a request may need guessing.</p>
+    </header>
+    <svg class="ag-houses" viewBox="0 0 1512 600" aria-hidden="true">
+      <circle class="ag-sun" cx="1092" cy="330" r="150" />
+      <circle class="ag-moon" cx="1396" cy="50" r="32" />
+      {CITY.map((h) => {
+        const room = roomOf(h);
+        return (
+          <g>
+            <rect x={h.x} y={600 - h.height} width={h.width} height={h.height + 4} fill={h.fill} />
+            {windowsOf(h).map((w) => <rect class="ag-window" x={w.x} y={w.y} width="24" height="32" data-window />)}
+            {h.room && (
+              <g class={`ag-room is-${h.room}`} transform={`translate(${room.x} ${room.y})`}>
+                <rect width={ROOM.width} height={ROOM.height} rx="6" />
+                <circle cx="26" cy="30" r="8" /><circle cx="50" cy="30" r="8" /><circle cx="74" cy="30" r="8" />
+                <text x="18" y="78">{h.room === 'asks' ? ASKS : PAYS}</text>
+                <text x="18" y="106" class="ag-does">{h.room === 'asks' ? 'asks' : 'pays'}</text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <g class="ag-thrown" data-ask transform={`translate(${midway.x} ${midway.y})`}>
+        <rect x="-112" y="-40" width="224" height="80" rx="12" /><text x="-94" y="-8">{job.reference}</text><text x="-94" y="26" class="ag-sum">{job.amount}</text>
+      </g>
+      <g class="ag-coin" data-pay style="opacity:0"><circle r="42" fill="#fff" /><image href={coin.src} x="-37" y="-37" width="74" height="74" style="clip-path:circle(50%)" /></g>
+    </svg>
+    <div class="ag-floor">
+      <p data-says="0">Everybody goes home.</p>
+      <p data-says="1">Two programs stay up.</p>
+      <p data-says="2" data-on>One asks for {job.amount}.</p>
+      <p data-says="3">The other one pays.</p>
+      <span class="ld-mono" data-clock>{clockAt(1)}</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCity } from '../../../../lib/landing-agents';
+  initCity();
+</script>

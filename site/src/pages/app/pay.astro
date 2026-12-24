@@ -1,334 +1,112 @@
 ---
 /**
- * PAY: see exactly what you would be authorising, before anything is signed.
+ * PAY: the card, read back whole, before a wallet is asked for anything.
  *
- * THE WALLET BOUNDARY IS THE POINT OF THIS SCREEN. Everything here is computed
- * in the browser from the request. The app decodes it, checks it against the
- * profile, and describes what a transfer would do. It does not prepare a
- * transaction, it does not hold one or its hash, it does not touch a signature
- * and it never sees a key. When a wallet exists, the app hands it an INTENT and
- * receives a RESULT, and the payer reviews and approves inside the wallet,
- * where the key already lives. `lib/app/wallet.ts` carries the whole of that
- * contract, and `wallet.test.ts` scans this directory for the words that would
- * mean it had been crossed.
+ * THE WALLET BOUNDARY IS THE POINT OF THIS PAGE. The app decodes the request,
+ * checks it, and hands a wallet an intent; the payer reviews and approves inside
+ * the wallet, where the key already is. It prepares no transaction and holds no
+ * key (`lib/app/wallet.ts`, SPEC.md section 10). The button is portalled in by
+ * `AppConnect`, so it and the bar read one session.
  *
- * WHY THAT AND NOT THE OTHER SHAPE. OPEN 1 was answered by
- * reading PartyLayer: execute does not exist there, prepare is used only for
- * cost estimation and discards the two fields Payvol would need, and what does
- * exist is one step inside the wallet. So the boundary is not a compromise
- * forced by a missing feature, it is the shape the ecosystem already has, and
- * it is also the one SPEC.md section 10 wants: an application that never holds
- * the material cannot blind-sign with it.
- *
- * NOTHING SIMULATES A SIGNATURE. The sign control is not on this page at all
- * any more: it is portalled in by `AppConnect`, the one React island that holds
- * the only PartyLayer provider, so it and the top bar read one session and
- * cannot disagree (ADR-0056). It still renders `payControl()`, the same tested
- * state machine, so the six states are unchanged.
- *
- * What this page renders in its place is the no-JavaScript fallback, and it is
- * true for that reader: nothing can be signed without it.
- *
- * ONE CORRECTION TO THE SOURCE, recorded in ADR-0053: the chip's subtitle read
- * "Signature verified, request has not been altered". Nothing verifies a
- * signature. The chip stays, because the check behind it is real, and it now
- * claims what the packages establish.
- * ------------------------------------------------------------------------- */
+ * WHO ASKS IS THE REQUESTER'S OWN CLAIM: in quotes, marked as not verified. WHO
+ * IS PAID IS NEVER SHORTENED: it is the one value a ledger cannot take back.
+ */
 import AppBase from '../../layouts/AppBase.astro';
 import AppShell from '../../components/app/AppShell.astro';
-import ToolAbout from '../../components/app/ToolAbout.astro';
 import AppIcon from '../../components/app/AppIcon.astro';
+import Wall from '../../components/app/Wall.astro';
 import { NETWORK_SHOWN } from '../../lib/app/partylayer';
-import { SCOPE } from '../../lib/app/observation';
 import { CANTON_COIN, CBTC } from '../../lib/app/instruments';
 import cantonCoin from '../../assets/canton-coin.png';
+/* BitSafe's own file, byte for byte (brand/assets/README.md). */
 /* BitSafe's CBTC mark is loaded from BitSafe's brand kit, not shipped (cbtc-mark.ts). */
 import { CBTC_MARK_URL } from '../../lib/app/cbtc-mark';
 
-/* Each known instrument's mark, keyed as `instruments.ts` keys them, so the
-   island can show the one the request names without importing images. */
+/* Keyed as `instruments.ts` keys them, so the script imports no images. */
 const marks = JSON.stringify({ [CANTON_COIN.key]: cantonCoin.src, [CBTC.key]: CBTC_MARK_URL });
-
-/*
- * The control's state at render time.
- *
- * `payable` is left true here because the screen opens with no request pasted:
- * the island recomputes both the request's verdict and this control as soon as
- * one is. What is rendered on the server is the state a reader lands on, and it
- * is the true one: no wallet is connected.
- */
 ---
 
 <AppBase>
-  <AppShell
-    current="pay"
-    title="Pay a request"
-    sub="Scan or paste one. You will see exactly what you are authorising before anything is signed."
-  >
-    <div class="pva-grid" data-pay-root data-pay-marks={marks}>
-      <!-- ---------------- what is being asked ---------------- -->
-      <div>
-        <section class="pva-card pva-pad" aria-label="The request">
-          <label class="pva-lbl2" for="p-uri">Paste a request</label>
-          <input
-            class="pva-inp2"
-            id="p-uri"
-            data-pay="input"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="canton:..."
-            aria-describedby="p-uri-h"
-          />
-          <p class="pva-note pva-mt1" id="p-uri-h">
-            A canton: URI or the canonical JSON. Decoded in your browser by the same package a
-            wallet would use.
-          </p>
+  <AppShell current="pay" title="Pay a request.">
+    <p slot="say" class="pva-lede">You see all of it here first. Then you approve the Canton payment in your own wallet.</p>
 
-          <div data-pay="found" hidden>
-            <hr class="pva-hr" />
-
-            <!--
-              WHO IS ASKING IS THE REQUESTER'S OWN CLAIM, AND THE SCREEN SAYS SO.
-
-              This line read "Example Merchant is asking to be paid" beside a
-              green "valid": the requester's own `label`, typed by whoever made
-              the request, set as a headline next to a verdict. Anyone can write
-              any name there, and the verdict checks the request's form, not who
-              sent it. SPEC section 10 asks a wallet to show "recipient,
-              instrument, amount, and verification status"; this page's
-              verification status for the name is "none", so it shows that:
-              the name in quotes, marked unverified beside it, and the chip
-              renamed to say what it actually checked.
-            -->
-            <div class="pva-asking">
-              <span class="pva-asking-mk">
-                <AppIcon name="requests" size={21} stroke={1.7} />
-              </span>
-              <span class="pva-asking-body">
-                <span class="pva-asking-t">Payment request</span>
-                <span class="pva-asking-from">
-                  <span data-pay="who">from a requester who gave no name</span>
-                  <span class="pva-unverified" data-pay="who-tag" hidden
-                    title="The requester typed this name. Payvol cannot check it, and neither can your wallet. Who receives the payment is the party id under Pay to.">
-                    name not verified
-                  </span>
-                </span>
-                <span class="pva-note" data-pay="checked">Form checked against profile v0.1</span>
-              </span>
-              <!--
-                "well formed", not "valid". It never checked a signature or an
-                identity, and a green "valid" beside a name reads as both.
-                Same rule as ADR-0053's correction of "signature verified".
-                Defaults to idle: a default that is a verdict is a verdict
-                nobody made (ADR-0063).
-              -->
-              <span class="pva-st pva-st-idle" data-pay="verdict"
-                title="The request's form, checked against profile 0.1. Not who sent it."
-                >not checked yet</span
-              >
-            </div>
-
-            <!--
-              THE AMOUNT, AND WHAT IT IS AN AMOUNT OF.
-
-              For an instrument the app knows, that is its mark and symbol: the
-              raw `admin/id` beside a 42px number was a party id cut off by an
-              ellipsis after its first few characters, which tells a payer
-              nothing they can check. For one it does not know, the raw
-              id stays, truncated by CSS, with the whole of it in `title` and in
-              the identifiers below.
-            -->
-            <p class="pva-bigamt">
-              <span class="pva-amt" data-pay="amount"></span>
-              <span class="pva-bigamt-asset" data-pay="asset" hidden>
-                <img alt="" class="pva-bigamt-mark" data-pay="asset-mark" width="24" height="24"
-                  referrerpolicy="no-referrer" />
-                <span data-pay="asset-sym"></span>
-              </span>
-              <span class="pva-note" data-pay="instrument-short"></span>
-            </p>
-
-            <!--
-              REVIEW BEFORE YOU SIGN. One question per row, in the order a payer
-              asks them: who gets it, what it is, how much exactly, what travels
-              with it, until when, on which network. Then the checks behind those
-              answers, each with its own mark, and the raw identifiers one tap
-              away for anyone who wants to compare them character by character.
-
-              The recipient is never shortened. It is the one value a ledger
-              cannot take back, so it is shown whole, wrapping if it must.
-            -->
-            <section class="pva-review" aria-label="Review before you sign">
-              <p class="pva-lbl">REVIEW BEFORE YOU SIGN</p>
-              <!--
-                The recipient as a block of its own, left-aligned and broken
-                only where the line is full. Right-aligned in a row, it broke
-                at the hyphen in its name ("example-" over "merchant::"), which
-                reads as two values, and on a phone the fingerprint scattered.
-              -->
-              <div class="pva-row2 pva-row2-stack">
-                <span class="pva-k">Pay to</span>
-                <span class="pva-party pva-mono" data-pay="to"></span>
-              </div>
-              <div class="pva-row2">
-                <span class="pva-k">Asset</span>
-                <span class="pva-v" data-pay="asset-line"></span>
-              </div>
-              <div class="pva-row2" data-pay="registrar-row" hidden>
-                <span class="pva-k">Registrar</span>
-                <span class="pva-v pva-mono" data-pay="registrar"></span>
-              </div>
-              <div class="pva-row2">
-                <span class="pva-k">Exact amount</span>
-                <span class="pva-v pva-mono" data-pay="exact"></span>
-              </div>
-              <div class="pva-row2">
-                <span class="pva-k">Reference carried</span>
-                <span class="pva-v pva-mono" data-pay="reference"></span>
-              </div>
-              <div class="pva-row2">
-                <span class="pva-k">Deadline</span><span class="pva-v" data-pay="expiry"></span>
-              </div>
-              <!--
-                "asked for", not "on". Neither Loop nor Cantor8 reports the
-                network it actually connected to; both echo back what we
-                requested. Saying "on devnet" would be claiming a confirmation no
-                wallet gave us.
-              -->
-              <div class="pva-row2">
-                <span class="pva-k">Network asked for</span>
-                <span class="pva-v">{NETWORK_SHOWN}</span>
-              </div>
-
-              <ul class="pva-review-checks" data-pay="checks" aria-label="Checks"></ul>
-
-              <details class="pva-review-ids" data-pay="ids">
-                <summary>Exact identifiers</summary>
-                <div class="pva-row2">
-                  <span class="pva-k">Instrument</span>
-                  <span class="pva-v pva-mono" data-pay="instrument"></span>
-                </div>
-                <div class="pva-row2">
-                  <span class="pva-k">Decimal places</span>
-                  <span class="pva-v" data-pay="decimals-source"></span>
-                </div>
-              </details>
-            </section>
-          </div>
-
-
-          <!--
-            Loop reports whether a payout to the connected party is preapproved.
-            It is in no type declaration; its adapter reads it best-effort on
-            connect. A payer should learn that a transfer to them may strand as
-            an unaccepted offer BEFORE they sign, so it sits above the control.
-          -->
-          <p class="pva-payout" data-pay="payout" hidden>
-            <span style="flex:none"><AppIcon name="alert" size={16} stroke={2} /></span>
-            <span data-pay="payout-text"></span>
-          </p>
-
-          <!--
-            The sign control is portalled in here by `AppConnect`, so it reads
-            the same `useAccount()` the top bar does. The fallback below is what
-            a reader without JavaScript sees, and it is true for them: nothing
-            can be signed without it.
-          -->
-          <div class="pva-mt3" data-connect-pay>
-            <button class="pva-b pva-b-pri pva-b-lg" type="button" disabled>
-              Connect a wallet to pay
-            </button>
-            <p class="pva-note" style="text-align:center;margin-top:12px">
-              No wallet is connected. Payvol never holds your key, so paying happens in your wallet.
-            </p>
-          </div>
-        </section>
+    <div data-pay-root data-pay-marks={marks}>
+      {/* ---- nothing open yet ---- */}
+      <div class="pva-open">
+        <label for="p-uri">Paste the link or the code’s text</label>
+        <textarea id="p-uri" data-pay="input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="payvol.xyz/app/pay#canton:…" aria-describedby="p-unread"></textarea>
+        <p class="pva-err" id="p-unread" data-pay="unread" role="status"></p>
+        <div class="pva-open-by">
+          <button class="pva-b is-ink" type="button" data-pay="scan" hidden><AppIcon name="scan" size={20} stroke={2} />Scan with the camera</button>
+          <label class="pva-b is-paper"><input type="file" accept="image/*" data-pay="file" class="sr-only" />Choose a picture of the code</label>
+        </div>
+        <p class="pva-hint is-desk">You can also drop the picture anywhere on this page.</p>
+        <Wall />
       </div>
 
-      <!-- ---------------- what signing would authorise ---------------- -->
-      <div>
-        <section class="pva-card pva-pad" aria-label="What signing authorises">
-          <span class="pva-cardtitle">What signing authorises</span>
-          <ul class="pva-auth">
-            <li>
-              <AppIcon name="check" size={16} stroke={2.3} />
-              <span>One transfer of this amount, once</span>
-            </li>
-            <li>
-              <AppIcon name="check" size={16} stroke={2.3} />
-              <span>No standing permission and no allowance</span>
-            </li>
-            <li>
-              <AppIcon name="check" size={16} stroke={2.3} />
-              <span>Nothing else in your wallet is touched</span>
-            </li>
-            <li>
-              <AppIcon name="check" size={16} stroke={2.3} />
-              <!--
-                NOT "visible only to you and the payee", which is what the design
-                source said and what the devnet measurement disproves. On
-                2026-08-27 the digest written to `transfer.meta.values` was
-                disclosed to THREE parties: the sender, the payee, and the
-                instrument's registry admin, which is a signatory and so is
-                structural rather than incidental. Everyone else got a 404.
-                docs/spike/04-VISIBILITY.md, and `copy.test.ts` fails the build
-                on any of the twenty phrasings that claim otherwise. It caught
-                this one.
-              -->
-              <span>Visible to you, the payee, the instrument's registry, and any party that registry adds</span>
-            </li>
-          </ul>
+      {/* ---- the request ---- */}
+      <article class="pva-card" aria-label="The request">
+        <p class="pva-who"><strong data-pay="who"></strong><span class="pva-tag" data-pay="who-tag" hidden>name not verified</span></p>
+        <p class="pva-over">asks for</p>
+        <div class="pva-sum" data-pay="sum">
+          <span class="pva-num" data-pay="amount"></span>
+          <span class="pva-grow" data-pay="your-amount-box" data-value="0.00" hidden><input data-pay="your-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" size="1" aria-label="The amount you pay" aria-describedby="p-amount-said" /></span>
+          <span class="pva-asset is-still"><img alt="" width="44" height="44" referrerpolicy="no-referrer" data-pay="asset-mark" hidden /><span data-pay="asset-sym"></span></span>
+        </div>
+        <p class="pva-hint" id="p-amount-said" data-pay="your-amount-said" aria-live="polite" hidden></p>
 
-          <hr class="pva-hr" />
+        {/* In the row of a label, so neither can ever stand on a figure. */}
+        <div class="pva-l">Invoice number<span class="pva-stamp is-paid" aria-hidden="true">Paid</span><span class="pva-stamp is-late" aria-hidden="true">Expired</span></div>
+        <div class="pva-ref" data-pay="ref-row"><span class="pva-num" data-fit data-pay="reference"></span><span class="pva-none">None. The payee has to match this another way.</span></div>
 
-          <div class="pva-row2" style="padding-top:0">
-            <span class="pva-k">Leaves your wallet</span>
-            <span class="pva-v pva-mono" data-pay="leaves">nothing yet</span>
-          </div>
-          <div class="pva-row2">
-            <span class="pva-k">Closes their invoice</span>
-            <span class="pva-v" data-pay="closes">only if it carries a reference</span>
-          </div>
-        </section>
+        <dl class="pva-rows">
+          <div data-pay="message-row" hidden><dt>Message</dt><dd data-pay="message"></dd></div>
+          <div class="is-party"><dt>Paid to</dt><dd class="ld-mono" data-pay="to"></dd></div>
+          <div><dt>Pay by</dt><dd data-pay="expiry"></dd></div>
+          <div><dt>Paid in</dt><dd><span data-pay="asset-line"></span>, on {NETWORK_SHOWN} <small>the network this app asks for</small></dd></div>
+        </dl>
 
-        <!--
-          THE HONESTY CARD, AND IT HAS TO STOP BEING TRUE AT THE RIGHT MOMENT.
-
-          It is not a disclaimer: it is the difference between this screen and a
-          checkout. But it said "Nothing has been sent to the network" as a flat
-          statement, and once a payer signs, that is FALSE -- it sat beside a
-          real settlement result claiming nothing had been submitted. A card
-          that reassures a reader with something untrue is worse than no card.
-
-          So it is hidden once a transfer has gone through. `AppConnect` sets
-          `data-submitted` on the shell when it does, and the rule below is the
-          whole mechanism: no script, no second source of truth.
-        -->
-        <section
-          class="pva-card pva-pad pva-mt2 pva-presubmit"
-          aria-label="Simulated, not submitted"
-        >
-          <p class="pva-row pva-g2">
-            <span style="color:var(--pva-faint)"><AppIcon name="lock" size={16} stroke={1.7} /></span>
-            <span style="font-size:13px;font-weight:600">Simulated, not submitted</span>
-          </p>
-          <p class="pva-note pva-mt1">
-            Everything above is computed from the request in your browser. Nothing has been
-            submitted to the ledger, and Payvol holds no key with which to sign it.
-          </p>
-          <!--
-            "Nothing has been sent to the network" stopped being true the moment
-            Pay read CBTC's registry for its decimals. That read carries no part
-            of the request, and the card says it happened rather than leaving a
-            reader to find it in their network panel.
-          -->
-          <p class="pva-note pva-mt1" data-pay="registry-read" hidden></p>
-        </section>
-      </div>
+        <ul class="pva-checks" data-pay="checks" aria-label="Look at these first"></ul>
+        <details class="pva-more is-checks">
+          <summary><span data-pay="passed-count"></span><AppIcon name="chevron-down" size={18} /></summary>
+          <ul class="pva-checks" data-pay="passed"></ul>
+        </details>
+        <details class="pva-more">
+          <summary>Technical details<AppIcon name="chevron-down" size={18} /></summary>
+          <dl class="pva-facts">
+            <div><dt>Its form, against profile 0.1</dt><dd><span class="pva-st pva-st-idle" data-pay="verdict">not checked yet</span></dd></div>
+            <div><dt>Asset</dt><dd class="ld-mono" data-pay="instrument"></dd></div>
+            <div><dt>Its issuer</dt><dd class="ld-mono" data-pay="registrar"></dd></div>
+            <div><dt>Its decimal places</dt><dd data-pay="decimals-source"></dd></div>
+            <div><dt>Digest</dt><dd class="ld-mono" data-pay="digest"></dd></div>
+          </dl>
+          <h2>What was opened</h2>
+          <p class="pva-code" data-pay="line"></p>
+          <p class="pva-hint" data-pay="registry-read"></p>
+          <p class="pva-hint"><code>signatureVerified: not-checked</code> means nothing was cryptographically verified, and it is not a pass.</p>
+        </details>
+        <button class="pva-link" type="button" data-pay="another">Open another request</button>
+      </article>
     </div>
-  
-    <ToolAbout tool="pay" />
+
+    <Fragment slot="side">
+      <div class="pva-do" data-connect-pay><noscript><p>This page needs JavaScript to read a request.</p></noscript></div>
+      <ul class="pva-auth" aria-label="What you approve">
+        <li><AppIcon name="check" size={19} stroke={2.4} />One payment of this amount, once.</li>
+        <li><AppIcon name="check" size={19} stroke={2.4} />Nothing else in your wallet can be touched.</li>
+        {/* Measured on DevNet: the registry's admin is a signatory, so it reads
+             the payment too (docs/spike/04-VISIBILITY.md, `copy.test.ts`). */}
+        <li><AppIcon name="check" size={19} stroke={2.4} />You, the payee, the asset’s registry and any party it adds can see it. Canton Coin payments are also published.</li>
+        <li><AppIcon name="check" size={19} stroke={2.4} />It may wait for the payee to accept it. Until then your money stays yours.</li>
+      </ul>
+    </Fragment>
   </AppShell>
+
+  <dialog class="pva-dialog is-camera" data-pay="camera" aria-labelledby="cam-t">
+    <header><h2 id="cam-t">Scan the code</h2><button type="button" data-pay="camera-close" aria-label="Close"><AppIcon name="plus" size={22} /></button></header>
+    <video muted playsinline aria-label="What the camera sees"></video>
+    <p data-pay="camera-said" role="status"></p>
+  </dialog>
 </AppBase>
 
 <script>

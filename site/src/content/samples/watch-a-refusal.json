@@ -1,0 +1,13 @@
+{
+  "id": "watch-a-refusal",
+  "code": "import { readFileSync } from 'node:fs';\nimport { recordFromUpdate, resolveOffer, toSettlementObservation } from '@payvol/core/draft02';\n\nconst read = (name) => JSON.parse(readFileSync(name, 'utf8'));\nconst input = {\n  observationId: 'second',\n  observedAt: '2026-09-12T18:12:15Z',\n  metadataKeys: { digest: 'payvol.digest', profile: 'payvol.profile' },\n  trust: read('trust.json'),\n};\n\nconst offer = recordFromUpdate(read('other-offer.json'), input);\nconst ended = resolveOffer(offer.record, read('reject.json'), input);\nconsole.log('lifecycle ', ended.record.lifecycle);\n\ntry {\n  toSettlementObservation(ended.record);\n} catch (error) {\n  console.log(error.code, error.message);\n}",
+  "output": "lifecycle  rejected\nMALFORMED observation \"second\" is rejected, not settled; only a transfer shown to have completed is evidence of a payment",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

@@ -1,0 +1,36 @@
+---
+/**
+ * A sample and what it printed, from one real run against the packages on npm
+ * (`scripts/capture-samples.mjs`). Nothing here is written from what the code
+ * ought to do.
+ *
+ * The version stands apart from the package name: Cloudflare takes `name@1.2.3`
+ * for an email address and rewrites it.
+ */
+import Code from './Code.astro';
+
+interface Props {
+  /** A file in `src/content/samples`, without the extension. */
+  id: string;
+  wrap?: boolean;
+}
+interface Captured {
+  code: string;
+  output: string;
+  version: string;
+  capturedAt: string;
+}
+const { id, wrap = false } = Astro.props;
+const all = import.meta.glob<{ default: Captured }>('../../../content/samples/*.json', { eager: true });
+const run = all[`../../../content/samples/${id}.json`]?.default;
+if (!run) throw new Error(`docs: sample "${id}" has no captured run.`);
+const on = new Date(`${run.capturedAt}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<Code code={run.code} name={`${id}.mjs`} prints={run.output} wrap={wrap} />
+<p class="dx-ran">Ran on {on} with version {run.version} of the packages from npm.</p>

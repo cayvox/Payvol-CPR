@@ -27,8 +27,7 @@ const CAUSE: Record<string, string> = {
     'An amount that is not a plain decimal string: a sign, an exponent, whitespace, or a locale separator.',
   BAD_URL_SCHEME: 'A dynamic endpoint that is not https.',
   EXPIRED: 'The request passed its expiry before it was read.',
-  MISSING_EXPIRY:
-    'A request with no expiry at all. Required from 0.2-draft: without a deadline a request stays payable forever, which is where replay, double payment and "when is this closed" come from.',
+  MISSING_EXPIRY: 'A request with no expiry. Without a deadline it could be paid forever.',
   UNKNOWN_TYPE: 'A type this profile does not define.',
   UNKNOWN_VERSION:
     'A profile the reader does not implement. It stops rather than reading the parts it recognises.',
@@ -38,17 +37,17 @@ const CAUSE: Record<string, string> = {
   INPUT_TOO_LARGE: 'An artifact past the length limit, refused before it is parsed.',
   MALFORMED: 'Structurally not a request: wrong types, wrong shapes, or unparseable dates.',
   UNKNOWN_FIELD:
-    'A key the profile does not define. Unknown keys are rejected rather than ignored, so an extension cannot change meaning silently.',
+    'A field the profile does not define. It is refused, so nothing can change the meaning of a request unnoticed.',
   MISSING_ENVELOPE: 'The payload requires a signature and none arrived.',
   UNSUPPORTED_SUITE: 'The envelope names a signature suite the payload does not allow.',
   NON_BASIC_ACCOUNT: 'A settlement destination that is not a basic account.',
   DUPLICATE_REQUIREMENT_ID: 'Two requirements, or two options, share an id.',
   UNRESOLVED_REQUIREMENT_REF:
-    'An option references a requirement nothing defines, so a payer could not evaluate it. Refused rather than ignored.',
+    'An option asks for a condition that is not defined anywhere, so no payer could meet it.',
   BAD_EXECUTION_SCOPE:
     'The execution scope is absent, or its policy and synchronizer disagree with each other.',
   INVISIBLE_CHARACTER:
-    'A string carried a Unicode control or format character. These are invisible and they change the identifier, so two requests that look identical to a payer could carry two different ones. Found by a property test in August 2026 (ADR-0051).',
+    'A text holds an invisible Unicode character, a control or format character. It changes the identifier without anyone noticing.',
 };
 
 function build(): ReasonCode[] {

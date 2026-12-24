@@ -1,0 +1,41 @@
+---
+/** The call, and the names it says no by. */
+import Cmd from '../Cmd.astro';
+import ModuleOn from '../ModuleOn.astro';
+import { colour } from '../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../lib/product/modules';
+import { REASON_CODES } from '../../../lib/product/reason-codes';
+import { sampleFor } from '../../../lib/product/samples';
+
+const mod = moduleById('verify');
+const codes = REASON_CODES.filter((r) => r.profile === '0.1');
+const first = codes.find((r) => r.code === 'EXPIRED')!;
+---
+
+<section class="vy-build" aria-labelledby="vy-build-title" data-tone="solid">
+  <div class="ld-w ld-top" id="get-started">
+    <h2 id="vy-build-title">Ask before<br /> the pay button.</h2>
+    <div>
+      <p>Hand it the line your wallet scanned. You get the request back, or the one rule that refused it.</p>
+      <div class="vy-get"><Cmd of={[mod]} /><span data-version>{versionsFor([mod])}</span></div>
+    </div>
+  </div>
+  <div class="vy-both">
+    <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(sampleFor(mod.id)).map((l) => `<span>${l}</span>`).join('')} /></pre>
+    <div class="vy-codes" data-codes>
+      <h3>Every no has a name</h3>
+      <div role="status"><p class="ld-mono" data-code>{first.code}</p><p data-why>{first.cause}</p></div>
+      <ul>{codes.map((r) => <li><button type="button" class="ld-mono" data-cause={r.cause} aria-pressed={r === first ? 'true' : 'false'}>{r.code}</button></li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<ModuleOn of={mod.id} says="For wallets, and any screen that shows a request before it is paid." guide={{ href: '/docs/guides/wallet', says: 'Read requests in a wallet' }}>
+  The invoice, both companies and the other account are invented. The answers are what @payvol/core returned for them, with the 0.1 profile; the two numbers at the top were also read with the 0.2 draft. <a href="/app/verify">Check a line in the app</a>, <a href="/docs/reference/reason-codes">every reason code</a>, <a href="/products">all six modules</a>.
+  <Fragment slot="next">Route says how.</Fragment>
+</ModuleOn>
+
+<script>
+  import { initCodes } from '../../../lib/landing-verify';
+  initCodes();
+</script>

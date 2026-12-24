@@ -1,0 +1,98 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Code from '../../../components/landing/docs/Code.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Parts from '../../../components/landing/docs/figs/Parts.astro';
+import invoice from '../../../../public/docs/files/invoice.json';
+---
+
+<DocsShell current="/docs/reference/payload">
+  <p>
+    There are two profiles. <strong>0.1</strong> is the one links and QR codes carry today.
+    <strong>0.2-draft</strong> is the next one, still open to change. A field means the same wherever
+    it appears in both.
+  </p>
+
+  <h2 id="shipped">0.1, the line</h2>
+  <Parts />
+
+  <h2 id="who">Who asks</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Needed</th><th>What it takes</th></tr></thead>
+    <tbody>
+      <tr><td><code>recipient</code></td><td>Yes</td><td>The party that gets paid. Any text that isn’t empty is accepted, and anything but a full party id brings a warning.</td></tr>
+      <tr><td><code>label</code></td><td>No</td><td>What the payee calls itself. For the screen only.</td></tr>
+      <tr><td><code>message</code></td><td>No</td><td>A note to the payer. For the screen only.</td></tr>
+      <tr><td><code>signer</code></td><td>No</td><td>Who signed. JSON only.</td></tr>
+      <tr><td><code>signature</code></td><td>No</td><td>Standard base64. JSON only. The form is checked, the signature is not.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="what">What for, and how much</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Needed</th><th>What it takes</th></tr></thead>
+    <tbody>
+      <tr><td><code>instrument</code></td><td>Yes</td><td>The registry’s party id, a slash, and the asset’s id. Without a registry it brings a warning.</td></tr>
+      <tr><td><code>amount</code></td><td>No</td><td>Digits, with one point if you like: <code>1250.00</code>. Always text. Left out, the payer decides.</td></tr>
+      <tr><td><code>reference</code></td><td>No</td><td>Your invoice number. Send one: it is how you find the payment.</td></tr>
+      <tr><td><code>reason</code></td><td>No</td><td>Why, in words a person can read.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="when">Until when</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Needed</th><th>What it takes</th></tr></thead>
+    <tbody>
+      <tr><td><code>expiry</code></td><td>No</td><td>A date and time with an offset: <code>2026-09-30T23:59:59Z</code>. After it, the request is refused.</td></tr>
+      <tr><td><code>dueDate</code></td><td>No</td><td>A date alone: <code>2026-08-31</code>. A payment after it is late, and still a payment.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="rules">The small print of 0.1</h2>
+  <ul>
+    <li><code>version</code> is <code>0.1</code> and <code>type</code> is <code>transfer</code>. The line carries neither. A reader fills them in.</li>
+    <li>In the line, values are percent-encoded, a <code>+</code> is a plus and not a space, and when a field appears twice the first one counts.</li>
+    <li>Fields it doesn’t know are ignored.</li>
+    <li>A request longer than 8,192 characters is refused, when writing and when reading.</li>
+    <li>There is a second type, <code>transaction</code>, which points at an <code>https</code> address instead of describing a transfer. The packages read and check its form. The exchange with that address isn’t specified yet.</li>
+  </ul>
+
+  <h2 id="draft">0.2-draft, the payload</h2>
+  <p>
+    This is <a href="/docs/files/invoice.json">invoice.json</a>, the file the samples on these pages
+    read.
+  </p>
+  <Code name="invoice.json" code={JSON.stringify(invoice, null, 2)} wrap />
+  <table>
+    <thead><tr><th>Field</th><th>Needed</th><th>What it takes</th></tr></thead>
+    <tbody>
+      <tr><td><code>version</code></td><td>Yes</td><td><code>0.2-draft</code>, exactly.</td></tr>
+      <tr><td><code>type</code></td><td>Yes</td><td><code>transfer</code>. There is no other.</td></tr>
+      <tr><td><code>executionScope</code></td><td>Yes</td><td>The <code>network</code> by name, and whether any synchronizer will do (<code>any</code>) or one in particular (<code>pinned</code>, with its <code>synchronizerId</code>).</td></tr>
+      <tr><td><code>payee</code></td><td>Yes</td><td>The <code>party</code> that asks, and a <code>displayName</code> if you like.</td></tr>
+      <tr><td><code>requestedReceive</code></td><td>Yes</td><td>The <code>instrument</code> as <code>admin</code> and <code>id</code>, the <code>amount</code>, and the <code>destination</code> to credit.</td></tr>
+      <tr><td><code>securityRequirement</code></td><td>Yes</td><td><code>mode</code>, either <code>unsignedAllowed</code> or <code>signatureRequired</code>, and the <code>allowedSuites</code>.</td></tr>
+      <tr><td><code>expiry</code></td><td>Yes</td><td>As in 0.1, and no longer optional.</td></tr>
+      <tr><td><code>dueDate</code></td><td>No</td><td>As in 0.1.</td></tr>
+      <tr><td><code>reference</code></td><td>No</td><td>Yours. In this profile it stays off the ledger.</td></tr>
+      <tr><td><code>commercialAmount</code></td><td>No</td><td>What the bill says in another currency, as <code>value</code> and <code>currency</code>. For the screen. It never decides what is sent.</td></tr>
+      <tr><td><code>requirementDefs</code></td><td>No</td><td>Conditions for paying, each with an <code>id</code> and a <code>kind</code>, and a <code>description</code> if you like.</td></tr>
+      <tr><td><code>options</code></td><td>No</td><td>Ways to pay, each with an <code>id</code> and the conditions it asks for, by id.</td></tr>
+      <tr><td><code>label</code>, <code>message</code></td><td>No</td><td>As in 0.1.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    <code>destination</code> has an <code>owner</code>, a <code>provider</code> and an
+    <code>id</code>, and the <code>id</code> has to be empty. A sub-account is refused, because a
+    ledger that ignored it would credit an account nobody named.
+  </p>
+
+  <h2 id="strict">What 0.2 won’t let through</h2>
+  <p>
+    A field that isn’t in this table is refused, at any depth. So is any control or format character, such as a zero-width space, a tab or a newline. The whole object still has to fit in 8,192 characters.
+  </p>
+  <Run id="draft-request" />
+  <p>
+    <a href="/docs/reference/reason-codes">Reason codes</a> says what each refusal is called.
+  </p>
+</DocsShell>

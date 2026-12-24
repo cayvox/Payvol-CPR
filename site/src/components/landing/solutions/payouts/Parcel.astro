@@ -1,0 +1,43 @@
+---
+/**
+ * The asker's share as a parcel. The label is what the ledger carries; the slip
+ * inside is what it does not. The build checks both against a captured update.
+ */
+import { INSIDE, parcel } from '../../../../lib/product/payout-friday';
+---
+
+<section class="mk-parcel" aria-labelledby="mk-parcel-title" data-tone="solid" data-parcel data-open>
+  <div class="ld-w mk-both">
+    <div class="mk-words">
+      <h2 id="mk-parcel-title">The label says where. Not why.</h2>
+      <dl>
+        <div><dt>On the ledger</dt><dd>Which account, how much, and 64 characters that match this request and no other.</dd></div>
+        <div><dt>Inside</dt><dd>Whose shop it is, your number for it, and what it’s for. You hold that, and so does whoever you send the request to.</dd></div>
+      </dl>
+      <button type="button" class="ld-btn" aria-expanded="true" aria-controls="mk-slip" data-lid disabled>Close it</button>
+    </div>
+    <div class="mk-stage" data-stage>
+      <div class="mk-box">
+        <i class="mk-back"></i>
+        <div class="mk-slip" id="mk-slip">
+          <b class="ld-mono">{parcel.reference}</b>
+          <p>{INSIDE.name}</p>
+          <p>{INSIDE.message.split(/(?<=:) /).map((line) => <span>{line} </span>)}</p>
+        </div>
+        <div class="mk-front">
+          <i class="mk-flap"></i>
+          <div class="mk-label">
+            <p><span>To</span><code>{parcel.account}</code></p>
+            <p class="mk-sum">{parcel.sum}</p>
+            <p class="mk-digest ld-mono">{parcel.digest.map((d) => <span>{d}</span>)}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initParcel } from '../../../../lib/landing-payouts';
+  initParcel();
+</script>

@@ -107,8 +107,7 @@ export async function checkAgreement(a: Artifact): Promise<Agreement> {
  *
  * This is a lookup of a published table, not a measurement, so it is the one
  * place a value is written down. It is checked against the rendered symbol at
- * runtime: `qrVersionFor` is compared to what the QR library actually produced,
- * and they must agree.
+ * runtime: what the QR library produced may be smaller, and never larger.
  */
 const BYTE_CAPACITY_ECC_M: readonly number[] = [
   14, 26, 42, 62, 84, 106, 122, 152, 180, 213, 251, 287, 331, 362, 412, 450, 504, 560, 624, 666,
@@ -116,7 +115,13 @@ const BYTE_CAPACITY_ECC_M: readonly number[] = [
   2099, 2213, 2331,
 ];
 
-/** The smallest version that fits, or null when the payload is too large. */
+/**
+ * The smallest version that fits, or null when the payload is too large.
+ *
+ * An upper bound: the table counts every character as a byte, and a renderer may
+ * pack runs of digits tighter and draw a smaller symbol. Smaller is not a
+ * disagreement.
+ */
 export function qrVersionFor(bytes: number): number | null {
   const index = BYTE_CAPACITY_ECC_M.findIndex((capacity) => bytes <= capacity);
   return index === -1 ? null : index + 1;
@@ -126,13 +131,14 @@ export function qrVersionFor(bytes: number): number | null {
 export const QR_MAX_BYTES = BYTE_CAPACITY_ECC_M[BYTE_CAPACITY_ECC_M.length - 1] as number;
 
 /**
- * NDEF capacity for the "safe to write to a tag" check.
+ * The user memory of an NTAG216, the largest of NXP's three common NFC tags.
  *
- * 8192 is the NTAG216 user memory figure the design source quotes. It is a
- * property of one tag part, not of the standard, so it is named as that here
- * rather than presented as a limit of NFC.
+ * 888 bytes, from NXP's own product page (nxp.com/products/NTAG213_215_216,
+ * "144, 504 or 888 bytes freely available user Read/Write area", read
+ * 2026-12-24). It was 8192 here, which no tag of this kind has. It is one part's
+ * figure and not a limit of NFC, so it is named as the part's.
  */
-export const NTAG216_USER_BYTES = 8192;
+export const NTAG216_USER_BYTES = 888;
 
 /** Re-exported so a screen never imports the package twice under two names. */
 export { validate, decode, encode, toCanonical, sha256 };

@@ -1,0 +1,26 @@
+---
+/**
+ * Merchant and POS: a queue past one code, a till that keeps what was bought to
+ * itself, two plugs to pull, and four things to know before opening the door.
+ */
+import Base from '../../layouts/Base.astro';
+import Queue from '../../components/landing/solutions/counter/Queue.astro';
+import Till from '../../components/landing/solutions/counter/Till.astro';
+import Plugs from '../../components/landing/solutions/counter/Plugs.astro';
+import Signs from '../../components/landing/solutions/counter/Signs.astro';
+import Build from '../../components/landing/solutions/counter/Build.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/counter.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
+---
+
+<Base>
+  <div class="ld ps">
+    <Queue />
+    <Till />
+    <Plugs />
+    <Signs />
+    <Build />
+  </div>
+</Base>

@@ -1,0 +1,47 @@
+---
+/** What goes into the loop the operator already has, and the call at the end of the month. */
+import Cmd from '../../Cmd.astro';
+import SolutionOn from '../SolutionOn.astro';
+import { colour } from '../../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../../lib/product/modules';
+import { solutionById } from '../../../../lib/product/solutions';
+
+const s = solutionById('validator-services');
+const takes = s.modules.map(moduleById);
+const code = `import {
+  recordFromUpdate, resolveOffer,
+  toSettlementObservation, reconcile,
+} from '@payvol/core/draft02';
+
+// in the loop that reads your node already
+export function onUpdate(update) {
+  const offer = recordFromUpdate(update, mine);
+  if (offer.ok) return keep(offer.record);
+
+  // or it is the yes to one that waited
+  for (const waiting of offersYouKept()) {
+    const ended = resolveOffer(waiting, update, mine);
+    if (ended.ok) return keep(ended.record);
+  }
+}
+
+// at the end of the month, for each bill
+export function lamp({ payload, digest }) {
+  const paid = settledFor(digest).map(toSettlementObservation);
+  return reconcile(payload, digest, paid, yourRules);
+}`;
+---
+
+<section class="nr-build" aria-labelledby="nr-build-title" data-tone="ink">
+  <div class="nr-half" id="get-started">
+    <h2 id="nr-build-title">No new<br /> machine.</h2>
+    <p>Payvol runs nothing and stores nothing. It’s a few functions inside the program that reads your node already. Which packages you trust, and what you keep, stay yours.</p>
+    <div class="nr-get"><Cmd of={takes} /><span data-version>{versionsFor(takes)}</span></div>
+    <a class="ld-btn" href="/app/request">Write a bill without code</a>
+  </div>
+  <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(code).map((l) => `<span>${l}</span>`).join('')} /></pre>
+</section>
+
+<SolutionOn of={s.id} says={s.sentence} next="Now, a hundred at once." guide={{ href: '/docs/operate/node-access', says: 'What it needs from your node' }}>
+  The services, their prices and their days are invented. The updates were captured on LocalNet, a test ledger, and carry these bills’ facts in place of the test payment’s. Every lamp and every answer is what reconcile() in @payvol/core returned, in the 0.2 draft. A payment a customer makes in one step never waits as an offer, and Observe makes no record of that kind yet.
+</SolutionOn>

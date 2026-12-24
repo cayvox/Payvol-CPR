@@ -28,9 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { MODULES, versionsFor } from './modules';
 import { shippedIn } from './release-record';
 import { versionOf } from './publication';
-import { NOT_BUILT } from '../app/nav';
-import { notBuiltNote } from '../app/not-built';
-import { WRITTEN_PAGES, ALL_PAGES } from '../docs/nav';
+import { ALL_PAGES } from '../docs/nav';
 import { ROUTE_SEO } from '../seo/routes';
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -85,45 +83,15 @@ describe('what a module page says to install is read from the release record', (
   });
 });
 
-describe('the app names what is not built from the same record', () => {
-  it('found items to check', () => {
-    expect(NOT_BUILT.length).toBeGreaterThan(0);
-  });
-
-  for (const item of NOT_BUILT) {
-    it(`${item.id}: says "no code" only when no backing module ships`, () => {
-      const note = notBuiltNote(item);
-      const backed = MODULES.filter((m) => item.modules.includes(m.id));
-      const shipping = backed.map(shippedIn).filter((s) => s !== null);
-      if (shipping.length > 0) {
-        expect(note).not.toMatch(/no code/i);
-        for (const s of shipping) expect(note).toContain(`${s!.pkg} ${versionOf(s!.pkg)}`);
-      }
-    });
-  }
-
-  it('the component carries no typed sentence about code existing', () => {
-    const shell = readFileSync(join(SITE, 'src', 'components', 'app', 'AppShell.astro'), 'utf8');
-    expect(shell.replace(/<!--[\s\S]*?-->/g, '')).not.toContain(
-      'There is no code behind these two',
-    );
-  });
-});
-
 describe('a documentation page is written when the routes registry has it', () => {
   const docRoutes = ROUTE_SEO.map((r) => r.route).filter((r) => r.startsWith('/docs/'));
 
-  it('every registered docs route is a written page, and nothing else is', () => {
-    expect(WRITTEN_PAGES.map((p) => p.href).sort()).toEqual([...docRoutes].sort());
+  it('every registered docs route is in the tree, and nothing else is', () => {
+    expect(ALL_PAGES.map((p) => p.href).sort()).toEqual([...docRoutes].sort());
   });
 
   it('the nav source types no written flag', () => {
     expect(code(join(SITE, 'src', 'lib', 'docs', 'nav.ts'))).not.toMatch(/written:\s*(true|false)/);
-  });
-
-  it('there are planned pages as well as written ones, so the count means something', () => {
-    expect(WRITTEN_PAGES.length).toBeGreaterThan(0);
-    expect(ALL_PAGES.length).toBeGreaterThan(WRITTEN_PAGES.length);
   });
 });
 
@@ -136,10 +104,10 @@ describe.skipIf(!built)('the built pages carry the derived facts', () => {
     expect(page).not.toMatch(new RegExp(`A package at (?!${major}\\.${minor}\\.x)\\d+\\.\\d+\\.x`));
   });
 
-  it('the docs index counts written and planned pages that add up', () => {
-    const written = WRITTEN_PAGES.length;
-    const planned = ALL_PAGES.length - written;
-    expect(text('/docs')).toContain(`${written} pages written, ${planned} planned.`);
+  it('the docs index lists every page, and announces none that is not there', () => {
+    const index = text('/docs');
+    for (const page of ALL_PAGES) expect(index).toContain(page.title);
+    expect(index).not.toMatch(/\b(planned|coming soon|not written|not built)\b/i);
   });
 
   it('no page says the packages are unpublished while they are published', () => {

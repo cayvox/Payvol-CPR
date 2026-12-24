@@ -1,0 +1,61 @@
+---
+/**
+ * The first scene. One payment stays in the middle of the screen and Northwind's
+ * open invoices slide past under it. Its sum fits several of them. Once the
+ * number is written on it, the wall goes straight to the one it is for.
+ */
+import Co from '../../Co.astro';
+import Coin from '../../Coin.astro';
+import { WALL, HELD_OVER, cellOf, numberOf } from '../../../../lib/landing-invoicing';
+import { example, exampleAmount, weighed } from '../../../../lib/landing-page';
+import { sumOf } from '../../../../lib/product/invoice-morning';
+import { grouped } from '../../../../lib/product/reconcile-run';
+
+const own = HELD_OVER[2];
+if (numberOf(own) !== example.invoice || HELD_OVER.some((n) => grouped(sumOf(n)) !== exampleAmount))
+  throw new Error('invoicing: the payment is held over invoices for its own sum, and ends on its own.');
+const says = (axis: string) => weighed.answers.find((a) => a.axis === axis)!.says;
+const [x, y] = cellOf(own);
+const first = cellOf(HELD_OVER[0]);
+const open = Array.from({ length: WALL.across * WALL.down }, (_, i) => i + 1);
+---
+
+<section class="iv-find" aria-labelledby="iv-title" data-tone="solid" data-wall data-step="3" style={`--cx:${x};--cy:${y};--across:${WALL.across}`}>
+  <div class="iv-pin" data-pin>
+    <header>
+      <h1 id="iv-title">Let the payment<br /> find the invoice.</h1>
+      <p>You bill another business. They pay on Canton, from a wallet you don’t control, when it suits them. Put the number on the request, and the money comes back with it.</p>
+    </header>
+    <div class="iv-field">
+      <ol class="iv-wall" aria-hidden="true">
+        {open.map((n) => <li data-n={HELD_OVER.includes(n as 31) ? n : undefined}><b>{numberOf(n)}</b><span>{grouped(sumOf(n))}</span></li>)}
+      </ol>
+      <div class="iv-slip">
+        <p><Co of="acme" size="34px" />{example.buyer} paid</p>
+        <p class="iv-sum">{exampleAmount}<Coin bare size=".72em" /></p>
+        <p class="iv-ref"><span>No number on it</span><b>{example.invoice}</b></p>
+      </div>
+    </div>
+    <div class="iv-says">
+      <p data-says>{exampleAmount} fits {numberOf(HELD_OVER[0])}.</p>
+      <p data-says>It fits {numberOf(HELD_OVER[1])} just as well.</p>
+      <p data-says>So write the number on it.</p>
+      <p data-says data-on><b>{example.invoice}.</b> {says('amount')}. {says('timing')}.</p>
+    </div>
+  </div>
+</section>
+
+{/* With motion it opens on the first invoice, and from the first paint: moving there later is a jump. */}
+<script is:inline define:vars={{ first }}>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const wall = document.querySelector('[data-wall]');
+    wall.dataset.step = '0';
+    wall.style.setProperty('--cx', first[0]);
+    wall.style.setProperty('--cy', first[1]);
+    wall.querySelectorAll('[data-says]').forEach((says, i) => says.toggleAttribute('data-on', i === 0));
+  }
+</script>
+<script>
+  import { initWall } from '../../../../lib/landing-invoicing';
+  initWall();
+</script>

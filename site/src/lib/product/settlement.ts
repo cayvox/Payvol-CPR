@@ -75,13 +75,3 @@ export const settlement = {
   /** Seconds from the request to the ledger record. Computed, not typed. */
   elapsedSeconds: ((Date.parse(recordTime) - Date.parse(requestedAt)) / 1000).toFixed(1),
 };
-
-/**
- * The amount as the ledger recorded it, trimmed for display.
- *
- * The capture carries `1.5000000000`, which is the registry's ten decimal
- * places. Showing all ten reads as noise; rounding would change the number. So
- * trailing zeros are dropped and nothing else is, and the untouched value stays
- * on `settlement.amount` for anywhere that needs it exactly.
- */
-export const amountShown = settlement.amount.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');

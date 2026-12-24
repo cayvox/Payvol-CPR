@@ -1,0 +1,55 @@
+---
+/**
+ * One question, six answers. The question stays in its place on the screen and
+ * the six places slide past behind it, so its colour turns on the very edge
+ * between two of them. In each stands the thing the money was for.
+ *
+ * Without a script, or without motion, the seven stand under one another and
+ * each asks the question again.
+ */
+import Icon from '../Icon.astro';
+import Thing from './Thing.astro';
+import { PLACES } from '../../../lib/landing-solutions';
+import { SOLUTIONS } from '../../../lib/product/solutions';
+
+const ANSWERS: Record<string, { answer: string; says: string }> = {
+  'b2b-invoicing': { answer: 'An invoice.', says: 'You sent forty this month. The money says only how much.' },
+  'merchant-pos': { answer: 'A coffee.', says: 'The customer pays with a wallet you have never heard of, and there is a queue.' },
+  treasury: { answer: 'Treasury.', says: 'One desk asked another for a transfer. In a year, somebody will ask why.' },
+  'agent-payments': { answer: 'Job 7781.', says: 'A program asked and a program paid. Nobody was looking at a screen.' },
+  'validator-services': { answer: 'July’s node.', says: 'You run the node your customer pays you on. Read the money there.' },
+  'marketplace-payouts': { answer: 'Their share.', says: 'You paid everyone on Friday. On Monday one of them asks about theirs.' },
+};
+if (SOLUTIONS.length !== PLACES || SOLUTIONS.some((s) => !ANSWERS[s.id]))
+  throw new Error('solutions: a place for every situation, and a situation for every place.');
+---
+
+<section class="so-places" aria-labelledby="so-title" data-tone="solid" data-places>
+  <div class="so-pin" data-pin>
+    <article class="so-place is-open" style="--i:0" data-place>
+      <div class="so-ask">
+        <h1 id="so-title">What was<br /> it for?</h1>
+        <p>Somebody pays on Canton, and somebody has to know why. Payvol puts the reason on the payment. Six places where that matters.</p>
+      </div>
+      <ul class="so-shelf">
+        {SOLUTIONS.map((s) => <li><a href={`#${s.id}`} data-to><Thing of={s.id} /><b>{s.name}</b></a></li>)}
+      </ul>
+    </article>
+    {SOLUTIONS.map((s, n) => (
+      <article class={`so-place is-${s.id}`} id={s.id} style={`--i:${n + 1}`} data-place>
+        <div class="so-ask">
+          <p class="so-q" aria-hidden="true">What was<br /> it for?</p>
+          <h2>{ANSWERS[s.id]!.answer}</h2>
+          <p class="so-says">{ANSWERS[s.id]!.says}</p>
+        </div>
+        <Thing of={s.id} />
+        <a class="so-floor" href={s.href}><b>{s.name}<Icon name="arrow" /></b><span>{s.line}</span></a>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { initPlaces } from '../../../lib/landing-solutions';
+  initPlaces();
+</script>

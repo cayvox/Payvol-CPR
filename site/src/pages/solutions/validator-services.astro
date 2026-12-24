@@ -1,0 +1,26 @@
+---
+/**
+ * Validator and node services: a walk to the machine the money is in, a wall of
+ * what it returned, a board of lamps, and a history that is pruned.
+ */
+import Base from '../../layouts/Base.astro';
+import Room from '../../components/landing/solutions/node/Room.astro';
+import Wall from '../../components/landing/solutions/node/Wall.astro';
+import Lamps from '../../components/landing/solutions/node/Lamps.astro';
+import Prune from '../../components/landing/solutions/node/Prune.astro';
+import Build from '../../components/landing/solutions/node/Build.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/node.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
+---
+
+<Base>
+  <div class="ld nr">
+    <Room />
+    <Wall />
+    <Lamps />
+    <Prune />
+    <Build />
+  </div>
+</Base>

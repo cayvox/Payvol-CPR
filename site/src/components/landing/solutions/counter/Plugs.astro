@@ -1,0 +1,37 @@
+---
+/** Two lines run to the code, the shop's and the customer's, and either can be pulled out. */
+import { litMarkup } from '../../../../lib/front-qr';
+import { pulled } from '../../../../lib/landing-counter';
+import { input } from '../../../../lib/landing-page';
+import { QUEUE, counterInput, goodOf, lineFor } from '../../../../lib/product/counter-sales';
+
+const told = pulled([]);
+const [first] = QUEUE;
+const line = lineFor(counterInput(input), goodOf(first!.good).cents, first!.order);
+---
+
+<section class="ps-lines" aria-labelledby="ps-lines-title" data-tone="ink">
+  <div class="ld-w ld-top">
+    <h2 id="ps-lines-title">Pull a plug.</h2>
+    <p>Most checkouts are a page on somebody’s server. This one is a line of text on your counter. Take a connection away and see what is left.</p>
+  </div>
+  <div class="ps-plugs" data-plugs>
+    <div class="ps-wire is-shop">
+      <p>Your shop’s connection</p>
+      <svg viewBox="0 0 600 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g><path class="is-in" d="M-600 100H396" /><path class="is-out" d="M-600 100H120c90 0 100 62 176 62" /><g class="ps-plug"><rect x="380" y="58" width="104" height="84" rx="18" /><path d="M484 80h42M484 120h42" /></g></g><path class="ps-socket" d="M600 34h-54a18 18 0 0 0-18 18v96a18 18 0 0 0 18 18h54z" /></svg>
+      <button type="button" data-line="shop" aria-pressed="false" disabled><span class="is-pull">Pull it out</span><span class="is-push">Put it back</span></button>
+    </div>
+    <div class="ps-middle"><div set:html={litMarkup(line, 3)} /></div>
+    <div class="ps-wire is-customer">
+      <p>The customer’s connection</p>
+      <svg viewBox="0 0 600 200" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><g><path class="is-in" d="M1200 100H204" /><path class="is-out" d="M1200 100H480c-90 0-100 62-176 62" /><g class="ps-plug"><rect x="116" y="58" width="104" height="84" rx="18" /><path d="M116 80H74M116 120H74" /></g></g><path class="ps-socket" d="M0 34h54a18 18 0 0 1 18 18v96a18 18 0 0 1-18 18H0z" /></svg>
+      <button type="button" data-line="customer" aria-pressed="false" disabled><span class="is-pull">Pull it out</span><span class="is-push">Put it back</span></button>
+    </div>
+    <div class="ps-answer" role="status" data-answer><p data-word>{told.word}</p><p data-why>{told.why}</p></div>
+  </div>
+</section>
+
+<script>
+  import { initPlugs } from '../../../../lib/landing-counter';
+  initPlugs();
+</script>

@@ -27,7 +27,7 @@
  * the docs gain a dark theme.
  */
 import DocsShell from '../../../layouts/DocsShell.astro';
-import CodeBlock from '../../../components/ds/CodeBlock.astro';
+import Code from '../../../components/landing/docs/Code.astro';
 import mainnetInfo from '../../../../../docs/research/cbtc/fixtures/registry-2026-10-18/mainnet-info.json';
 import testnetInfo from '../../../../../docs/research/cbtc/fixtures/registry-2026-10-18/testnet-info.json';
 import devnetInfo from '../../../../../docs/research/cbtc/fixtures/registry-2026-10-18/devnet-info.json';
@@ -73,21 +73,6 @@ const D = {
 } as const;
 const NARROW = '(max-width: 700px)';
 
-const anchors = [
-  { id: 'first-payment', label: 'Your first payment' },
-  { id: 'what-cbtc-is', label: '1. What CBTC is' },
-  { id: 'what-you-need', label: '2. What you need' },
-  { id: 'test-cbtc', label: '3. Get test CBTC' },
-  { id: 'identity', label: '4. Read the identity' },
-  { id: 'create', label: '5. Create a request' },
-  { id: 'verify', label: '6. Verify the request' },
-  { id: 'pay', label: '7. Pay' },
-  { id: 'match', label: '8. See it and match it' },
-  { id: 'mainnet', label: '9. Move to MainNet' },
-  { id: 'troubleshooting', label: '10. Troubleshooting' },
-  { id: 'sources', label: 'Sources' },
-];
-
 const refreshCommand = `cd examples/cbtc
 npm install && npm run build
 cp .env.example .env
@@ -108,18 +93,17 @@ npm run trust-from-updates -- <offerUpdateId> <acceptUpdateId>
 npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
 ---
 
-<DocsShell eyebrow="Guides" current="/docs/guides/cbtc" anchors={anchors}>
-  <h1>Accept CBTC with Payvol</h1>
-  <p class="pv-cbtc-src">
+<DocsShell current="/docs/guides/cbtc">
+  <p>
     This guide and its example project are in <a href={REPO}>github.com/cayvox/payvol-examples</a>.
   </p>
-  <p class="pv-lede">
+  <p>
     Ask for a CBTC payment with a link or a QR code, let the payer check it before they sign, and
     match the payment to your invoice on your own ledger. This guide walks through it on DevNet,
     first in the browser and then in code.
   </p>
 
-  <figure class="pv-cbtc-fig">
+  <figure>
     <picture>
       <source
         media={NARROW}
@@ -180,7 +164,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     CBTC itself.
   </p>
 
-  <figure class="pv-cbtc-fig">
+  <figure>
     <picture>
       <source
         media={NARROW}
@@ -200,8 +184,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
   </figure>
 
   <h2 id="what-you-need">2. What you need</h2>
-  <div class="pv-cbtc-scroll">
-    <table class="pv-table pv-cbtc-table">
+      <table>
       <thead><tr><th>For</th><th>You need</th></tr></thead>
       <tbody>
         <tr>
@@ -220,7 +203,6 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
         </tr>
       </tbody>
     </table>
-  </div>
   <p>
     A <strong>party ID</strong> looks like <code>name::1220</code> followed by 64 hexadecimal
     characters. Copy it whole: a shortened party ID is the most common reason a payment cannot be
@@ -237,8 +219,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
       PartyLayer adapters, and have not been tried with CBTC.
     </li>
     <li>
-      <strong>Walley</strong> received that payment, and Match read it through Walley. Sending from
-      Walley through Payvol is coming soon.
+      <strong>Walley</strong> received that payment, and Match read it through Walley.
     </li>
   </ul>
 
@@ -274,7 +255,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     The <a href={EXAMPLE}>example project</a> does this for you. Set it to DevNet first, so the
     requests it builds match the app:
   </p>
-  <CodeBlock code={refreshCommand} label="Reading CBTC's identity from the registry" />
+  <Code code={refreshCommand} name="terminal" tongue="sh" />
   <p>
     <strong>Expected result:</strong> JSON with <code>"network": "devnet"</code>, the DevNet registry,
     CBTC's admin party, <code>"id": "CBTC"</code>, <code>"decimals": 10</code> and <code
@@ -282,8 +263,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     >.
   </p>
   <p>The identity per network, as BitSafe publishes it and as the registry answered on 2026-10-18:</p>
-  <div class="pv-cbtc-scroll">
-    <table class="pv-table pv-cbtc-table">
+      <table>
       <thead><tr><th>Network</th><th>Registry</th><th>Admin party</th></tr></thead>
       <tbody>
         {
@@ -294,14 +274,13 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
                 <code>{row.registry}</code>
               </td>
               <td>
-                <code class="pv-cbtc-party">{row.admin}</code>
+                <code>{row.admin}</code>
               </td>
             </tr>
           ))
         }
       </tbody>
     </table>
-  </div>
   <p>
     The instrument id is <code>CBTC</code> on all three. The metadata lives at
     <code
@@ -318,9 +297,8 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     <strong>In the browser.</strong> On <a href="/app/request">payvol.xyz/app/request</a>, choose
     CBTC. The page reads CBTC's decimals from the registry and refuses an amount with more.
   </p>
-  <figure class="pv-cbtc-fig">
+  <figure>
     <img
-      class="pv-cbtc-shot"
       src={`${FIG}/request-light.png`}
       width="1872"
       height="1634"
@@ -329,7 +307,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     />
   </figure>
   <p><strong>In code.</strong></p>
-  <CodeBlock code={createCommand} label="Creating a CBTC request" />
+  <Code code={createCommand} name="terminal" tongue="sh" />
   <p>
     <strong>Expected result:</strong> JSON with <code>"network": "devnet"</code>, the <code>uri</code
     >, a <code>web+canton:</code>
@@ -346,9 +324,8 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
   <p>
     <strong>In the browser.</strong> Paste it on <a href="/app/verify">payvol.xyz/app/verify</a>.
   </p>
-  <figure class="pv-cbtc-fig">
+  <figure>
     <img
-      class="pv-cbtc-shot"
       src={`${FIG}/verify-light.png`}
       width="2352"
       height="892"
@@ -357,7 +334,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     />
   </figure>
   <p><strong>In code.</strong></p>
-  <CodeBlock code={verifyCommand} label="Verifying a CBTC request" />
+  <Code code={verifyCommand} name="terminal" tongue="sh" />
   <p>
     <strong>Expected result:</strong> <code>"valid": true</code> <strong>and</strong> <code
       >"warnings": []</code
@@ -369,7 +346,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
   </p>
 
   <h2 id="pay">7. Pay</h2>
-  <figure class="pv-cbtc-fig">
+  <figure>
     <picture>
       <source
         media={NARROW}
@@ -396,9 +373,8 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
       >name not verified</strong
     >: check the party ID, not the name.
   </p>
-  <figure class="pv-cbtc-fig">
+  <figure>
     <img
-      class="pv-cbtc-shot"
       src={`${FIG}/pay-light.png`}
       width="1124"
       height="2228"
@@ -425,7 +401,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
   </p>
 
   <h3>With the SDK, on your own participant</h3>
-  <CodeBlock code={payCommand} label="Paying a CBTC request from your own participant" />
+  <Code code={payCommand} name="terminal" tongue="sh" />
   <p>
     <code>pay</code> refuses a request this network's CBTC cannot pay. It then picks holdings, asks
     the registry for the transfer factory, <strong>prints the transfer command it will submit</strong
@@ -442,7 +418,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
 
   <h2 id="match">8. See the payment and match it to the invoice</h2>
   <p>What the payee sees depends on how the transfer ended.</p>
-  <figure class="pv-cbtc-fig">
+  <figure>
     <picture>
       <source
         media={NARROW}
@@ -465,9 +441,8 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     receiving wallet in the browser that issued the request. Match reads your own party's view of the
     ledger through the wallet and marks each payment that carries a reference this browser issued.
   </p>
-  <figure class="pv-cbtc-fig">
+  <figure>
     <img
-      class="pv-cbtc-shot"
       src={`${FIG}/match-light.png`}
       width="1782"
       height="1306"
@@ -483,7 +458,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     <strong>In code.</strong> For a payment that arrived as an offer, the example records it on your
     own participant with <code>@payvol/core</code>:
   </p>
-  <CodeBlock code={observeCommand} label="Resolving, recording and reconciling an offer" />
+  <Code code={observeCommand} name="terminal" tongue="sh" />
   <p>
     <code>&lt;offerUpdateId&gt;</code> is the <code>updateId</code> the payer's <code>pay</code> printed
     in step 7. <code>&lt;acceptUpdateId&gt;</code> is the one <code>resolve</code> printed. <code
@@ -494,7 +469,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
     <strong>Expected result:</strong> the outcome's lifecycle, <code>settled</code>, and four checks
     against the request: the digest, the receiver, the instrument, and whether the amount covers it.
   </p>
-  <figure class="pv-cbtc-fig">
+  <figure>
     <picture>
       <source
         media={NARROW}
@@ -537,8 +512,7 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
   </ul>
 
   <h2 id="troubleshooting">10. Troubleshooting</h2>
-  <div class="pv-cbtc-scroll">
-    <table class="pv-table pv-cbtc-table">
+      <table>
       <thead><tr><th>You see</th><th>Do this</th></tr></thead>
       <tbody>
         <tr>
@@ -579,11 +553,9 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
         </tr>
       </tbody>
     </table>
-  </div>
 
   <h2 id="sources">Sources</h2>
-  <div class="pv-cbtc-scroll">
-    <table class="pv-table pv-cbtc-table">
+      <table>
       <thead><tr><th>Claim</th><th>Source</th></tr></thead>
       <tbody>
         <tr>
@@ -693,87 +665,4 @@ npm run observe -- '<the canton: URI>' <offerUpdateId> <acceptUpdateId>`;
         </tr>
       </tbody>
     </table>
-  </div>
 </DocsShell>
-
-<style>
-  /* The docs shell styles neither prose links nor list markers, and this guide
-     is steps and sources: a numbered step without its number and a link that
-     reads as plain text both lose what the guide says. Scoped to this page. */
-  ol {
-    list-style: decimal;
-  }
-  ul {
-    list-style: disc;
-  }
-  p a,
-  li a,
-  td a {
-    color: var(--pv-blue-600);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .pv-cbtc-src {
-    font-size: 13.6px !important;
-  }
-  .pv-cbtc-fig {
-    margin: 28px 0 0;
-  }
-  .pv-cbtc-fig img,
-  .pv-cbtc-shot {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .pv-cbtc-shot {
-    border: 1px solid var(--pv-ink-100);
-    border-radius: 12px;
-  }
-  .pv-cbtc-fig figcaption {
-    margin-top: 10px;
-    font-size: 13.6px;
-    font-style: italic;
-    line-height: 1.55;
-    color: var(--pv-muted-text);
-  }
-  /* A table wider than a phone scrolls inside itself rather than widening the
-     page, the same rule the docs apply to a code block. */
-  .pv-cbtc-scroll {
-    margin-top: 18px;
-    overflow-x: auto;
-  }
-  .pv-cbtc-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-    line-height: 1.55;
-  }
-  .pv-cbtc-table th,
-  .pv-cbtc-table td {
-    text-align: left;
-    vertical-align: top;
-    padding: 10px 14px 10px 0;
-    border-bottom: 1px solid var(--pv-ink-100);
-    color: var(--pv-muted-text);
-  }
-  .pv-cbtc-table th {
-    font-family: var(--font-mono);
-    font-size: 10.6px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--pv-ds-meta);
-  }
-  /* A party ID is copied whole, so it wraps at any character rather than being
-     cut off or forcing the table wide. */
-  .pv-cbtc-party {
-    word-break: break-all;
-  }
-  /* An inline identifier longer than a phone is wide, such as the metadata path,
-     breaks where it must rather than widening the page. */
-  p code,
-  li code,
-  .pv-cbtc-table code {
-    overflow-wrap: anywhere;
-  }
-</style>

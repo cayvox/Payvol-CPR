@@ -1,455 +1,126 @@
 ---
 /**
- * REQUEST: ask to be paid, and watch the packages turn it into everything else.
+ * REQUEST: the invoice card, and the person writes on it.
  *
- * NOTHING ON THIS PAGE IS TYPED. The URI, the canonical JSON, the digest, the
- * byte length, the QR version and the encode time are produced by `@payvol/core`
- * and `@payvol/qr` in the visitor's own browser, from the one request object the
- * form describes. The starting values come from the captured devnet settlement
- * through `need()`, so the request the page opens on is one that provably
- * existed and provably got paid.
+ * Nothing on this page is typed by us: the line, the code, the JSON and the
+ * digest come from `@payvol/core` and `@payvol/qr` in the visitor's browser
+ * (`lib/app/create.ts`). There is no "create" step, because there is none: the
+ * request exists as soon as the card can be read, and the button hands it over.
  *
- * ---------------------------------------------------------------------------
- * THREE DEPARTURES FROM `payvol-app2-reference.html`, each recorded rather than
- * quietly made.
- *
- * 1. THERE IS NO "CREATE REQUEST" BUTTON, because there is no create step. The
- *    source draws a primary button at the foot of the form, which implies a
- *    moment of commitment: something is submitted, something comes back. Nothing
- *    is. The artifact exists as soon as it is described, with no server and no
- *    session, and that is the property the whole standard is built on. A button
- *    that appeared to create it would teach the reader the opposite of the point.
- *    So the primary action is the real one, taking the artifact away, and the
- *    line under it says why there was nothing to press.
- *
- * 2. RECIPIENT IS AN INPUT, not the static "Paid to" row the source draws. The
- *    source assumes a signed-in payee whose party the app already knows. No
- *    wallet is connected (ADR-0050), so there is no "you" for a request to be
- *    paid to, and the party has to be typed. Rendering a fixed party would be
- *    inventing a connection.
- *
- * 3. THE REFERENCE HELP TEXT SAYS WHAT THE ENCODING DOES. The source said
- *    "Stored as a commitment, not in the clear". It is neither: `reference` is a
- *    plain string carried literally into the canonical JSON and into the URI
- *    query. ADR-0053 corrected the source itself so a re-port cannot bring it
- *    back; this is the corrected text.
- * ------------------------------------------------------------------------- */
+ * WHO IS PAID IS NEVER FILLED IN. The amount, the number and the date open with
+ * examples; a wrong payee is the one mistake a ledger cannot undo (ADR-0077).
+ */
 import AppBase from '../../layouts/AppBase.astro';
 import AppShell from '../../components/app/AppShell.astro';
-import ToolAbout from '../../components/app/ToolAbout.astro';
 import AppIcon from '../../components/app/AppIcon.astro';
-import { exampleRequest } from '../../lib/app/fixtures';
-import { SCOPE } from '../../lib/app/observation';
-import { CANTON_COIN, CBTC } from '../../lib/app/instruments';
-import cantonCoin from '../../assets/canton-coin.png';
-/* BitSafe's CBTC mark, loaded from BitSafe's brand kit rather than shipped
-   (cbtc-mark.ts). Rendered as an <img>, never inlined or restyled: their kit
-   asks for the files as supplied. */
-import { CBTC_MARK_URL } from '../../lib/app/cbtc-mark';
-
-/* Handed to the island as data rather than imported there, so the fixture JSON
-   never reaches the browser bundle. */
-const seed = JSON.stringify(exampleRequest);
+import AssetPicker from '../../components/app/AssetPicker.astro';
 ---
 
 <AppBase>
-  <AppShell
-    current="request"
-    title="Ask to be paid"
-    sub="Write it once. It becomes a code, a link and a tap that any conforming wallet can read."
-  >
-    <div class="pva-grid" data-create-root data-seed={seed}>
-      <!-- ---------------- the request ---------------- -->
-      <div>
-        <section class="pva-card pva-pad" aria-label="Request">
-          <label class="pva-lbl2" for="c-amount">Amount</label>
-          <div class="pva-amt-row">
-            <input
-              class="pva-amt pva-amt-in"
-              id="c-amount"
-              name="amount"
-              data-field
-              autocomplete="off"
-              inputmode="decimal"
-              aria-describedby="c-amount-h"
-                placeholder="25.0000000000"
-              />
-            <!--
-              THE PICKER IS A DISPLAY AFFORDANCE OVER THIS FIELD, NOT INSTEAD OF IT.
+  <AppShell current="request" title="Ask to be paid.">
+    <p slot="say" class="pva-lede">Ask for a payment on Canton. Write on the invoice, and its code and its link are ready when it is.</p>
 
-              `c-instrument` keeps its id, name and `data-field`, and it is what
-              the encoder reads. The pill and the modal write the canonical
-              `admin/id` string into it and nothing else, so choosing Canton Coin
-              and pasting the full string produce identical bytes -- asserted in
-              `instruments.test.ts` against the new UI, not assumed from the old.
-            -->
-            <input
-              class="pva-sel"
-              id="c-instrument"
-              name="instrument"
-              data-field
-              autocomplete="off"
-              aria-label="Instrument"
-              hidden
-            />
-
-            <!--
-              THE TRIGGER IS A PILL: MARK, SYMBOL, CHEVRON. NOTHING ELSE.
-
-              The full instrument id and its provenance used to sit inline, in
-              the reading path of everyone who did not want them. They are now
-              one tap away behind the info affordance beside the pill, which is
-              where a reader who does want them will look.
-            -->
-            <span class="pva-coin-pill-wrap">
-              <button type="button" class="pva-coin-pill" data-coin="toggle" aria-haspopup="dialog">
-                <img src={cantonCoin.src} alt="" class="pva-coin-pill-mark" data-coin="mark"
-                  width="20" height="20" referrerpolicy="no-referrer" />
-                <!-- A custom instrument has no mark, and borrowing a known one would
-                     tell the reader it is that instrument. -->
-                <span class="pva-coin-pill-mark pva-coin-pill-mark-none" data-coin="mark-none"
-                  aria-hidden="true" hidden></span>
-                <span class="pva-coin-pill-sym" data-coin="sym">{CANTON_COIN.symbol}</span>
-                <span class="pva-coin-pill-caret" aria-hidden="true">
-                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
-                    <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6"
-                      stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </button>
-              <button type="button" class="pva-coin-pill-info" data-coin="info"
-                aria-label="Instrument details" aria-expanded="false">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.4" />
-                  <path d="M8 7.1v4M8 4.9v.01" stroke="currentColor" stroke-width="1.6"
-                    stroke-linecap="round" />
-                </svg>
-              </button>
-
-              <!--
-                ONE TAP AWAY, NOT HIDDEN. The id a reader would check and the
-                sentence saying where its admin came from -- the value that cost
-                four days when nobody could see its provenance.
-              -->
-              <span class="pva-info-pop" data-coin="pop" role="dialog"
-                aria-label="Instrument details" hidden>
-                <code class="pva-info-id" data-coin="cc-id"></code>
-                <span class="pva-info-net" data-coin="cc-net"></span>
-                <span class="pva-info-src" data-coin="cc-src"></span>
-                <span class="pva-info-src" data-coin="decimals"></span>
-              </span>
-            </span>
-          </div>
-
-          <p class="pva-note pva-mt1" id="c-amount-h">
-            A decimal string, with a full stop and no thousands separator. Leave it empty and the
-            payer enters the amount.
-          </p>
-          <!-- The chosen instrument's decimal places, and where that number came
-               from. Empty for a custom instrument, whose registry the app does not
-               know, and it says so rather than implying a check it did not make. -->
-          <p class="pva-note pva-mt1" data-coin="scale" aria-live="polite"></p>
-
-          <div class="pva-two">
-            <div>
-              <label class="pva-lbl2" for="c-reference">Reference</label>
-              <input
-                class="pva-inp2"
-                id="c-reference"
-                name="reference"
-                data-field
-                autocomplete="off"
-                aria-describedby="c-reference-h"
-                placeholder="INV-2026-0001"
-              />
-              <p class="pva-note pva-mt1" id="c-reference-h">
-                Travels with the payment so you can match it later. It is carried in the clear:
-                reconciliation is private because you query your own ledger, not because the
-                reference is hidden.
-              </p>
-            </div>
-            <div>
-              <label class="pva-lbl2" for="c-expiry">Expires</label>
-              <input
-                class="pva-inp2"
-                id="c-expiry"
-                name="expiry"
-                data-field
-                required
-                autocomplete="off"
-                aria-describedby="c-expiry-h"
-                placeholder="2026-10-06T12:00:00Z"
-              />
-              <p class="pva-note pva-mt1" id="c-expiry-h">
-                Required, and filled in for you thirty days out. A request with no deadline stays
-                payable forever, which is where replay and double payment come from, so a
-                conforming wallet refuses one. Change it to whatever suits the invoice.
-              </p>
-            </div>
-          </div>
-
-          <hr class="pva-hr" />
-
-          <label class="pva-lbl2" for="c-recipient">Paid to</label>
-          <input
-            class="pva-inp2"
-            id="c-recipient"
-            name="recipient"
-            data-field
-            autocomplete="off"
-            aria-describedby="c-recipient-h"
-                placeholder="name::1220… — who should be paid"
-              />
-          <p class="pva-note pva-mt1" id="c-recipient-h">
-            The payee party, as the ledger spells it. Opaque to Payvol.
-          </p>
-
-          <!-- `type` is fixed and readonly rather than hidden: it is part of the
-               request the packages encode, and a field the reader cannot see is
-               a field they cannot check. -->
-          <input type="hidden" name="type" data-field value="transfer" />
-
-          <div class="pva-row2 pva-mt2">
-            <span class="pva-k">Network</span>
-            <span class="pva-v">{SCOPE.network}</span>
-          </div>
-          <div class="pva-row2">
-            <span class="pva-k">Fields carried</span>
-            <span class="pva-v pva-mono" data-create="fieldcount">0 FIELDS</span>
-          </div>
-
-          <div class="pva-mt3">
-            <!-- Disabled until the form produces a request: `create.ts` enables the
-                 three hand-over controls together and only on a built request. -->
-            <button class="pva-b pva-b-pri pva-b-lg" type="button" data-create="copyuri" disabled>
-              <AppIcon name="copy" size={16} stroke={2} />Copy the link
-            </button>
-          </div>
-          <p class="pva-note" style="text-align:center;margin-top:12px">
-            There is nothing to create. The artifact exists as soon as it is described, with no
-            server and no session, which is the whole of what makes it portable.
-          </p>
-        </section>
-
-        <p class="pva-note pva-mt2">
-          Encoded in your browser. No payment data is sent anywhere, and no key is used to make a request.
-          <!--
-            THE EXAMPLE IS AN ACTION, NEVER A DEFAULT.
-
-            This screen used to open with all six fields filled from the
-            2026-08-01 capture, which put `payvol-demo-recipient` -- a party on
-            the project's own devnet validator -- in front of every stranger who
-            arrived. Nobody else should pay it, and a prefilled recipient is a
-            value nobody chose.
-
-            The label says what pressing it does and the line beneath says where
-            the values came from once it is pressed, so the example can never be
-            mistaken for the reader's own request.
-          -->
-          <button class="pva-linkbtn" type="button" data-create="example">
-            Use the 2026-08-01 example
-          </button>
-        </p>
-        <!--
-          SAID WHERE THE FIELDS ARE, NOT IN A FOOTNOTE.
-
-          The amount, reference and expiry are examples. A reader who does not
-          know that will share one, and the line has to be visible at the point
-          the eye is already on the values.
-        -->
-        <p class="pva-note pva-example-line">
-          <strong>Example values</strong> — edit the amount, reference and expiry before sharing
-          this. The recipient is yours to set: it is the one field a mistake cannot be undone in.
-        </p>
-        <p class="pva-note" data-create="example-said"></p>
+    <form class="pva-form" data-create-root novalidate autocomplete="off">
+      <div class="pva-f is-name">
+        <label for="c-label">Your name</label>
+        <input id="c-label" name="label" data-field maxlength="80" placeholder="Northwind Supply" autocomplete="organization" aria-describedby="e-label" />
+        <p class="pva-err" id="e-label" data-error="label" aria-live="polite"></p>
       </div>
 
-      <!-- ---------------- the artifact ---------------- -->
-      <section class="pva-card pva-pad" aria-label="Artifact" data-evidence="derived-artifact">
-        <div class="pva-cardhead">
-          <span class="pva-cardtitle">The artifact</span>
-          <!--
-            NO VERDICT UNTIL ONE HAS BEEN EARNED (ADR-0063).
-
-            This shipped as `pva-st-ok` reading "encodes cleanly", green, in the
-            HTML, before any encoding had happened. Beside it the server also
-            renders 0 bytes, 0 FIELDS, QR version 0 and 0 ms, and those are
-            honest: zero reads as absent. "Cleanly" does not. It reads as a
-            judgement, and it was one nobody had made.
-
-            It is not hypothetical. With JavaScript disabled, or with the
-            encoder failing to load for any reason, the page shows a green pass
-            over four zeros, and that is exactly how a real failure was hidden.
-            The badge now starts with no verdict; only `create.ts` can colour it.
-          -->
-          <span class="pva-st pva-st-idle" data-create="agree">not encoded yet</span>
+      <div class="pva-f">
+        <label for="c-amount">asks for</label>
+        <div class="pva-sum" data-fit-row>
+          <span class="pva-grow" data-fit data-value="0.00"><input id="c-amount" name="amount" data-field inputmode="decimal" placeholder="0.00" size="1" aria-describedby="e-amount c-amount-h" /></span>
+          <AssetPicker />
         </div>
-
-        <div class="pva-qr" data-create="qr" aria-live="polite"></div>
-
-        <div class="pva-two pva-mt2">
-          <button class="pva-b pva-b-sec" type="button" data-create="dlqr" disabled>
-            <AppIcon name="download" size={15} stroke={1.7} />Save QR
-          </button>
-          <button class="pva-b pva-b-sec" type="button" data-create="copyndef" disabled>
-            <AppIcon name="scan" size={15} stroke={1.7} />Copy NDEF
-          </button>
-        </div>
-
-        <hr class="pva-hr" />
-
-        <div class="pva-row2" style="padding-top:0">
-          <span class="pva-k">Size</span>
-          <!-- "—" until there is a request: "0 bytes" and "QR version 0" read as
-               measurements of something, and there is nothing yet to measure. -->
-          <span class="pva-v pva-mono" data-create="bytes">—</span>
-        </div>
-        <div class="pva-row2">
-          <span class="pva-k">QR version</span>
-          <span class="pva-v pva-mono">
-            <span data-create="qrver">—</span><span data-create="ecc"></span>
-          </span>
-        </div>
-        <div class="pva-row2">
-          <span class="pva-k">Encoded in</span>
-          <span class="pva-v pva-mono" data-create="ms">—</span>
-        </div>
-        <div class="pva-row2">
-          <span class="pva-k">Digest</span>
-          <span class="pva-v pva-mono pva-trunc" data-create="digest">—</span>
-        </div>
-
-        <p class="pva-note pva-mt2">
-          Works printed on paper, in an email, or written to an NFC tag. No server, no session.
-        </p>
-
-        <details class="pva-det">
-          <summary>The bytes themselves</summary>
-          <p class="pva-lbl2 pva-mt2">canton: URI</p>
-          <p class="pva-code" data-create="uri"></p>
-          <p class="pva-lbl2 pva-mt2">
-            Canonical JSON<span data-create="canonlen"></span>
-          </p>
-          <pre class="pva-code" data-create="canonical"></pre>
-          <div data-create="checks"></div>
-        </details>
-      </section>
-    </div>
-    <!--
-      THE SELECTOR, IN THE PATTERN A READER ALREADY KNOWS.
-
-      Built against Relay's own selector rather than from memory: centred modal,
-      title and close on a hairline header, a pill search field with a magnifier,
-      then rows of a circular mark with the symbol in weight over a lighter
-      secondary line, and the reader's own figure right-aligned.
-
-      What differs is what our data supports. Relay filters by chain in a left
-      column; we have one network, so there is no column. Relay shows a balance
-      for every row; we show one only when a wallet is connected, and nothing
-      rather than a zero when it is not -- a zero is a claim about someone's
-      holdings.
-    -->
-    <div class="pva-modal" data-coin="modal" hidden>
-      <div class="pva-modal-scrim" data-coin="scrim"></div>
-      <div class="pva-modal-card" role="dialog" aria-modal="true" aria-label="Select instrument">
-        <header class="pva-modal-head">
-          <h2 class="pva-modal-title">Select instrument</h2>
-          <button type="button" class="pva-modal-x" data-coin="close" aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6"
-                stroke-linecap="round" />
-            </svg>
-          </button>
-        </header>
-
-        <div class="pva-modal-search">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" />
-            <path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5"
-              stroke-linecap="round" />
-          </svg>
-          <input type="text" data-coin="search" autocomplete="off" spellcheck="false"
-            placeholder="Search by symbol, name or admin party" aria-label="Search instruments" />
-        </div>
-
-        <div class="pva-modal-list" data-coin="list">
-          <button type="button" class="pva-coin-row" data-coin="option" data-coin-key={CANTON_COIN.key}
-            data-coin-search="cc canton coin amulet">
-            <img src={cantonCoin.src} alt="" class="pva-coin-row-mark" width="34" height="34" />
-            <span class="pva-coin-row-text">
-              <span class="pva-coin-row-sym">{CANTON_COIN.symbol}</span>
-              <span class="pva-coin-row-name">{CANTON_COIN.subtitle}</span>
-            </span>
-            <span class="pva-coin-row-bal" data-coin="cc-bal"></span>
-          </button>
-
-          <!--
-            CBTC, ON DEVNET (ADR-0123). Symbol from the registry, "by BitSafe"
-            beneath it, and BitSafe's own CBTC mark. No balance column: the
-            balance the app can read is the wallet's Canton Coin, and a CC figure
-            beside CBTC would be a claim about the wrong asset.
-          -->
-          <button type="button" class="pva-coin-row" data-coin="option" data-coin-key={CBTC.key}
-            data-coin-search="cbtc bitsafe btc bitcoin">
-            <img src={CBTC_MARK_URL} alt="" class="pva-coin-row-mark" width="34" height="34"
-              referrerpolicy="no-referrer" />
-            <span class="pva-coin-row-text">
-              <span class="pva-coin-row-sym">{CBTC.symbol}</span>
-              <span class="pva-coin-row-name">{CBTC.subtitle}</span>
-            </span>
-          </button>
-
-          <!-- Disabled, with a chip and no explanation in the row: the reason
-               belongs where someone asks for it, not in a list they scan. -->
-          <button type="button" class="pva-coin-row" disabled data-coin-search="usdcx usdc">
-            <span class="pva-coin-row-mark pva-coin-row-mark-none" aria-hidden="true">$</span>
-            <span class="pva-coin-row-text">
-              <span class="pva-coin-row-sym">USDCx</span>
-              <span class="pva-coin-row-name">USD Coin</span>
-            </span>
-            <span class="pva-coin-row-soon">soon</span>
-          </button>
-
-          <button type="button" class="pva-coin-row pva-coin-row-custom" data-coin="custom"
-            data-coin-search="custom add other">
-            <span class="pva-coin-row-mark pva-coin-row-mark-add" aria-hidden="true">+</span>
-            <span class="pva-coin-row-text">
-              <span class="pva-coin-row-sym">Add custom instrument</span>
-              <span class="pva-coin-row-name">An admin party and an id you supply</span>
-            </span>
-          </button>
-
-          <p class="pva-coin-row-empty" data-coin="empty" hidden>Nothing matches that.</p>
-
-          <div class="pva-coin-fields" data-coin="fields" hidden>
-            <label class="pva-coin-field">
-              <span>admin party</span>
-              <input type="text" data-coin="admin" spellcheck="false" autocomplete="off"
-                placeholder="name::68 hex characters" />
-            </label>
-            <label class="pva-coin-field">
-              <span>instrument id</span>
-              <input type="text" data-coin="id" spellcheck="false" autocomplete="off"
-                placeholder="Amulet" />
-            </label>
-            <p class="pva-note" data-coin="custom-said"></p>
-            <button type="button" class="pva-b pva-b-sec pva-b-sm" data-coin="use" disabled>
-              Use this instrument
-            </button>
-          </div>
-        </div>
+        <p class="pva-err" id="e-amount" data-error="amount" aria-live="polite"></p>
+        <p class="pva-err" id="e-instrument" data-error="instrument" aria-live="polite"></p>
+        <p class="pva-hint" id="c-amount-h" data-create="no-amount" hidden>With no amount, the payer enters it.</p>
+        <p class="pva-hint" data-coin="unknown" aria-live="polite" hidden>This app does not know this asset, so it cannot check its decimal places.</p>
       </div>
+
+      <div class="pva-f">
+        <label for="c-reference">Invoice number</label>
+        <div class="pva-ref" data-fit-row>
+          <span class="pva-grow" data-fit data-value="INV-0001"><input id="c-reference" name="reference" data-field placeholder="INV-0001" size="1" spellcheck="false" autocapitalize="characters" aria-describedby="e-reference c-reference-h" /></span>
+        </div>
+        <p class="pva-err" id="e-reference" data-error="reference" aria-live="polite"></p>
+        <p class="pva-hint" id="c-reference-h">It is written on the payment, where the payer, you, the asset’s registry and any party it adds can read it. Canton Coin payments are also published, with this number.</p>
+      </div>
+
+      <div class="pva-f is-line">
+        <label for="c-recipient">Paid to</label>
+        <div class="pva-pay-to">
+          <textarea id="c-recipient" name="recipient" data-field rows="2" spellcheck="false" autocapitalize="off" placeholder="your party id, name::1220…" aria-describedby="e-recipient"></textarea>
+          <span data-connect-party></span>
+        </div>
+        <p class="pva-err" id="e-recipient" data-error="recipient" aria-live="polite"></p>
+      </div>
+
+      <div class="pva-f is-line">
+        <span class="pva-l" id="by">Pay by</span>
+        <div class="pva-by" role="group" aria-labelledby="by">
+          {[7, 30, 90].map((d) => <button type="button" data-days={d} aria-pressed={d === 30 ? 'true' : 'false'}>{d} days</button>)}
+          <label class="sr-only" for="c-day">Or a date</label>
+          <input id="c-day" type="date" data-create="day" aria-describedby="e-expiry c-day-h" />
+        </div>
+        <input type="hidden" id="c-expiry" name="expiry" data-field />
+        <p class="pva-err" id="e-expiry" data-error="expiry" aria-live="polite"></p>
+        <p class="pva-hint" id="c-day-h" data-create="until"></p>
+      </div>
+
+      <div class="pva-f is-line">
+        <label for="c-message">Message, if you want one</label>
+        <input id="c-message" name="message" data-field maxlength="280" placeholder="Thanks for your order" aria-describedby="e-message" />
+        <p class="pva-err" id="e-message" data-error="message" aria-live="polite"></p>
+      </div>
+
+      <details class="pva-more" data-evidence="derived-artifact">
+        <summary>Technical details<AppIcon name="chevron-down" size={18} /></summary>
+        <dl class="pva-facts">
+          <div><dt>State</dt><dd><span class="pva-st pva-st-idle" data-create="agree">not made yet</span></dd></div>
+          <div><dt>Fields carried</dt><dd data-create="fieldcount">0</dd></div>
+          <div><dt>Length</dt><dd data-create="bytes">—</dd></div>
+          <div><dt>QR version</dt><dd><span data-create="qrver">—</span><span data-create="ecc"></span></dd></div>
+          <div><dt>Made in</dt><dd data-create="ms">—</dd></div>
+          <div><dt>Digest</dt><dd class="ld-mono" data-create="digest">—</dd></div>
+          <div><dt>Asset</dt><dd class="ld-mono" data-coin="cc-id"></dd></div>
+          <div><dt>Its issuer comes from</dt><dd data-coin="cc-src"></dd></div>
+          <div><dt>Its decimal places</dt><dd data-coin="scale"></dd></div>
+        </dl>
+        <h2>The line</h2>
+        <p class="pva-code" data-create="uri"></p>
+        <h2>The same request as canonical JSON<span data-create="canonlen"></span></h2>
+        <pre class="pva-code" data-create="canonical" tabindex="0" aria-label="Canonical JSON"></pre>
+      </details>
+    </form>
+
+    <div slot="side" class="pva-hand" data-create-hand>
+      <div class="pva-qr" data-create="qr" role="img" aria-label="No code yet">
+        {/* The three corners every code has, and no more: this cannot be scanned. */}
+        <svg class="pva-ghost" viewBox="0 0 57 57" aria-hidden="true"><path d="M4 4h7v7H4zM46 4h7v7h-7zM4 46h7v7H4z" fill="none" stroke="currentColor" /><path d="M6 6h3v3H6zM48 6h3v3h-3zM6 48h3v3H6z" fill="currentColor" /></svg>
+        <p data-create="why">Your code appears here when you say who is paid.</p>
+      </div>
+      {/* Disabled until the script that makes a request has run. */}
+      <div class="pva-acts">
+        <button class="pva-b is-main" type="button" data-create="copyuri" disabled><AppIcon name="link" size={19} stroke={2} /><span data-says>Copy the link</span></button>
+        <button class="pva-b" type="button" data-create="dlqr" disabled>Save the code</button>
+      </div>
+      <details class="pva-other">
+        <summary>More ways to send it<AppIcon name="chevron-down" size={18} /></summary>
+        <button type="button" data-create="share" hidden>Share from this device</button>
+        <button type="button" data-create="copyline" disabled><span data-says>Copy the canton: line</span></button>
+        <button type="button" data-create="copyndef" disabled><span data-says>Copy the bytes for an NFC tag</span></button>
+      </details>
+      <p class="pva-kept" data-create="kept" role="status"></p>
     </div>
-  
-    <ToolAbout tool="request" />
   </AppShell>
 </AppBase>
 
 <script>
   import { initCoinPicker } from '../../lib/app/coin-picker';
   import { initCreate } from '../../lib/app/create';
-  /* Before the form initialises, so the instrument field already carries a
-     value when the first render runs. */
+  /* First, so the asset field has its value when the first render runs. */
   initCoinPicker();
   void initCreate();
 </script>

@@ -1,0 +1,53 @@
+---
+/** Which modules a situation takes, from the solutions themselves, and what installs them. */
+import Cmd from '../Cmd.astro';
+import Icon from '../Icon.astro';
+import { moduleById, versionsFor, type PayvolModule } from '../../../lib/product/modules';
+import { SOLUTIONS } from '../../../lib/product/solutions';
+
+interface Props {
+  modules: readonly PayvolModule[];
+}
+const { modules } = Astro.props;
+const WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const start = SOLUTIONS[0]!;
+---
+
+<section class="pd-need" aria-labelledby="pd-need-title" data-tone="solid" data-need>
+  <div class="ld-w ld-top" id="get-started">
+    <h2 id="pd-need-title">Which ones<br /> do you need?</h2>
+    <p>Say what you are doing, and take only those. You can add the others later.</p>
+  </div>
+  <div class="pd-pick">
+    <div class="pd-list" role="group" aria-label="What you are doing">
+      {SOLUTIONS.map((s) => <button type="button" data-pick={s.id} data-takes={s.modules.join(' ')} aria-pressed={s === start ? 'true' : 'false'}>{s.name}</button>)}
+    </div>
+    <ul class="pd-bars" aria-hidden="true">
+      {modules.map((m) => <li class={`is-${m.id}`} data-bar={m.id} data-off={start.modules.includes(m.id) ? undefined : ''}><b>{m.name}</b></li>)}
+    </ul>
+  </div>
+  <div class="pd-take" role="status">
+    {SOLUTIONS.map((s) => {
+      const takes = s.modules.map(moduleById);
+      return (
+        <div class="ld-w" data-answer={s.id} hidden={s !== start}>
+          <div>
+            <p class="pd-count">{WORDS[takes.length]} of {WORDS[modules.length]!.toLowerCase()}.</p>
+            <p>{takes.map((m) => m.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. {s.sentence}</p>
+          </div>
+          <div class="pd-get">
+            <Cmd of={takes} />
+            <span data-version>{versionsFor(takes)}</span>
+            <a class="ld-text" href={s.href}>See {s.name}<Icon name="arrow" /></a>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  <p class="ld-w pd-note">The invoice, both companies and the payment are invented. The line, the days, the answers and the row for the books are what the packages returned for them. The request at the top is written in the 0.1 profile; Route, Observe, Reconcile and Connect read it in the 0.2 draft.</p>
+</section>
+
+<script>
+  import { initNeed } from '../../../lib/landing-products';
+  initNeed();
+</script>

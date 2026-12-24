@@ -48,6 +48,12 @@ const MANIFESTS: Readonly<Record<string, { exports?: Record<string, unknown> }>>
 export interface Carrier {
   entry: Entry;
   names: readonly string[];
+  /**
+   * The first release that carries these exports, when it is not out yet. The
+   * site is written as it reads once that release is on npm, and
+   * `scripts/assert-release-ready.mjs` refuses to publish the site before then.
+   */
+  since?: string;
 }
 
 /** What the record concludes: shipped, in this package, at this version. */

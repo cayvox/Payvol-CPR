@@ -1,0 +1,56 @@
+---
+/**
+ * A year goes past on a shelf. Somebody asks about one number, the shelf runs
+ * back to it, and the binder turns to show what the request itself says.
+ *
+ * Without a script, or without motion, the binder stands turned already.
+ */
+import Coin from '../../Coin.astro';
+import { OURS, RUN, SHELF, dayName, monthAt } from '../../../../lib/landing-treasury';
+import { input } from '../../../../lib/landing-page';
+import { grouped } from '../../../../lib/product/reconcile-run';
+import { UNTIL, askInput, written } from '../../../../lib/product/treasury-ask';
+
+const ask = askInput(input);
+written(ask);
+const ours = SHELF.find((b) => b.ours)!;
+---
+
+<section class="tr-shelf" aria-labelledby="tr-title" data-tone="solid" data-shelf style={`--shelf:${RUN};--ours:${OURS};--thick:${ours.width};--tall:${ours.height}`}>
+  <div class="tr-pin" data-pin>
+    <header>
+      <h1 id="tr-title">Somebody<br /> will ask.</h1>
+      <p>One desk asks another for money on Canton. A year on, a person who was not there wants to know why. Put the reason on the request, and it is still there.</p>
+    </header>
+    <div class="tr-alcove" aria-hidden="true">
+      <ul>
+        {SHELF.map((b) => (
+          <li class={b.ours ? 'is-ours' : `is-${b.colour}`} style={`--w:${b.width};--h:${b.height}`}>{!b.ours && <span class="ld-mono">{b.number}</span>}</li>
+        ))}
+      </ul>
+      <div class="tr-pull">
+        <div class="tr-spine"><span class="ld-mono">{ask.reference}</span></div>
+        <div class="tr-cover">
+          <div>
+            <b class="ld-mono">{ask.reference}</b>
+            <p class="tr-sum">{grouped(ask.amount!)}</p>
+            <Coin size="1.5em" />
+            <dl><dt>For</dt><dd>{ask.reason}</dd><dt>Asked by</dt><dd>{ask.label}</dd><dt>Closes</dt><dd>{dayName(new Date(UNTIL))}</dd></dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tr-floor">
+      <p data-says="0">One desk asks for a quarter of a million.</p>
+      <p data-says="1">A year goes by.</p>
+      <p data-says="2">“What was 0917?”</p>
+      <p data-says="3" data-on>It says so itself.</p>
+      <span data-month>{monthAt(1)}</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initShelf } from '../../../../lib/landing-treasury';
+  initShelf();
+</script>

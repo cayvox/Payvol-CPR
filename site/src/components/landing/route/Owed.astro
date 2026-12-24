@@ -1,0 +1,37 @@
+---
+/**
+ * Owed in one thing and paid in another: two amounts, and the one word that
+ * keeps them apart. The euros are another invoice's, since INV-0045 is billed in
+ * Canton Coin everywhere on this site.
+ */
+import Coin from '../Coin.astro';
+import { OWED, euroInvoice, notWritten, owedRefusal } from '../../../lib/product/route-request';
+
+const fine = 'Both amounts are on the request, and nobody can take one for the other.';
+const rate = notWritten.find((n) => n.what === 'A rate')!;
+if (owedRefusal.code !== 'MALFORMED') throw new Error('route: the missing currency is refused with another code.');
+---
+
+<section class="rt-owed" aria-labelledby="rt-owed-title" data-tone="solid" data-owed={JSON.stringify(euroInvoice)} data-amount={JSON.stringify(OWED)} data-fine={fine}>
+  <div class="ld-w ld-top">
+    <h2 id="rt-owed-title">Owed in euros.<br /> Paid in coin.</h2>
+    <p>Another invoice, {euroInvoice.reference}. It says what is owed and what to send. There is no rate on it, and Payvol doesn’t convert: a <code>rate</code> is refused as {rate.code}.</p>
+  </div>
+  <div class="rt-two">
+    <div class="rt-euro">
+      <p>What is owed</p>
+      <p class="rt-huge">{OWED.value}<button type="button" aria-pressed="false" data-currency aria-label={`Take ${OWED.currency} off`}><span>{OWED.currency}</span></button></p>
+      <p class="rt-do" aria-hidden="true"><span data-do>Take it off</span></p>
+    </div>
+    <div class="rt-coin">
+      <p>What to send</p>
+      <p class="rt-huge">{euroInvoice.requestedReceive.amount}<Coin bare size="0.8em" /></p>
+    </div>
+    <p class="rt-fine" role="status"><code data-code>valid</code><span data-why>{fine}</span></p>
+  </div>
+</section>
+
+<script>
+  import { initOwed } from '../../../lib/landing-route';
+  initOwed();
+</script>

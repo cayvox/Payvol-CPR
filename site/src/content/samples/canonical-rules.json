@@ -1,0 +1,13 @@
+{
+  "id": "canonical-rules",
+  "code": "import { readFileSync } from 'node:fs';\nimport { payloadDigest, toCanonicalPayload } from '@payvol/core/draft02';\n\nconst invoice = JSON.parse(readFileSync('invoice.json', 'utf8'));\nconst same = (other) => payloadDigest(other) === payloadDigest(invoice);\nconst { amount } = invoice.requestedReceive;\nconst withAmount = (value) => ({\n  ...invoice,\n  requestedReceive: { ...invoice.requestedReceive, amount: value },\n});\n\n// Written in another order, it is the same request.\nconst backwards = Object.fromEntries(Object.entries(invoice).reverse());\nconsole.log('keys reversed        ', same(backwards));\n\n// Left out and set to undefined are one thing. Empty is another.\nconsole.log('label undefined      ', same({ ...invoice, label: undefined }));\nconsole.log('label empty          ', same({ ...invoice, label: '' }));\n\n// Amounts are text. The library never rewrites them.\nconsole.log(`${amount} and 1250.0   `, same(withAmount('1250.0')));\n\nconsole.log(toCanonicalPayload(invoice).slice(0, 72), '…');",
+  "output": "keys reversed         true\nlabel undefined       true\nlabel empty           false\n1250.00 and 1250.0    false\n{\"dueDate\":\"2026-08-31\",\"executionScope\":{\"network\":\"canton-devnet\",\"syn …",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

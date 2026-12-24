@@ -1,0 +1,964 @@
+/* The Treasury page. A shelf, a sheet, a tear, and a year. */
+.tr {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --ember: #cf420b;
+  --sky: #d5dfff;
+  --sun: #ffc53d;
+  --deep: #0b0d14;
+}
+.tr > section {
+  --edge: max(24px, calc(50cqw - 600px));
+
+  container-type: inline-size;
+}
+.tr button {
+  cursor: pointer;
+}
+.tr button:disabled {
+  cursor: default;
+}
+
+/* ---- the shelf ---- */
+.tr-shelf {
+  /* One unit of the drawing: a pixel on a laptop's screen. */
+  --u: min(100cqw / 1512, 100svh / 790, 1.25px);
+  --base: clamp(84px, 14svh, 124px);
+  --pan: 0;
+  --lift: 1;
+  --turn: 1;
+
+  background: var(--ember);
+  color: #fff;
+}
+.tr-pin {
+  position: relative;
+  height: max(540px, calc(100svh - 62px));
+  overflow: hidden;
+}
+.tr-shelf header {
+  position: absolute;
+  inset: 0 50cqw var(--base) var(--edge);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: clamp(24px, 6svh, 60px) clamp(22px, 5svh, 48px);
+}
+.tr-shelf h1 {
+  margin-left: -0.035em;
+  font-size: clamp(56px, min(7.9cqw, 19svh), 122px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.068em;
+}
+.tr-shelf header p {
+  max-width: 22em;
+  margin-top: auto;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.018em;
+}
+.tr-alcove {
+  position: absolute;
+  inset: 0 0 var(--base) 50cqw;
+  background: #a83405;
+  overflow: hidden;
+}
+.tr-alcove ul {
+  position: absolute;
+  bottom: 0;
+  left: calc(24 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  gap: calc(8 * var(--u));
+  /* At the end of the year the last binder stands at the right edge. */
+  transform: translateX(calc(var(--pan) * (50cqw - 100% - 48 * var(--u))));
+}
+.tr-alcove li {
+  --of: var(--deep);
+
+  position: relative;
+  flex: none;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  margin: 0;
+  border-radius: calc(7 * var(--u)) calc(7 * var(--u)) 0 0;
+  background: var(--of);
+}
+.tr-alcove .is-ours {
+  background: none;
+}
+.tr-alcove .is-sky {
+  --of: var(--sky);
+}
+.tr-alcove .is-white {
+  --of: #fff;
+}
+.tr-alcove .is-pine {
+  --of: var(--pine);
+}
+.tr-alcove .is-blue {
+  --of: var(--blue);
+}
+/* The label, and the hole a finger pulls it out by. */
+.tr-alcove :is(li, .tr-spine) span {
+  position: absolute;
+  inset: calc(26 * var(--u)) 17% auto;
+  display: grid;
+  place-items: center;
+  height: calc(266 * var(--u));
+  border-radius: calc(5 * var(--u));
+  background: #fff;
+  color: #454d5e;
+  font-size: calc(27 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+.tr-alcove .is-white span {
+  background: #e3e7f0;
+}
+.tr-alcove :is(li:not(.is-ours), .tr-spine)::after {
+  content: '';
+  position: absolute;
+  bottom: calc(36 * var(--u));
+  left: 50%;
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+  border: calc(8 * var(--u)) solid #fff;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+.tr-alcove .is-white::after {
+  border-color: #c4cbd9;
+}
+/* Ours stands among them, then comes to the middle and turns its cover to us. */
+.tr-pull {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: calc(var(--thick) * var(--u));
+  height: calc(var(--tall) * var(--u));
+  perspective: calc(2200 * var(--u));
+  transform: translate(
+    calc(
+      (24 + var(--ours) - var(--thick) / 2) * var(--u) * (1 - var(--turn)) +
+        (25cqw - var(--thick) / 2 * var(--u)) * var(--turn) + var(--pan) *
+        (50cqw - var(--shelf) * var(--u) - 48 * var(--u))
+    ),
+    calc(var(--lift) * -34 * var(--u))
+  );
+}
+/* Each face is turned by itself about the binder's middle: no shared 3D space,
+   which one engine flattens. */
+.tr-spine,
+.tr-cover {
+  --deepness: 410;
+  --back: calc((var(--deepness) * (1 - var(--turn)) + var(--thick) * var(--turn)) / -2 * var(--u));
+
+  position: absolute;
+  inset-block: 0;
+  background: var(--sun);
+  backface-visibility: hidden;
+}
+.tr-spine {
+  inset-inline: 0;
+  border-radius: calc(7 * var(--u)) calc(7 * var(--u)) 0 0;
+  transform: translateZ(var(--back)) rotateY(calc(var(--turn) * -90deg))
+    translateZ(calc(var(--deepness) / 2 * var(--u)));
+}
+.tr-alcove .tr-spine span {
+  height: calc(340 * var(--u));
+  color: var(--blue);
+  font-size: calc(43 * var(--u));
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.tr-cover {
+  left: calc((var(--thick) - var(--deepness)) / 2 * var(--u));
+  width: calc(var(--deepness) * var(--u));
+  padding: calc(24 * var(--u));
+  border-radius: calc(7 * var(--u));
+  color: var(--ink);
+  transform: translateZ(var(--back)) rotateY(calc((1 - var(--turn)) * 90deg))
+    translateZ(calc(var(--thick) / 2 * var(--u)));
+}
+.tr-cover > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: calc(26 * var(--u)) calc(26 * var(--u)) calc(20 * var(--u));
+  border-radius: calc(5 * var(--u));
+  background: #fff;
+  font-size: calc(18 * var(--u));
+}
+.tr-cover b {
+  padding: 0.18em 0.42em 0.22em;
+  border-radius: 0.28em;
+  background: var(--blue);
+  color: #fff;
+  font-size: calc(33 * var(--u));
+  line-height: 1.2;
+}
+.tr-sum {
+  margin-block: calc(20 * var(--u)) calc(10 * var(--u));
+  font-size: calc(59 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.07em;
+}
+.tr-cover dl {
+  width: 100%;
+  margin-top: auto;
+}
+.tr-cover dt {
+  padding-top: calc(8 * var(--u));
+  border-top: 1px solid #c4cbd9;
+  color: #515a6c;
+  font-size: calc(14 * var(--u));
+  line-height: 1.3;
+}
+.tr-cover dd {
+  padding-bottom: calc(8 * var(--u));
+  font-size: calc(21 * var(--u));
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+.tr-floor {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  height: var(--base);
+  padding-inline: var(--edge);
+  background: var(--deep);
+}
+.tr-floor > * {
+  font-size: clamp(22px, 2.9cqw, 44px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.052em;
+}
+.tr-floor p {
+  grid-area: 1 / 1;
+}
+.tr-floor p:not([data-on]) {
+  visibility: hidden;
+  opacity: 0;
+}
+.tr-floor span {
+  grid-area: 1 / 2;
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* It starts as a spine, so it is one before the script has run. */
+  .tr-shelf {
+    --lift: 0;
+    --turn: 0;
+  }
+}
+.tr-shelf[data-held] {
+  height: calc(100svh - 62px + 320svh);
+}
+.tr-shelf[data-held] .tr-pin {
+  position: sticky;
+  top: 62px;
+  height: max(540px, calc(100svh - 62px));
+}
+
+/* ---- the sheet ---- */
+.tr-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+  min-height: min(720px, 100svh - 62px);
+}
+.tr-asks {
+  padding: clamp(40px, 8.4svh, 76px) clamp(24px, 4cqw, 64px) 44px var(--edge);
+  background: var(--sky);
+  color: var(--ink);
+}
+.tr-asks h2 {
+  margin-left: -0.03em;
+  font-size: clamp(40px, 5.6cqw, 78px);
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.058em;
+}
+.tr-asks ul {
+  margin-top: clamp(20px, 4.4svh, 44px);
+}
+.tr-asks li {
+  margin: 0;
+  border-top: 2px solid rgb(11 15 26 / 0.16);
+}
+.tr-asks button {
+  position: relative;
+  width: 100%;
+  min-height: clamp(50px, 7.6svh, 64px);
+  padding: 6px 40px 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: clamp(22px, 2.1cqw, 31px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  text-align: left;
+}
+.tr-asks button::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--blue);
+  transform: translateY(-50%) scale(0);
+}
+.tr-asks button[aria-pressed='true'] {
+  color: var(--blue);
+}
+.tr-asks button[aria-pressed='true']::after {
+  transform: translateY(-50%);
+}
+.tr-asks button:enabled:hover {
+  color: var(--blue);
+}
+.tr-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(40px, 8.4svh, 76px) var(--edge) 40px clamp(28px, 5cqw, 84px);
+  background: #fff;
+  color: var(--ink);
+}
+.tr-sheet > b {
+  padding: 0.18em 0.45em 0.22em;
+  border-radius: 0.28em;
+  background: var(--blue);
+  color: #fff;
+  font-size: clamp(20px, 2cqw, 30px);
+}
+.tr-text {
+  display: grid;
+  gap: 0.62em;
+  margin-block: 30px 34px;
+  font-size: clamp(26px, 2.55cqw, 38px);
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.05em;
+}
+.tr-text mark {
+  /* Black ink over the words, drawn as a ground that can be pulled away. */
+  margin-inline: -0.1em;
+  padding: 0.02em 0.1em 0.06em;
+  border-radius: 0.1em;
+  background: linear-gradient(var(--deep) 0 0) 100% 0 / 0% 100% no-repeat;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-live] .tr-text mark:not([data-read]) {
+  background-size: 100% 100%;
+  color: transparent;
+}
+.tr-text mark[data-now] {
+  background-color: var(--sun);
+}
+.tr-about {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 3px solid var(--ink);
+  width: 100%;
+  min-height: 116px;
+}
+.tr-about [data-word] {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+.tr-about [data-why] {
+  max-width: 30em;
+  margin-top: 6px;
+  color: #454d5e;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+[data-silent] .tr-about [data-word] {
+  color: #b93606;
+}
+
+/* ---- the halves ---- */
+.tr-tear {
+  background: var(--pine);
+  color: #fff;
+  overflow: hidden;
+}
+.tr-tear .ld-top p {
+  color: #d3e6df;
+}
+.tr-pair {
+  --gap: calc(var(--apart, 0) * 1% + 3px);
+
+  position: relative;
+  width: min(100cqw - 48px, 1080px);
+  height: clamp(300px, min(34cqw, 47svh), 420px);
+  margin-inline: auto;
+  transform: translateX(calc(var(--gap) / -2));
+}
+.tr-half {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 3cqw, 38px) clamp(20px, 3.4cqw, 46px);
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(14px, 1.4cqw, 19px);
+  font-weight: 500;
+}
+.tr-half.is-other {
+  transform: translateX(var(--gap));
+}
+.tr-half p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.tr-half b {
+  padding: 0.2em 0.5em 0.25em;
+  border-radius: 0.3em;
+  background: var(--blue);
+  color: #fff;
+}
+.tr-half i {
+  /* The same box changed or not, so both halves keep their lines level. */
+  display: inline-block;
+  font-style: normal;
+  line-height: 1;
+}
+.tr-half .tr-big i {
+  line-height: 0.84;
+}
+.tr-half .tr-big {
+  justify-content: center;
+  margin-top: auto;
+  font-size: clamp(60px, min(13.6cqw, 21svh), 172px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.066em;
+}
+.tr-half .tr-for {
+  justify-content: center;
+  margin-block: 0.3em auto;
+  font-size: clamp(23px, 3.3cqw, 44px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+.tr-half [data-changed] {
+  border-radius: 0.1em;
+  background: var(--sun);
+  box-shadow: 0 0 0 0.05em var(--sun);
+}
+.tr-ids {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  width: min(100cqw - 48px, 1080px);
+  margin: 26px auto 0;
+  color: #d3e6df;
+  font-size: 16px;
+  font-weight: 500;
+}
+.tr-ids b {
+  display: block;
+  color: #fff;
+  font-size: clamp(14px, 1.5cqw, 20px);
+}
+.tr-ids p:last-child {
+  text-align: right;
+}
+.tr-fit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 430px);
+  align-items: center;
+  gap: 24px 48px;
+  min-height: 196px;
+  margin-top: 36px;
+  padding: 28px var(--edge);
+  background: var(--sun);
+  color: var(--ink);
+}
+[data-torn] .tr-fit {
+  background: var(--ember);
+  color: #fff;
+}
+.tr-fit > p {
+  margin-left: -0.03em;
+  font-size: clamp(46px, 7.2cqw, 108px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.066em;
+}
+.tr-fit div > p {
+  margin-top: 18px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+.tr-edits,
+.tr-stops > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tr-edits button,
+.tr-stops button {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tr-edits button[aria-pressed='true'],
+.tr-stops button[aria-pressed='true'] {
+  background: var(--deep);
+  color: #fff;
+}
+.tr-edits button:enabled:not([aria-pressed='true']):hover,
+.tr-stops button:enabled:not([aria-pressed='true']):hover {
+  background: var(--sky);
+}
+.tr :is(.tr-edits, .tr-stops, .tr-asks) button:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 3px;
+}
+.tr [data-torn] .tr-edits button:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---- the year ---- */
+.tr-days {
+  background: var(--sky);
+  color: var(--ink);
+  overflow: hidden;
+}
+.tr-days .ld-top {
+  padding-block: 88px 28px;
+}
+.tr-days .ld-top p {
+  color: inherit;
+}
+.tr-days[data-closed] {
+  background: var(--deep);
+  color: #fff;
+}
+.tr-verdict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 360px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 48px;
+  padding-inline: var(--edge);
+}
+.tr-verdict [data-word] {
+  margin-left: -0.04em;
+  font-size: clamp(76px, min(15.6cqw, 27svh), 250px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.072em;
+}
+.tr-verdict [data-why] {
+  min-height: 4.2em;
+  padding-bottom: 1.2em;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+.tr-year {
+  position: relative;
+  margin-top: 94px;
+}
+.tr-strip {
+  /* One tick a week. The days it is open stand as tall as the strip. */
+  position: relative;
+  height: 128px;
+  border-bottom: 4px solid currentcolor;
+  background: repeating-linear-gradient(
+      90deg,
+      currentcolor 0 2px,
+      transparent 2px calc(100% * 7 / var(--year))
+    )
+    0 100% / 100% 44px no-repeat;
+}
+.tr-open {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% * var(--open) / var(--year));
+  background: var(--blue);
+}
+.tr-now {
+  position: absolute;
+  inset: -22px auto 0 calc(100% * (var(--day) + 0.5) / var(--year));
+  width: 6px;
+  margin-left: -3px;
+  background: var(--ember);
+  font-style: normal;
+}
+.tr-now b {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0.24em 0.6em 0.3em;
+  border-radius: 8px;
+  background: var(--ember);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  /* It leans back as the year goes on, so it never leaves the screen. */
+  transform: translateX(calc(8px - (100% + 10px) * var(--day) / (var(--year) - 1)));
+}
+.tr-year input {
+  /* The handle is as wide as a thumb and its middle is the line. */
+  position: absolute;
+  top: -60px;
+  left: -22px;
+  width: calc(100% + 44px);
+  height: 190px;
+  margin: 0;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tr-year input::-webkit-slider-runnable-track {
+  height: 190px;
+  background: none;
+}
+.tr-year input::-webkit-slider-thumb {
+  width: 44px;
+  height: 190px;
+  background: transparent;
+  -webkit-appearance: none;
+}
+.tr-year input::-moz-range-track {
+  height: 190px;
+  background: none;
+}
+.tr-year input::-moz-range-thumb {
+  width: 44px;
+  height: 190px;
+  border: 0;
+  background: transparent;
+}
+.tr .tr-year input:focus-visible {
+  outline: none;
+}
+.tr-year:has(input:focus-visible) .tr-now b {
+  outline: 3px solid currentcolor;
+  outline-offset: 3px;
+}
+.tr-year ol {
+  position: relative;
+  height: 40px;
+}
+.tr-year li {
+  position: absolute;
+  top: 10px;
+  left: calc(100% * var(--at) / var(--year));
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tr-stops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: 26px var(--edge) 56px;
+}
+.tr-stops p {
+  max-width: 26em;
+  font-size: 16px;
+  font-weight: 500;
+}
+.tr-stops a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+[data-closed] .tr-stops button[aria-pressed='true'] {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+/* ---- write down why ---- */
+.tr-build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.tr-write {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 88px clamp(24px, 5cqw, 72px) 80px max(24px, calc(50vw - 600px));
+  background: var(--ember);
+  color: #fff;
+}
+.tr-write h2 {
+  margin-left: -0.03em;
+  font-size: clamp(46px, 6.6vw, 100px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.062em;
+}
+.tr-write > p {
+  max-width: 25em;
+  margin-top: 26px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.016em;
+}
+.tr-get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: auto 0 18px;
+  padding-top: 32px;
+}
+.tr-get .ld-cmd {
+  color: var(--ink);
+}
+.tr-get [data-version] {
+  font-size: 14px;
+}
+.tr-write .ld-btn {
+  background: var(--deep);
+}
+.tr .tr-write :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+}
+.tr-build .ld-code {
+  align-content: center;
+  padding: 64px clamp(20px, 3cqw, 48px);
+  background: var(--deep);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tr-floor p {
+    transition: opacity 260ms var(--ease);
+  }
+  .tr-asks button::after {
+    transition: transform 320ms var(--rise);
+  }
+  .tr-text mark {
+    transition:
+      background-size 520ms var(--rise),
+      background-color 300ms var(--ease);
+  }
+  .tr-about[data-new] > * {
+    animation: tr-up 420ms var(--rise);
+  }
+  .tr-pair,
+  .tr-half {
+    transition:
+      transform 620ms var(--rise),
+      clip-path 620ms var(--rise);
+  }
+  .tr-fit,
+  .tr-days,
+  .tr-edits button,
+  .tr-stops button {
+    transition:
+      background-color 260ms var(--ease),
+      color 260ms var(--ease);
+  }
+}
+@keyframes tr-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .tr-shelf {
+    /* The height is what the words above and the bar below leave. */
+    --title: clamp(54px, min(18cqw, 11svh), 124px);
+    --u: min(100cqw / 480, (100svh - 312px - 1.84 * var(--title)) / 576, 1.25px);
+    --base: 96px;
+  }
+  .tr-shelf header {
+    inset: 0 0 auto;
+    padding: 24px 24px 0;
+  }
+  .tr-shelf h1 {
+    font-size: var(--title);
+  }
+  .tr-shelf header p {
+    max-width: 24em;
+    margin-top: 14px;
+    font-size: 17px;
+  }
+  .tr-alcove {
+    inset: auto 0 var(--base);
+    height: calc(576 * var(--u));
+  }
+  .tr-alcove ul {
+    transform: translateX(calc(var(--pan) * (100cqw - 100% - 48 * var(--u))));
+  }
+  .tr-pull {
+    transform: translate(
+      calc(
+        (24 + var(--ours) - var(--thick) / 2) * var(--u) * (1 - var(--turn)) +
+          (50cqw - var(--thick) / 2 * var(--u)) * var(--turn) + var(--pan) *
+          (100cqw - var(--shelf) * var(--u) - 48 * var(--u))
+      ),
+      calc(var(--lift) * -28 * var(--u))
+    );
+  }
+  .tr-floor {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 4px;
+  }
+  .tr-floor > * {
+    font-size: min(21px, 5cqw);
+    white-space: nowrap;
+  }
+  .tr-floor span {
+    grid-area: 2 / 1;
+    font-size: 17px;
+    letter-spacing: -0.03em;
+  }
+  .tr-ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tr-ask {
+    background: var(--sky);
+  }
+  /* The answer stands above the questions, so a press is seen to do something. */
+  .tr-asks {
+    display: contents;
+  }
+  .tr-asks h2 {
+    margin: 64px 24px 32px;
+    color: var(--ink);
+  }
+  .tr-asks ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    order: 1;
+    margin: 0;
+    padding: 20px 24px 48px;
+  }
+  .tr-asks li {
+    border: 0;
+  }
+  .tr-asks button {
+    width: auto;
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 11px;
+    background: #fff;
+    font-size: 16px;
+    letter-spacing: -0.025em;
+  }
+  .tr-asks button::after {
+    display: none;
+  }
+  .tr-asks button[aria-pressed='true'],
+  .tr-asks button[aria-pressed='true']:enabled:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+  .tr-sheet {
+    padding: 28px 24px 22px;
+  }
+  .tr-text {
+    margin-block: 18px 22px;
+    font-size: clamp(22px, 6.3cqw, 34px);
+  }
+  .tr-about {
+    min-height: 136px;
+    padding-top: 14px;
+  }
+  .tr-about [data-word] {
+    font-size: 21px;
+  }
+  .tr-about [data-why] {
+    font-size: 16px;
+  }
+  .tr-pair {
+    height: 330px;
+  }
+  .tr-half {
+    padding: 22px 18px;
+    font-size: min(14px, 3.6cqw);
+    white-space: nowrap;
+  }
+  .tr-half .tr-big {
+    font-size: 15.4cqw;
+  }
+  .tr-half p:first-child span {
+    display: none;
+  }
+  .tr-fit {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+  .tr-now {
+    width: 4px;
+    margin-left: -2px;
+  }
+  .tr-verdict {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tr-year li:nth-child(even) {
+    display: none;
+  }
+  .tr-stops {
+    padding-bottom: 64px;
+  }
+  .tr-build {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tr-write {
+    padding: 64px 24px 56px;
+  }
+  .tr-get .ld-cmd {
+    max-width: 100%;
+    font-size: min(13px, 3.4cqw);
+  }
+  .tr-build .ld-code {
+    padding: 40px 20px;
+  }
+}

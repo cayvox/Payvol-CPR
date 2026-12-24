@@ -1,0 +1,13 @@
+{
+  "id": "draft-request",
+  "code": "import { readFileSync } from 'node:fs';\nimport { payloadDigest, validateArtifact } from '@payvol/core/draft02';\n\nconst payload = JSON.parse(readFileSync('invoice.json', 'utf8'));\n\n// `now` pins the clock, so this answers the same next year.\nconst result = validateArtifact({ payload }, { now: new Date('2026-08-20T09:00:00Z') });\n\nconsole.log('valid     ', result.valid);\nconsole.log('signature ', result.signatureVerified);\nconsole.log('identifier', payloadDigest(payload));",
+  "output": "valid      true\nsignature  absent\nidentifier 7121d972ec30c69ff6554e5a999ae17f6328bb1f0885b0cce5f147945b64a232",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

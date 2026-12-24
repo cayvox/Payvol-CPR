@@ -1,0 +1,54 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Note from '../../../components/landing/docs/Note.astro';
+---
+
+<DocsShell current="/docs/operate/security">
+  <p>
+    If you think you have found a way to misuse Payvol, please tell us before you tell anyone else,
+    and don’t open a public issue for it.
+  </p>
+  <Note tone="ember">
+    <p>
+      <strong>Write to <a href="mailto:info@cayvox.com?subject=Payvol%20security">info@cayvox.com</a></strong>,
+      with “Payvol security” in the subject. That is Cayvox Labs, who maintain Payvol.
+    </p>
+  </Note>
+
+  <h2 id="include">What helps</h2>
+  <ul>
+    <li><strong>The shortest input that shows it.</strong> A <code>canton:</code> line, a payload or a few lines of code.</li>
+    <li><strong>What happened, and what should have.</strong></li>
+    <li><strong>The package version</strong>, and whether it was the browser, Node or the command line.</li>
+    <li><strong>How somebody would use it</strong>, if you have thought about it.</li>
+  </ul>
+
+  <h2 id="never">What never to send</h2>
+  <p>
+    No private keys, no seed phrases, no access tokens and no customer data. We don’t need them, and
+    we will never ask. If one ended up in a file by accident, change it first and write to us
+    afterwards.
+  </p>
+
+  <h2 id="matters">What we most want to hear about</h2>
+  <ul>
+    <li>A request that shows a payer one thing and pays another.</li>
+    <li>Two different requests with one identifier, or one request with two.</li>
+    <li>A payment counted as settled that wasn’t, or a bill called ready to close when it isn’t.</li>
+    <li>Input that crashes or hangs the reader.</li>
+    <li>Anything on this site that sends a request somewhere.</li>
+  </ul>
+
+  <h2 id="known">Already known</h2>
+  <p>
+    These are described in the docs, so you don’t need to report them. Signatures are never verified: a signed request always reads <code>not-checked</code>. Profile 0.1 accepts characters nobody can see. The name
+    in a request is whatever the sender typed.
+  </p>
+
+  <h2 id="else">For everything else</h2>
+  <p>
+    A bug that can’t hurt anyone belongs in
+    <a href="https://github.com/cayvox/Payvol-CPR">the repository</a>. A flaw in Canton itself, in a
+    wallet or in an asset belongs with the people who make it.
+  </p>
+</DocsShell>

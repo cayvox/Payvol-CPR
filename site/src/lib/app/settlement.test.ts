@@ -43,10 +43,10 @@ describe('the settled path, from the September capture', () => {
     expect(result.updateId).toBe('update-1');
   });
 
-  it('tells the payer it is paid, and why it needed no acceptance', () => {
+  it('tells the payer it is paid, and who says so', () => {
     const copy = settlementCopy(classifySettlement(SETTLED, 'u'));
     expect(copy.headline).toBe('Paid.');
-    expect(copy.detail).toContain('accepts payments automatically');
+    expect(copy.detail).toContain('The ledger shows it arriving');
   });
 });
 
@@ -66,9 +66,21 @@ describe('the offer path, from the 2026-08-01 devnet spike', () => {
   it('says nothing has moved, and that Payvol will not accept for them', () => {
     const copy = settlementCopy(classifySettlement(OFFERED, 'u'));
     expect(copy.headline).toContain('nothing has moved');
-    expect(copy.detail).toContain('unchanged until');
+    expect(copy.detail).toContain('stays yours until');
     /* The boundary, stated to the payer rather than only in a comment. */
-    expect(copy.detail).toContain('will not accept it for them');
+    expect(copy.detail).toContain('cannot accept it for them');
+  });
+});
+
+describe('an offer that ended, from the LocalNet run of 2026-09-12', () => {
+  it.each(['reject', 'withdraw'])('%s is not paid, and is not a waiting offer either', (how) => {
+    const raw = read(`localnet-2026-09-12/localnet-${how}-update.json`);
+    expect(JSON.stringify(raw)).toContain('TransferInstructionResult_Failed');
+    const result = classifySettlement(raw, 'u');
+    expect(result.kind).toBe('returned');
+    const copy = settlementCopy(result);
+    expect(copy.headline).toContain('Not paid');
+    expect(copy.detail).toContain('your money stays with you');
   });
 });
 

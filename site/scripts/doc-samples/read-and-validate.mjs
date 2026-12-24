@@ -1,25 +1,19 @@
-// Reading a request someone sent you, and what the verdict does and does not say.
 import { decode, validate } from '@payvol/core';
 
-const uri =
-  'canton:payee%3A%3A1220aabbcc?instrument=DSO%3A%3A1220be58%2FAmulet&amount=12.50&reference=INV-2026-0042';
+const scanned = 'canton:northwind-supply?instrument=Amulet&amount=1250.00&reference=INV-0045';
 
-const request = decode(uri);
-console.log('recipient  ', request.recipient);
-console.log('amount     ', request.amount);
+const request = decode(scanned);
+console.log('asks for  ', request.amount, 'for', request.reference);
 
 const result = validate(request);
-console.log('valid      ', result.valid);
-if (result.valid) {
-  console.log('signature  ', result.signatureVerified);
-  console.log('warnings   ', result.warnings.length);
-  for (const w of result.warnings) console.log('  -', w.code, w.message);
-}
+console.log('valid     ', result.valid);
+console.log('signature ', result.signatureVerified);
+for (const warning of result.warnings) console.log('warning   ', warning.code);
 
-// A request that is structurally wrong is refused by name, not by exception.
-const bad = validate({ version: '0.1', type: 'transfer', recipient: 'payee::1220aabbcc' });
-console.log('missing    ', bad.valid, bad.valid ? '' : bad.code);
+// A request with a hole in it is refused by name, not by an exception.
+const hole = validate({ version: '0.1', type: 'transfer', recipient: 'northwind-supply' });
+console.log('no asset  ', hole.valid, hole.code);
 
-// And one whose deadline has passed.
-const expired = validate({ ...request, expiry: '2020-01-01T00:00:00Z' });
-console.log('expired    ', expired.valid, expired.valid ? '' : expired.code);
+// So is one whose deadline has passed.
+const old = validate({ ...request, expiry: '2020-01-01T00:00:00Z' });
+console.log('too late  ', old.valid, old.code);

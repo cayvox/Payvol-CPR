@@ -4,8 +4,8 @@
  *
  * THIS FILE USED TO ASSERT "nothing contacts anything", AND THAT CLAIM IS GONE.
  * Wiring a wallet made it false: opening the picker fetches PartyLayer's wallet
- * registry and connecting talks to the chosen wallet. `flags.ts` changed the
- * status line in the same change, and this file changed with it, because a test
+ * registry and connecting talks to the chosen wallet. `flags.ts` changed its
+ * note in the same change, and this file changed with it, because a test
  * that kept asserting the old claim would have passed while the claim was false:
  * our own source contains no `fetch(` either way, since the SDK does the calling.
  *
@@ -31,7 +31,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { READ_COST, SCOPE, AFTER_SETTLEMENT } from './observation';
-import { STATUS_LINE, NETWORK_NOTE } from './flags';
+import { NETWORK_NOTE } from './flags';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HERE, '..', '..');
@@ -174,16 +174,19 @@ describe('fixture mode contacts nothing', () => {
     });
   }
 
-  it('the status line says what is true now, and does not say what is not', () => {
-    /* The line changed when the wallet was wired. This asserts the change rather
-       than trusting that whoever wired it remembered, which is the rule the old
-       version of this file carried in a comment and nothing enforced. */
-    const line = STATUS_LINE.join(' | ').toLowerCase();
-    expect(line, 'the app does make network calls now').not.toContain('no network calls');
-    expect(line).toContain('no endpoint of ours');
-    expect(line).toContain('no keys held');
-    expect(NETWORK_NOTE.toLowerCase()).toContain('registry');
-    expect(NETWORK_NOTE.toLowerCase()).toContain('never holds your key');
+  it('the note says what is contacted, and the app shows it', () => {
+    const note = NETWORK_NOTE.toLowerCase();
+    expect(note).not.toContain('no network calls');
+    for (const said of [
+      'wallet registry',
+      'public registry',
+      'no service of its own',
+      'never holds your key',
+    ])
+      expect(note).toContain(said);
+    expect(readFileSync(join(SRC, 'pages', 'app', 'index.astro'), 'utf8')).toContain(
+      '{NETWORK_NOTE}',
+    );
   });
 
   it('no app source hard codes an http origin', () => {

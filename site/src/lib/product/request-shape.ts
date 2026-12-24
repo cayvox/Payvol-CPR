@@ -89,7 +89,7 @@ export interface RequestDisplay {
  * (SPEC.md section 4.1, ADR-0011: structured encoding is deferred), so the two
  * product-side fields are joined here rather than at every call site.
  */
-function toEncoderInput(input: RequestInput): TransferPayvol {
+export function toEncoderInput(input: RequestInput): TransferPayvol {
   const request: TransferPayvol = {
     version: '0.1',
     type: 'transfer',

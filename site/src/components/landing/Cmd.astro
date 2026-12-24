@@ -1,0 +1,22 @@
+---
+/** The install line, copied with one press. */
+import Icon from './Icon.astro';
+import { MODULES, installLine, type PayvolModule } from '../../lib/product/modules';
+interface Props {
+  of?: readonly PayvolModule[];
+}
+const { of = MODULES } = Astro.props;
+const line = installLine(of);
+---
+
+{
+  line && (
+    <button class="ld-cmd" type="button" data-copy={line} aria-label={`Copy: ${line}`}>
+      <span>{line}</span>
+      <i>
+        <Icon name="copy" class="is-copy" />
+        <Icon name="check" class="is-done" />
+      </i>
+    </button>
+  )
+}

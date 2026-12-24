@@ -1,0 +1,133 @@
+---
+/**
+ * One scene of a menu, on a 764 x 480 stage.
+ *
+ * The ground says who acts: Payvol is blue, the one who pays is orange, the one
+ * who is paid is green, and code is ink. The invoice number is the blue chip in
+ * every scene that has one.
+ */
+import Co from '../Co.astro';
+import Coin from '../Coin.astro';
+import Icon from '../Icon.astro';
+import Qr from './Qr.astro';
+import { grouped } from '../../../lib/product/reconcile-run';
+import { HOME_COLUMNS, books, files, offer, options, taken, weighed } from '../../../lib/landing-page';
+import * as M from '../../../lib/landing-menu';
+
+interface Props {
+  of: string;
+}
+const { of } = Astro.props;
+const e = M.example;
+const late = weighed.answers.find((a) => a.axis === 'timing')!.says;
+---
+
+{of === 'request' && (
+  <div class="s-request">
+    <div class="s-qr"><Qr of={M.invoiceQr} /></div>
+    <p class="s-bubble ld-mono">canton:northwind-supply…<wbr />&reference=<b>{e.invoice}</b></p>
+    <div class="s-tap"><i /><i /><i /><span><Icon name="tap" /></span></div>
+    <p class="s-tapsay">Hold a phone to it</p>
+  </div>
+)}
+{of === 'verify' && (
+  <ul class="s-verify">
+    {M.fields.map((f, i) => (
+      <li style={`--i:${i}`}><span class="ld-mono">{f.key}</span><b class:list={['ld-mono', { 'is-num': !f.says }]}>{f.value}</b>{f.says && <em><Icon name="check" />{f.says}</em>}</li>
+    ))}
+  </ul>
+)}
+{of === 'route' && (
+  <div class="s-route">
+    <p><Co of="acme" size="44px" />{e.buyer}</p>
+    <svg viewBox="0 0 110 220" aria-hidden="true"><path pathLength="1" d="M0 110h26c34 0 18-59 52-59h32" /><path pathLength="1" d="M0 110h26c34 0 18 59 52 59h32" /></svg>
+    <div>
+      {options.map((o) => (
+        <section><strong>{o.id === 'same-day' ? 'Same day' : 'Standard'}</strong>{o.needs.map((n) => <span><Icon name="check" />{n}</span>)}</section>
+      ))}
+    </div>
+  </div>
+)}
+{of === 'observe' && (
+  <div class="s-observe">
+    <p class="s-big"><span>{offer.arrived}</span><b>{taken.arrived}</b></p>
+    <Coin size="26px" />
+    <ol><li><strong>Offered</strong>{offer.offered}</li><li><strong>Settled</strong>{taken.on}</li></ol>
+  </div>
+)}
+{of === 'reconcile' && (
+  <div class="s-reconcile">
+    <section><h4>Asked</h4><p>{grouped(e.total)}</p><p>31 Aug 2026</p></section>
+    <section><h4>Paid</h4><p>{taken.arrived}</p><p>{taken.on}</p></section>
+    <b class="s-bridge">{e.invoice}</b>
+    <em class="s-late">{late}</em>
+  </div>
+)}
+{of === 'connect' && (
+  <div class="s-connect">
+    <p>{files[0]!.file}</p>
+    <table>
+      <tr>{HOME_COLUMNS.map((c) => <th>{c.name}</th>)}</tr>
+      <tr class="is-this"><td><b class="s-chip">{books.reference}</b></td><td>{books.settledOn}</td><td>{books.amount}</td><td>{books.closureReadiness}</td></tr>
+      {[0, 1, 2].map(() => <tr><td /><td /><td /><td /></tr>)}
+    </table>
+  </div>
+)}
+
+{of === 'b2b-invoicing' && (
+  <div class="s-paper">
+    <header><Co of="northwind" size="40px" /><strong>{e.seller}</strong><span>Invoice<b>{e.invoice}</b></span></header>
+    <table>{M.lines.map((l) => <tr><td>{l.item}</td><td>{l.qty}</td><td>{grouped(l.sum)}</td></tr>)}<tr class="is-sum"><td colspan="2">Total, Canton Coin</td><td>{grouped(e.total)}</td></tr></table>
+    <footer><div><Qr of={M.invoiceQr} /></div><p><strong>Pay this invoice</strong>The number is already in the code.</p></footer>
+  </div>
+)}
+{of === 'merchant-pos' && (
+  <div class="s-counter">
+    <div class="s-stand"><strong>Pay here</strong><Qr of={M.counterQr} /><span>{M.counter.amount} <Coin bare size="20px" /></span></div>
+    <svg class="s-cup" viewBox="0 0 120 130" aria-hidden="true"><path d="M88 46h10a17 17 0 0 1 0 34H86" fill="none" stroke="#fff" stroke-width="9" /><path d="M14 34h78l-7 82a10 10 0 0 1-10 9H31a10 10 0 0 1-10-9z" fill="#fff" /><path d="M18 58h70l-3 30H21z" fill="#0b0f1a" /></svg>
+    <b class="s-chip">{M.counter.reference}</b>
+    <i class="s-top" />
+  </div>
+)}
+{of === 'treasury' && (
+  <div class="s-treasury">
+    <section><Co of="acme" size="40px" /><strong>Operations</strong><span>pays</span></section>
+    <div><p>{grouped(M.internal.amount)}</p><i /><b class="s-chip">{M.internal.reference}</b></div>
+    <section><Co of="acme" size="40px" /><strong>Treasury</strong><span>asked for it</span></section>
+  </div>
+)}
+{of === 'agent-payments' && (
+  <pre class="s-term ld-mono"><span><i>request</i>  &#123;</span><span>  "type": <em>"transfer"</em>,</span><span>  "amount": <em>"{M.job.amount}"</em>,</span><span>  "reference": <b>"{M.job.reference}"</b></span><span>&#125;</span><span class="is-out"><i>validate</i> valid: true</span><span class="is-out"><i>encode</i>   {M.job.line.slice(0, 26)}…</span></pre>
+)}
+{of === 'validator-services' && (
+  <div class="s-bills">
+    <header>Node operation<span>Read on your own node</span></header>
+    {M.nodeBills.map((b, i) => <p><b class="s-chip">{b.reference}</b><span>{grouped(b.amount)}</span><em class:list={{ 'is-wait': i === 2 }}>{i === 2 ? 'Offered' : 'Settled'}</em></p>)}
+  </div>
+)}
+{of === 'marketplace-payouts' && (
+  <div class="s-payouts">
+    <svg viewBox="0 0 200 300" aria-hidden="true">{[37, 112, 188, 263].map((y) => <path pathLength="1" d={`M0 150h40c60 0 30 ${y - 150} 90 ${y - 150}h70`} />)}</svg>
+    <span>One market</span>
+    <ul>{M.payouts.map((p) => <li><b class="s-chip">{p.reference}</b>{grouped(p.amount)}</li>)}</ul>
+  </div>
+)}
+
+{of === 'quickstart' && (
+  <div class="s-code"><pre class="ld-code"><code set:html={M.code.first.map((l) => `<span>${l}</span>`).join('')} /></pre></div>
+)}
+{of === 'install' && (
+  <div class="s-install"><p class="ld-mono"><i>$</i> {M.install.line}<u /></p><ul><li><b class="ld-mono">@payvol/core</b>Write, read and check a request</li><li><b class="ld-mono">@payvol/qr</b>Carry it as a QR, a link or a tap</li></ul><span>{M.install.version}</span></div>
+)}
+{of === 'observe-guide' && (
+  <div class="s-code"><pre class="ld-code"><code style={`counter-reset: l ${M.code.observeFrom}`} set:html={M.code.observe.map((l) => `<span>${l}</span>`).join('')} /></pre></div>
+)}
+{of === 'localnet' && (
+  <ol class="s-steps">{['Start a network of your own', 'Give two parties a key each', 'Write a request, read it back from the QR', 'Send the transfer', 'Accept it, and read the settlement'].map((t, i) => <li style={`--i:${i}`}><i>{i + 1}</i>{t}</li>)}</ol>
+)}
+{of === 'carriers' && (
+  <ul class="s-calls">{M.carriers.map((c, i) => <li><span><Icon name={(['qr', 'link', 'tap'] as const)[i]!} /></span><b class="ld-mono">{c.call}</b><em class="ld-mono">{c.gives}</em></li>)}</ul>
+)}
+{of === 'reason-codes' && (
+  <ul class="s-codes">{M.codes.map((c) => <li><b class="ld-mono">{c.code}</b><span>{c.cause}</span></li>)}</ul>
+)}

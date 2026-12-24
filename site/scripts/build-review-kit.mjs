@@ -521,9 +521,6 @@ function checks() {
       const pm = ph.match(/data-status="([a-z-]+)"/);
       if (pm) seen.productPage = pm[1];
     }
-    const appHtml = ROUTES.includes('/app') ? htmlOf('/app') : '';
-    const am = appHtml.match(new RegExp(`${id}[\\s\\S]{0,240}?pva-mod-status[^>]*>([^<]+)<`, 'i'));
-    if (am) seen.appNav = text(am[1]).toLowerCase().replace(/\s+/g, '-');
     const values = [...new Set(Object.values(seen).filter(Boolean))];
     if (values.length > 1) {
       rows.status.push({ module: id, seen });
