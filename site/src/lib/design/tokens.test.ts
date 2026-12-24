@@ -18,20 +18,19 @@
  *
  * This test enforces only the mechanical half: no token added by the site may
  * hold a hex value the brand kit already holds under another name.
- *
- * KNOWN PRE-EXISTING VIOLATIONS, in `app.css`, are listed in `CONSOLE_DEBT`
- * below. They are real and they are the console's, and they are fixed when the
- * console is ported rather than silently now. A gate that starts by editing code
- * it was not asked to touch is a gate nobody trusts.
+ * It reads every stylesheet of the site.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const BRAND = join(ROOT, 'brand', 'color', 'payvol.tokens.css');
-const GLOBAL = join(ROOT, 'site', 'src', 'styles', 'global.css');
+const STYLES = join(ROOT, 'site', 'src', 'styles');
+const sheets = readdirSync(STYLES, { recursive: true, encoding: 'utf8' }).filter((f) =>
+  f.endsWith('.css'),
+);
 
 /** `--name: #hex` definitions, lowercased value, in source order. */
 function hexTokens(file: string): { name: string; value: string }[] {
@@ -41,22 +40,6 @@ function hexTokens(file: string): { name: string; value: string }[] {
     value: (m[2] as string).toLowerCase(),
   }));
 }
-
-/**
- * Console tokens that re-type a brand value.
- *
- * THIS LIST IS NOW EMPTY, which was the point of recording it. When it was
- * written it held --pva-accent, --pva-accent-solid and --pva-panel-2, all
- * re-typing kit colours, and the note said they would be resolved when the
- * console was ported rather than silently fixed by a gate that had been asked to
- * do something else. The console port is that moment: all three now reference
- * `var(--pv-blue-600)` and `var(--pv-paper)` directly.
- *
- * The empty array stays rather than the mechanism being deleted, because the
- * next person to add a console token needs somewhere to argue for an exception,
- * and an empty list is a clearer signal than no list.
- */
-const CONSOLE_DEBT: string[] = [];
 
 const brand = hexTokens(BRAND);
 const brandByValue = new Map(brand.map((t) => [t.value, t.name]));
@@ -81,7 +64,9 @@ describe('the brand kit is the palette', () => {
 });
 
 describe('no site token re-types a brand colour', () => {
-  const site = hexTokens(GLOBAL);
+  const site = sheets.flatMap((f) =>
+    hexTokens(join(STYLES, f)).map((t) => ({ ...t, name: `${f} ${t.name}` })),
+  );
 
   it('found site tokens to check', () => {
     expect(site.length).toBeGreaterThan(0);
@@ -89,7 +74,6 @@ describe('no site token re-types a brand colour', () => {
 
   it('every site hex token holds a value the kit does not already name', () => {
     const dupes = site
-      .filter((t) => !CONSOLE_DEBT.includes(t.name))
       .filter((t) => brandByValue.has(t.value))
       .map((t) => `${t.name}: ${t.value} is already ${brandByValue.get(t.value)}`);
     expect(

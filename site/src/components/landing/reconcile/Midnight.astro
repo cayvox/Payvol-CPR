@@ -1,0 +1,50 @@
+---
+/**
+ * The last millisecond of the due day and the first one after it. Both answers
+ * are the library's. The clocks underneath show the same instant elsewhere, and
+ * the reader's own is added in the browser.
+ */
+import { live } from '../../../lib/landing-page';
+import { EDGE, clockIn, wholeClock } from '../../../lib/landing-reconcile';
+import { shortDay, timingAt, type Asked } from '../../../lib/product/reconcile-run';
+
+const asked = JSON.parse(live) as Asked;
+const at = EDGE.map((iso) => ({ iso, timing: timingAt(asked, iso).timing, ...clockIn('UTC', iso) }));
+if (at.map((a) => a.timing).join() !== 'on-time,late' || asked.payload.dueDate !== EDGE[0]!.slice(0, 10))
+  throw new Error('reconcile: the due day no longer ends at midnight, UTC.');
+const later = '2026-09-10T10:00:00Z';
+if (timingAt(asked, EDGE[0]!, later).timing !== 'on-time') throw new Error('reconcile: reading late made the payment late.');
+const says = ['On time', 'Late'];
+const CITIES = [['New York', 'America/New_York'], ['London', 'Europe/London'], ['Istanbul', 'Europe/Istanbul'], ['Tokyo', 'Asia/Tokyo']] as const;
+---
+
+<section class="rc-edge" aria-labelledby="rc-edge-title" data-tone="solid" data-edge>
+  <div class="ld-w ld-top">
+    <h2 id="rc-edge-title">One millisecond<br /> makes it late.</h2>
+    <p><span class="rc-nb">{asked.payload.reference}</span> was due on 31 August, and that day ends at midnight, UTC. Only the time it settled on the ledger counts. Read it nine days later and the answer is the same.</p>
+  </div>
+  <div class="rc-clock">
+    <p class="rc-date"><span>{at.map((a) => <b>{shortDay(a.iso)}</b>)}</span> UTC</p>
+    <p class="rc-digits" aria-hidden="true">
+      {[...at[0]!.time].map((c, i) => /\d/.test(c) ? <span class="rc-reel" style={`--i:${11 - i}`}><i>{c}</i><i>{at[1]!.time[i]}</i></span> : <span>{c}</span>)}
+    </p>
+    <div class="rc-tell">
+      <div role="status">
+        {at.map((a, i) => <p data-when={i} hidden={i > 0}><span class="sr-only">Settled at {a.time}, UTC: </span><b>{says[i]}</b><code>timing: '{a.timing}'</code></p>)}
+      </div>
+      <button type="button" data-tick data-a="One millisecond later" data-b="One millisecond earlier">One millisecond later</button>
+    </div>
+  </div>
+  <ul class="rc-zones" aria-label="The same moment on other clocks">
+    {CITIES.map(([city, zone]) => {
+      const [a, b] = EDGE.map((iso) => wholeClock(clockIn(zone, iso)));
+      return <li data-zone={zone}><span>{city}</span><b data-a={a!.time} data-b={b!.time}>{a!.time}</b><span data-a={a!.day} data-b={b!.day}>{a!.day}</span></li>;
+    })}
+    <li class="is-yours" data-yours hidden><span>Your clock</span><b></b><span></span></li>
+  </ul>
+</section>
+
+<script>
+  import { initEdge } from '../../../lib/landing-reconcile';
+  initEdge();
+</script>

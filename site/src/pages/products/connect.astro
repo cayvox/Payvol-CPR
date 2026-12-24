@@ -1,177 +1,142 @@
 ---
 /**
- * Connect: what it will do, who it is for, and how to start before it exists.
+ * Connect: the payment as a line the reader's own books can import.
  *
- * PLANNED, AND THE PAGE OBEYS THAT. No evidence, no metric and no code sample:
- * the packages export no Connect function, so a sample would be a fabricated
- * API signature (CONTRIBUTING.md, "Never fabricate"). `module-status.test.ts` fails a planned
- * page that passes one. What the module will do is written in the future tense.
- *
- * The page used to explain its own missing sample to the visitor ("the adapters
- * are not written, and an API that does not exist cannot have a signature").
- * That was a sentence about the page rather than the product, and ADR-0121
- * removed it. The hero's one line, `NOT_BUILT_LINE`, says it is not built and
- * there is nothing to install (ADR-0122). How to start is the record Connect
- * will carry, which Reconcile returns today.
+ * The first screen is the thing itself. Every column is the reader's to name or
+ * leave out, and `writePostings()` writes the file again as they type. The
+ * account column starts empty and stays empty until the reader fills it,
+ * because Connect never picks one.
  */
 import Base from '../../layouts/Base.astro';
-import ModuleHero from '../../components/ds/ModuleHero.astro';
-import SectionHead from '../../components/ds/SectionHead.astro';
-import Bento from '../../components/ds/Bento.astro';
-import BentoCell from '../../components/ds/BentoCell.astro';
-import Figure from '../../components/ds/Figure.astro';
-import ThreeColumn from '../../components/ds/ThreeColumn.astro';
-import Boundaries from '../../components/ds/Boundaries.astro';
-import UsedBy from '../../components/product/UsedBy.astro';
-import GetStarted from '../../components/product/GetStarted.astro';
+import Icon from '../../components/landing/Icon.astro';
+import Cmd from '../../components/landing/Cmd.astro';
+import { around } from '../../lib/landing-connect';
+import { books, colour } from '../../lib/landing-page';
+import { SHAPES, fileOf, type PostingColumn, type PostingField } from '../../lib/product/connect-run';
+import { moduleById, versionsFor } from '../../lib/product/modules';
+import { sampleFor } from '../../lib/product/samples';
+import { SOLUTIONS } from '../../lib/product/solutions';
+import '../../styles/landing/page.css';
+import '../../styles/landing/connect.css';
+import '../../styles/landing/end.css';
 
-import ConnectOverview from '../../components/figures/ConnectOverview.astro';
-import WhatIsRealToday from '../../components/figures/WhatIsRealToday.astro';
-import OneShapeOut from '../../components/figures/OneShapeOut.astro';
-import AdaptToTheirSystem from '../../components/figures/AdaptToTheirSystem.astro';
-import IsoChecklist from '../../components/figures/IsoChecklist.astro';
-
-import { moduleById } from '../../lib/product/modules';
-
-const module = moduleById('connect');
-
-const how = [
-  {
-    n: '01',
-    title: 'Take',
-    points: [
-      'Read reconciliation records as they are appended',
-      'Keep the ones a given target cares about',
-      'Follow the supersession chain, never the first version alone',
-    ],
-  },
-  {
-    n: '02',
-    title: 'Shape',
-    points: [
-      "Map fields into the target's own vocabulary",
-      "Write down what the mapping loses, in the adapter's own docs",
-      'Refuse to invent a field the record does not contain',
-    ],
-  },
-  {
-    n: '03',
-    title: 'Deliver',
-    points: [
-      'Push, or wait to be pulled, whichever the target prefers',
-      'Retry without producing a second posting',
-      'Leave a local trail of what was delivered and when',
-    ],
-  },
+const mod = moduleById('connect');
+const ROWS: { from: PostingField; says: string; name: string; off?: boolean }[] = [
+  { from: 'reference', says: 'Invoice number', name: 'Invoice' },
+  { from: 'settledOn', says: 'Day it was paid', name: 'Paid on' },
+  { from: 'amount', says: 'Amount', name: 'Amount' },
+  { from: 'paidBy', says: 'Who paid', name: 'Payer' },
+  { from: 'closureReadiness', says: 'Ready to close', name: 'Status' },
+  { from: 'dueDate', says: 'Due date', name: 'Due', off: true },
+  { from: 'recordId', says: 'Record it came from', name: 'Record', off: true },
 ];
-
-const boundaries = [
-  {
-    title: 'It does not post to your ledger',
-    line: "An adapter delivers a record. Whether that becomes a journal entry is your accounting system's decision, under your controls and your approvals.",
-  },
-  {
-    title: 'It does not interpret accounting',
-    line: 'No revenue recognition, no tax treatment, no classification beyond what the reconciliation record already states.',
-  },
-  {
-    title: 'It does not become a hosted integration service',
-    line: 'Adapters run where your records are. There is no Payvol middleware sitting between your ledger and your ERP.',
-  },
-  {
-    title: 'It does not claim a standard it has not passed',
-    line: 'Alignment is stated. Compliance needs a validated sample and a successful import into software Payvol did not write.',
-  },
+const opening: PostingColumn[] = [
+  ...ROWS.filter((r) => !r.off).map(({ name, from }) => ({ name, from })),
+  { name: 'Account', value: '' },
 ];
+const wrote = fileOf(books, opening, 'csv');
+if (!wrote.ok) throw new Error(`connect: the opening file is refused (${wrote.why}).`);
+const short = (v: string | null) => (v && v.length > 22 ? `${v.slice(0, 18)}…` : v);
+
+const SOURCES = [
+  { of: 'The request', is: 'request', gives: [['Invoice', books.reference], ['Due', books.dueDate], ['Paid to', 'Northwind Supply']] },
+  { of: 'The payment', is: 'payment', gives: [['Amount', books.amount], ['Paid on', books.settledOn], ['Paid by', books.paidBy]] },
+  { of: 'The record', is: 'record', gives: [['Amount', books.amountStatus], ['Timing', books.timing], ['Closing', books.closureReadiness]] },
+];
+const REFUSES = [
+  ['A record of another request', 'The invoice and the payment have to be the same story.'],
+  ['A total nobody could work out', 'No line is better than a line with a guessed amount.'],
+  ['Two columns with one name', 'One of the two values would be lost.'],
+  ['A cell a spreadsheet would run', 'An invoice number that starts like a formula is stopped in a CSV.'],
+];
+const uses = SOLUTIONS.filter((s) => s.modules.includes(mod.id));
 ---
 
 <Base>
-  <ModuleHero
-    module={module}
-    title="The last mile of a payment is somebody's existing system."
-    lead="Connect will carry a reconciliation record out to the software a finance team already runs, in the shape that software expects. Nobody changes their ERP to accept a better payment format."
-    primary={{ href: '#get-started', label: 'Start with the record' }}
-    secondary={{ href: '/products', label: 'See all modules' }}
-    chips={['one record', 'thin adapters']}
-  >
-    <Figure><ConnectOverview /></Figure>
-  </ModuleHero>
+  <div class="ld cx">
+    <section class="cx-open" aria-labelledby="cx-title" data-tone="solid">
+      <div class="ld-w cx-top">
+        <h1 id="cx-title">The line your<br /> books want.</h1>
+        <p>{mod.name} writes a Canton payment in the columns your books already use. Name them, and the file follows.</p>
+      </div>
+      <form class="cx-run" data-columns data-draft={JSON.stringify(books)}>
+        <div class="cx-rows">
+          <p class="cx-heads" aria-hidden="true"><span>From the payment</span><span>Your column name</span></p>
+          {ROWS.map((r) => (
+            <div class="cx-row" data-row={r.from} data-out-of-it={r.off ? '' : undefined}>
+              <label class="cx-keep"><input type="checkbox" checked={!r.off} /><i><Icon name="check" /></i><span>{r.says}<b class:list={{ 'is-num': r.from === 'reference' }}>{short(books[r.from])}</b></span></label>
+              <input data-name-of type="text" value={r.name} maxlength="24" autocomplete="off" spellcheck="false" aria-label={`Column name for: ${r.says}`} />
+            </div>
+          ))}
+          <div class="cx-row is-own" data-row="account">
+            <label class="cx-keep"><input type="checkbox" checked /><i><Icon name="check" /></i><span>Account<input data-own type="text" value="" placeholder="Yours to write" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Your account code" /></span></label>
+            <input data-name-of type="text" value="Account" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Column name for: Account" />
+          </div>
+        </div>
+        <div class="cx-sheet">
+          <fieldset>
+            <legend class="sr-only">The shape of the file</legend>
+            {SHAPES.map((s, i) => <label><input type="radio" name="shape" value={s.id} checked={i === 0} /><span>{s.says}</span></label>)}
+          </fieldset>
+          <p class="cx-name" data-name aria-live="polite">{SHAPES[0].file}</p>
+          <pre class="ld-mono" tabindex="0" aria-label="The file"><code data-out>{around(wrote.text, books.reference!).map((t, n) => (n === 1 ? <b>{t}</b> : t))}</code></pre>
+          <div class="cx-grid" data-grid tabindex="0" role="region" aria-label="The file, opened in a spreadsheet">
+            <p>Opened in a spreadsheet</p>
+            <table>
+              <tr>{opening.map((c) => <th>{c.name}</th>)}</tr>
+              <tr>{opening.map((c) => <td>{'from' in c ? (c.from === 'reference' ? <b>{books.reference}</b> : books[c.from]) : c.value}</td>)}</tr>
+            </table>
+          </div>
+          <div class="cx-take">
+            <button type="button" class="ld-btn" data-copy={wrote.text} data-copy-file><span class="is-copy">Copy the file</span><span class="is-done">Copied</span></button>
+            <a class="ld-btn" data-save>Download</a>
+          </div>
+        </div>
+      </form>
+    </section>
 
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead
-        eyebrow="What it will do"
-        title="One record underneath, and an adapter per system."
-        lead="The reconciliation record exists today: Reconcile returns it, with its fields typed in the package. Connect adds the adapters that would carry that record into named finance systems."
-      />
+    <section class="cx-from" aria-labelledby="cx-from-title" data-tone="solid">
+      <div class="ld-w ld-top">
+        <h2 id="cx-from-title">Three sources,<br /> one line.</h2>
+        <div><p>What was asked, what arrived and what was concluded sit in three places. One call joins them, and checks that they are about the same payment.</p></div>
+      </div>
+      <div class="cx-three">
+        {SOURCES.map((s) => (
+          <article class={`is-${s.is}`}>
+            <h3>{s.of}</h3>
+            <dl>{s.gives.map(([k, v]) => <div><dt>{k}</dt><dd class:list={{ 'is-num': v === books.reference }}>{v}</dd></div>)}</dl>
+          </article>
+        ))}
+      </div>
+    </section>
 
-      <Bento class="mt-12">
-        <BentoCell span={3} title="What exists, and what does not yet" icon="ledger">
-          <p class="pv-ds-kicker">Solid and dashed</p>
-          <p>
-            The left column is the record Reconcile returns. The right column is the set of
-            adapters Connect will add. A team can map the left column into its own system now.
-          </p>
-          <Figure><WhatIsRealToday /></Figure>
-        </BentoCell>
+    <section class="cx-never" aria-labelledby="cx-never-title" data-tone="ink">
+      <div class="ld-w">
+        <h2 id="cx-never-title">It never posts, never picks an account and never decides tax.</h2>
+        <p>You get a file. You, or a system of yours, post it. And there are lines it will not write:</p>
+        <dl>{REFUSES.map(([t, w]) => <div><dt>{t}</dt><dd>{w}</dd></div>)}</dl>
+      </div>
+    </section>
 
-        <BentoCell span={3} title="The record does not change shape to travel" icon="reconcile">
-          <p class="pv-ds-kicker">One record underneath</p>
-          <p>
-            An adapter will render it as a journal line, an API call, or a bank message. The record
-            underneath stays identical, so two systems fed by two adapters still agree about what
-            happened.
-          </p>
-          <Figure><OneShapeOut /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Adapters fit their system, not the other way round" icon="bridge">
-          <p class="pv-ds-kicker">Their schema wins</p>
-          <p>
-            Their schema is a decade old, their release train is quarterly, and an auditor already
-            signed off on it. An adapter will absorb the mismatch rather than ask the target to
-            change.
-          </p>
-          <Figure><AdaptToTheirSystem /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="ISO 20022 alignment is a checklist, not a claim" icon="invoice" dark>
-          <p class="pv-ds-kicker">Aligned, not compliant</p>
-          <p>
-            The data model lines up with the request-to-pay message family. Compliance is a
-            different word: it needs a validated sample accepted by software Payvol did not write.
-          </p>
-          <Figure><IsoChecklist /></Figure>
-        </BentoCell>
-      </Bento>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec soft">
-    <div class="pv-container">
-      <SectionHead eyebrow="How it will work" title="Take, shape, deliver." />
-      <ThreeColumn columns={how} />
-    </div>
-  </section>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead eyebrow="Scope" title="What Connect will leave to your systems." />
-      <Boundaries items={boundaries} />
-    </div>
-  </section>
-
-  <UsedBy
-    module={module.id}
-    audience="Finance teams whose ERP, treasury system or bank expects payment data in its own format."
-  />
-
-  <GetStarted
-    title="Start with the record it will carry."
-    lead="The record it will carry is the one Reconcile returns, so a team can map those fields into its own system today and keep that mapping when an adapter arrives."
-    links={[
-      { href: '/products/reconcile', label: 'The record it will carry' },
-      { href: '/app/match', label: 'See a record produced' },
-    ]}
-  />
+    <section class="cx-code" aria-labelledby="cx-code-title" data-tone="solid">
+      <div class="ld-w ld-top">
+        <h2 id="cx-code-title">Two calls.</h2>
+        <div><p>Both are plain functions. They open no connection and keep nothing.</p><div class="cx-get" id="get-started"><Cmd of={[mod]} /><span data-version>{versionsFor([mod])}</span></div></div>
+      </div>
+      <div class="cx-sample"><pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(sampleFor('connect')).map((l) => `<span>${l}</span>`).join('')} /></pre></div>
+      <p class="ld-w cx-for" id="used-by">For finance teams whose accounting system, treasury system or bank expects payments in its own format.</p>
+      <nav class="ld-w cx-on" aria-label="Where to go next">
+        {uses.map((s) => <a href={s.href}>{s.name}<Icon name="arrow" /></a>)}
+        <a href="/products/reconcile">Reconcile, the step before<Icon name="arrow" /></a>
+        <a href="/docs/reference/record">What the record says<Icon name="arrow" /></a>
+        <a href="/products">All six modules<Icon name="arrow" /></a>
+      </nav>
+      <p class="ld-w cx-note">The invoice, both companies and the payment are invented. The file is what @payvol/core writes for them, with the 0.2 draft profile.</p>
+    </section>
+  </div>
 </Base>
+
+<script>
+  import { initColumns } from '../../lib/landing-connect';
+  initColumns();
+</script>

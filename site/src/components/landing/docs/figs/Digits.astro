@@ -1,0 +1,14 @@
+---
+/** Type a reference and watch the identifier. Worked out in the reader's own browser. */
+import { exampleInput } from '../../../../lib/landing-page';
+import { runRequest } from '../../../../lib/product/request-run';
+const first = runRequest(JSON.parse(exampleInput));
+if (!first.ok) throw new Error('docs: the example request is refused.');
+---
+
+<figure class="df df-digits" data-doc-digits data-input={exampleInput}>
+  <label><span>Reference</span><input type="text" value="INV-0045" maxlength="24" autocomplete="off" spellcheck="false" /></label>
+  <p class="ld-mono" data-out>{[...first.artifact.digest].map((c) => <i>{c}</i>)}</p>
+  <p class="df-digits-say" data-say role="status">Change one character.</p>
+  <figcaption>The identifier of the 0.1 request in <a href="/docs/quickstart">Your first request</a>. It is worked out on this page by the same package, and sent nowhere.</figcaption>
+</figure>

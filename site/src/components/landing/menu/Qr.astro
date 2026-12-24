@@ -1,0 +1,9 @@
+---
+/** A request's code as one path. */
+interface Props {
+  of: { size: number; d: string };
+}
+const { of } = Astro.props;
+---
+
+<svg viewBox={`-3 -3 ${of.size + 6} ${of.size + 6}`} shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0f1a" d={of.d} /></svg>

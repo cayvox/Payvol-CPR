@@ -1,0 +1,60 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Note from '../../../components/landing/docs/Note.astro';
+---
+
+<DocsShell current="/docs/guides/migrate">
+  <p>
+    <code>0.1</code> is the profile on npm that wallets and links use today. <code>0.2-draft</code>
+    is the next one. It is in the same package, under <code>@payvol/core/draft02</code>, and it can
+    still change. 0.1 gets no new fields any more, and keeps working.
+  </p>
+  <Note tone="sun">
+    <p>
+      <strong>You don’t have to move yet.</strong> Send 0.1 to customers. Use the draft where you
+      control both ends, or to try Observe and Reconcile, which are built on it.
+    </p>
+  </Note>
+
+  <h2 id="changes">What changes</h2>
+  <table>
+    <thead><tr><th>In 0.1</th><th>In 0.2</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>One flat object</td><td>A payload, and an optional envelope around it</td><td>Signing a request no longer changes what it is.</td></tr>
+      <tr><td><code>recipient</code></td><td><code>payee</code> and <code>destination</code></td><td>Who asks and which account is paid can be different.</td></tr>
+      <tr><td><code>instrument</code>, one string</td><td><code>instrument</code> with <code>admin</code> and <code>id</code></td><td>Nobody has to cut a string to find the registry.</td></tr>
+      <tr><td><code>expiry</code> optional</td><td><code>expiry</code> required</td><td>A request without an end can be paid again years later.</td></tr>
+      <tr><td>No network named</td><td><code>executionScope</code> required</td><td>A DevNet request can’t be mistaken for another network’s.</td></tr>
+      <tr><td>Unknown fields ignored</td><td>Unknown fields refused</td><td>Nothing rides along that the reader didn’t understand.</td></tr>
+      <tr><td>Control and format characters allowed</td><td>Refused</td><td>The commonest way to make two requests look the same is closed.</td></tr>
+      <tr><td>A plain hash</td><td>A hash that names its own purpose</td><td>It can’t be confused with any other hash.</td></tr>
+      <tr><td>Has a <code>canton:</code> line</td><td>JSON only</td><td>The line for 0.2 isn’t decided yet.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="convert">Convert one</h2>
+  <p>
+    Most fields carry over. Three questions have no answer in a 0.1 request, so your code has to give
+    them: which network, until when, and whether a signature is needed. If the old request left the amount
+    open, you need that too, and <code>reason</code> has no place in 0.2.
+  </p>
+  <Run id="move-to-draft" />
+
+  <h2 id="both">Living with both</h2>
+  <p>
+    Each reader refuses the other’s requests, on purpose. Give it the bare payload and the code is
+    <code>UNKNOWN_VERSION</code>. Give it the whole object and it can be <code>UNKNOWN_FIELD</code>
+    or <code>UNKNOWN_TYPE</code>. A
+    reader that half understands a request is worse than one that says no. Look at the version first, <code>version</code> in 0.1 and <code>payload.version</code> in 0.2,
+    and send each request to its own reader. The <code>canton:</code> form has
+    no version field: read it as 0.1.
+  </p>
+
+  <h2 id="identifiers">Old identifiers stay old</h2>
+  <p>
+    The same invoice has one identifier in 0.1 and another in 0.2, and there is no way to turn one
+    into the other. Keep the one you sent it under. Don’t convert a request that is already in
+    somebody’s inbox: let it be paid or expire, and use the new profile for the next one.
+  </p>
+</DocsShell>

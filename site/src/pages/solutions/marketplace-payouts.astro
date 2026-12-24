@@ -1,0 +1,26 @@
+---
+/**
+ * Marketplace payouts: one sum cut a hundred ways, a belt of parcels to ask
+ * about, a row of dominoes, and a parcel that opens.
+ */
+import Base from '../../layouts/Base.astro';
+import Friday from '../../components/landing/solutions/payouts/Friday.astro';
+import Strip from '../../components/landing/solutions/payouts/Strip.astro';
+import Row from '../../components/landing/solutions/payouts/Row.astro';
+import Parcel from '../../components/landing/solutions/payouts/Parcel.astro';
+import Build from '../../components/landing/solutions/payouts/Build.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/payouts.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
+---
+
+<Base>
+  <div class="ld mk">
+    <Friday />
+    <Strip />
+    <Row />
+    <Parcel />
+    <Build />
+  </div>
+</Base>

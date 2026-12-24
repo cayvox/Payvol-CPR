@@ -167,7 +167,9 @@ describe('decimal places come from the registry, and nothing rounds', () => {
     const { expiry: _e, ...noExpiry } = { ...REQUEST, amount: '0.01500000001' };
     void _e;
     const scale = 'too many';
-    expect(payRefusal(noExpiry, { tone: 'error', warnings: [] }, scale)).toMatch(/v0\.1/);
+    expect(payRefusal(noExpiry, { tone: 'error', warnings: [] }, scale)).toMatch(
+      /does not pass its checks/,
+    );
     expect(payRefusal(noExpiry, CLEAN, scale)).toMatch(/too many/);
   });
 
@@ -280,7 +282,7 @@ describe('the registry read', () => {
 
 describe('the review a payer reads before signing', () => {
   it('states the deadline as a UTC time first, then how far off it is', () => {
-    expect(deadlineLine('2026-10-22T06:45:12Z', NOW)).toBe('2026-10-22 06:45 UTC · in 3 days');
+    expect(deadlineLine('2026-10-22T06:45:12Z', NOW)).toBe('22 October 2026, 06:45 UTC, in 3 days');
     expect(deadlineLine(undefined, NOW)).toBe('no deadline, so it cannot be paid');
   });
 
@@ -318,10 +320,10 @@ describe('the review a payer reads before signing', () => {
 });
 
 describe('the requester’s name is shown as their claim, not as a fact', () => {
-  it('is quoted and attributed to the request, never stated', () => {
-    expect(askingLine('Example Merchant')).toBe('from “Example Merchant”');
+  it('is quoted, never stated', () => {
+    expect(askingLine('Example Merchant')).toBe('“Example Merchant”');
     expect(askingLine('Example Merchant')).not.toMatch(/is asking to be paid/);
-    expect(askingLine(undefined)).toBe('from a requester who gave no name');
+    expect(askingLine(undefined)).toBe('A requester who gave no name');
   });
 
   it('heads the checks with a warning that nothing verifies it', () => {
@@ -334,7 +336,7 @@ describe('the requester’s name is shown as their claim, not as a fact', () => 
     );
     expect(checks[0]).toEqual({
       tone: 'warn',
-      text: '“Payvol Support” is a name the requester typed. Nothing verifies it; the party id under Pay to is who receives the payment.',
+      text: '“Payvol Support” is a name the requester typed. Nobody has checked it. The party id under Paid to is who receives the money.',
     });
   });
 
@@ -342,7 +344,7 @@ describe('the requester’s name is shown as their claim, not as a fact', () => 
     const page = readFileSync(join(SITE_SRC, 'pages', 'app', 'pay.astro'), 'utf8');
     expect(page).toMatch(/data-pay="who-tag"[\s\S]{0,400}name not verified/);
     const pay = readFileSync(join(HERE, 'pay.ts'), 'utf8');
-    expect(pay).toContain("'not payable' : 'well formed'");
+    expect(pay).toContain("'well formed' : 'not payable'");
   });
 });
 
@@ -404,7 +406,7 @@ describe('BitSafe’s mark is loaded from their brand kit, not shipped', () => {
     expect(text).toContain(CBTC_MARK_SHA256);
   });
 
-  it.each([['site/src/pages/app/pay.astro'], ['site/src/pages/app/request.astro']])(
+  it.each([['site/src/pages/app/pay.astro'], ['site/src/components/app/AssetPicker.astro']])(
     '%s takes the mark from cbtc-mark.ts and sends no referrer for it',
     (path) => {
       const page = readFileSync(join(REPO, path), 'utf8');

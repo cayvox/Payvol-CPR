@@ -1,0 +1,71 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Axes from '../../../components/landing/docs/figs/Axes.astro';
+---
+
+<DocsShell current="/docs/reference/record">
+  <p>
+    <code>reconcile()</code> returns one of these. It is plain JSON, it never changes after it is
+    made, and it says why it says what it says.
+  </p>
+  <Run id="reconciliation-record" wrap />
+
+  <h2 id="axes">Five answers</h2>
+  <Axes />
+  <table>
+    <thead><tr><th><code>status</code></th><th>What is compared</th></tr></thead>
+    <tbody>
+      <tr><td><code>amount</code></td><td>The sum of everything paid, with the amount asked for.</td></tr>
+      <tr><td><code>timing</code></td><td>When the last part settled, with the due date. Without one, with the expiry.</td></tr>
+      <tr><td><code>instrument</code></td><td>The asset’s registry and id, both.</td></tr>
+      <tr><td><code>receiver</code></td><td>The account credited, with the owner in the request’s destination.</td></tr>
+      <tr><td><code>policy</code></td><td>The request’s own conditions, and your rule on part payments.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    If even one payment doesn’t say what an answer needs, that answer is <code>unknown</code>. The
+    others can’t vouch for it.
+  </p>
+
+  <h2 id="flags">Six flags</h2>
+  <p>An answer is about the payment. A flag is about the evidence.</p>
+  <table>
+    <thead><tr><th>Flag</th><th>Raised when</th></tr></thead>
+    <tbody>
+      <tr><td><code>duplicate-candidate</code></td><td>Two records name the same ledger update.</td></tr>
+      <tr><td><code>missing-evidence</code></td><td>Something needed for an answer wasn’t there, or nobody was watching.</td></tr>
+      <tr><td><code>malformed-metadata</code></td><td>A record could not be used: a bad field, no identifier, or not a settlement. <code>malformed</code> usually says which.</td></tr>
+      <tr><td><code>conflicting-digest</code></td><td>A record in the pile belongs to another request.</td></tr>
+      <tr><td><code>conflicting-request-version</code></td><td>A payment names another profile than the request.</td></tr>
+      <tr><td><code>negative-amount</code></td><td>A record claims less than nothing was paid.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="readiness">Readiness</h2>
+  <ul>
+    <li><code>not-satisfied</code> when the total is short or unknown, the asset or the account is wrong, or a rule was broken.</li>
+    <li><code>requires-review</code> when none of that is true, and there is a flag, an overpayment, a late payment or an <code>unknown</code>.</li>
+    <li><code>eligible-for-closure</code> when nothing is left to say against it.</li>
+  </ul>
+  <p>
+    It is a description, not a decision. The library has no way to close anything.
+  </p>
+
+  <h2 id="fields">The other fields</h2>
+  <table>
+    <thead><tr><th>Field</th><th>What it holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>recordId</code></td><td>Worked out from the content, so the same input gives the same id.</td></tr>
+      <tr><td><code>requestDigest</code></td><td>The identifier of the request.</td></tr>
+      <tr><td><code>aggregate</code></td><td>The asset, the total and how many payments, or <code>null</code> when they can’t be added up. The sample prints only the total.</td></tr>
+      <tr><td><code>observations</code></td><td>Which of your records it rests on, by id.</td></tr>
+      <tr><td><code>malformed</code></td><td>What was wrong with a record that couldn’t be used. Not always there.</td></tr>
+      <tr><td><code>supersedes</code></td><td>The record this one replaces, or <code>null</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    A new payment makes a new record, and the old one stays as it was. Follow
+    <code>supersedes</code> back and you can see what you believed on any day.
+  </p>
+</DocsShell>

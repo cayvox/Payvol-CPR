@@ -1,92 +1,77 @@
 ---
-/**
- * Install and packages.
- *
- * The smoke sample here is the whole point of the page: four packages, one
- * install, and an output captured from that install rather than described. If a
- * reader copies it and gets something else, one of us is wrong and it is
- * checkable which.
- */
 import DocsShell from '../../layouts/DocsShell.astro';
-import CodeBlock from '../../components/ds/CodeBlock.astro';
-import Sample from '../../components/ds/Sample.astro';
-import { SHIPPED_PROFILE, DRAFT_PROFILE } from '../../lib/product/profiles';
-
-const anchors = [
-  { id: 'packages', label: 'The four packages' },
-  { id: 'install', label: 'Installing' },
-  { id: 'smoke', label: 'Proving the install' },
-  { id: 'node', label: 'Node and the browser' },
-  { id: 'versions', label: 'Which version is which' },
-];
+import Code from '../../components/landing/docs/Code.astro';
+import Run from '../../components/landing/docs/Run.astro';
+import { DRAFT_PROFILE, SHIPPED_PROFILE } from '../../lib/product/profiles';
 ---
 
-<DocsShell eyebrow="Get started" current="/docs/install" anchors={anchors}>
-  <h1>Install</h1>
-  <p class="pv-lede">
-    Four packages, all Apache-2.0, all published to npm. None of them opens a network
-    connection, holds a key, or needs a server.
+<DocsShell current="/docs/install">
+  <Code name="terminal" tongue="sh" code={`npm i @payvol/core`} />
+  <p>
+    That is enough to make, read and check requests, and to read payments off a node. The other
+    three are for when you need them. All four are Apache-2.0, share one version number, and open no
+    network connection of their own.
   </p>
 
-  <h2 id="packages">The four packages</h2>
-  <table class="pv-table">
-    <thead><tr><th>Package</th><th>What it is for</th></tr></thead>
+  <h2 id="packages">Which one you need</h2>
+  <table>
+    <thead><tr><th>Package</th><th>Take it when</th></tr></thead>
     <tbody>
       <tr>
         <td><code>@payvol/core</code></td>
         <td>
-          The data model: encode and decode the <code>canton:</code> URI, validate a request,
-          canonicalise it and hash it. A <code>/draft02</code> subpath carries the newer profile,
-          its observation adapter and the reconciler.
+          Always. It writes, reads and checks requests. Its <code>/draft02</code> entry holds the
+          newer profile, the reader for ledger updates and <code>reconcile()</code>.
         </td>
       </tr>
       <tr>
         <td><code>@payvol/qr</code></td>
-        <td>
-          The carriers: QR payload text, <code>web+canton</code> links, and NFC NDEF records.
-          Drawing the QR image and writing the tag are your renderer's job, not this package's.
-        </td>
+        <td>You want the request in a QR code, a link or an NFC tag.</td>
+      </tr>
+      <tr>
+        <td><code>@payvol/cli</code></td>
+        <td>You want to look at a request from a terminal, or in a build step.</td>
       </tr>
       <tr>
         <td><code>@payvol/conformance</code></td>
-        <td>The vectors and the runner, so an independent implementation can be checked rather than trusted.</td>
+        <td>You are writing your own implementation and want to know if it agrees.</td>
       </tr>
-      <tr><td><code>@payvol/cli</code></td><td>The same operations from a terminal, and the conformance runner as a command.</td></tr>
     </tbody>
   </table>
 
-  <h2 id="install">Installing</h2>
-  <CodeBlock label="Install" code={`npm install @payvol/core @payvol/qr
-
-# the conformance suite, when you are checking an implementation
-npm install --save-dev @payvol/conformance
-
-# the CLI needs no install at all
-npx @payvol/cli conformance`} />
-
-  <h2 id="smoke">Proving the install</h2>
-  <p>Everything below ran in an empty directory against the published packages.</p>
-  <Sample id="install-smoke" label="One request through all four packages" />
-
-  <h2 id="node">Node and the browser</h2>
+  <h2 id="works">See that it works</h2>
   <p>
-    <code>engines.node</code> is <code>&gt;=20.19.0</code> on all four, which is what the resolved
-    <code>@noble/hashes</code> requires. Below that an engine-strict install refuses.
+    One request through three of the packages, then the whole conformance suite. If your output
+    differs from this one, something is wrong and we would like to know.
+  </p>
+  <Run id="install-smoke" wrap />
+
+  <h2 id="terminal">Without installing anything</h2>
+  <p>
+    The command line tool runs straight from npm. <code>inspect</code> checks a request, prints its
+    canonical form and its hash, and exits with an error when the request is refused, so it fits in
+    a script.
+  </p>
+  <Code name="terminal" tongue="sh" code={`npx @payvol/cli inspect 'canton:northwind-supply?instrument=Amulet&amount=1250.00'
+npx @payvol/cli conformance
+npx @payvol/cli --help`} />
+
+  <h2 id="where">Where it runs</h2>
+  <p>
+    Node 20.19 or later. Below that, a strict install refuses. <code>@payvol/core</code> and
+    <code>@payvol/qr</code> also run in a browser as they are: this site uses them on its own pages.
   </p>
   <p>
-    <code>@payvol/core</code> and <code>@payvol/qr</code> are dependency-light and run unchanged in
-    a browser: no <code>node:crypto</code>, no filesystem. <code>@payvol/conformance</code> splits
-    deliberately — the root entry takes vectors as data and runs anywhere, while
-    <code>@payvol/conformance/node</code> carries the file loaders and needs Node.
+    <code>@payvol/conformance</code> has two entries. The main one takes test cases as data and runs
+    anywhere. <code>@payvol/conformance/node</code> reads the case files from disk, so it needs Node.
   </p>
 
-  <h2 id="versions">Which version is which</h2>
+  <h2 id="versions">Two version numbers</h2>
   <p>
-    The npm version and the profile version are different numbers and move independently. The
-    packages are on one npm version; the shipped data profile is
-    <strong>{SHIPPED_PROFILE.version}</strong> and the profile under development is
-    <strong>{DRAFT_PROFILE.version}</strong>. A recent package writing a
-    <code>{SHIPPED_PROFILE.version}</code> artifact is normal.
-    <a href="/docs/operate/versioning">Versioning and deprecation</a> has the full account.
+    The package version says which code you have. The profile version, inside every request, says
+    which rules it follows. A recent package writing a <code>{SHIPPED_PROFILE.version}</code> request
+    is how it should be. The next profile is <code>{DRAFT_PROFILE.version}</code>, and it can still
+    change. <a href="/docs/operate/versioning">Versioning and deprecation</a> explains which one to
+    build on.
   </p>
 </DocsShell>

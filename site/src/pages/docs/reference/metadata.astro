@@ -1,0 +1,85 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Code from '../../../components/landing/docs/Code.astro';
+---
+
+<DocsShell current="/docs/reference/metadata">
+  <p>
+    A Canton transfer has room for a few words of its own. Payvol uses two of them, so that the
+    payment itself says which request it answers.
+  </p>
+  <table>
+    <thead><tr><th>Key</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><code>payvol.xyz/request-digest</code></td><td>The request’s identifier, 64 hex characters.</td></tr>
+      <tr><td><code>payvol.xyz/profile</code></td><td>The profile it was worked out under: <code>0.2-draft</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The names begin with our domain because the token standard asks for that, so that two
+    applications never mean different things by the same key.
+  </p>
+
+  <h2 id="where">The one place that works</h2>
+  <p>
+    A transfer command takes metadata in more than one place, and only one of them ends up on the
+    contract. We tried them on DevNet on 27 August 2026.
+  </p>
+  <table>
+    <thead><tr><th>Written to</th><th>On the ledger afterwards</th></tr></thead>
+    <tbody>
+      <tr><td><code>transfer.meta.values</code></td><td><strong>Yes.</strong> The payee can read it.</td></tr>
+      <tr><td><code>extraArgs.meta.values</code></td><td>No. It is accepted and then dropped, without an error.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The second one is easy to get wrong, because the command succeeds. Read your own transfer back
+    before you rely on it.
+  </p>
+  <Code name="in the transfer" code={`transfer: {
+  // sender, receiver, amount, instrumentId and the rest
+  meta: {
+    values: {
+      'payvol.xyz/request-digest': payloadDigest(payload),
+      'payvol.xyz/profile': payload.version,
+    },
+  },
+}`} />
+
+  <h2 id="wallets">What a browser wallet writes</h2>
+  <p>
+    You can only write these keys when you build the transfer yourself. The wallets this site connects
+    to take one short memo and nothing else. That memo should be the request’s
+    <code>reference</code>. In a transfer we measured, the wallet put it here:
+  </p>
+  <table>
+    <thead><tr><th>Key</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><code>splice.lfdecentralizedtrust.org/reason</code></td><td>The reference, such as <code>INV-0045</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    That key belongs to the token standard. We measured this with one wallet, so check yours. Look
+    values up by key, and expect others beside yours: wallets and the standard add their own.
+  </p>
+
+  <h2 id="read">Reading it back</h2>
+  <p>
+    Pass the two names to <code>recordFromUpdate</code> as <code>metadataKeys</code>. The library
+    doesn’t assume them, because older payments used other names: the captured run in
+    <a href="/docs/watch-a-settlement">Watch a settlement</a> has <code>payvol.digest</code> and
+    <code>payvol.profile</code>.
+  </p>
+  <p>
+    Read them from the update stream. Once the payee accepts, the contract that carried the metadata
+    is used up, and the coins that remain don’t have it.
+  </p>
+
+  <h2 id="public">Before you write anything else there</h2>
+  <p>
+    The payer, the payee and the asset’s registry read this, and a registry can add others. That is
+    why the 0.2 draft puts a hash there and not your invoice number. A reference sent through a wallet’s memo is readable by at least the same parties.
+    For Canton Coin that includes everybody, because its transfers are published.
+    <a href="/docs/concepts/who-can-read">Who can see a payment</a> has the measurement.
+  </p>
+</DocsShell>

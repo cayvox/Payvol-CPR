@@ -1,0 +1,26 @@
+---
+/** The five answers of a record, and every value each can take. */
+const AXES = [
+  ['Amount', ['exact', 'partial', 'overpaid', 'unknown']],
+  ['Timing', ['on-time', 'late', 'unknown']],
+  ['Instrument', ['match', 'mismatch', 'unknown']],
+  ['Receiver', ['match', 'mismatch', 'unknown']],
+  ['Policy', ['satisfied', 'violated', 'unknown']],
+] as const;
+/* The value each axis lights up with in the figure: a day late, right in all else. */
+const LIT = ['exact', 'late', 'match', 'match', 'satisfied'];
+---
+
+<figure class="df df-axes">
+  <dl>
+    {
+      AXES.map(([axis, values], i) => (
+        <div>
+          <dt>{axis}</dt>
+          {values.map((v) => <dd data-on={v === LIT[i] ? (v === 'late' ? 'late' : 'good') : undefined}>{v}</dd>)}
+        </div>
+      ))
+    }
+  </dl>
+  <figcaption>All five are always there. Lit: the right amount in the right coin to the right account, a day late.</figcaption>
+</figure>

@@ -1,518 +1,424 @@
 /**
- * Create, in the browser.
+ * Request, in the browser: what is on the card becomes a request, or a reason.
  *
- * Every value the screen shows is produced here by `@payvol/core` and
- * `@payvol/qr` from one request object. The only things written into the DOM by
- * this module that the packages did not produce are labels.
+ * Every value shown is made here by `@payvol/core` and `@payvol/qr` from the one
+ * request the card describes. The code is drawn by `front-qr.ts`, whose symbol is
+ * read back before it is shown (`request-squares.ts`), so a wrong one cannot be.
  *
- * The QR is rendered by `qrcode`, which is a renderer, not a source of truth:
- * the payload it is handed comes from `qrPayload`, and the version it chooses
- * is compared against the version the capacity table predicts. If those two
- * ever disagree the screen says so rather than showing the prettier number.
+ * NOTHING IS MADE UNTIL EVERY FIELD CAN BE USED, and nothing old stays: when the
+ * card stops being a request, the code, the line and the digest go with it. The
+ * buttons stay live, and pressing one then says which field is in the way.
  */
-import QRCode from 'qrcode';
-import { buildArtifact, checkAgreement, qrVersionFor, NTAG216_USER_BYTES } from './artifact';
-import type { Payvol, TransferPayvol } from './artifact';
-import { rememberReference } from './known-references';
-import { knownInstrument, scaleProblem } from './instruments';
-import { currentReading } from './registry';
 import { ndefUriRecord } from '@payvol/qr';
+import { followLit, litMarkup, type LitField, type LitQr } from '../front-qr';
+import { symbolOf, QUIET } from '../product/request-squares';
+import { NTAG216_USER_BYTES, buildArtifact, checkAgreement, qrVersionFor } from './artifact';
+import { fit, keepFitted } from './fit';
+import { dayFromNow, dayInWords, endOfDay, readForm } from './form';
+import type { FormField, FormValues, Problem } from './form';
+import { knownInstrument } from './instruments';
+import { rememberRequest, type Issued } from './issued';
+import { payLink } from './link';
+import { currentReading } from './registry';
 
-function el<T extends Element>(root: ParentNode, key: string): T | null {
-  return root.querySelector<T>(`[data-create="${key}"]`);
-}
+const FIELDS: readonly FormField[] = [
+  'label',
+  'amount',
+  'instrument',
+  'reference',
+  'recipient',
+  'expiry',
+  'message',
+];
+/** Which squares of the code light up while a field is being written. */
+const LIT: Partial<Record<string, LitField>> = {
+  amount: 'amount',
+  reference: 'reference',
+  recipient: 'payee',
+};
 
-/** Read the form into a request object, omitting anything left empty. */
-function readForm(root: ParentNode): TransferPayvol {
-  const value = (name: string): string =>
-    (root.querySelector<HTMLInputElement>(`[data-field][name="${name}"]`)?.value ?? '').trim();
+type Field = HTMLInputElement | HTMLTextAreaElement;
 
-  /*
-   * `type` is a literal, not a read.
-   *
-   * The form's Type field is readonly with value="transfer"
-   * (src/pages/app/request.astro:85), so Create only ever builds a transfer. The
-   * previous version read that field and cast the result to TransferPayvol,
-   * which is precisely how a non-transfer value would have become a mistyped
-   * object instead of an error. Constructing the literal removes the cast.
-   */
-  const request: TransferPayvol = {
-    version: '0.1',
-    type: 'transfer',
-    recipient: value('recipient'),
-    instrument: value('instrument'),
-  };
+const el = <T extends Element = HTMLElement>(key: string): T | null =>
+  document.querySelector<T>(`[data-create="${key}"]`);
+const say = (key: string, text: string): void => {
+  const node = el(key);
+  if (node !== null) node.textContent = text;
+};
 
-  // Assigned one at a time so each key keeps its declared type. A loop over
-  // string keys would need an index signature, and an index signature is what
-  // let the old cast through.
-  const amount = value('amount');
-  if (amount !== '') request.amount = amount;
-  const reference = value('reference');
-  if (reference !== '') request.reference = reference;
-  const expiry = value('expiry');
-  if (expiry !== '') request.expiry = expiry;
+/** An indented reading view. The digest is over the compact bytes, not these. */
+const indented = (canonical: string): string => JSON.stringify(JSON.parse(canonical), null, 2);
 
-  return request;
-}
-
-/**
- * Show the canonical document indented, and say that it is indented.
- *
- * JCS output carries no insignificant whitespace, so the pretty form below is
- * NOT the canonical document: it is a reading view of it. The digest beside it
- * is over the compact bytes, and the hint under the panel says so. Rendering
- * indented JSON under a heading that says CANONICAL without that sentence would
- * be showing one thing and hashing another, which is the exact confusion this
- * screen exists to remove.
- */
-function jsonMarkup(canonical: string): string {
-  const pretty = JSON.stringify(JSON.parse(canonical), null, 2);
-  return pretty
-    .replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] as string)
-    .replace(/("(?:[^"\\]|\\.)*")(\s*:)/g, '<span class="k">$1</span>$2')
-    .replace(/(:\s*)("(?:[^"\\]|\\.)*")/g, '$1<span class="v">$2</span>');
-}
-
-function check(ok: boolean, label: string, note: string): string {
-  const colour = ok ? 'var(--pva-ok)' : 'var(--pva-err)';
-  return (
-    `<div class="pva-row pva-g2" style="padding:8px 11px;border:1px solid var(--pva-line);` +
-    `border-radius:10px;background:var(--pva-panel)">` +
-    `<span style="width:7px;height:7px;border-radius:50%;background:${colour};flex:none"></span>` +
-    `<span style="font-size:12.5px;font-weight:600">${label}</span>` +
-    `<span class="pva-mono pva-push" style="font-size:10.5px;color:var(--pva-faint)">${note}</span>` +
-    `</div>`
-  );
-}
-
-export async function initCreate(): Promise<void> {
-  const root = document.querySelector<HTMLElement>('[data-create-root]');
-  if (!root) return;
-
-  const seed = JSON.parse(root.dataset.seed ?? '{}') as Record<string, string>;
-
-  /*
-   * THE RECIPIENT INSTRUCTION IS A `placeholder` ATTRIBUTE NOW, NOT A VALUE.
-   *
-   * It used to be written into the field as its VALUE, on the reasoning that an
-   * instruction which fails validation cannot be shared by accident. The
-   * reasoning was right and the mechanism was wrong, and the maintainer hit the
-   * consequence on payvol.xyz: pasting into a field that already holds text
-   * inserts AT THE CARET. He got
-   *
-   *   paste the party ywalley-anil::1220c054…ou are asking to pay you
-   *
-   * as the recipient. Request encoded it and said "encodes cleanly", Pay called
-   * it valid and enabled signing, and the wallet refused at prepare -- the
-   * furthest possible point from where the mistake was made.
-   *
-   * A `placeholder` attribute cannot be pasted into, is never submitted, and
-   * disappears on the first character typed. It is what the instruction always
-   * meant. The attribute is in `request.astro`.
-   */
-
-  /*
-   * WHAT THIS SCREEN PUT IN A FIELD, remembered per input.
-   *
-   * A field still holding exactly what we wrote is an EXAMPLE the reader has not
-   * touched. A field holding anything else is theirs. That distinction is the
-   * whole of the select-on-focus rule below, and it cannot be recovered by
-   * comparing against a constant: `expiry` is computed at load and `reference`
-   * carries the current year, so the only reliable record is what was written.
-   */
-  const prefilled = new WeakMap<HTMLInputElement, string>();
-
-  const setForm = (request: Record<string, string>): void => {
-    for (const [name, value] of Object.entries(request)) {
-      const input = root.querySelector<HTMLInputElement>(`[data-field][name="${name}"]`);
-      if (input) {
-        input.value = value;
-        prefilled.set(input, value);
-        /* The picker shows which instrument the field holds, so it has to hear
-           when something other than the picker sets it. `change`, not `input`:
-           the form re-renders on `input`, and the callers render already. */
-        if (name === 'instrument') input.dispatchEvent(new Event('change'));
-      }
-    }
-  };
-
-  /*
-   * THE CARET TRAP, which is the recipient defect with the noise turned off.
-   *
-   * The recipient carried an instruction as its value, so pasting a party id
-   * inserted it mid-sentence and the result was refused -- loudly, eventually,
-   * by a wallet. The same insert happens in every prefilled field on this
-   * screen, and there it is SILENT: measured, `1.5000000000` with `100` pasted
-   * at a caret becomes `1.5001000000000`, and a reference becomes
-   * `PAYVINV-9OL-DEMO-2026-08-01`. Both are valid. Nothing refuses them, no
-   * wallet complains, and the payee is asked for the wrong amount against a
-   * reference that will never reconcile. A silently wrong amount is worse than
-   * the defect that was reported.
-   *
-   * So focusing a field that still holds OUR example selects all of it, and the
-   * next keystroke or paste replaces rather than inserts.
-   *
-   * ONLY WHILE IT IS STILL OURS. Selecting on every focus would mean a reader
-   * who typed their own amount, clicked away, and clicked back to fix a digit
-   * would lose the lot. `prefilled` is what draws that line: once the value is
-   * no longer the one this screen wrote, the field belongs to the reader and is
-   * left alone. An empty field selects nothing, so the recipient is unaffected.
-   */
-  root.addEventListener(
-    'focusin',
-    (event) => {
-      const input = event.target;
-      if (!(input instanceof HTMLInputElement)) return;
-      if (!input.hasAttribute('data-field')) return;
-      if (input.value === '' || input.value !== prefilled.get(input)) return;
-      /* After the browser has placed its own caret from the click, or it is
-         collapsed again the moment this handler returns. */
-      requestAnimationFrame(() => {
-        if (document.activeElement === input && input.value === prefilled.get(input)) {
-          input.select();
-        }
-      });
-    },
-    true,
-  );
-
-  async function render(): Promise<void> {
-    const request = readForm(root as ParentNode);
-    // Entries rather than keys-plus-index: `readForm` only ever assigns a key
-    // it has a value for, so this counts what the request actually carries
-    // without needing an index signature over TransferPayvol.
-    const fields = Object.entries(request).filter(([, v]) => v !== undefined).length;
-    const fieldCount = el(root as ParentNode, 'fieldcount');
-    if (fieldCount) fieldCount.textContent = `${fields} FIELDS`;
-
-    /** The three controls that hand a request to someone, on or off together. */
-    const handOver = (on: boolean): void => {
-      for (const key of ['copyuri', 'dlqr', 'copyndef']) {
-        const button = el<HTMLButtonElement>(root as ParentNode, key);
-        if (button) button.disabled = !on;
-      }
-    };
-
-    /*
-     * NOTHING STALE STAYS SHAREABLE.
-     *
-     * When the form stops producing a request, the QR, the canonical document
-     * and the digest still showed the LAST one that built. Download QR then
-     * saved a request for an amount the form no longer said. Each path that
-     * stops below clears them first.
-     */
-    const blank = (said: string): void => {
-      const uri = el(root as ParentNode, 'uri');
-      if (uri) uri.textContent = said;
-      /* The reason goes where the QR would be, not only into the collapsed
-         "bytes" panel: a chip alone says THAT it stopped and not why. */
-      const qr = el(root as ParentNode, 'qr');
-      if (qr) {
-        const why = document.createElement('p');
-        why.className = 'pva-note pva-qr-why';
-        why.textContent = said;
-        qr.replaceChildren(why);
-      }
-      /* "—", not "0": there is no request to measure, and "0 bytes" or "QR
-         version 0" read as measurements. */
-      for (const [key, value] of [
-        ['canonical', ''],
-        ['checks', ''],
-        ['canonlen', ''],
-        ['ecc', ''],
-        ['digest', '—'],
-        ['bytes', '—'],
-        ['ms', '—'],
-        ['qrver', '—'],
-      ] as const) {
-        const node = el(root as ParentNode, key);
-        if (node) node.textContent = value;
-      }
-      handOver(false);
-    };
-
-    /*
-     * MORE DECIMAL PLACES THAN THE INSTRUMENT HAS IS REFUSED, NOT ROUNDED.
-     *
-     * Core accepts any number of fractional digits (ADR-0123 keeps it
-     * instrument-agnostic). The registry says how many this instrument takes,
-     * and `currentReading` is its latest answer, refreshed by the picker. A
-     * request the instrument cannot express is not built at all, so there is
-     * nothing to copy, scan or save.
-     */
-    const known = knownInstrument(request.instrument);
-    const scale =
-      known === null || request.amount === undefined
-        ? null
-        : scaleProblem(request.amount, currentReading(known).decimals, known.symbol);
-    /* The picker's decimals sentence sits under the amount; it turns red when
-       the amount breaks it, so the rule and the breach are read together. */
-    const scaleNote = document.querySelector<HTMLElement>('[data-coin="scale"]');
-    if (scaleNote !== null) scaleNote.dataset['tone'] = scale === null ? '' : 'err';
-    if (scale !== null) {
-      blank(`Not encoded. ${scale}`);
-      const agree = el(root as ParentNode, 'agree');
-      if (agree) {
-        agree.className = 'pva-st pva-st-err pva-push';
-        agree.textContent = 'too many decimals';
-      }
-      return;
-    }
-
-    let artifact;
-    try {
-      artifact = await buildArtifact(request as Payvol);
-    } catch (error) {
-      // an incomplete form is the normal state while typing, not a failure to
-      // report loudly: the panel says what is missing and stops.
-      blank(error instanceof Error ? error.message : String(error));
-      const agree = el(root as ParentNode, 'agree');
-      if (agree) {
-        agree.className = 'pva-st pva-st-warn pva-push';
-        agree.textContent = 'incomplete';
-      }
-      return;
-    }
-
-    const agreement = await checkAgreement(artifact);
-    /* A request whose URI, JSON, digest and QR disagree is not one to hand over. */
-    handOver(agreement.ok);
-
-    const uriEl = el(root as ParentNode, 'uri');
-    if (uriEl) uriEl.textContent = artifact.uri;
-
-    const bytes = el(root as ParentNode, 'bytes');
-    if (bytes) bytes.textContent = `${artifact.uriBytes} bytes`;
-
-    const ms = el(root as ParentNode, 'ms');
-    if (ms) ms.textContent = `${artifact.encodeMs.toFixed(1)} ms`;
-
-    const canonical = el(root as ParentNode, 'canonical');
-    if (canonical) canonical.innerHTML = jsonMarkup(artifact.canonical);
-
-    const canonLen = el(root as ParentNode, 'canonlen');
-    if (canonLen) {
-      canonLen.textContent = `, ${new TextEncoder().encode(artifact.canonical).length} bytes`;
-    }
-
-    const digest = el(root as ParentNode, 'digest');
-    if (digest) digest.textContent = artifact.digest;
-
-    // ---- the QR, and the version cross-check ----
-    const predicted = qrVersionFor(artifact.uriBytes);
-    let rendered: number | null = null;
-    const qrBox = el<HTMLElement>(root as ParentNode, 'qr');
-    if (qrBox) {
-      try {
-        const svg = await QRCode.toString(artifact.qr, {
-          type: 'svg',
-          errorCorrectionLevel: 'M',
-          margin: 1,
-        });
-        qrBox.innerHTML = svg;
-        const symbol = qrBox.querySelector('svg');
-        symbol?.setAttribute('aria-hidden', 'true');
-        symbol?.setAttribute('focusable', 'false');
-        // qrcode writes the module count into the viewBox; version = (n - 17) / 4
-        const box = symbol?.getAttribute('viewBox')?.split(' ') ?? [];
-        const modules = Number(box[2]) - 2; // margin 1 on each side
-        if (Number.isFinite(modules)) rendered = (modules - 17) / 4;
-      } catch {
-        qrBox.textContent = 'This request is too long to put in a QR symbol.';
-      }
-    }
-
-    const qrver = el(root as ParentNode, 'qrver');
-    const ecc = el(root as ParentNode, 'ecc');
-    if (qrver) {
-      if (rendered !== null && predicted !== null && rendered !== predicted) {
-        // the table and the renderer disagree: say so rather than pick one
-        qrver.textContent = `${rendered}`;
-        if (ecc) ecc.textContent = ` · table said ${predicted}`;
-      } else {
-        qrver.textContent = rendered !== null ? String(rendered) : (predicted ?? '—').toString();
-        if (ecc) ecc.textContent = ' · ECC M';
-      }
-    }
-
-    // ---- the four-way agreement, shown as the chip ----
-    const agree = el(root as ParentNode, 'agree');
-    if (agree) {
-      agree.className = agreement.ok ? 'pva-st pva-st-ok pva-push' : 'pva-st pva-st-err pva-push';
-      agree.textContent = agreement.ok ? 'encodes cleanly' : 'representations disagree';
-    }
-
-    // ---- ready to share ----
-    const checks = el(root as ParentNode, 'checks');
-    if (checks) {
-      const fits = predicted !== null;
-      const raw = /[^A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]/.test(artifact.uri);
-      checks.innerHTML = [
-        check(fits, 'Scannable as a QR', fits ? `version ${rendered ?? predicted}` : 'too long'),
-        check(
-          artifact.uriBytes <= NTAG216_USER_BYTES,
-          'Fits an NDEF record',
-          `${artifact.uriBytes} / ${NTAG216_USER_BYTES}`,
-        ),
-        check(!raw, 'Safe in a URL', raw ? 'raw reserved chars' : 'no raw reserved chars'),
-        check(
-          agreement.ok,
-          'URI, JSON, digest and QR agree',
-          agreement.ok ? 'all four' : 'checked, they do not',
-        ),
-      ].join('');
-    }
-  }
-
-  // ---- actions ----
-  const copy = async (text: string, button: HTMLElement | null): Promise<void> => {
-    if (!button) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      const was = button.textContent;
-      button.textContent = 'Copied';
-      window.setTimeout(() => {
-        button.textContent = was;
-      }, 1400);
-    } catch {
-      // a refused clipboard is the browser's decision, not an error to shout about
-    }
-  };
-
-  root.addEventListener('input', () => void render());
-
-  document.querySelector('[data-create="example"]')?.addEventListener('click', () => {
-    /* All six at once, so the reader gets a coherent request rather than a
-       half-filled form they then have to complete. */
-    setForm(seed);
-    void render();
-    const said = document.querySelector('[data-create="example-said"]');
-    if (said !== null) {
-      said.textContent =
-        'Filled from the settled DevNet capture of 2026-08-01. The recipient is a party on the ' +
-        'Payvol project’s own validator — replace it before asking anyone to pay this.';
-    }
+/** The code as a PNG in plain black: what is printed should be the easiest to scan. */
+function savePicture(uri: string, name: string): void {
+  const { size, cells } = symbolOf(uri);
+  const side = size + 2 * QUIET;
+  const k = Math.ceil(1200 / side);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = side * k;
+  const ctx = canvas.getContext('2d');
+  if (ctx === null) return;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  cells.forEach((dark, i) => {
+    if (dark) ctx.fillRect(((i % size) + QUIET) * k, (Math.floor(i / size) + QUIET) * k, k, k);
   });
-
-  /*
-   * REMEMBERING AN ISSUED REFERENCE, WHICH NOTHING WAS DOING.
-   *
-   * `known-references.ts` had a reader AND a writer, and the writer was never
-   * called from anywhere. So `knownReferences()` always returned `[]`, every
-   * payment on Match read as "reference not known here", and the one reference
-   * this browser genuinely issued -- INV-ANIL-001, typed on this screen -- came
-   * back unmatched against the payment that carried it.
-   *
-   * A dead function that a live one depends on is worse than a missing one: the
-   * call site reads as wired, and the failure looks like a data problem
-   * somewhere else. It cost a live run to notice.
-   *
-   * THE MOMENT IS THE HAND-OVER, not the keystroke. `render()` runs on every
-   * input event, and remembering there would fill storage with every prefix
-   * someone typed. Copying the link, copying the URI, copying NDEF or saving the
-   * QR are the four acts that put a request in front of a payer, and each is
-   * where a reference becomes one this browser is waiting on.
-   */
-  const remember = (): void => {
-    const reference = (
-      root.querySelector<HTMLInputElement>('[name="reference"]')?.value ?? ''
-    ).trim();
-    if (reference !== '') rememberReference(reference);
-  };
-
-  /*
-   * ONLY A REQUEST IS COPIED. When the form stops, the URI panel holds the
-   * reason, and "Copy the link" copied that sentence for a payer to receive in
-   * place of a request. A value that is not a `canton:` URI is not handed over.
-   */
-  const builtUri = (): string => {
-    const text = el(root as ParentNode, 'uri')?.textContent ?? '';
-    return text.startsWith('canton:') ? text : '';
-  };
-
-  document.querySelector('[data-create="copy"]')?.addEventListener('click', (event) => {
-    if (builtUri() === '') return;
-    remember();
-    void copy(builtUri(), event.currentTarget as HTMLElement);
-  });
-
-  el(root as ParentNode, 'copyuri')?.addEventListener('click', (event) => {
-    if (builtUri() === '') return;
-    remember();
-    void copy(builtUri(), event.currentTarget as HTMLElement);
-  });
-
-  el(root as ParentNode, 'copyndef')?.addEventListener('click', (event) => {
-    const uri = builtUri();
-    if (uri === '') return;
-    remember();
-    const record = ndefUriRecord(uri);
-    const hex = [...record].map((b) => b.toString(16).padStart(2, '0')).join(' ');
-    void copy(hex, event.currentTarget as HTMLElement);
-  });
-
-  el(root as ParentNode, 'dlqr')?.addEventListener('click', () => {
-    remember();
-    const svg = el(root as ParentNode, 'qr')?.querySelector('svg');
-    if (!svg) return;
-    const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
+  canvas.toBlob((blob) => {
+    if (blob === null) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'payvol-request.svg';
+    a.download = name;
     a.click();
-    URL.revokeObjectURL(url);
-  });
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
+}
+
+export async function initCreate(): Promise<void> {
+  const root = document.querySelector<HTMLFormElement>('[data-create-root]');
+  if (!root) return;
+  const field = (name: string): Field | null =>
+    root.querySelector<Field>(`[data-field][name="${name}"]`);
+  const read = (): FormValues =>
+    Object.fromEntries(FIELDS.map((name) => [name, field(name)?.value ?? '']));
 
   /*
-   * THE FORM OPENS EMPTY, AND THAT IS THE POINT.
-   *
-   * It used to open on the 2026-08-01 example, which meant a stranger's first
-   * view of this screen was a filled-in request to
-   * `payvol-demo-recipient` -- a party on OUR devnet validator. Nobody else
-   * should ever pay it, and a prefilled recipient is a value nobody chose: the
-   * same shape as the pre-filled recipient removed from the experiment page
-   * (ADR-0077), one screen along.
-   *
-   * The example is still one press away, and the button says where it comes
-   * from. `render()` still runs, so the encoding panel starts in its honest
-   * empty state rather than blank -- ADR-0072's rule that a verdict has no
-   * default and absence renders as absence.
+   * A FIELD THAT STILL HOLDS OUR EXAMPLE IS SELECTED WHEN IT IS ENTERED, so a
+   * paste replaces it. Pasted at a caret, `100` turned `1.50` into another valid
+   * amount and nothing refused it. Once the value is the person's own, it is left
+   * alone.
    */
+  const ours = new WeakMap<Field, string>();
+  root.addEventListener('focusin', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.hasAttribute('data-field')) return;
+    if (input.value === '' || input.value !== ours.get(input)) return;
+    requestAnimationFrame(() => {
+      if (document.activeElement === input && input.value === ours.get(input)) input.select();
+    });
+  });
+
+  /* ---- the code ---- */
+  const box = el('qr');
+  let lit: LitQr | null = null;
+  const showCode = (uri: string | null, why = ''): void => {
+    const drawn = box?.querySelector('[data-code]');
+    if (uri !== null) {
+      try {
+        if (lit !== null) lit.show(uri);
+        else {
+          const holder = document.createElement('div');
+          holder.dataset['code'] = '';
+          holder.innerHTML = litMarkup(uri, QUIET);
+          box?.append(holder);
+          const svg = holder.querySelector('svg');
+          if (svg) lit = followLit(svg, uri, QUIET);
+        }
+        box?.setAttribute('data-ready', '');
+        box?.setAttribute('aria-label', 'The request as a QR code');
+        return;
+      } catch {
+        why = 'This request is too long for a code. The link still works.';
+      }
+    }
+    drawn?.remove();
+    lit = null;
+    box?.removeAttribute('data-ready');
+    box?.setAttribute('aria-label', 'No code yet');
+    /* The offer stands by its field, as a button. Here it would point at nothing. */
+    say('why', why.replace(' Did you mean this?', ''));
+  };
+  root.addEventListener('focusin', (e) => lit?.light(LIT[(e.target as Field).name] ?? null));
+  root.addEventListener('focusout', () => lit?.light(null));
+
+  /* ---- what is wrong, under its own field ---- */
+  const left = new Set<FormField>();
+  const showProblems = (problems: ReadonlyMap<FormField, Problem>): void => {
+    for (const name of FIELDS) {
+      const node = root.querySelector<HTMLElement>(`[data-error="${name}"]`);
+      const found = left.has(name) ? problems.get(name) : undefined;
+      const input = name === 'expiry' ? el<HTMLInputElement>('day') : field(name);
+      if (found === undefined) input?.removeAttribute('aria-invalid');
+      else input?.setAttribute('aria-invalid', 'true');
+      if (node === null) continue;
+      const key = found === undefined ? '' : `${found.text}|${found.offers.join('|')}`;
+      if (node.dataset['key'] === key) continue;
+      node.dataset['key'] = key;
+      node.replaceChildren(found?.text ?? '');
+      for (const offer of found?.offers ?? []) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = offer;
+        b.addEventListener('click', () => {
+          const target = field(name);
+          if (target === null) return;
+          target.value = offer;
+          target.focus();
+          changed();
+        });
+        node.append(' ', b);
+      }
+    }
+  };
+
+  /* ---- reading the card ---- */
+  interface Made {
+    readonly uri: string;
+    readonly issued: Issued;
+  }
+  let made: Made | null = null;
+  let problemsNow: ReadonlyMap<FormField, Problem> = new Map();
+  let newest = 0;
+
+  const blank = (): void => {
+    made = null;
+    for (const key of ['uri', 'canonical', 'canonlen', 'ecc']) say(key, '');
+    /* "—", not 0: there is nothing to measure. */
+    for (const key of ['digest', 'bytes', 'ms', 'qrver']) say(key, '—');
+    const state = el('agree');
+    if (state !== null) state.className = 'pva-st pva-st-idle';
+    say('agree', 'not made yet');
+  };
+
+  async function render(): Promise<void> {
+    const mine = ++newest;
+    made = null;
+    const values = read();
+    const known = knownInstrument((values.instrument ?? '').trim());
+    const scale =
+      known === null ? null : { decimals: currentReading(known).decimals, symbol: known.symbol };
+    const { request, problems } = readForm(values, new Date(), scale);
+    problemsNow = problems;
+    showProblems(problems);
+    say(
+      'fieldcount',
+      String(Object.values(request).filter((v) => v !== undefined && v !== '').length),
+    );
+    const hint = el('no-amount');
+    if (hint !== null) hint.hidden = (values.amount ?? '').trim() !== '';
+
+    const first = FIELDS.map((name) => [name, problems.get(name)] as const).find(([, p]) => p);
+    if (first?.[1] !== undefined) {
+      blank();
+      showCode(
+        null,
+        first[0] === 'recipient' && (values.recipient ?? '').trim() === ''
+          ? 'Your code appears here when you say who is paid.'
+          : first[1].text,
+      );
+      return;
+    }
+
+    const artifact = await buildArtifact(request);
+    const agreement = await checkAgreement(artifact);
+    if (mine !== newest) return;
+    const state = el('agree');
+    if (state !== null) {
+      state.className = `pva-st ${agreement.ok ? 'pva-st-ok' : 'pva-st-err'}`;
+      state.textContent = agreement.ok
+        ? 'line, JSON, digest and code agree'
+        : 'its forms do not agree';
+    }
+    /* A request whose own forms disagree is not one to hand over. */
+    if (!agreement.ok) {
+      showCode(null, 'Something is wrong with this request, so it was not made.');
+      return;
+    }
+    made = {
+      uri: artifact.uri,
+      issued: {
+        digest: artifact.digest,
+        uri: artifact.uri,
+        at: '',
+        recipient: request.recipient,
+        instrument: request.instrument,
+        reference: request.reference ?? '',
+        amount: request.amount ?? '',
+        expiry: request.expiry ?? '',
+      },
+    };
+    showCode(artifact.uri);
+    say('uri', artifact.uri);
+    const tag = ndefUriRecord(artifact.uri).length <= NTAG216_USER_BYTES;
+    say('bytes', `${artifact.uriBytes} bytes, ${tag ? 'fits' : 'too long for'} an NTAG216 tag`);
+    say('ms', `${artifact.encodeMs.toFixed(1)} ms`);
+    say('canonical', indented(artifact.canonical));
+    say('canonlen', `, ${new TextEncoder().encode(artifact.canonical).length} bytes`);
+    say('digest', artifact.digest);
+    say('qrver', String(qrVersionFor(artifact.uriBytes) ?? '—'));
+    say('ecc', ', error correction M');
+  }
+
+  let pending: Promise<void> = Promise.resolve();
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-fit-row]')];
+  /** Something on the card changed: size what is written, then read it. */
+  function changed(): void {
+    for (const row of rows) {
+      const grow = row.querySelector<HTMLElement>('.pva-grow');
+      const input = grow?.querySelector('input');
+      if (grow && input) grow.dataset['value'] = input.value || input.placeholder;
+      fit(row);
+    }
+    pending = render();
+  }
+  for (const row of rows) keepFitted(row);
+
+  /* ---- handing it over ---- */
+  const timers = new WeakMap<HTMLElement, number>();
+  const copied = async (button: HTMLElement, text: string): Promise<boolean> => {
+    const words = button.querySelector<HTMLElement>('[data-says]');
+    let word = 'Copied';
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      word = 'Your browser did not allow it';
+    }
+    if (words !== null) {
+      words.dataset['says'] ||= words.textContent ?? '';
+      words.textContent = word;
+      window.clearTimeout(timers.get(button));
+      timers.set(
+        button,
+        window.setTimeout(() => (words.textContent = words.dataset['says'] ?? ''), 1600),
+      );
+    }
+    return word === 'Copied';
+  };
+
+  /** Written down when it is handed over, so Match can tell when it is paid. */
+  const keep = (m: Made): void => {
+    const kept = rememberRequest({ ...m.issued, at: new Date().toISOString() });
+    const note = el('kept');
+    if (note === null) return;
+    if (!kept) {
+      note.textContent = 'This browser does not keep it, so Match will not list it.';
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = '/app/match';
+    link.textContent = 'Match';
+    note.replaceChildren(
+      ...(m.issued.reference === ''
+        ? ['It has no invoice number, so ', link, ' cannot tell which payment is for it.']
+        : ['Kept in this browser only. ', link, ' shows when it is paid.']),
+    );
+  };
+
+  const hand = (
+    key: string,
+    act: (m: Made, button: HTMLElement) => boolean | Promise<boolean>,
+  ): void => {
+    const button = el<HTMLButtonElement>(key);
+    if (button === null) return;
+    button.disabled = false;
+    button.addEventListener('click', () => {
+      void (async () => {
+        /* Straight away when it is ready: a browser lets a page copy only while
+           the press is still being handled. */
+        if (made === null) await pending;
+        if (made === null) {
+          for (const name of FIELDS) left.add(name);
+          showProblems(problemsNow);
+          const first = FIELDS.find((name) => problemsNow.has(name));
+          if (first !== undefined)
+            (first === 'expiry' ? el<HTMLInputElement>('day') : field(first))?.focus();
+          return;
+        }
+        if (await act(made, button)) keep(made);
+      })();
+    });
+  };
+  hand('copyuri', (m, b) => copied(b, payLink(m.uri, location.origin)));
+  hand('copyline', (m, b) => copied(b, m.uri));
+  hand('copyndef', (m, b) =>
+    copied(b, [...ndefUriRecord(m.uri)].map((x) => x.toString(16).padStart(2, '0')).join(' ')),
+  );
+  hand('dlqr', (m) => {
+    const number = m.issued.reference.replace(/[^\w.-]+/g, '-').slice(0, 60);
+    try {
+      savePicture(m.uri, `payvol-${number || 'request'}.png`);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  if (typeof navigator.share === 'function') {
+    const share = el<HTMLButtonElement>('share');
+    if (share !== null) share.hidden = false;
+    hand('share', (m) =>
+      navigator.share({ url: payLink(m.uri, location.origin) }).then(
+        () => true,
+        () => false,
+      ),
+    );
+  }
+
+  /* ---- the date ---- */
+  const day = el<HTMLInputElement>('day');
+  const setDay = (value: string): void => {
+    const expiry = field('expiry');
+    if (day !== null && day.value !== value) day.value = value;
+    if (expiry !== null) expiry.value = endOfDay(value);
+    for (const b of root.querySelectorAll<HTMLElement>('[data-days]'))
+      b.setAttribute(
+        'aria-pressed',
+        String(value !== '' && value === dayFromNow(new Date(), Number(b.dataset['days']))),
+      );
+    say('until', value === '' ? '' : `Until the end of ${dayInWords(value)}, UTC.`);
+  };
+  if (day !== null) day.min = dayFromNow(new Date(), 0);
+  day?.addEventListener('input', () => {
+    left.add('expiry');
+    setDay(day.value);
+    changed();
+  });
+  for (const b of root.querySelectorAll<HTMLElement>('[data-days]'))
+    b.addEventListener('click', () => {
+      setDay(dayFromNow(new Date(), Number(b.dataset['days'])));
+      changed();
+    });
+
+  root.addEventListener('input', (event) => {
+    const input = event.target as Field;
+    /* A party id has no spaces, and a copied one often brings a line break. */
+    if (input.name === 'recipient' && /\s/.test(input.value))
+      input.value = input.value.replace(/\s+/g, '');
+    changed();
+  });
+  root.addEventListener('focusout', (event) => {
+    const input = event.target as Field;
+    if (!input.name || input.value.trim() === '') return;
+    left.add(input.name as FormField);
+    showProblems(problemsNow);
+  });
+  root.addEventListener('submit', (event) => event.preventDefault());
+
   /*
-   * THE FORM OPENS WITH EXAMPLE VALUES, AND ONE FIELD THAT DOES NOT.
-   *
-   * Empty taught nothing: a reader arriving at four blank boxes learns nothing
-   * about what a request is, and the shape of an amount or an expiry is exactly
-   * what an example conveys. So amount, reference and expiry are filled, under
-   * a line that says they are an example and to edit before sharing.
-   *
-   * THE RECIPIENT IS THE EXCEPTION, AND IT IS NOT A STYLE CHOICE. A wrong
-   * recipient is the one error a ledger cannot undo -- an amount can be topped
-   * up and a reference re-sent, but value delivered to the wrong party is gone.
-   * So it is never a real party the visitor did not choose:
-   *
-   *   CONNECTED  the reader's own party, which is theirs by definition and is
-   *              the common case for a first request -- paying yourself to see
-   *              the flow work.
-   *   OTHERWISE  a placeholder that FAILS VALIDATION, so the request cannot be
-   *              shared until a real party is put in deliberately.
-   *
-   * The old default was `payvol-demo-recipient`, a live party on this project's
-   * validator (ADR-0091). That is the shape this rule exists to prevent, not an
-   * accident to be tidied.
+   * THE CARD OPENS WITH EXAMPLES, AND NEVER WITH A PAYEE. An amount, a number and
+   * a date show what goes there. A payee is the one value a ledger cannot take
+   * back, so nobody's is put there for them (ADR-0077).
    */
   const example = {
-    amount: '25.0000000000',
+    amount: '25.00',
     reference: `INV-${new Date().getFullYear()}-0001`,
-    expiry: new Date(Date.now() + 30 * 24 * 3600_000).toISOString().replace(/\.\d+Z$/, 'Z'),
-    instrument: seed['instrument'] ?? '',
-    /* No recipient. The example fills the fields whose SHAPE teaches something --
-       an amount, a reference, an expiry -- and leaves the one field naming a real
-       party on a real network empty, because a prefilled recipient is a value
-       nobody chose (ADR-0077). */
   };
-  setForm(example);
-  await render();
+  for (const [name, value] of Object.entries(example)) {
+    const input = field(name);
+    if (input === null) continue;
+    input.value = value;
+    ours.set(input, value);
+  }
+  setDay(dayFromNow(new Date(), 30));
+
+  /* A number or an amount typed on another page comes in the fragment, which no
+     server is sent. It is the reader's own, so it is not marked as an example. */
+  const own = new URLSearchParams(location.hash.slice(1));
+  for (const name of ['reference', 'amount']) {
+    const input = field(name);
+    const value = own.get(name);
+    if (value && input) input.value = value;
+  }
+  changed();
+  await pending;
 }

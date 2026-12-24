@@ -1,0 +1,28 @@
+---
+/** The pages of the section you are in, or with `all` every section and its pages. */
+import { DOC_SECTIONS, sectionOf } from '../../../lib/docs/nav';
+
+interface Props {
+  current: string;
+  all?: boolean;
+}
+const { current, all = false } = Astro.props;
+const sections = all ? DOC_SECTIONS : [sectionOf(current)];
+---
+
+{
+  sections.map((section) => (
+    <div>
+      <p>{section.title}</p>
+      <ul>
+        {section.pages.map((page) => (
+          <li>
+            <a href={page.href} aria-current={page.href === current ? 'page' : undefined}>
+              {page.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))
+}

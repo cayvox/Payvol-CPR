@@ -1,0 +1,42 @@
+---
+/** The whole of what the paying program decides, in one function. */
+import Cmd from '../../Cmd.astro';
+import SolutionOn from '../SolutionOn.astro';
+import { colour } from '../../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../../lib/product/modules';
+import { solutionById } from '../../../../lib/product/solutions';
+
+const s = solutionById('agent-payments');
+const takes = s.modules.map(moduleById);
+const code = `import { validate } from '@payvol/core';
+
+// the paying program, for every line it is sent
+export function decide(line) {
+  const result = validate(line);
+
+  // one word, and what you do about it
+  if (!result.valid) return refuse(result.code);
+
+  // well written, but nobody could pay it
+  if (result.warnings.length > 0) return askMe(line);
+
+  // your rule, in your code
+  if (overMyLimit(result.payvol)) return askMe(line);
+
+  return pay(result.payvol);
+}`;
+---
+
+<section class="ag-build" aria-labelledby="ag-build-title" data-tone="ink">
+  <div class="ag-half" id="get-started">
+    <h2 id="ag-build-title">Then go<br /> to bed.</h2>
+    <p>Your program reads the line, and your wallet signs. Payvol does neither for you: it says whether the request is well written, and in the morning which payment was for which job.</p>
+    <div class="ag-get"><Cmd of={takes} /><span data-version>{versionsFor(takes)}</span></div>
+    <a class="ld-btn" href="/app/request">Make one without code</a>
+  </div>
+  <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(code).map((l) => `<span>${l}</span>`).join('')} /></pre>
+</section>
+
+<SolutionOn of={s.id} says={s.sentence} next="Now, on your own node." guide={{ href: '/docs/reference/reason-codes', says: 'Every reason a request is refused' }}>
+  The two programs, their jobs, the prices and the hour are invented. The answers are not: the 64 characters and every word on the bins come from @payvol/core, in the 0.1 profile. Valid means well written. It does not say who sent the request, and Payvol does not verify signatures, so know the program you pay.
+</SolutionOn>

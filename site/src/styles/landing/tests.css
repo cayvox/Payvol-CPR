@@ -1,0 +1,141 @@
+/* The tests: one tall bar each, in eight lanes, on Northwind's green. */
+.ts {
+  container-type: inline-size;
+  padding-bottom: 104px;
+  background: #0d5c4a;
+  color: #fff;
+}
+.ts .ld-top {
+  padding-bottom: 52px;
+}
+.ts .ld-top p {
+  color: #dcefe7;
+}
+.ts-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  margin-top: 22px;
+  padding: 0 28px 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: #ffc53d;
+  color: var(--ink) !important;
+  font-size: 19px !important;
+  font-weight: 700;
+  letter-spacing: -0.03em !important;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease);
+}
+.ts-go:hover {
+  background: #ffd469;
+}
+.ts-go svg {
+  width: 22px;
+  height: 22px;
+}
+.ts-go[aria-disabled='true'] {
+  cursor: default;
+}
+.ts-lanes li {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: center;
+  min-height: 62px;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+.ts-lanes span {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+}
+.ts-lanes div {
+  display: flex;
+}
+.ts-lanes i {
+  width: 15px;
+  height: 40px;
+  border: 0 solid transparent;
+  border-right-width: 5px;
+  background: rgb(255 255 255 / 0.24);
+  background-clip: padding-box;
+}
+.ts-lanes [data-is='passed'] {
+  background-color: #c9f7dd;
+}
+.ts-lanes [data-is='failed'] {
+  background-color: #ff6a3d;
+}
+.ts-lanes [data-is]:hover {
+  background-color: #ffc53d;
+}
+.ts-said {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  min-height: 96px;
+  padding-top: 26px !important;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.ts-said strong {
+  max-width: 13em;
+  font-weight: 700;
+}
+.ts-said span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ts-lanes [data-is] {
+    animation: ts-up 420ms var(--rise);
+  }
+}
+@keyframes ts-up {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+@media (max-width: 68em) {
+  .ts-lanes li,
+  .ts-said {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .ts-lanes i {
+    width: 1.666%;
+    border-right-width: 3px;
+  }
+}
+@media (max-width: 56.25em) {
+  .ts {
+    padding-bottom: 64px;
+  }
+  .ts-lanes li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-block: 13px 15px;
+  }
+  .ts-lanes span {
+    font-size: 19px;
+  }
+  .ts-lanes div {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .ts-lanes i {
+    width: 3.2258%;
+    height: 28px;
+  }
+  .ts-said {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    min-height: 150px;
+    font-size: 17px;
+  }
+  .ts-said strong {
+    max-width: none;
+  }
+}

@@ -1,0 +1,418 @@
+/* The license page. Three grounds, one for each thing there is to use. */
+.lc {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --sun: #ffc53d;
+  --deep: #0b0d14;
+}
+.lc > :is(section, a) {
+  --edge: max(24px, calc(50cqw - 600px));
+
+  container-type: inline-size;
+}
+
+/* ---- the three ---- */
+.lc-say {
+  display: grid;
+  grid-template-columns: auto minmax(0, 410px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding-block: clamp(36px, 7.6svh, 84px) clamp(32px, 6svh, 60px);
+}
+.lc-say h1 {
+  margin-left: -0.035em;
+  font-size: clamp(52px, min(7.9cqw, 15svh), 122px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.068em;
+}
+.lc-say p {
+  padding-bottom: 0.3em;
+  font-size: 19px;
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.lc-three {
+  /* Three equal columns of the page; the outer two run on to the edges. */
+  --col: calc((100cqw - 2 * var(--edge) + 72px) / 3);
+
+  display: grid;
+  grid-template-columns: calc(var(--edge) - 36px + var(--col)) var(--col) minmax(0, 1fr);
+}
+.lc-three > li {
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+  padding: 36px 36px 28px;
+  background: var(--of);
+  color: var(--on, #fff);
+}
+.lc-three > li:first-child {
+  padding-left: max(36px, var(--edge));
+}
+.lc-three > li:last-child {
+  padding-right: max(36px, var(--edge));
+}
+.lc .is-rules {
+  --of: var(--sun);
+  --on: var(--ink);
+}
+.lc .is-code {
+  --of: var(--blue);
+}
+.lc .is-name {
+  --of: var(--deep);
+}
+.lc-three h2 {
+  margin-left: -0.04em;
+  font-size: clamp(56px, 8.4cqw, 128px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.07em;
+}
+.lc-do {
+  margin-top: 18px;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.034em;
+}
+.lc-three ul {
+  margin-block: auto 28px;
+  padding-top: 40px;
+  font-size: 17px;
+  line-height: 1.75;
+  letter-spacing: -0.012em;
+}
+.lc-three code,
+.lc-theirs code,
+.lc-rest code {
+  font: 500 0.94em/1.4 var(--mono);
+  letter-spacing: -0.03em;
+}
+.lc-by {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, currentcolor 36%, transparent);
+  font-size: 17px;
+  letter-spacing: -0.014em;
+}
+.lc-by a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.lc-by a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lc-by svg {
+  width: 16px;
+  height: 16px;
+}
+.lc .lc-three .ld-on-dark a:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---- can I ---- */
+.lc-may {
+  padding-bottom: 120px;
+}
+.lc-may table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.lc-may :is(th, td) {
+  padding: 0;
+  text-align: left;
+  vertical-align: top;
+}
+.lc-may thead :is(th, td):first-child {
+  width: 36%;
+}
+.lc-may thead th {
+  padding: 0 24px 14px 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.lc-may thead th::before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 9px;
+  border-radius: 3px;
+  background: var(--of);
+}
+.lc-may tbody tr {
+  border-top: 1px solid var(--line-2);
+}
+.lc-may tbody :is(th, td) {
+  padding: 28px 32px 30px 0;
+}
+.lc-may tbody th {
+  font-size: clamp(21px, 2.05cqw, 29px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.042em;
+}
+.lc-may tbody b {
+  display: block;
+  font-size: clamp(21px, 2.05cqw, 29px);
+  line-height: 1.18;
+  letter-spacing: -0.042em;
+}
+.lc-may tbody td span {
+  display: block;
+  max-width: 17em;
+  margin-top: 8px;
+  color: var(--fg-2);
+  font-size: 16px;
+  line-height: 1.42;
+}
+
+/* ---- theirs ---- */
+.lc-theirs {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+  background: var(--pine);
+  color: #fff;
+}
+.lc-count {
+  padding: 72px 48px 72px var(--edge);
+}
+.lc-count h2 {
+  margin-left: -0.04em;
+  font-size: clamp(110px, 16.4cqw, 260px);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.078em;
+}
+.lc-count p {
+  max-width: 19em;
+  margin-top: 40px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.34;
+  letter-spacing: -0.026em;
+}
+.lc-theirs ul {
+  display: grid;
+  grid-auto-rows: 1fr;
+  background: #0a4a3c;
+}
+.lc-theirs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 32px;
+  align-content: center;
+  padding: 36px var(--edge) 36px 48px;
+}
+.lc-theirs li + li {
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+}
+.lc-theirs li code {
+  font-size: clamp(23px, 2.4cqw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+.lc-theirs li span {
+  grid-row: 2;
+  max-width: 21em;
+  font-size: 17px;
+  line-height: 1.42;
+}
+.lc-theirs li b {
+  font-size: 17px;
+  line-height: 1.9;
+  letter-spacing: -0.014em;
+}
+
+/* ---- the rest ---- */
+.lc-rest .ld-w {
+  display: grid;
+  grid-template-columns: minmax(0, 0.58fr) minmax(0, 1fr);
+  gap: 32px 48px;
+  padding-block: 104px;
+}
+.lc-rest h2 {
+  margin-left: -0.03em;
+  font-size: clamp(34px, 4cqw, 56px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.054em;
+}
+.lc-rest dl > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 4px 24px;
+  padding-block: 20px;
+  border-top: 1px solid var(--line-2);
+  font-size: 18px;
+  line-height: 1.46;
+  letter-spacing: -0.014em;
+}
+.lc-rest code {
+  white-space: nowrap;
+}
+.lc-rest a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lc-rest dt {
+  font-weight: 700;
+}
+.lc-rest dd {
+  color: var(--fg-2);
+}
+.lc-next {
+  display: block;
+  background: var(--deep);
+  color: #fff;
+}
+.lc-next span {
+  display: block;
+  padding: 64px var(--edge) 68px;
+  font-size: clamp(44px, 8cqw, 116px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+@media (min-width: 56.3125em) {
+  .lc-next span {
+    text-wrap: balance;
+  }
+}
+.lc-next small {
+  display: block;
+  margin: 0 0 14px 0.2em;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+.lc-next svg {
+  position: absolute;
+  right: max(24px, calc(50cqw - 600px));
+  bottom: 72px;
+  width: clamp(36px, 6cqw, 84px);
+  height: clamp(36px, 6cqw, 84px);
+}
+.lc-next {
+  position: relative;
+}
+.lc .lc-next:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lc :is(.lc-by, .lc-next) svg {
+    transition: transform 320ms var(--rise);
+  }
+  .lc :is(.lc-by a, .lc-next):hover svg {
+    transform: translateX(5px);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .lc-say {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 32px 36px;
+  }
+  .lc-say h1 {
+    font-size: 17cqw;
+  }
+  .lc-say p {
+    font-size: 18px;
+  }
+  .lc-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lc-three > li,
+  .lc-three > li:is(:first-child, :last-child) {
+    min-height: 0;
+    padding: 28px 20px 16px;
+  }
+  .lc-three h2 {
+    font-size: 23cqw;
+  }
+  .lc-three ul {
+    margin-block: 0 20px;
+    padding-top: 28px;
+  }
+  .lc-may {
+    padding-bottom: 72px;
+  }
+  .lc-may thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .lc-may :is(table, tbody, tr, tbody th, td) {
+    display: block;
+  }
+  .lc-may tbody tr {
+    padding-block: 24px 20px;
+  }
+  .lc-may tbody th {
+    padding: 0 0 14px;
+    font-size: 25px;
+  }
+  .lc-may tbody td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: baseline;
+    padding: 7px 0;
+  }
+  .lc-may tbody td::before {
+    content: attr(data-of);
+    font-size: 16px;
+  }
+  .lc-may tbody b {
+    font-size: 19px;
+  }
+  .lc-may tbody td span {
+    grid-column: 2;
+    max-width: none;
+    margin-top: 2px;
+  }
+  .lc-theirs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lc-count {
+    padding: 52px 20px 44px;
+  }
+  .lc-count h2 {
+    font-size: 42cqw;
+  }
+  .lc-count p {
+    margin-top: 28px;
+  }
+  .lc-theirs li {
+    padding: 28px 20px;
+  }
+  .lc-rest .ld-w {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 68px 52px;
+  }
+  .lc-rest dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lc-next span {
+    padding: 44px 84px 48px 20px;
+    font-size: 13cqw;
+  }
+  .lc-next svg {
+    right: 20px;
+    bottom: 52px;
+  }
+}

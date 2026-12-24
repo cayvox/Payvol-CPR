@@ -1,0 +1,13 @@
+{
+  "id": "watch-a-settlement",
+  "code": "import { readFileSync } from 'node:fs';\nimport {\n  payloadDigest,\n  reconcile,\n  recordFromUpdate,\n  resolveOffer,\n  toSettlementObservation,\n} from '@payvol/core/draft02';\n\nconst read = (name) => JSON.parse(readFileSync(name, 'utf8'));\nconst request = read('request.json');\nconst digest = payloadDigest(request);\n\n// Which contracts and choices you believe, and where this capture kept the digest.\nconst input = {\n  observationId: 'first',\n  observedAt: '2026-09-12T18:12:15Z',\n  metadataKeys: { digest: 'payvol.digest', profile: 'payvol.profile' },\n  trust: read('trust.json'),\n};\n\n// 1. The payer's update. It is an offer, and nothing has moved.\nconst offer = recordFromUpdate(read('offer.json'), input);\nconsole.log('offer     ', offer.record.lifecycle);\nconsole.log('is ours   ', offer.record.digest === digest);\n\n// 2. The payee's update. This is the one that pays.\nconst paid = resolveOffer(offer.record, read('accept.json'), input);\nconsole.log('accept    ', paid.record.lifecycle);\nconsole.log('credited  ', paid.record.settlement.credited[0].amount);\n\n// 3. Held against the request it names.\nconst record = reconcile(request, digest, [toSettlementObservation(paid.record)], {\n  allowPartial: false,\n});\nconsole.log(record.status);\nconsole.log('readiness ', record.closureReadiness);",
+  "output": "offer      offered\nis ours    true\naccept     settled\ncredited   1.5000000000\n{\n  amount: 'exact',\n  timing: 'on-time',\n  instrument: 'match',\n  receiver: 'match',\n  policy: 'satisfied'\n}\nreadiness  eligible-for-closure",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

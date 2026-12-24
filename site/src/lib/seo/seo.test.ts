@@ -17,7 +17,17 @@ import { versionOf } from '../product/publication';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROUTE_SEO, INDEXABLE, ORIGIN, seoFor, seoForPath, ogUrl } from './routes';
+import {
+  ROUTE_SEO,
+  INDEXABLE,
+  NOT_FOUND,
+  ORIGIN,
+  ogName,
+  ogUrl,
+  seoFor,
+  seoForPath,
+} from './routes';
+import { trailOf } from '../docs/trail';
 import { graphFor } from './jsonld';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -117,18 +127,26 @@ describe('the registry itself', () => {
 });
 
 describe('the social cards exist and are the size the tags claim', () => {
+  it('no two routes show the same card, and no card is left over', () => {
+    /* Thirty pages once previewed as another page: the name was written by hand. */
+    const cards = ROUTE_SEO.map((entry) => `${ogName(entry.route)}.png`);
+    expect(new Set(cards).size).toBe(cards.length);
+    expect(readdirSync(join(SITE, 'public', 'social', 'og')).sort()).toEqual(cards.sort());
+  });
+
   it('has a 1200x630 png for every route', () => {
     for (const entry of ROUTE_SEO) {
-      const file = join(SITE, 'public', 'social', 'og', `${entry.og}.png`);
-      expect(existsSync(file), `no card for ${entry.route} at social/og/${entry.og}.png`).toBe(
-        true,
-      );
+      const file = join(SITE, 'public', 'social', 'og', `${ogName(entry.route)}.png`);
+      expect(
+        existsSync(file),
+        `no card for ${entry.route} at social/og/${ogName(entry.route)}.png`,
+      ).toBe(true);
       /* PNG header: width and height are two big-endian uint32 at byte 16.
          A card at the wrong size is a broken preview on every platform that
          trusts og:image:width, and the first run of the generator produced
          exactly that. */
       const header = readFileSync(file).subarray(16, 24);
-      expect([header.readUInt32BE(0), header.readUInt32BE(4)], `${entry.og}.png`).toEqual([
+      expect([header.readUInt32BE(0), header.readUInt32BE(4)], `${entry.route} card`).toEqual([
         1200, 630,
       ]);
     }
@@ -167,28 +185,20 @@ describe('the structured data claims only what it can', () => {
     expect(typed('SoftwareApplication')?.softwareVersion, 'the version is not the manifest').toBe(
       versionOf('@payvol/core'),
     );
-    /*
-     * THE RULE THE AUDIT ASKED FOR, enforced rather than remembered: no `sameAs`
-     * to anything a signed-out visitor cannot open. The repository answers 404
-     * anonymously while it is private, so a GitHub URL here would assert an
-     * identity nobody can verify. If the repository is ever made public, this
-     * assertion is what should be revisited, deliberately.
-     */
-    const sameAs = typed('SoftwareApplication')?.sameAs ?? [];
-    expect(Array.isArray(sameAs) && sameAs.length > 0, 'sameAs is empty').toBe(true);
-    for (const url of sameAs as string[]) {
-      expect(url, `sameAs points at a repository that 404s anonymously: ${url}`).not.toContain(
-        'github.com',
+    /* Only pages a signed-out visitor can open: the packages, and the public repository. */
+    const sameAs = typed('SoftwareApplication')?.sameAs as string[];
+    expect(sameAs).toHaveLength(5);
+    for (const url of sameAs)
+      expect(url).toMatch(
+        /^https:\/\/(www\.npmjs\.com\/package\/@payvol\/\w+|github\.com\/cayvox\/Payvol-CPR)$/,
       );
-      expect(url, `sameAs entry is not an npm package page: ${url}`).toMatch(
-        /^https:\/\/www\.npmjs\.com\/package\/@payvol\//,
-      );
-    }
   });
 
   it('names Cayvox Labs as the author of Payvol', () => {
     expect(typed('Organization')?.name).toBe('Cayvox Labs');
     expect(typed('SoftwareApplication')?.name).toBe('Payvol');
+    /* Its own site, and not the product's. */
+    expect(typed('Organization')?.url).toBe('https://cayvox.com');
   });
 });
 
@@ -261,13 +271,12 @@ describe.skipIf(!built)('what actually shipped', () => {
   });
 
   it('carries a robots tag only where the registry says it should, and robots.txt agrees', () => {
-    /* Every route is indexable since 2026-09-06, when the four /app routes were
-       opened up, so this asserts the ABSENCE of the tag everywhere. It is kept
-       keyed on the registry rather than simplified to "no page has one", so the
-       day a route is closed again the tag and the flag have to agree. */
+    /* The tag says one thing on an open page: a result may show its card at full
+       size. Keyed on the registry, so a route that is closed has to say so. */
     for (const route of routes) {
       const robots = meta(html(route), 'name', 'robots');
-      if (seoFor(route).indexable) expect(robots, `${route} is noindex`).toBeNull();
+      if (seoFor(route).indexable)
+        expect(robots, `${route} robots`).toBe('max-image-preview:large');
       else expect(robots, `${route} is missing noindex`).toContain('noindex');
     }
 
@@ -304,6 +313,55 @@ describe.skipIf(!built)('what actually shipped', () => {
         /carr(?:y|ies|ying) noindex/i,
       );
     }
+  });
+
+  it('says Canton on every page whose title does', () => {
+    /* A title link is made from the title, the main heading and the text near it.
+       Eleven pages promised Canton in the title and never said it. */
+    for (const route of routes) {
+      if (!seoFor(route).title.includes('Canton')) continue;
+      const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html(route))?.[1] ?? '';
+      const text = main
+        .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replaceAll('Canton Coin', '');
+      expect(text, `${route} never says Canton`).toContain('Canton');
+    }
+  });
+
+  it('shows the trail its structured data gives', () => {
+    let trails = 0;
+    for (const route of routes) {
+      const page = html(route);
+      const block = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)?.[1];
+      const list = (
+        JSON.parse(block!)['@graph'] as {
+          '@type': string;
+          itemListElement?: { name: string; item: string }[];
+        }[]
+      ).find((node) => node['@type'] === 'BreadcrumbList');
+      const trail = trailOf(route);
+      expect(Boolean(list), `${route} breadcrumb`).toBe(Boolean(trail));
+      if (!trail) continue;
+      trails += 1;
+      expect(list!.itemListElement!.map((step) => step.name)).toEqual(trail.map((s) => s.name));
+      const shown = /<nav class="dx-trail"[\s\S]*?<\/nav>/.exec(page)?.[0] ?? '';
+      for (const step of trail.slice(0, -1))
+        expect(shown, route).toContain(`href="${step.href}">${step.name}</a>`);
+      for (const step of list!.itemListElement!) {
+        const { pathname, hash } = new URL(step.item);
+        if (hash) expect(html(pathname), step.item).toContain(`id="${hash.slice(1)}"`);
+      }
+    }
+    expect(trails).toBeGreaterThan(30);
+  });
+
+  it('has a page for a missing address, and keeps it out of results', () => {
+    const page = readFileSync(join(DIST, '404.html'), 'utf8');
+    expect(meta(page, 'name', 'robots')).toBe('noindex');
+    expect(page).toContain(`<title>${NOT_FOUND.title}</title>`);
+    expect(page).not.toMatch(/rel="canonical"|og:image|ld\+json/);
+    expect(readFileSync(join(DIST, 'sitemap.xml'), 'utf8')).not.toContain('/404');
   });
 
   it('renders no em dash or en dash in any metadata, wherever it sits', () => {

@@ -23,7 +23,15 @@
  *   node scripts/capture-samples.mjs --check  # re-run and diff, change nothing
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  rmSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +39,8 @@ import { fileURLToPath } from 'node:url';
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAMPLES = join(SITE, 'src', 'content', 'samples');
 const SOURCES = join(SITE, 'scripts', 'doc-samples');
+/** The files a reader downloads beside a sample, served by the site itself. */
+const FILES = join(SITE, 'public', 'docs', 'files');
 const PACKAGES = ['@payvol/core', '@payvol/qr', '@payvol/conformance', '@payvol/cli'];
 const check = process.argv.includes('--check');
 
@@ -59,6 +69,7 @@ if (distinct.length !== 1) {
   rmSync(dir, { recursive: true, force: true });
   throw new Error(`registry versions disagree: ${JSON.stringify(versions)}`);
 }
+for (const file of readdirSync(FILES)) copyFileSync(join(FILES, file), join(dir, file));
 const version = distinct[0];
 const capturedAt = new Date().toISOString().slice(0, 10);
 

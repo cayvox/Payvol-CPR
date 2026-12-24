@@ -158,7 +158,8 @@ const DECLARED: readonly DeclaredModule[] = [
     carrier: { entry: '@payvol/core/draft02', names: ['validateArtifact'] },
     line: 'Express how a request may be settled, without naming one way.',
     sentence: 'Payvol expresses the route. Someone else runs the engine.',
-    moment: 'chooses how',
+    /* It writes the ways down; it never picks one. */
+    moment: 'says how',
   },
   {
     id: 'observe',
@@ -180,7 +181,7 @@ const DECLARED: readonly DeclaredModule[] = [
       entry: '@payvol/core/draft02',
       names: ['recordFromUpdate', 'resolveOffer', 'toSettlementObservation', 'windowCovers'],
     },
-    line: 'Watch settlements arrive on your own participant.',
+    line: 'Read what your own participant returned, and record which offers settled.',
     sentence: 'You see your own money arrive, on your own view.',
     moment: 'sees it arrive',
   },
@@ -199,7 +200,7 @@ const DECLARED: readonly DeclaredModule[] = [
      */
     declaredStatus: 'in-development',
     carrier: { entry: '@payvol/core/draft02', names: ['reconcile'] },
-    line: 'Match a payment to the invoice that asked for it.',
+    line: 'Check a payment against the request it answers.',
     sentence: 'It classifies and hands over. The ERP closes.',
     moment: 'matches it',
   },
@@ -209,10 +210,21 @@ const DECLARED: readonly DeclaredModule[] = [
     href: '/products/connect',
     icon: 'bridge',
     pkg: '@payvol/core',
-    declaredStatus: 'planned',
-    carrier: null,
-    line: 'Reach the systems that already run finance.',
-    sentence: 'Reach the finance systems you already have.',
+    /*
+     * planned -> in-development, 2026-12-23 (ADR-0131), on code rather than on
+     * a decision to say so. `draftPosting()` joins the request, the settlement
+     * and the record into one line, and `writePostings()` writes lines in the
+     * columns the reader names. It reaches no vendor's API and posts nothing,
+     * and no page may say that it does.
+     */
+    declaredStatus: 'in-development',
+    carrier: {
+      entry: '@payvol/core/draft02',
+      names: ['draftPosting', 'writePostings'],
+      since: '0.5.0',
+    },
+    line: 'Write each payment as a line your own books can import.',
+    sentence: 'It writes in your columns. You post it.',
     moment: 'carries it onward',
   },
 ];
@@ -268,6 +280,12 @@ export const NOT_BUILT_LINE = 'Not built yet. There is nothing to install.';
 /** Whether any code carries this module. Derived from the declared carrier. */
 export function isBuilt(module: PayvolModule): boolean {
   return module.carrier !== null;
+}
+
+/** What the module does, in the tense the module has earned: "carries it onward"
+ *  for one that is built, "will carry it onward" for one that is not. */
+export function momentOf(module: PayvolModule): string {
+  return isBuilt(module) ? module.moment : module.moment.replace(/^carries\b/, 'will carry');
 }
 
 /**

@@ -1,0 +1,49 @@
+---
+/**
+ * A sum on paper that stops at the line. INV-0045 paid in two assets has no
+ * total until the reader gives a rate, and with one it is still not what the
+ * invoice asked for.
+ */
+import Coin from '../Coin.astro';
+import { live } from '../../../lib/landing-page';
+import { MIXED, RATE_MAX, grouped, rated, sumOf, type Asked } from '../../../lib/product/reconcile-run';
+
+const asked = JSON.parse(live) as Asked;
+const none = sumOf(asked);
+const one = sumOf(asked, '1');
+if (none.total !== null || one.total === null || one.instrument !== 'mismatch' || [none, one].some((s) => s.readiness !== 'not-satisfied'))
+  throw new Error('reconcile: a rate no longer does only what this section says.');
+const atOne = rated(asked, '1').total;
+---
+
+<section class="rc-rate" aria-labelledby="rc-rate-title" data-tone="solid" data-rate={live}>
+  <div class="ld-w ld-top">
+    <h2 id="rc-rate-title">No rate,<br /> no total.</h2>
+    <p>Say <span class="rc-nb">{asked.payload.reference}</span> had come in two assets. Reconcile won’t guess what one is worth in the other. Give it a rate and it does the sum.</p>
+  </div>
+  <div class="rc-sum">
+    <div class="rc-row is-coin">
+      <p class="rc-fig">{grouped(MIXED.coin)}</p>
+      <p class="rc-unit"><Coin size="38px" /></p>
+    </div>
+    <div class="rc-row is-dollars">
+      <p class="rc-fig"><i>+</i>{grouped(MIXED.dollars)}</p>
+      <div class="rc-unit">
+        <p><span class="rc-usd" aria-hidden="true">$</span>dollar tokens</p>
+        <label data-rate-field hidden><span>One is worth</span><input name="rate" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" size="5" maxlength={RATE_MAX + 1} aria-describedby="rc-rate-says" /><span>Canton Coin</span></label>
+      </div>
+    </div>
+    <div class="rc-row is-total">
+      <p class="rc-fig" data-total>No total</p>
+      <div class="rc-unit" role="status" id="rc-rate-says">
+        <p data-rate-says>You gave no rate, so nothing was added up. At a rate of 1 it would be {atOne}.</p>
+        <p data-rate-still>Either way <code>{one.readiness}</code>: the invoice asked for Canton Coin alone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initRate } from '../../../lib/landing-reconcile';
+  initRate();
+</script>

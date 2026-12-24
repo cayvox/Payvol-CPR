@@ -1,70 +1,62 @@
 ---
-/**
- * Read and validate.
- *
- * The captured output carries two warnings, because the sample recipient is not
- * a real party id. That is left exactly as it ran: it is the most common thing
- * a first request gets wrong, and a page showing a clean result would teach the
- * reader that `valid: true` is the whole answer.
- */
 import DocsShell from '../../layouts/DocsShell.astro';
-import Sample from '../../components/ds/Sample.astro';
-
-const anchors = [
-  { id: 'decode', label: 'Decode, then validate' },
-  { id: 'three-answers', label: 'Three separate answers' },
-  { id: 'warnings', label: 'Well formed, not payable' },
-  { id: 'refusals', label: 'How it refuses' },
-];
+import Run from '../../components/landing/docs/Run.astro';
+import Note from '../../components/landing/docs/Note.astro';
 ---
 
-<DocsShell eyebrow="Get started" current="/docs/read-it-back" anchors={anchors}>
-  <h1>Read it back</h1>
-  <p class="pv-lede">
-    Someone sends you a <code>canton:</code> URI. This is how to find out what it asks for, and
-    what the answer does not cover.
+<DocsShell current="/docs/read-it-back">
+  <p>
+    Somebody sends you a Canton payment request, one <code>canton:</code> line. Two calls tell you what it asks for:
+    <code>decode</code> turns it back into fields, and <code>validate</code> holds them against the
+    rules. Treat both the line and the sender as strangers.
+  </p>
+  <Run id="read-and-validate" wrap />
+
+  <h2 id="three">Three answers, not one</h2>
+  <p>
+    That request came back valid, and no wallet could pay it. Both are true, because
+    <code>validate</code> answers three different questions.
+  </p>
+  <table>
+    <thead><tr><th>Answer</th><th>The question</th></tr></thead>
+    <tbody>
+      <tr><td><code>valid</code></td><td>Is it written the way the profile says? Only the form.</td></tr>
+      <tr>
+        <td><code>warnings</code></td>
+        <td>Could the things it names exist on a real network? Here the payee is a bare name and the asset has no registry, so no.</td>
+      </tr>
+      <tr>
+        <td><code>signatureVerified</code></td>
+        <td>
+          Did it carry a signature? <code>absent</code> means it had none. <code>not-checked</code>
+          means it had one, and nobody has verified it.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <Note tone="ember">
+    <p>
+      <strong><code>not-checked</code> is not a pass.</strong> It means the signature had the right
+      shape. No cryptography was done, and nothing says who made it. Never show it as a tick.
+    </p>
+  </Note>
+
+  <h2 id="refusals">When it says no</h2>
+  <p>
+    <code>validate</code> doesn’t throw. It returns <code>valid: false</code> with a
+    <code>code</code> such as <code>EXPIRED</code>, and a message for the log. The codes are part of
+    the format: an implementation in another language gives the same code for the same input, so you
+    can branch on them. <a href="/docs/reference/reason-codes">Reason codes</a> has them all.
+  </p>
+  <p>
+    <code>decode</code> does throw, a <code>PayvolError</code> with the same kind of
+    <code>code</code>, because a line it can’t take apart leaves nothing to return.
   </p>
 
-  <h2 id="decode">Decode, then validate</h2>
-  <Sample id="read-and-validate" label="Decoding and validating a request" />
-
-  <h2 id="three-answers">Three separate answers, and they are not the same question</h2>
+  <h2 id="missing">What it can’t tell you</h2>
   <ul>
-    <li><strong><code>valid</code></strong> — is it well formed against the profile? Structure only.</li>
-    <li>
-      <strong><code>warnings</code></strong> — would a real network recognise the things it names?
-      A request can be perfectly valid and unpayable.
-    </li>
-    <li>
-      <strong><code>signatureVerified</code></strong> — was a signature checked? The value
-      <code>not-checked</code> means the signature's shape was accepted and no cryptography was
-      verified. <strong>It is not a pass.</strong> <code>absent</code> means there was no signature
-      to check.
-    </li>
+    <li><strong>Who really sent it.</strong> A label is whatever the sender typed.</li>
+    <li><strong>Whether the account exists.</strong> The packages never contact a network.</li>
+    <li><strong>Whether it has been paid already.</strong> Only the ledger knows that. That is the next page.</li>
   </ul>
-  <p>
-    Collapsing the three into one boolean is the mistake this API is shaped to prevent. A wallet
-    that treats <code>valid: true</code> as "safe to pay" has skipped the other two.
-  </p>
-
-  <h2 id="warnings">Well formed, and not payable</h2>
-  <p>
-    The output above carries two warnings, and they are worth reading rather than skipping: the
-    sample's recipient is not a Canton party id, and its instrument names no registry admin. The
-    request encodes, decodes and validates. No wallet could pay it.
-  </p>
-  <p>
-    A party id is <code>name::fingerprint</code>, where the fingerprint is 68 hex characters
-    beginning <code>1220</code>. An instrument is <code>admin/id</code>, where the admin is the
-    party id of the registry that issues it. Both come from the network you are on; the packages
-    cannot look them up and do not pretend to.
-  </p>
-
-  <h2 id="refusals">How it refuses</h2>
-  <p>
-    A refusal names its reason rather than throwing something generic, and the same reason codes
-    appear in the conformance vectors, so every one is pinned by a case you can run.
-    <a href="/docs/reference/reason-codes">Reason codes</a> lists them with an input that triggers
-    each.
-  </p>
 </DocsShell>

@@ -1,0 +1,44 @@
+---
+/**
+ * The page ends in the colour it opened with, and with the one thing to do: the
+ * reader's own invoice number, typed on the white band, goes with them into the
+ * form that makes the request. Then the whole site in four lists and the
+ * wordmark at full width, in its own white version.
+ */
+import Icon from './Icon.astro';
+import { FOOT_GROUPS, relFor } from '../../lib/calm-links';
+import { example } from '../../lib/landing-page';
+---
+
+<footer class="ld nd ld-on-dark" id="site-links" data-tone="blue">
+  <div class="ld-w nd-say"><h2>Put a number on it.</h2></div>
+  <form class="nd-band" action="/app/request" data-number-form>
+    <label>
+      <span>Your invoice number</span>
+      <input type="text" value={example.invoice} maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" style={`--len:${example.invoice.length}`} data-own-number />
+    </label>
+    <button type="submit">Create a request<Icon name="arrow" /></button>
+  </form>
+  <div class="ld-w">
+    <div class="nd-groups">
+      {
+        FOOT_GROUPS.map((g) => (
+          <nav aria-label={g.title}>
+            <h3>{g.title}</h3>
+            <ul>{g.links.map((l) => <li><a href={l.href} rel={relFor(l.href)}>{l.label}</a></li>)}</ul>
+          </nav>
+        ))
+      }
+    </div>
+    <a class="nd-word" href="/"><img src="/logo/payvol-wordmark-white.svg" alt="Payvol home" loading="lazy" /></a>
+    <p class="nd-legal"><span class="nd-by">Built by<a href="https://cayvox.com" rel="noopener"><img src="/logo/cayvox-lockup-white.svg" alt="Cayvox Labs" width="98" height="28" loading="lazy" /></a></span><span>Specification CC0, code Apache-2.0</span></p>
+  </div>
+</footer>
+
+<script>
+  import { initEnd } from '../../lib/landing-end';
+  import { initSmall } from '../../lib/landing-live';
+  initEnd();
+  /* Here, because the footer is on every page that has a copy button. */
+  initSmall();
+</script>

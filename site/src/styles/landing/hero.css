@@ -1,0 +1,828 @@
+/* The first screen. The scenes are drawn on a 700 x 790 picture (`.hs-art`),
+   and the picture is scaled to the screen; the number sits on the same picture,
+   above the scenes, so the two meet at every size. */
+.hs {
+  /* The scroll one scene takes, its cut included. */
+  --stretch: 80svh;
+  position: relative;
+  margin-top: -76px;
+  background: var(--brand);
+}
+.hs-pin {
+  position: sticky;
+  top: calc(-1 * var(--gone, 0px));
+  height: max(620px, 100svh);
+  overflow: hidden;
+  overflow: clip;
+}
+/* What is scrolled past while the screen holds: four scenes and the last rest. */
+.js .hs::after {
+  content: '';
+  display: block;
+  height: calc(4.45 * var(--stretch));
+}
+.on-ember,
+.hs .on-ember {
+  background: #cf420b;
+}
+.hs-scenes,
+.hs-scene,
+.hs-copy {
+  position: absolute;
+  inset: 0;
+}
+.hs-scenes {
+  z-index: 0;
+}
+.hs-copy {
+  z-index: 2;
+}
+.hs-scene {
+  visibility: hidden;
+  overflow: hidden;
+}
+.hs-scene[data-on] {
+  visibility: visible;
+}
+
+/* ---- the words ---- */
+.hs-copy {
+  --c: #fff;
+  --c-2: #f1f3ff;
+  --c-line: rgb(255 255 255 / 0.34);
+  color: var(--c);
+  pointer-events: none;
+}
+.hs-copy :is(a, button) {
+  pointer-events: auto;
+}
+.hs[data-tone='light'] .hs-copy:not([data-ground]),
+.hs-copy[data-ground='light'] {
+  --c: var(--ink);
+  --c-2: #2b3550;
+  --c-line: rgb(20 35 100 / 0.26);
+}
+/* On the orange only white itself is light enough to read. */
+.hs[data-tone='ember'] .hs-copy:not([data-ground]),
+.hs-copy[data-ground='ember'] {
+  --c-2: #fff;
+}
+.hs-copy > .ld-w {
+  /* As far as the picture lets the words go. */
+  --room: min(532px, 50vw - 92px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: calc(76px + 6.2svh);
+  padding-bottom: 34px;
+}
+.hs h1 {
+  margin: 0 0 0 -0.03em;
+  font-size: clamp(56px, min(6.75vw, 11.6svh), 100px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.058em;
+}
+.hs h1 span {
+  display: block;
+  white-space: nowrap;
+}
+.hs-lede {
+  max-width: min(25.5em, var(--room));
+  margin-top: 1.35em;
+  color: var(--c-2);
+  font-size: clamp(17px, min(1.45vw, 2.35svh), 21px);
+  line-height: 1.45;
+  letter-spacing: -0.017em;
+}
+.hs-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+  max-width: var(--room);
+  margin-top: 30px;
+}
+.hs-acts .ld-btn {
+  height: 54px;
+  padding: 0 24px;
+  border-radius: 14px;
+  background: var(--c);
+  color: var(--ink);
+  font-size: 17px;
+  transition: transform 150ms var(--ease);
+}
+.hs[data-tone='light'] .hs-copy:not([data-ground]) .ld-btn,
+.hs-copy[data-ground='light'] .ld-btn {
+  color: #fff;
+}
+.hs-acts .ld-btn:hover {
+  transform: translateY(-2px);
+}
+.hs-real {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.hs-real svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 260ms var(--rise);
+}
+.hs-real:hover svg {
+  transform: translateX(4px);
+}
+.hs :is(a, button):focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 3px;
+}
+
+/* ---- the steps ---- */
+.hs-steps {
+  width: min(500px, var(--room));
+  margin-top: auto;
+}
+.hs-steps[data-wait] {
+  /* Its room is kept from the first paint; the script only shows it. */
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .hs-steps[data-wait] {
+    display: none;
+  }
+}
+.hs-steps ol {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.hs-steps ol button {
+  width: 100%;
+  padding: 10px 0 8px;
+  border: 0;
+  background: none;
+  color: var(--c);
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.014em;
+  text-align: left;
+  cursor: pointer;
+}
+.hs-steps ol i {
+  display: block;
+  height: 4px;
+  margin-bottom: 9px;
+  border-radius: 2px;
+  background: var(--c-line);
+  overflow: hidden;
+}
+.hs-steps ol button:hover i {
+  box-shadow: 0 0 0 1.5px var(--c);
+}
+.hs-steps ol b {
+  display: block;
+  height: 100%;
+  background: var(--c);
+  transform: scaleX(0);
+  transform-origin: 0;
+}
+.hs-steps > p {
+  margin-top: 4px;
+  color: var(--c-2);
+  font-size: 13.5px;
+}
+
+/* ---- the number ---- */
+.hs-art {
+  position: absolute;
+  top: 10svh;
+  left: calc(50% - 40px);
+  width: 700px;
+  height: 790px;
+  transform-origin: 0 0;
+  scale: min(1.3, tan(atan2(100vw, 1440px)), tan(atan2(100svh, 900px)));
+}
+.hs-top {
+  z-index: 3;
+  pointer-events: none;
+}
+.hs-chip {
+  position: absolute;
+  top: 352px;
+  left: 50px;
+  display: inline-grid;
+  height: 96px;
+  border-radius: 24px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 96px;
+  letter-spacing: -0.045em;
+  cursor: text;
+  pointer-events: auto;
+  transition: box-shadow 180ms var(--ease);
+}
+.hs-chip[data-long] {
+  font-size: 45px;
+}
+.hs-chip:hover {
+  box-shadow: 0 0 0 6px rgb(47 81 237 / 0.28);
+}
+.hs-chip:focus-within {
+  box-shadow:
+    0 0 0 5px #fff,
+    0 0 0 10px var(--brand);
+}
+.hs[data-refused] .hs-chip {
+  background: #b92a21;
+}
+.hs-chip > * {
+  grid-area: 1 / 1;
+}
+.hs-size {
+  min-width: 2em;
+  padding: 0 27px;
+  visibility: hidden;
+  white-space: pre;
+}
+.hs .hs-chip input {
+  width: 0;
+  min-width: 100%;
+  height: 100%;
+  padding: 0 0 0 27px;
+  border: 0;
+  border-radius: 24px;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: #fff;
+}
+.hs-chip ::selection {
+  background: rgb(255 255 255 / 0.32);
+}
+/* The caret while the page is writing. */
+.hs[data-typing] .hs-size::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 58px;
+  margin: 0 -12px 0 7px;
+  border-radius: 2px;
+  background: #fff;
+  vertical-align: -9px;
+  visibility: visible;
+}
+.hs-hint {
+  position: absolute;
+  top: 310px;
+  left: 50px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 590px;
+  justify-content: flex-end;
+  color: var(--brand);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.hs-hint svg {
+  width: 21px;
+  height: 21px;
+}
+.hs[data-refused] .hs-hint {
+  overflow: hidden;
+  color: #b92a21;
+  text-overflow: ellipsis;
+}
+.hs-chip:focus-within + .hs-hint {
+  opacity: 1 !important;
+}
+.hs:is([data-at='1'], [data-at='2'], [data-at='4']) .hs-chip:focus-within + .hs-hint {
+  color: #fff;
+}
+
+/* ---- what the scenes share ---- */
+.hs-in > * {
+  position: absolute;
+  left: 50px;
+}
+.hs-head {
+  top: 46px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 35px;
+  font-weight: 650;
+  letter-spacing: -0.036em;
+  white-space: nowrap;
+}
+.hs-over {
+  top: 138px;
+  color: var(--soft, var(--fg-3));
+  font-size: 27px;
+  letter-spacing: -0.022em;
+}
+.hs-sum {
+  top: 166px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-left: -6px !important;
+  font-size: 114px;
+  font-weight: 700;
+  line-height: 126px;
+  letter-spacing: -0.062em;
+  font-variant-numeric: tabular-nums;
+}
+.hs-label {
+  top: 310px;
+  color: var(--soft, var(--fg-3));
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+/* Below the fold of a desk's screen; a tall phone shows it. */
+.hs-more {
+  top: 836px;
+  width: 590px;
+}
+.hs-more div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  border-top: 2px solid rgb(120 130 160 / 0.26);
+  font-size: 25px;
+  letter-spacing: -0.02em;
+}
+.hs-more dt {
+  color: var(--soft, var(--fg-3));
+}
+.hs-more dd {
+  font-weight: 600;
+}
+.hs-more dd.ld-mono {
+  font-weight: 500;
+}
+
+/* ask: the invoice, closer than a page is ever held */
+.hs-paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2400px;
+  height: 2000px;
+  border-radius: 44px 0 0;
+  background: #fff;
+  box-shadow: 0 50px 120px -20px rgb(4 12 90 / 0.65);
+  color: var(--ink);
+}
+.hs-paper table {
+  top: 484px;
+  width: 590px;
+  border-collapse: collapse;
+  font-size: 25px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.hs-paper td {
+  height: 58px;
+  padding: 0;
+  border-bottom: 2px solid #eceef2;
+  color: var(--fg-2);
+}
+.hs-paper td + td {
+  text-align: right;
+}
+.hs-paper td:last-child {
+  color: var(--fg);
+  font-weight: 600;
+}
+.hs-due {
+  top: 684px;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+}
+
+/* share: the line itself, a field to a row, running off the screen */
+.hs-line p {
+  top: calc(28px + var(--i) * 80px);
+  color: #e9edf6;
+  font-size: 56px;
+  font-weight: 500;
+  line-height: 80px;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.hs-code > * {
+  position: absolute;
+}
+.hs-code div {
+  top: 488px;
+  left: 50px;
+  width: 292px;
+  border-radius: 26px;
+  background: #fff;
+  overflow: hidden;
+}
+.hs-code svg {
+  display: block;
+}
+.hs-code p {
+  top: 566px;
+  left: 372px;
+  width: 270px;
+  color: #aeb7c8;
+  font-size: 25px;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+}
+.hs-code strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #fff;
+  font-weight: 650;
+}
+
+.hs-code .hs-tag {
+  top: 836px;
+  left: 50px;
+  width: 590px;
+}
+.hs-tag span {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  margin-top: 18px;
+  color: #8f9bb5;
+  font-size: 21px;
+  line-height: 34px;
+  letter-spacing: -0.03em;
+}
+.hs-tag i {
+  font-style: normal;
+}
+.hs-tag .is-ref {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: -6px 0 0 var(--brand);
+}
+
+/* pay: the buyer's wallet */
+.hs-wallet {
+  --soft: #a9b2c3;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 690px;
+  height: 2000px;
+  border-radius: 60px 60px 0 0;
+  background: #0b0d14;
+  box-shadow: 0 50px 120px -20px rgb(60 14 0 / 0.75);
+  color: #fff;
+}
+.hs-wallet dl:not(.hs-more) {
+  top: 478px;
+  width: 590px;
+}
+.hs-wallet dl:not(.hs-more) div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 76px;
+  border-bottom: 2px solid rgb(255 255 255 / 0.12);
+  font-size: 25px;
+}
+.hs-wallet dt {
+  color: var(--soft);
+}
+.hs-approve {
+  top: 588px;
+  display: grid;
+  width: 590px;
+  height: 104px;
+  border-radius: 28px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 35px;
+  font-weight: 650;
+  letter-spacing: -0.034em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hs-approve span {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.hs-approve span + span {
+  border-radius: 28px;
+  background: #1a8a55;
+  color: #fff;
+}
+.hs-approve svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 2.2;
+}
+
+/* settle: Canton's own record */
+.hs-ledger {
+  --soft: #3c4869;
+  color: var(--ink);
+}
+.hs-ledger ol {
+  top: 540px;
+  width: 590px;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 72px;
+}
+.hs-ledger ol::before,
+.hs-ledger ol::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  height: 12px;
+  background: #a9bbfa;
+  transform-origin: 0;
+}
+.hs-ledger ol::after {
+  background: var(--brand);
+}
+.hs-ledger li {
+  color: var(--soft);
+  font-size: 25px;
+  letter-spacing: -0.02em;
+}
+.hs-ledger li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  border: 12px solid var(--brand);
+  border-radius: 50%;
+  background: #fff;
+}
+.hs-ledger li:last-child::before {
+  right: 0;
+  background: var(--brand);
+}
+.hs-ledger li:last-child {
+  text-align: right;
+}
+.hs-ledger strong {
+  display: block;
+  color: var(--ink);
+  font-size: 33px;
+  font-weight: 650;
+  letter-spacing: -0.034em;
+}
+
+/* match: the seller's books, and the number in its row */
+.hs-books {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2400px;
+  height: 2000px;
+  border-radius: 44px 0 0;
+  background: #fff;
+  box-shadow: 0 50px 120px -20px rgb(0 26 18 / 0.7);
+  color: var(--ink);
+}
+.hs-books > .hs-head {
+  top: 30px;
+}
+.hs-row {
+  top: calc(120px + var(--i) * 112px);
+  left: 0 !important;
+  display: grid;
+  grid-template-columns: 300px 283px;
+  align-items: center;
+  width: 100%;
+  height: 112px;
+  padding-left: 77px !important;
+  border-top: 2px solid #eceef2;
+  color: #8b92a0;
+  font-size: 50px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.hs-row span + span {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.hs-row.is-ours {
+  z-index: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+.hs-late {
+  top: 462px;
+  right: calc(100% - 660px);
+  left: auto !important;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 66px;
+  padding: 0 10px 0 22px !important;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  white-space: nowrap;
+}
+.hs-late svg {
+  width: 24px;
+  height: 24px;
+  color: #6fe0a8;
+  stroke-width: 2.4;
+}
+.hs-late b {
+  margin-left: 6px;
+  padding: 9px 15px;
+  border-radius: 13px;
+  background: #ffc53d;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* ---- the bar's next colour, past the edge of a cut ---- */
+.hs-bar {
+  position: fixed;
+  z-index: 41;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+.hs-bar[hidden],
+.hs-copy[hidden] {
+  display: none;
+}
+.hs-bar,
+.hs-bar * {
+  pointer-events: none !important;
+  transition: none !important;
+}
+:is(.ld-nav, .hs)[data-cut] * {
+  transition: none !important;
+}
+
+/* What a scene does is a share of the scroll, so it runs both ways: `--in` is how
+   far it has come, `--out` how far it has gone, `--said` how much it has told. */
+.hs-in {
+  transform: translateX(calc((1 - var(--in, 1)) * 260px - var(--out, 0) * 120px));
+}
+.hs-line p {
+  transform: translateX(calc((1 - clamp(0, var(--in, 1) * 1.5 - var(--i) * 0.14, 1)) * 460px));
+}
+.hs-code {
+  transform: translateX(calc(var(--out, 0) * -120px))
+    translateY(calc((1 - clamp(0, var(--said, 1) * 2.4, 1)) * 90px));
+  opacity: clamp(0, var(--said, 1) * 2.4, 1);
+}
+.hs-approve {
+  --press: clamp(0, (var(--said, 1) - 0.3) * 6, 1);
+  scale: calc(1 - 0.2 * var(--press) * (1 - var(--press)));
+}
+.hs-approve span + span {
+  clip-path: inset(0 calc((1 - clamp(0, (var(--said, 1) - 0.42) * 3.6, 1)) * 100%) 0 0);
+}
+.hs-ledger ol::after {
+  transform: scaleX(clamp(0, var(--said, 1) * 1.4 - 0.12, 1));
+}
+.hs-ledger li:last-child::before {
+  --there: clamp(0, (var(--said, 1) - 0.72) * 7, 1);
+  background: color-mix(in srgb, var(--brand) calc(var(--there) * 100%), #a9bbfa);
+  border-color: color-mix(in srgb, var(--brand) calc(var(--there) * 100%), #a9bbfa);
+}
+.hs-ledger li:last-child {
+  opacity: calc(0.4 + 0.6 * clamp(0, (var(--said, 1) - 0.72) * 7, 1));
+}
+.hs-row.is-ours::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #e4e9ff;
+  transform: scaleX(clamp(0, var(--said, 1) * 2.2, 1));
+  transform-origin: 0;
+}
+.hs-late {
+  --there: clamp(0, (var(--said, 1) - 0.45) * 4, 1);
+  opacity: var(--there);
+  scale: calc(0.7 + 0.3 * var(--there));
+}
+
+@keyframes ld-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+/* ---- the phone: the words go by, then the picture takes the screen ---- */
+@media (max-width: 56.25em) {
+  .hs {
+    --pic: calc(100lvh - 156px);
+    --stretch: 70svh;
+  }
+  .hs-pin {
+    height: auto;
+  }
+  .hs-copy {
+    position: relative;
+  }
+  .hs-copy[data-ground] {
+    position: absolute;
+  }
+  .hs-copy > .ld-w {
+    --room: 100%;
+    height: auto;
+    padding-top: 100px;
+    padding-bottom: var(--pic);
+  }
+  .hs h1 {
+    font-size: clamp(46px, 14.6vw, 92px);
+  }
+  .hs-lede {
+    margin-top: 18px;
+    font-size: clamp(17px, 2.6vw, 21px);
+  }
+  .hs-acts {
+    margin-top: 24px;
+  }
+  .hs-steps {
+    height: 86px;
+    margin-top: 28px;
+    width: 100%;
+  }
+  .hs-art {
+    top: auto;
+    bottom: calc(var(--pic) - 790px);
+    left: 20px;
+    scale: min(1.1, tan(atan2(100vw, 730px)), tan(atan2(100lvh - 156px, 790px)));
+  }
+  .hs-wallet {
+    width: 660px;
+  }
+  .hs-wallet :is(dl, dl:not(.hs-more), .hs-approve) {
+    width: 560px;
+  }
+}
+@media (max-width: 640px) {
+  .hs {
+    margin-top: -64px;
+  }
+  .hs-copy > .ld-w {
+    padding-top: 84px;
+  }
+  .hs-acts {
+    flex-wrap: wrap;
+    gap: 14px 22px;
+  }
+  .hs-steps ol {
+    gap: 6px;
+  }
+  .hs-steps ol button {
+    font-size: 14px;
+  }
+}
+
+.ld-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+@media (max-width: 480px) {
+  .ld-acts,
+  .ld-acts > * {
+    width: 100%;
+  }
+  .ld-cmd > span {
+    flex: 1;
+    padding: 0 12px;
+    font-size: 12.5px;
+    text-align: left;
+  }
+}

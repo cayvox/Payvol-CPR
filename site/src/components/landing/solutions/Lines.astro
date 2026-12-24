@@ -1,0 +1,49 @@
+---
+/**
+ * The six requests as the encoder wrote them, one under another. What they share
+ * is small and quiet; what differs is large. The middle of a party id is left out.
+ */
+import Icon from '../Icon.astro';
+import { lineParts, input } from '../../../lib/landing-page';
+import * as M from '../../../lib/landing-menu';
+import { runRequest } from '../../../lib/product/request-run';
+import { SOLUTIONS, solutionById } from '../../../lib/product/solutions';
+
+/** Who asks in each: invented, like the companies on the rest of the site. */
+const ASKS: Record<string, { hint: string; amount: string; reference: string }> = {
+  'b2b-invoicing': { hint: 'northwind-supply', amount: input.amount!, reference: input.reference! },
+  'merchant-pos': { hint: 'corner-counter', ...M.counter },
+  treasury: { hint: 'acme-treasury', ...M.internal },
+  'agent-payments': { hint: 'render-agent', ...M.job },
+  'validator-services': { hint: 'node-operator', ...M.nodeBills[0]! },
+  'marketplace-payouts': { hint: 'seller-303', ...M.payouts[2]! },
+};
+const lines = SOLUTIONS.map((s) => {
+  const { hint, amount, reference } = ASKS[s.id]!;
+  const out = runRequest({ ...input, payee: input.payee.replace(/^[^:]+/, hint), amount, reference });
+  if (!out.ok) throw new Error(`solutions: ${reference} is refused with ${out.code}.`);
+  const parts = lineParts(out.artifact.uri).map((p) => ({
+    ...p,
+    text: p.field === 'payee' ? hint : p.field === 'instrument' ? '…%2FAmulet' : p.text,
+  }));
+  return { s, parts };
+});
+const first = solutionById('b2b-invoicing');
+---
+
+<section class="so-lines" aria-labelledby="so-lines-title" data-tone="ink">
+  <div class="ld-w ld-top">
+    <h2 id="so-lines-title">Six reasons.<br /> One line.</h2>
+    <p>An invoice and a coffee are asked for in the same words. Only who, how much and what for change, so whatever reads one reads them all.</p>
+  </div>
+  <ul>
+    {lines.map(({ s, parts }) => (
+      <li><a class={`is-${s.id}`} href={s.href}><b>{s.name}</b><span class="ld-mono">{parts.map((p) => (p.field && p.field !== 'instrument' ? <em class={`is-${p.field}`}>{p.text}</em> : <i>{p.text}</i>))}</span><Icon name="arrow" /></a></li>
+    ))}
+  </ul>
+  <p class="ld-w so-note">The people, the amounts and the numbers are invented. Each line is what encode() in @payvol/core wrote for them, with the long middle of the ids left out. A wallet pays a request when it reads the format.</p>
+</section>
+
+<section class="mo-on" aria-label="Where to start" data-tone="ink">
+  <a class="mo-next is-blue" href={first.href}><span><small>Start with {first.name}</small>Send the invoice.</span><Icon name="arrow" /></a>
+</section>

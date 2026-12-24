@@ -16,12 +16,15 @@
  * intends. It skips itself when there is no build, because a test that silently
  * passes on a missing build is worse than one that says why it could not run.
  */
-import { describe, expect, it } from 'vitest';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createReadStream, readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { dirname, extname, join, normalize, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { WebDriver } from 'selenium-webdriver';
 
-import { MENUS } from './nav-data';
+import { CALM_PAGES } from './calm-links';
+import { MENUS, docsLink } from './nav-data';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist');
 const built = existsSync(DIST);
@@ -71,6 +74,14 @@ describe('the navigation data is well formed', () => {
 
   it('found links to check', () => {
     expect(ALL_LINKS.length).toBeGreaterThan(10);
+  });
+});
+
+describe('names', () => {
+  it('a docs page has one name, and a page that is not there has none', () => {
+    const menu = MENUS.flatMap((m) => m.links).find((l) => l.href === '/docs/quickstart');
+    expect(docsLink('/docs/quickstart').label).toBe(menu?.label);
+    expect(() => docsLink('/docs/nowhere')).toThrow();
   });
 });
 
@@ -142,4 +153,102 @@ describe.skipIf(!built)('every internal fragment link on the site resolves', () 
     }
     expect(dead, `dead fragment links:\n  ${dead.join('\n  ')}`).toEqual([]);
   });
+});
+
+/*
+ * AND THE READER ARRIVES. A fragment can exist and still not be reached: a
+ * smooth scroll begun while the page loads was cancelled by the next layout, so
+ * a link in the bar stopped at the top of the home page about half the time. Only a browser shows that, and only over several tries.
+ */
+describe.skipIf(!built)('in a browser', () => {
+  const TYPES: Record<string, string> = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.svg': 'image/svg+xml',
+  };
+  let server: Server | null = null;
+  let driver: WebDriver | null = null;
+  let origin = '';
+
+  beforeAll(async () => {
+    server = createServer((req, res) => {
+      const path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname));
+      let file = join(DIST, path);
+      if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+      if (!file.startsWith(DIST) || !existsSync(file)) {
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+      createReadStream(file).pipe(res);
+    });
+    await new Promise<void>((resolve) => server?.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    origin = typeof address === 'object' && address ? `http://127.0.0.1:${address.port}` : '';
+
+    const { Builder } = await import('selenium-webdriver');
+    const chrome = (await import('selenium-webdriver/chrome.js')).default;
+    const chromedriver = (await import('chromedriver')).default;
+    const options = new chrome.Options();
+    options.addArguments('--headless=new', '--no-sandbox', '--window-size=1440,900');
+    const binary = process.env['PAYVOL_CHROME_BIN'];
+    if (binary) options.setChromeBinaryPath(binary);
+    driver = await new Builder()
+      .forBrowser('chrome')
+      .setChromeOptions(options)
+      .setChromeService(new chrome.ServiceBuilder(chromedriver.path))
+      .build();
+  }, 300_000);
+
+  afterAll(async () => {
+    if (driver) await driver.quit();
+    await new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()));
+  });
+
+  it('every page that offers something to copy copies it, once', async () => {
+    /* Eleven pages had the install line and nobody listening to its button. */
+    const pages = [...ROUTES].filter((r) => htmlOf(r).includes(' data-copy="'));
+    expect(pages.length).toBeGreaterThan(20);
+    const wrong: string[] = [];
+    for (const page of pages) {
+      await driver!.get(`${origin}${page}`);
+      const [asked, got] = await driver!.executeAsyncScript<[string[], string[]]>(`
+        const done = arguments[0];
+        const got = [];
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { got.push(t); } } });
+        const all = [...document.querySelectorAll('button[data-copy]')].filter((b) => b.dataset.copy);
+        const asked = all.map((b) => b.dataset.copy);
+        for (const b of all) b.click();
+        setTimeout(() => done([asked, got]), 50);
+      `);
+      if (asked.join() !== got.join()) wrong.push(page);
+    }
+    expect(wrong).toEqual([]);
+  }, 60_000);
+
+  const HOW = CALM_PAGES[0]!.href;
+  it('a link into another page arrives, ten times out of ten', async () => {
+    const tops: number[] = [];
+    for (let i = 0; i < 10; i++) {
+      await driver!.get(`${origin}/brand`);
+      await driver!.executeScript(
+        `document.querySelector('[data-calm-nav] a[href="${HOW}"]').click();`,
+      );
+      await driver!.wait(
+        () =>
+          driver!.executeScript<boolean>(
+            `return location.pathname === '/' && document.readyState === 'complete';`,
+          ),
+        10_000,
+      );
+      await driver!.sleep(400);
+      tops.push(
+        await driver!.executeScript<number>(
+          `return document.querySelector(location.hash).getBoundingClientRect().top;`,
+        ),
+      );
+    }
+    expect(tops.filter((top) => top < 0 || top > 120)).toEqual([]);
+  }, 60_000);
 });

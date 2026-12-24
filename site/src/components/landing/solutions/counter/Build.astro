@@ -1,0 +1,54 @@
+---
+/** What a till has to call for one sale, and what the calls gave back. */
+import Cmd from '../../Cmd.astro';
+import SolutionOn from '../SolutionOn.astro';
+import { colour, input } from '../../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../../lib/product/modules';
+import { COUNTER, QUEUE, counterInput, decimal, goodOf, lineFor, orderOf } from '../../../../lib/product/counter-sales';
+import { carriersOf } from '../../../../lib/product/request-carriers';
+import { readBack } from '../../../../lib/product/request-run';
+import { solutionById } from '../../../../lib/product/solutions';
+
+const s = solutionById('merchant-pos');
+const takes = s.modules.map(moduleById);
+const [sale] = QUEUE;
+const amount = decimal(goodOf(sale!.good).cents);
+const order = orderOf(sale!.order);
+const line = lineFor(counterInput(input), goodOf(sale!.good).cents, sale!.order);
+/* The QR payload is the line itself, and the number reads back out of it. */
+carriersOf(line);
+if (readBack(line) !== order) throw new Error('counter: the order number does not read back.');
+const admin = `${input.instrumentAdmin.slice(0, 17)}…`;
+const code = `import { decode } from '@payvol/core';
+import { qrPayload } from '@payvol/qr';
+
+// once for every sale
+const code = qrPayload({
+  version: '0.1',
+  type: 'transfer',
+  recipient: '${COUNTER}::1220${'0'.repeat(8)}…',
+  instrument: '${admin}/${input.instrumentId}',
+  amount: '${amount}',
+  reference: '${order}',
+});
+
+// what any reader gets back out of it
+const sale = decode(code);
+if (sale.type === 'transfer') {
+  sale.reference; // '${order}'
+}`;
+---
+
+<section class="ps-build" aria-labelledby="ps-build-title" data-tone="ink">
+  <div class="ps-half" id="get-started">
+    <h2 id="ps-build-title">One call<br /> a sale.</h2>
+    <p>Your till already knows the total and the order number. Give it both, and draw what comes back as a QR code. Nothing is written to the ledger until somebody pays.</p>
+    <div class="ps-get"><Cmd of={takes} /><span data-version>{versionsFor(takes)}</span></div>
+    <a class="ld-btn" href="/app/request">Make one without code</a>
+  </div>
+  <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(code).map((l) => `<span>${l}</span>`).join('')} /></pre>
+</section>
+
+<SolutionOn of={s.id} says={s.sentence} next="Now, a quarter of a million." guide={{ href: '/docs/reference/carriers', says: 'Codes, links and tags for a request' }}>
+  The counter, its goods, its prices and the three wallets are invented; no wallet is drawn after a real one. Every code is what encode() in @payvol/core wrote for that sale, in the 0.1 profile. The order number is visible to whoever can read the payment. Offering more than one way to pay is Route, in the 0.2 draft.
+</SolutionOn>

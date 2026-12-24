@@ -1,0 +1,13 @@
+{
+  "id": "draft-refusals",
+  "code": "import { readFileSync } from 'node:fs';\nimport { Draft02ReasonCode, validateArtifact } from '@payvol/core/draft02';\n\nconst good = JSON.parse(readFileSync('invoice.json', 'utf8'));\nconst po = { id: 'po', kind: 'document' };\nconst now = new Date('2026-08-20T09:00:00Z');\nconst ask = (change, envelope) => {\n  const payload = structuredClone(good);\n  change(payload);\n  const result = validateArtifact(envelope ? { payload, envelope } : { payload }, { now });\n  return result.valid ? 'accepted' : result.code;\n};\n\nconst seen = {\n  'a field nobody defined': ask((p) => (p.discount = '5')),\n  'no deadline': ask((p) => delete p.expiry),\n  'needs a signature, has none': ask((p) => (p.securityRequirement.mode = 'signatureRequired')),\n  'signed with another suite': ask(() => {}, {\n    suite: 'something-else',\n    context: { signer: 'northwind-supply', signedAt: '2026-08-20T08:00:00Z' },\n    signature: 'AAAA',\n  }),\n  'paid into a sub-account': ask((p) => (p.requestedReceive.destination.id = 'sub-1')),\n  'one condition twice': ask((p) => (p.requirementDefs = [po, po])),\n  'a condition not declared': ask((p) => (p.options = [{ id: 'fast', requirementRefs: ['cfo'] }])),\n  'pinned to no synchronizer': ask((p) => (p.executionScope.synchronizerPolicy = 'pinned')),\n  'a character nobody can see': ask((p) => (p.reference = 'INV-0045\\u200B')),\n};\nfor (const [what, code] of Object.entries(seen)) console.log(what.padEnd(28), code);\nconsole.log('codes added by the draft'.padEnd(28), Object.keys(Draft02ReasonCode).length);",
+  "output": "a field nobody defined       UNKNOWN_FIELD\nno deadline                  MISSING_EXPIRY\nneeds a signature, has none  MISSING_ENVELOPE\nsigned with another suite    UNSUPPORTED_SUITE\npaid into a sub-account      NON_BASIC_ACCOUNT\none condition twice          DUPLICATE_REQUIREMENT_ID\na condition not declared     UNRESOLVED_REQUIREMENT_REF\npinned to no synchronizer    BAD_EXECUTION_SCOPE\na character nobody can see   INVISIBLE_CHARACTER\ncodes added by the draft     9",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

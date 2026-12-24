@@ -1,22 +1,22 @@
-/* eslint-disable @typescript-eslint/no-unused-expressions */
 /*
- * The Route sample. Everything above the marker is what the reader already has
- * and is not rendered; everything below it is the sample, typechecked against
- * the package by `astro check` like any other source file.
+ * The Route sample. It is rendered from the marker down, typechecked against
+ * the package by `astro check` like any other source file, and RUN: the page
+ * prints `returned`, so what stands beside the code is what the code gave.
  */
-declare const artifact: unknown;
+import { terms } from '../route-request';
+const request = { payload: terms };
 // ---- sample ----
 import { validateArtifact } from '@payvol/core/draft02';
 
-const result = validateArtifact(artifact);
+export function readTerms(artifact: unknown, now = new Date()) {
+  const result = validateArtifact(artifact, { now });
+  // for example 'EXPIRED', once the request's last day has passed
+  if (!result.valid) return result.code;
 
-if (result.valid) {
-  // the ways this request may be settled, and the conditions each one references
+  // the ways to pay, and the conditions they name
   const { options, requirementDefs } = result.artifact.payload;
-  options;
-  requirementDefs;
-} else {
-  // a route a payer could not evaluate is refused, for example
-  // 'UNRESOLVED_REQUIREMENT_REF' or 'DUPLICATE_REQUIREMENT_ID'
-  result.code;
+  return { options, requirementDefs };
 }
+
+// request: INV-0045 as JSON, read as of 22 Aug 2026
+export const returned = readTerms(request, new Date('2026-08-22'));

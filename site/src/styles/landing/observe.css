@@ -1,0 +1,718 @@
+/* Observe. A sum that falls into an account, seven real seconds, a coin that has
+   forgotten its request, and a history with a first day. Sun is a promise and
+   pine is money, throughout. */
+.ob {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --ember: #cf420b;
+  --sky: #d5dfff;
+  --sun: #ffc53d;
+  --deep: #0b0d14;
+}
+.ob > section {
+  --edge: max(24px, calc(50cqw - 600px));
+
+  container-type: inline-size;
+}
+.ob button {
+  cursor: pointer;
+}
+
+/* ---- the fall ---- */
+.ob-top {
+  background: var(--sun);
+  color: var(--ink);
+}
+.ob-pin {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: max(560px, calc(100svh - 76px));
+}
+.ob-top[data-held] {
+  height: calc(270svh - 76px);
+}
+.ob-top[data-held] .ob-pin {
+  position: sticky;
+  top: 76px;
+}
+.ob-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 430px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding-block: clamp(26px, 5.4svh, 56px) clamp(14px, 2.4svh, 26px);
+}
+.ob-head h1 {
+  margin-left: -0.03em;
+  font-size: clamp(48px, min(7cqw, 12.4svh), 104px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+}
+.ob-says {
+  display: grid;
+  font-size: 19px;
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.ob-says p {
+  grid-area: 1 / 1;
+  align-self: end;
+  visibility: hidden;
+  opacity: 0;
+}
+.ob-says [data-on] {
+  visibility: visible;
+  opacity: 1;
+}
+.ob-fall {
+  --size: clamp(76px, min(14cqw, 27svh), 232px);
+
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+}
+.ob-air,
+.ob-land {
+  position: absolute;
+  inset: 0;
+}
+/* One sum, drawn twice in the same place: ink above the edge, white below it. */
+.ob-air {
+  clip-path: inset(0 0 calc(100% - var(--rim, 50) * 1%) 0);
+}
+.ob-land {
+  background: var(--pine);
+  color: #fff;
+  clip-path: inset(calc(var(--rim, 50) * 1%) 0 0 0);
+}
+.ob-sum,
+.ob-nought {
+  position: absolute;
+  top: calc(var(--sum, 22) * 1%);
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  margin-left: -0.05em;
+  font-size: var(--size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.068em;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.ob-nought {
+  top: calc(var(--nought, 75) * 1%);
+}
+.ob-where {
+  position: absolute;
+  right: var(--edge);
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  height: 50%;
+  align-content: center;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ob-air .ob-where {
+  top: 0;
+}
+.ob-land .ob-where {
+  top: calc(var(--where, 50) * 1%);
+}
+[data-landed] .ob-air .ob-where {
+  opacity: 0;
+}
+.ob-where {
+  line-height: 1.3;
+  text-align: right;
+}
+.ob-chip {
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 9px;
+  background: var(--blue);
+  font-size: 16px;
+}
+
+/* ---- seven seconds ---- */
+.ob-real {
+  padding-bottom: 72px;
+  background: var(--deep);
+  color: #fff;
+}
+.ob-real .ld-top p {
+  color: #c3cad8;
+}
+.ob-strip {
+  --end: 95%;
+
+  position: relative;
+}
+.ob-strip li {
+  position: relative;
+  height: calc(var(--h) * 112px);
+  overflow: hidden;
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+}
+.ob-strip li:last-child {
+  border-bottom: 1px solid rgb(255 255 255 / 0.22);
+}
+.ob-run {
+  position: absolute;
+  inset: 0;
+  /* Once it is over the whole row is shown, to the edge of the screen. */
+  clip-path: inset(0 calc(100% - var(--now, 1) * var(--end)) 0 0);
+}
+.ob-bar {
+  position: absolute;
+  inset: 0 calc(100% - var(--end)) 0 0;
+}
+.ob-bar::before,
+.ob-bar i {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+}
+.ob-bar::before {
+  left: var(--a);
+  width: calc(var(--b) - var(--a));
+  background: var(--sun);
+}
+/* What the offer became: pine to the end, or an edge where it stopped. */
+.ob-bar i {
+  left: var(--b);
+  width: 10px;
+  margin-left: -10px;
+  background: var(--ember);
+}
+.is-withdrawn .ob-bar i {
+  background: var(--sky);
+}
+.is-settled .ob-bar {
+  right: 0;
+}
+.is-settled .ob-bar::before {
+  left: calc(var(--a) * 0.95);
+  width: calc((var(--b) - var(--a)) * 0.95);
+}
+.is-settled .ob-bar i {
+  right: 0;
+  left: calc(var(--b) * 0.95);
+  width: auto;
+  margin: 0;
+  background: var(--pine);
+}
+.ob-strip p {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--b) * 0.95 + 26px);
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  font-size: clamp(24px, 3.6cqw, 54px);
+  font-weight: 700;
+  letter-spacing: -0.052em;
+  white-space: nowrap;
+}
+.is-withdrawn p {
+  right: calc(100% - var(--a) * 0.95 + 26px);
+  left: auto !important;
+}
+.is-settled p {
+  font-size: clamp(38px, 7.4cqw, 112px);
+}
+.is-withdrawn:not([data-over]) p {
+  visibility: hidden;
+}
+.ob-now {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--now, 1) * var(--end));
+  width: 2px;
+  background: #fff;
+}
+.ob-totals {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: end;
+  gap: 16px 32px;
+  padding-top: 30px;
+}
+.ob-totals dl {
+  display: flex;
+  gap: 56px;
+}
+.ob-totals dt {
+  color: #c3cad8;
+  font-size: 16px;
+}
+.ob-totals dd {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  min-width: 2.2em;
+  font-size: clamp(34px, 4.4cqw, 64px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.ob-totals > p {
+  padding-bottom: 10px;
+  font-size: 18px;
+}
+.ob-totals button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ob-totals button svg {
+  width: 17px;
+  height: 17px;
+}
+.ob .ob-real :is(button, summary):focus-visible {
+  outline-color: #fff;
+}
+.ob-ids {
+  margin-top: 26px;
+  color: #c3cad8;
+  font-size: 14px;
+}
+.ob-ids summary {
+  width: max-content;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.ob-ids li {
+  display: grid;
+  grid-template-columns: 70px 90px minmax(0, 1fr);
+  padding-block: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .ob-totals button {
+    display: none;
+  }
+}
+
+/* ---- the coin forgets ---- */
+.ob-forgets {
+  background: var(--canvas);
+}
+.ob-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ob-two > div {
+  padding-block: 40px 52px;
+}
+.ob-offer {
+  padding-inline: var(--edge) 40px;
+  background: var(--sun);
+  color: var(--ink);
+}
+.ob-coins {
+  padding-inline: 40px var(--edge);
+  background: var(--pine);
+  color: #fff;
+}
+.ob-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  font-size: clamp(24px, 2.4cqw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.ob-name span {
+  display: inline-flex;
+  align-items: center;
+}
+.ob-name > span {
+  gap: 0.24em;
+}
+.ob-asks {
+  margin: 28px 0 10px;
+  font-size: 16px;
+}
+.ob-block {
+  display: grid;
+  align-content: center;
+  height: clamp(200px, 18.6cqw, 290px);
+  padding: 0 26px;
+  background: var(--blue);
+  color: #fff;
+  font-size: clamp(22px, 3.2cqw, 50px);
+  font-weight: 600;
+  line-height: 1.22;
+}
+.ob-block.is-gone {
+  background: #073d31;
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.ob-two dl {
+  margin-top: 22px;
+  font-size: 15px;
+}
+.ob-two dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 9px;
+  border-top: 1px solid color-mix(in srgb, currentcolor 26%, transparent);
+}
+
+/* ---- the history ---- */
+.ob-history {
+  background: var(--canvas);
+}
+.ob-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.ob-days button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: clamp(210px, 21cqw, 330px);
+  padding: 18px 10px 18px 18px;
+  border: 0;
+  background: #e4e6ec;
+  color: #5b6270;
+  text-align: left;
+}
+.ob-days [data-kept] {
+  background: var(--sky);
+  color: var(--ink);
+}
+.ob-days [aria-pressed='true'] {
+  background: var(--blue);
+  color: #fff;
+}
+.ob-days button:hover:not([aria-pressed='true']) {
+  color: var(--blue);
+}
+.ob .ob-days button:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: -8px;
+}
+.ob-num {
+  margin-left: -0.05em;
+  font-size: clamp(38px, 9cqw, 144px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.075em;
+}
+.ob-month {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 30px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.ob-month b {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 15px;
+}
+.ob-verdict {
+  background: var(--pine);
+  color: #fff;
+}
+[data-covers='false'] .ob-verdict {
+  background: var(--sun);
+  color: var(--ink);
+}
+.ob-verdict > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 430px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 48px;
+  min-height: 176px;
+  padding-block: 32px;
+  font-size: 17px;
+  line-height: 1.42;
+}
+.ob-verdict p:first-child {
+  margin-left: -0.03em;
+  font-size: clamp(34px, 5cqw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.056em;
+}
+.ob-verdict code {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 16px/1.5 var(--mono);
+  letter-spacing: -0.02em;
+}
+
+/* ---- the call ---- */
+.ob-get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 20px;
+  color: var(--fg-3);
+  font-size: 14px;
+}
+.ob-both {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ob-both > pre {
+  overflow-x: auto;
+  padding: 52px 36px 56px var(--edge);
+  background: var(--deep);
+  font-size: clamp(13px, 0.98cqw, 15px);
+  line-height: 1.66;
+}
+.ob .ob-both pre:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+}
+.ob-refused {
+  padding: 52px var(--edge) 56px 40px;
+  background: var(--ember);
+  color: #fff;
+}
+.ob-refused h3 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+.ob-refused ul {
+  margin: 16px 0 30px;
+}
+.ob-refused button {
+  display: block;
+  width: 100%;
+  padding: 9px 0 11px;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.4);
+  background: none;
+  font-size: clamp(22px, 2.5cqw, 36px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  text-align: left;
+}
+.ob-refused button:hover {
+  background: rgb(0 0 0 / 0.14);
+}
+.ob-refused [aria-pressed='true'] {
+  padding-left: 16px;
+  background: #fff !important;
+  color: var(--ember);
+}
+.ob .ob-refused button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.ob-refused [role='status'] {
+  min-height: 17em;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.ob-refused .ld-mono {
+  margin-top: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ob-refused .ld-mono :is(b, span) {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ob-says p {
+    transition: opacity 320ms var(--ease);
+  }
+  .ob-days button {
+    transition:
+      background-color 240ms var(--ease),
+      color 240ms var(--ease);
+  }
+  .ob-verdict {
+    transition: background-color 360ms var(--ease);
+  }
+  .ob-verdict [data-new] > * {
+    animation: ob-in 480ms var(--rise);
+  }
+  .ob-refused button {
+    transition: padding 320ms var(--rise);
+  }
+}
+@keyframes ob-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .ob > section {
+    --edge: 20px;
+  }
+  .ob-pin {
+    height: max(520px, calc(100svh - 64px));
+  }
+  .ob-top[data-held] .ob-pin {
+    top: 64px;
+  }
+  .ob-top[data-held] {
+    height: calc(230svh - 64px);
+  }
+  .ob-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 26px 22px;
+  }
+  .ob-head h1 {
+    font-size: min(15cqw, 9.4svh, 88px);
+  }
+  .ob-says {
+    font-size: 16px;
+  }
+  .ob-fall {
+    --size: min(19.4cqw, 24svh);
+  }
+  .ob-where {
+    left: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    font-size: min(4.1cqw, 18px);
+  }
+  .ob-where br {
+    display: none;
+  }
+  .ob-chip {
+    font-size: 14px;
+  }
+  .ob-land .ob-where {
+    top: calc(var(--rim, 50) * 1% + 14px);
+  }
+  /* The sum passes over these words on its way in. */
+  [data-falling] .ob-land .ob-where {
+    opacity: 0;
+  }
+  .ob-strip li {
+    height: calc(var(--h) * 84px);
+  }
+  .ob-strip p {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    gap: 0;
+    left: calc(var(--b) * 0.95 + 12px);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .ob-strip strong {
+    font-size: 28px;
+    letter-spacing: -0.05em;
+  }
+  .is-withdrawn p {
+    right: calc(100% - var(--a) * 0.95 + 12px);
+  }
+  .is-settled strong {
+    font-size: 54px;
+    line-height: 1;
+  }
+  .ob-totals {
+    grid-template-columns: 1fr auto;
+  }
+  .ob-totals dl {
+    grid-column: 1 / -1;
+    gap: 40px;
+  }
+  .ob-totals > p {
+    align-self: center;
+    padding: 0;
+  }
+  .ob-ids li {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+  .ob-ids li span:last-child {
+    grid-column: 1 / -1;
+  }
+  .ob-two,
+  .ob-both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ob-two > div {
+    padding: 28px 20px 34px;
+  }
+  .ob-asks {
+    margin-top: 16px;
+  }
+  .ob-block {
+    height: 47cqw;
+    padding: 0 18px;
+    font-size: 7.6cqw;
+  }
+  .ob-two dl {
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .ob-days {
+    gap: 2px;
+  }
+  .ob-days button {
+    height: 150px;
+    padding: 12px 2px 12px 6px;
+  }
+  .ob-num {
+    font-size: 9.4cqw;
+  }
+  .ob-month {
+    align-content: start;
+    min-height: 56px;
+    font-size: 14px;
+  }
+  .ob-month b {
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+  .ob-verdict > div {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-height: 208px;
+    padding-block: 26px;
+  }
+  .ob-both > pre,
+  .ob-refused {
+    padding: 36px 20px 40px;
+  }
+  .ob-refused [role='status'] {
+    min-height: 15em;
+  }
+}

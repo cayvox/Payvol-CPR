@@ -31,12 +31,16 @@
 export const COMPLETED_TAG = 'TransferInstructionResult_Completed';
 /** The tag when it lands as an offer. */
 export const PENDING_TAG = 'TransferInstructionResult_Pending';
+/** The tag when an offer ended without a payment: declined or withdrawn. */
+export const FAILED_TAG = 'TransferInstructionResult_Failed';
 /** The template a pending offer is created as. */
 export const INSTRUCTION_TEMPLATE = 'AmuletTransferInstruction';
 
 export type Settlement =
   | { kind: 'completed'; updateId: string | null; receiverHoldings: string[] }
   | { kind: 'pending'; updateId: string | null; instructionCid: string | null }
+  /** An offer that was declined or withdrawn, so the money stayed with the payer. */
+  | { kind: 'returned'; updateId: string | null }
   /** The wallet reported neither, which is a third thing and not a failure. */
   | { kind: 'unreported'; updateId: string | null };
 
@@ -103,6 +107,8 @@ export function classifySettlement(tree: unknown, updateId: string | null): Sett
     return { kind: 'pending', updateId, instructionCid: instructionContractId(tree) };
   }
 
+  if (tags.includes(FAILED_TAG)) return { kind: 'returned', updateId };
+
   /* No tag. An instruction contract in the tree still means an offer was made,
      which is the shape the 2026-08-01 capture recorded from the payee's side. */
   const cid = instructionContractId(tree);
@@ -118,29 +124,29 @@ export function settlementCopy(settlement: Settlement): { headline: string; deta
       return {
         headline: 'Paid.',
         detail:
-          `The transfer settled in one step, because the recipient accepts payments ` +
-          `automatically. ` +
-          (settlement.receiverHoldings.length > 0
-            ? `They now hold ${settlement.receiverHoldings.length} new holding${
-                settlement.receiverHoldings.length === 1 ? '' : 's'
-              }.`
-            : 'Their holdings were created by it.'),
+          'The ledger shows it arriving with the payee, who can match it by the invoice number ' +
+          'it carries.',
       };
     case 'pending':
       return {
         headline: 'Offered, and nothing has moved yet.',
         detail:
-          `The recipient does not accept payments automatically, so this created a transfer ` +
-          `instruction they must accept in their own wallet. Your funds are unchanged until ` +
-          `they do. Payvol will not accept it for them: that is their decision to make.`,
+          'This payee accepts payments by hand. Your money stays yours until they accept this ' +
+          'one in their own wallet. Payvol cannot accept it for them.',
+      };
+    case 'returned':
+      return {
+        headline: 'Not paid. The offer ended.',
+        detail:
+          'The payment was offered and then declined or withdrawn, so your money stays with you. ' +
+          'Ask the payee before you send it again.',
       };
     case 'unreported':
       return {
         headline: 'Submitted, and the wallet did not say which happened.',
         detail:
-          `The transfer went through, but this wallet did not report whether it settled or ` +
-          `created an instruction for the recipient to accept. Check the update id against your ` +
-          `wallet or the recipient's.`,
+          'It may have arrived, or it may be waiting for the payee to accept it. Look in your ' +
+          'wallet’s history before you send it again.',
       };
   }
 }

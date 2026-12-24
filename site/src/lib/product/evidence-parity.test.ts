@@ -197,8 +197,11 @@ describe.skipIf(!built)('a marketing route renders no evidence and no metric', (
 describe.skipIf(!built)('a planned module shows no evidence of ANY kind', () => {
   const planned = MODULES.filter((m) => m.status === 'planned');
 
-  it('found planned modules, so this is not vacuous', () => {
-    expect(planned.length).toBeGreaterThan(0);
+  it('leaves out exactly the modules that have code', () => {
+    /* None is planned since ADR-0131. The rule stays for the next one. */
+    expect(planned.map((m) => m.id)).toEqual(
+      MODULES.filter((m) => m.carrier === null).map((m) => m.id),
+    );
   });
 
   it('no route speaking for a planned module carries any surface', () => {

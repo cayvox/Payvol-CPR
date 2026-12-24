@@ -1,0 +1,37 @@
+---
+/** The rules, the code and the name, each on its own ground with what it holds. */
+import Icon from '../Icon.astro';
+import { REPO_URL } from '../../../lib/nav-data';
+import { ourPackages, vectorCount } from '../../../lib/product/license-facts';
+
+const { vectors } = vectorCount();
+const code = ourPackages();
+const license = `${REPO_URL}/blob/main/LICENSE`;
+---
+
+<section class="lc-open" aria-labelledby="lc-title">
+  <div class="ld-w lc-say">
+    <h1 id="lc-title">Yours to<br /> build on.</h1>
+    <p>A standard nobody may copy is not a standard. A library nobody may ship is not a library. So there are two licenses, and one thing we keep.</p>
+  </div>
+  <ul class="lc-three">
+    <li class="is-rules">
+      <h2>Rules</h2>
+      <p class="lc-do">Copy them.</p>
+      <ul><li><code>SPEC.md</code></li><li>{vectors} test vectors</li></ul>
+      <p class="lc-by"><strong>CC0-1.0</strong><a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">Read it<Icon name="arrow" /></a></p>
+    </li>
+    <li class="is-code ld-on-dark">
+      <h2>Code</h2>
+      <p class="lc-do">Ship it.</p>
+      <ul>{code.map((p) => <li><code>{p.name}</code></li>)}<li>This site, and every example</li></ul>
+      <p class="lc-by"><strong>Apache-2.0</strong><a href={license} rel="noopener">Read it<Icon name="arrow" /></a></p>
+    </li>
+    <li class="is-name ld-on-dark">
+      <h2>Name</h2>
+      <p class="lc-do">Say it. Don’t wear it.</p>
+      <ul><li>Payvol</li><li>The mark and the wordmark</li></ul>
+      <p class="lc-by"><strong>Ours</strong><a href="/brand">The brand page<Icon name="arrow" /></a></p>
+    </li>
+  </ul>
+</section>

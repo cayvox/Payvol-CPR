@@ -1,0 +1,31 @@
+---
+/**
+ * The number, drawn one of seven ways in exactly the same place. It is cut in two
+ * so that a phone can set it on two lines.
+ */
+import { example } from '../../../lib/landing-page';
+import { squaresOf } from '../../../lib/landing-products';
+
+interface Props {
+  drawn: 'chip' | 'squares' | 'letters' | 'ways' | 'filled' | 'halves' | 'cell';
+  /** What stands beside the two ways. */
+  says?: readonly { name: string; asks: string }[];
+}
+const { drawn, says = [] } = Astro.props;
+const number = example.invoice;
+if (number.length !== 8) throw new Error('products: the number is drawn in two halves of four.');
+const rows = [number.slice(0, 4), number.slice(4)];
+const point = (c: string) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`;
+---
+
+<div class={`pd-num is-${drawn}`} aria-hidden="true">
+  {drawn === 'ways' && says.map((w) => <p class="pd-way"><b>{w.name}</b><span>{w.asks}</span></p>)}
+  {rows.map((row) => (
+    <span class="pd-row">
+      {drawn === 'squares' ? <svg viewBox="-0.5 -1.5 24 10" shape-rendering="crispEdges"><path d={squaresOf(row)} /></svg>
+        : drawn === 'letters' ? [...row].map((c) => <i><b>{c}</b><small>{point(c)}</small></i>)
+        : drawn === 'filled' || drawn === 'halves' ? <><i>{row}</i><i>{row}</i></>
+        : row}
+    </span>
+  ))}
+</div>

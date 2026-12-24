@@ -1,0 +1,13 @@
+{
+  "id": "derive-identifier",
+  "code": "import { Buffer } from 'node:buffer';\nimport { createHash } from 'node:crypto';\nimport { readFileSync } from 'node:fs';\nimport { DIGEST_DOMAIN, payloadDigest, toCanonicalPayload } from '@payvol/core/draft02';\n\nconst payload = JSON.parse(readFileSync('invoice.json', 'utf8'));\n\n// Each part goes in behind its own length: four bytes, big end first.\nconst framed = (text) => {\n  const bytes = Buffer.from(text, 'utf8');\n  const length = Buffer.alloc(4);\n  length.writeUInt32BE(bytes.length);\n  return Buffer.concat([length, bytes]);\n};\n\nconst byHand = createHash('sha256')\n  .update(framed(DIGEST_DOMAIN))\n  .update(framed(toCanonicalPayload(payload)))\n  .digest('hex');\n\nconsole.log('domain    ', DIGEST_DOMAIN);\nconsole.log('by hand   ', byHand);\nconsole.log('by package', payloadDigest(payload));\nconsole.log('the same  ', byHand === payloadDigest(payload));",
+  "output": "domain     payvol.digest.payload.v0.2-draft\nby hand    7121d972ec30c69ff6554e5a999ae17f6328bb1f0885b0cce5f147945b64a232\nby package 7121d972ec30c69ff6554e5a999ae17f6328bb1f0885b0cce5f147945b64a232\nthe same   true",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

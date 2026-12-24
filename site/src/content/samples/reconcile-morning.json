@@ -1,0 +1,13 @@
+{
+  "id": "reconcile-morning",
+  "code": "import { readFileSync } from 'node:fs';\nimport { payloadDigest, reconcile } from '@payvol/core/draft02';\n\n// Your open invoices, found by the identifier each one was sent under.\nconst base = JSON.parse(readFileSync('invoice.json', 'utf8'));\nconst bill = (reference, amount) => ({\n  ...base,\n  reference,\n  requestedReceive: { ...base.requestedReceive, amount },\n});\nconst open = new Map(\n  [bill('INV-0045', '1250.00'), bill('INV-0046', '480.00'), bill('INV-0047', '75.50')].map(\n    (payload) => [payloadDigest(payload), payload],\n  ),\n);\nconst [first, second] = open.keys();\n\n// What Observe kept overnight. Only settled records belong here.\nconst paid = (observationId, digest, amount) => ({\n  observationId,\n  lifecycle: 'settled',\n  updateId: `update-${observationId}`,\n  digest,\n  profile: '0.2-draft',\n  instrument: base.requestedReceive.instrument,\n  amount,\n  receiver: base.payee.party,\n  effectiveAt: '2026-08-31T10:12:00Z',\n  observedAt: '2026-08-31T10:12:04Z',\n});\nconst night = [paid('a', first, '1250.00'), paid('b', second, '300.00')];\n\nconst policy = {\n  allowPartial: true,\n  evidenceWindow: { from: '2026-08-01T00:00:00Z', to: '2026-09-02T00:00:00Z' },\n};\nfor (const [digest, payload] of open) {\n  const mine = night.filter((o) => o.digest === digest);\n  const { status, closureReadiness } = reconcile(payload, digest, mine, policy);\n  console.log(payload.reference, status.amount.padEnd(8), closureReadiness);\n}",
+  "output": "INV-0045 exact    eligible-for-closure\nINV-0046 partial  not-satisfied\nINV-0047 unknown  not-satisfied",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

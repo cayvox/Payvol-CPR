@@ -1,0 +1,34 @@
+---
+/** One piece of code or output on the dark ground, with its name and a way to copy it. */
+import Icon from '../Icon.astro';
+import { codeLines, type Tongue } from '../../../lib/docs/code';
+
+interface Props {
+  code: string;
+  /** A file name, or what the lines are. */
+  name: string;
+  tongue?: Tongue;
+  /** What running it printed. */
+  prints?: string;
+  /** Break long lines instead of scrolling them. */
+  wrap?: boolean;
+}
+const { code, name, tongue = 'js', prints, wrap = false } = Astro.props;
+if (code.trim() === '') throw new Error(`docs: "${name}" was given no code.`);
+const html = (text: string, as: Tongue) =>
+  codeLines(text, as)
+    .map((l) => `<span>${l}</span>`)
+    .join('\n');
+---
+
+<div class:list={['dx-code', { 'is-wrap': wrap }]}>
+  <div class="dx-code-top">
+    <span><Icon name="file" />{name}</span>
+    <button class="dx-copy" type="button" data-copy={code} aria-label={`Copy ${name}`}>
+      <Icon name="copy" class="is-copy" /><Icon name="check" class="is-ok" /><span>Copy</span>
+    </button>
+  </div>
+  <pre class:list={['ld-code', { 'is-plain': tongue !== 'js' || code.split('\n').length < 4 }]} tabindex="0" aria-label={name}><code set:html={html(code, tongue)} /></pre>
+  {prints && <span class="dx-code-prints">Prints</span>}
+  {prints && <pre class="ld-code is-plain is-out" tabindex="0" aria-label={`What ${name} prints`}><code set:html={html(prints, 'text')} /></pre>}
+</div>

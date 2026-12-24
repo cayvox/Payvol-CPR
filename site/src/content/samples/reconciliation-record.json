@@ -1,0 +1,13 @@
+{
+  "id": "reconciliation-record",
+  "code": "import { readFileSync } from 'node:fs';\nimport { payloadDigest, reconcile } from '@payvol/core/draft02';\n\nconst invoice = JSON.parse(readFileSync('invoice.json', 'utf8'));\nconst digest = payloadDigest(invoice);\nconst half = (observationId) => ({\n  observationId,\n  lifecycle: 'settled',\n  updateId: `update-${observationId}`,\n  digest,\n  profile: '0.2-draft',\n  instrument: invoice.requestedReceive.instrument,\n  amount: '625.00',\n  receiver: invoice.payee.party,\n  effectiveAt: '2026-08-31T10:12:00Z',\n});\nconst policy = { allowPartial: true };\n\n// One half has arrived. Later the other does, and the new record says what it replaces.\nconst monday = reconcile(invoice, digest, [half('a')], policy);\nconst tuesday = reconcile(invoice, digest, [half('a'), half('b')], policy, monday);\n\nconsole.log(JSON.stringify({ ...tuesday, aggregate: tuesday.aggregate.total }, null, 2));\nconsole.log('replaces monday', tuesday.supersedes === monday.recordId);",
+  "output": "{\n  \"recordId\": \"cbbf8c5bd483ffe97d78afbdc82df4d6\",\n  \"requestDigest\": \"7121d972ec30c69ff6554e5a999ae17f6328bb1f0885b0cce5f147945b64a232\",\n  \"status\": {\n    \"amount\": \"exact\",\n    \"timing\": \"on-time\",\n    \"instrument\": \"match\",\n    \"receiver\": \"match\",\n    \"policy\": \"satisfied\"\n  },\n  \"flags\": [],\n  \"closureReadiness\": \"eligible-for-closure\",\n  \"aggregate\": \"1250.00\",\n  \"observations\": [\n    \"a\",\n    \"b\"\n  ],\n  \"supersedes\": \"9310454fd34cc1f3120698cbfcea95a3\"\n}\nreplaces monday true",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "run-vectors",
+  "code": "import { formatSummary, runAllVectors } from '@payvol/conformance';\nimport { loadVectorFile, runBundledVectors } from '@payvol/conformance/node';\n\n// Everything, both profiles.\nconsole.log(formatSummary(runBundledVectors()));\n\n// One case, as another implementation would read it.\nconst [first] = loadVectorFile('uri-decode.json');\nconsole.log(first.id, '/', first.category, '/', first.description);\n\n// One file, as a browser would run it after fetching the JSON.\nconsole.log(\n  formatSummary(runAllVectors(loadVectorFile('uri-decode.json')))\n    .split('\\n')\n    .pop(),\n);",
+  "output": "  profile 0.1: 62 passed, 0 failed, 0 skipped (62)\n  profile 0.2-draft: 84 passed, 0 failed, 0 skipped (84)\nPASS: 146 passed, 0 failed, 0 skipped (146 total)\nuri-decode-0001 / uri-decode / decodes a full static transfer, percent-decoding recipient and values\nPASS: 7 passed, 0 failed, 0 skipped (7 total)",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

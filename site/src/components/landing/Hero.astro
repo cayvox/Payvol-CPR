@@ -1,0 +1,168 @@
+---
+/**
+ * The first screen: one payment in five cuts, and the number that holds still.
+ *
+ * Film calls it a match cut. The place changes, from the seller's invoice to the
+ * buyer's wallet to Canton to the seller's books, and the one thing in the middle
+ * of the picture stays exactly where it was. Here that thing is the invoice
+ * number, because that is what Payvol does.
+ *
+ * The reader's own scroll is what moves it (`lib/landing-hero.ts`): the screen
+ * holds, and the edge between two scenes goes as far as the hand does, both ways.
+ *
+ * The number is a real field. What is typed goes through `validate()` and
+ * `encode()` in this tab (`lib/landing-hero.ts`), and the line and the QR of the
+ * second cut are drawn from what came back.
+ *
+ * The scenes are drawn on a 700 x 790 picture in which three things keep their
+ * place: the amount, the number's label, and the number. They repeat what the
+ * steps say in words, so they are hidden from a screen reader.
+ */
+import Co from './Co.astro';
+import Coin from './Coin.astro';
+import Icon from './Icon.astro';
+import { litMarkup } from '../../lib/front-qr';
+import { PAYEE_SHORT, PAYER_SHORT, captured, example, exampleAmount, exampleInput, lineParts, offer, tag, taken, uri, weighed } from '../../lib/landing-page';
+import { grouped } from '../../lib/product/reconcile-run';
+
+interface Props {
+  sentence: string;
+  line: string;
+}
+const { sentence, line } = Astro.props;
+const words = sentence.split(' ');
+if (words.length !== 4) throw new Error('hero: the category sentence no longer breaks into its three lines.');
+const lines = [words[0]!, `${words[1]} ${words[2]}`, words[3]!];
+
+/** The request's line, a field to a row, as far as the number's own row. */
+const parts = lineParts(uri);
+const fields = [parts[0]!.text + parts[1]!.text, ...[2, 4, 6].map((i) => parts[i]!.text + (i < 6 ? parts[i + 1]!.text : ''))];
+
+const steps = [
+  { name: 'Ask', tone: 'blue', says: `${example.seller} asks ${example.buyer} for ${exampleAmount} Canton Coin on an invoice.` },
+  { name: 'Share', tone: 'ink', says: 'The request is one line, and the same line as a QR code. The invoice number is in it.' },
+  { name: 'Pay', tone: 'ember', says: `${example.buyer} sees the invoice number in its wallet and approves.` },
+  { name: 'Settle', tone: 'light', says: `Canton records the payment, with the invoice number written on it.` },
+  { name: 'Match', tone: 'pine', says: `${example.seller} finds the payment in its books by that number: paid in full, one day late.` },
+] as const;
+const late = weighed.answers.find((a) => a.axis === 'timing')!.says;
+/** The seller's other invoices, made up, around the one the page follows. */
+const books = [
+  ['INV-0043', '480.00'],
+  ['INV-0044', '2,075.50'],
+  null,
+  ['INV-0046', '312.00'],
+  ['INV-0047', '96.40'],
+  ['INV-0048', '1,840.00'],
+  ['INV-0049', '655.00'],
+  ['INV-0050', '128.75'],
+  ['INV-0051', '3,410.00'],
+  ['INV-0052', '72.00'],
+] as const;
+---
+
+<section class="hs" aria-labelledby="ld-h1" data-hero data-tone="blue" data-input={exampleInput} data-uri={uri}>
+  <div class="hs-pin" data-pin>
+  {/* The words come first: on a phone they give the hero its height, and a page that is still arriving may be painted before the pictures are here. */}
+  <div class="hs-copy" data-words>
+    <div class="ld-w">
+      <h1 id="ld-h1">{lines.map((l, i) => <span>{l}{i < 2 && ' '}</span>)}</h1>
+      <p class="hs-lede">{line} Put your invoice number on a request, and the money comes back with that number on it.</p>
+      <div class="hs-acts">
+        <a class="ld-btn" href="/app/request">Create a request</a>
+        <a class="hs-real" href="#real">See one paid on {captured.network}<Icon name="arrow" /></a>
+      </div>
+      <div class="hs-steps" data-steps data-wait>
+        <ol>
+          {steps.map((s, i) => (
+            <li><button type="button" data-step-to={i} data-ground={s.tone} aria-current={i === 0 ? 'step' : undefined}><i><b></b></i>{s.name}<span class="sr-only">. {s.says}</span></button></li>
+          ))}
+        </ol>
+        <p>An example. No money moves.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hs-scenes" aria-hidden="true" data-scenes>
+    <div class="hs-scene on-blue" data-on>
+      <div class="hs-art">
+        <div class="hs-in hs-paper">
+          <p class="hs-head"><Co of="northwind" size="72px" />{example.seller}</p>
+          <p class="hs-over">asks {example.buyer} for</p>
+          <p class="hs-sum">{exampleAmount}<Coin bare size="66px" /></p>
+          <p class="hs-label">Invoice number</p>
+          <table>{example.lines.map((l) => <tr><td>{l.item}</td><td>{l.qty}</td><td>{grouped((l.qty * Number(l.price)).toFixed(2))}</td></tr>)}</table>
+          <p class="hs-due">Due 31 August 2026</p>
+          <dl class="hs-more"><div><dt>Paid to</dt><dd class="ld-mono">{PAYEE_SHORT}</dd></div><div><dt>Paid from</dt><dd>{example.buyer}</dd></div><div><dt>Paid in</dt><dd>Canton Coin</dd></div></dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-scene on-ink">
+      <div class="hs-art">
+        <div class="hs-in hs-line ld-mono">
+          {fields.map((f, i) => <p style={`--i:${i}`}>{f}</p>)}
+        </div>
+        <div class="hs-in hs-code">
+          <div data-h="qr" set:html={litMarkup(uri, 3)} />
+          <p><strong>The same line, as a QR.</strong>The blue squares are the number.</p>
+          <p class="hs-tag"><strong>And as a tap.</strong><span class="ld-mono" data-h="tag">{tag.map((b, i) => <i class:list={{ 'is-ref': i >= tag.length - example.invoice.length }}>{b}</i>)}</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-scene on-ember">
+      <div class="hs-art">
+        <div class="hs-in hs-wallet ld-on-dark">
+          <p class="hs-head"><Co of="acme" size="72px" />{example.buyer}</p>
+          <p class="hs-over">{example.seller} asks for</p>
+          <p class="hs-sum">{exampleAmount}<Coin bare size="66px" /></p>
+          <p class="hs-label">For invoice</p>
+          <dl><div><dt>Paid to</dt><dd class="ld-mono">{PAYEE_SHORT}</dd></div></dl>
+          <p class="hs-approve" data-h="approve"><span>Approve</span><span><Icon name="check" />Approved</span></p>
+          <dl class="hs-more"><div><dt>Paid from</dt><dd class="ld-mono">{PAYER_SHORT}</dd></div><div><dt>Paid in</dt><dd>Canton Coin</dd></div></dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-scene on-sky">
+      <div class="hs-art">
+        <div class="hs-in hs-ledger">
+          <p class="hs-head"><Coin bare size="72px" />Canton</p>
+          <p class="hs-over">{example.seller} received</p>
+          <p class="hs-sum">{exampleAmount}</p>
+          <p class="hs-label">Written on the payment</p>
+          <ol><li><strong>Offered</strong>{offer.offered}</li><li><strong>Settled</strong>{taken.on}</li></ol>
+          <dl class="hs-more"><div><dt>Paid by</dt><dd>{example.buyer}</dd></div><div><dt>Paid to</dt><dd class="ld-mono">{PAYEE_SHORT}</dd></div><div><dt>Paid in</dt><dd>Canton Coin</dd></div></dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-scene on-pine">
+      <div class="hs-art">
+        <div class="hs-in hs-books">
+          <p class="hs-head"><Co of="northwind" size="72px" />{example.seller}, books</p>
+          {books.map((b, i) => (
+            <p class:list={['hs-row', { 'is-ours': !b }]} style={`--i:${i}`}><span>{b?.[0]}</span><span>{b ? b[1] : exampleAmount}</span></p>
+          ))}
+          <p class="hs-late"><Icon name="check" />Paid in full<b>{late}</b></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hs-art hs-top">
+    <label class="hs-chip" data-chip>
+      <span class="sr-only">Invoice number</span>
+      <span class="hs-size" data-h="size" aria-hidden="true">{example.invoice}</span>
+      <input type="text" value={example.invoice} maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-ref aria-describedby="hs-hint" />
+    </label>
+    <p class="hs-hint" id="hs-hint" data-hint role="status"><Icon name="pen" /><span data-h="hint">Write yours</span></p>
+  </div>
+  </div>
+</section>
+
+<script>
+  import { initHero } from '../../lib/landing-hero';
+  initHero();
+</script>

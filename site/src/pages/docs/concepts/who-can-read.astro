@@ -1,0 +1,72 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Readers from '../../../components/landing/docs/figs/Readers.astro';
+---
+
+<DocsShell current="/docs/concepts/who-can-read">
+  <p>
+    Can other people see a Canton payment, and the memo on it? It depends on the asset, and for
+    Canton Coin the answer is yes. On 27 August 2026 we made a payment on
+    DevNet with a request’s identifier on it, and then asked our own node for that payment as four
+    different parties.
+  </p>
+  <Readers />
+
+  <h2 id="ledger">On the ledger, only who took part</h2>
+  <p>
+    A party that had no part in this payment asked for it by its exact id, on the same node, and the
+    ledger said it knew of no such update. A node shows a party what that party is part of, and
+    nothing else.
+  </p>
+
+  <h2 id="public">Canton Coin is published as well</h2>
+  <p>
+    Canton Coin has a second way in. The Super Validators who run the network take part in its
+    transfers, and they publish them through the
+    <a href="https://docs.canton.network/sdks-tools/api-reference/splice-scan-api" rel="noopener">Scan API</a>,
+    which gives read access and no more. A Super Validator’s own server may answer only the addresses
+    it has let in, but there are public mirrors. On 24 December 2026 we read a little over a minute
+    of MainNet from one of them, without an account: 58 transfers, each with its sender, its receiver
+    and its amount, and 40 of them with a memo.
+  </p>
+  <p>
+    So a Canton Coin payment is visible to everyone. Canton’s documentation says that Scan leaves out most
+    other things, which includes apps that don’t touch Canton Coin.
+  </p>
+
+  <h2 id="private">Not only the two of you</h2>
+  <p>
+    Whatever the asset, the registry that issues it sees the payment too. For Canton Coin that is no accident and no
+    setting: the registry signs the transfer, so the contract can’t exist without it. Nothing we do
+    changes that, and nothing you do with Payvol does either.
+  </p>
+
+  <h2 id="other">Other assets, other readers</h2>
+  <p>
+    This was Canton Coin. Every registry writes its own contracts, and with them it decides who takes
+    part. Another asset’s registry may add an operator, and then the operator reads the payment as
+    well. Ask the issuer before you assume that these three are all.
+  </p>
+
+  <h2 id="write">What is visible, and what stays with you</h2>
+  <p>
+    What is on the payment is visible to the registry and, for Canton Coin, to everybody. The 0.2 draft puts only a hash and the profile’s
+    name on the payment. Your invoice number, the due date and the note to the customer stay in the
+    request, off the ledger.
+  </p>
+  <p>
+    A payment from a browser wallet is different: it carries your <code>reference</code> as a memo.
+    At least those same parties can read it, and we haven’t measured whether that way of paying adds
+    others.
+  </p>
+
+  <h2 id="limits">How far this goes</h2>
+  <ul>
+    <li>The transfers we read through Scan were other people’s. We haven’t looked our own DevNet payment up there.</li>
+    <li>We haven’t checked whether anybody publishes the transfers of another asset, such as CBTC.</li>
+    <li>It was one payment, of one asset, over the direct transfer. Settling through an allocation wasn’t measured.</li>
+    <li>We read what our node has on record about who takes part. We didn’t look inside the registry’s own systems.</li>
+    <li>Our test node had its login turned off, so it would answer for any party. That affects who can ask that node, not who the payment is shown to.</li>
+    <li>Whoever runs your node can read what your node holds. That is true of any system you don’t run yourself.</li>
+  </ul>
+</DocsShell>

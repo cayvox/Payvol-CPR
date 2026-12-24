@@ -1,0 +1,418 @@
+/* Questions on the left, the open answer on the whole right side of the screen. */
+.fq {
+  container-type: inline-size;
+  background: var(--canvas);
+}
+.fq-in {
+  --p: min(1px, calc((100cqw - 48px) / 1200));
+  --edge: max(24px, calc(50cqw - 600px));
+  position: relative;
+  min-height: calc(880 * var(--p));
+  padding: calc(112 * var(--p)) var(--edge) calc(88 * var(--p));
+  font-size: calc(16 * var(--p));
+}
+.fq header {
+  display: grid;
+  gap: 1.3em;
+  width: calc(600 * var(--p));
+  margin-bottom: 2.6em;
+}
+.fq h2 {
+  margin-left: -0.03em;
+  font-size: clamp(36px, 5.6cqw, 80px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.054em;
+}
+.fq header p {
+  color: var(--fg-2);
+  font-size: 18px;
+}
+.fq a {
+  font-weight: 600;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 0.2em;
+}
+.fq details {
+  width: calc(600 * var(--p));
+}
+.fq summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.42em;
+  color: #5d6473;
+  font-size: 1.72em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.044em;
+  cursor: pointer;
+  list-style: none;
+  transition: color 160ms var(--ease);
+}
+.fq summary::-webkit-details-marker {
+  display: none;
+}
+.fq summary svg {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  opacity: 0;
+  transform: translateX(-0.5em);
+  transition:
+    opacity 160ms var(--ease),
+    transform 360ms var(--rise);
+}
+.fq summary:hover,
+.fq [open] summary {
+  color: var(--ink);
+}
+.fq [open] summary svg {
+  opacity: 1;
+  transform: none;
+}
+
+.fq-a {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(var(--edge) + 656 * var(--p));
+  padding: calc(112 * var(--p)) var(--edge) 0 calc(56 * var(--p));
+  background: var(--c);
+  color: var(--on);
+  overflow: hidden;
+}
+.fq-a.is-sun {
+  --c: #ffc53d;
+  --on: var(--ink);
+}
+.fq-a.is-ember {
+  --c: #cf420b;
+  --on: #fff;
+}
+.fq-a.is-sky {
+  --c: #d5dfff;
+  --on: var(--ink);
+}
+.fq-a.is-ink {
+  --c: #0b0d14;
+  --on: #fff;
+}
+.fq-a a:focus-visible {
+  outline-color: currentColor;
+}
+.fq-a > p {
+  max-width: 20.5em;
+  font-size: 1.6em;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.032em;
+}
+.fq-art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: calc(56 * var(--p));
+}
+.fq-no {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  padding: 0.24em 0.44em;
+  border-radius: 0.3em;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+/* a request, running off the corner of the screen */
+.fq .is-slip {
+  padding: 1.3em 0 1.6em 2em;
+  border-radius: 1.8em 0 0;
+  background: #fff;
+}
+.fq .is-slip p {
+  display: grid;
+  grid-template-columns: 7.2em 1fr;
+  align-items: center;
+  min-height: 5.4em;
+}
+.fq .is-slip p + p {
+  border-top: 1px solid rgb(11 15 26 / 0.12);
+}
+.fq .is-slip span:not([class]) {
+  color: var(--fg-2);
+  font-size: 1.1em;
+}
+.fq .is-slip b {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 2.3em;
+  letter-spacing: -0.048em;
+}
+
+/* from one wallet to the other, with the key where it stays */
+.fq .is-road {
+  bottom: calc(150 * var(--p));
+  left: 0;
+  display: grid;
+  grid-template-columns: calc(112 * var(--p)) 1fr calc(112 * var(--p));
+  align-items: center;
+  height: calc(112 * var(--p));
+  padding: 0 var(--edge) 0 calc(56 * var(--p));
+}
+.fq .is-road::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  right: calc(var(--edge) + 20 * var(--p));
+  left: calc(80 * var(--p));
+  height: calc(64 * var(--p));
+  background: #ffc53d;
+}
+.fq .is-road > :not(svg) {
+  position: relative;
+}
+.fq .is-road .ld-co {
+  --co: calc(112 * var(--p)) !important;
+}
+.fq .is-road .is-acme {
+  background: #0b0d14;
+}
+.fq .is-road b {
+  color: var(--ink);
+  font-size: 2.2em;
+  letter-spacing: -0.048em;
+  text-align: center;
+}
+.fq-key {
+  position: absolute;
+  bottom: calc(100% + 22 * var(--p));
+  left: calc(56 * var(--p));
+  width: calc(112 * var(--p));
+}
+
+/* a wallet with the request in it */
+.fq .is-wallet {
+  right: auto;
+  width: calc(440 * var(--p));
+  height: calc(250 * var(--p));
+}
+.fq .is-wallet > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fq .is-wallet > .fq-no {
+  position: absolute;
+  bottom: calc(100% - 0.55em);
+  left: 0.85em;
+  padding: 0.5em 0.7em 1em;
+  font-size: 3.1em;
+}
+.fq .is-wallet .ld-coin {
+  --coin: calc(58 * var(--p)) !important;
+  position: absolute;
+  top: calc(107 * var(--p));
+  left: calc(287 * var(--p));
+}
+
+/* what to write, and what not to */
+.fq .is-write {
+  bottom: calc(104 * var(--p));
+}
+.fq .is-write p {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5em;
+  font-size: 2.9em;
+  letter-spacing: -0.046em;
+  white-space: nowrap;
+}
+.fq .is-write p + p {
+  color: #98a2b6;
+  font-size: 2.2em;
+  font-weight: 700;
+}
+.fq .is-write p + p i {
+  font-size: 1.32em;
+  margin-right: -0.12em;
+}
+.fq .is-write i {
+  display: grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: #cf420b;
+  color: #fff;
+}
+.fq .is-write .is-yes {
+  background: #fff;
+  color: #0d5c4a;
+}
+.fq .is-write svg {
+  width: 0.72em;
+  height: 0.72em;
+  stroke-width: 2.3;
+}
+
+/* what a person is told */
+.fq .is-off {
+  display: grid;
+  justify-items: start;
+  gap: 0.6em;
+  bottom: calc(88 * var(--p));
+}
+.fq .is-off b {
+  padding: 0.2em 0.4em;
+  border-radius: 0.26em;
+  background: #fff;
+  color: var(--ink);
+  font-size: 3.3em;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.052em;
+}
+.fq .is-off b:first-child {
+  background: #ffc53d;
+}
+
+/* the one that was really made */
+.fq .is-real {
+  bottom: calc(96 * var(--p));
+}
+.fq .is-real p {
+  display: flex;
+  align-items: center;
+  gap: 0.14em;
+  margin-left: -0.05em;
+  font-size: 13.5em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.07em;
+}
+.fq .is-real .fq-no {
+  margin-top: 0.7em;
+  font-size: 1.9em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fq [open] .fq-a {
+    animation: fq-in 520ms var(--rise);
+  }
+  .fq [open] .fq-art {
+    animation: fq-up 700ms var(--rise);
+  }
+}
+@keyframes fq-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes fq-up {
+  from {
+    transform: translateY(3em);
+  }
+}
+
+@media (max-width: 68em) {
+  .fq-in {
+    --p: min(1.5px, calc(100cqw / 390));
+    --edge: calc(20 * var(--p));
+    min-height: 0;
+    padding: 76px 0 0;
+  }
+  .fq header {
+    gap: 14px;
+    width: auto;
+    margin-bottom: 26px;
+    padding-inline: var(--edge);
+  }
+  .fq details {
+    width: auto;
+    border-top: 1px solid var(--line-2);
+  }
+  .fq summary {
+    justify-content: space-between;
+    min-height: 3.5em;
+    padding-inline: var(--edge);
+    color: var(--ink);
+    font-size: 1.28em;
+  }
+  .fq summary svg {
+    opacity: 1;
+    transform: rotate(90deg);
+  }
+  .fq [open] summary svg {
+    transform: rotate(-90deg);
+  }
+  .fq summary:focus-visible {
+    outline-offset: -4px !important;
+  }
+  .fq-a {
+    position: relative;
+    left: 0;
+    min-height: calc(440 * var(--p));
+    padding: calc(30 * var(--p)) var(--edge) calc(292 * var(--p));
+  }
+  .fq-a > p {
+    font-size: 1.16em;
+    line-height: 1.46;
+    letter-spacing: -0.022em;
+  }
+  .fq-art {
+    left: var(--edge);
+    font-size: 0.74em;
+  }
+  .fq .is-slip p {
+    grid-template-columns: 5.6em 1fr;
+  }
+  .fq .is-slip b {
+    white-space: nowrap;
+  }
+  .fq .is-road {
+    left: 0;
+    grid-template-columns: calc(80 * var(--p)) 1fr calc(80 * var(--p));
+    bottom: calc(72 * var(--p));
+    height: calc(80 * var(--p));
+    padding: 0 var(--edge);
+  }
+  .fq .is-road::before {
+    left: calc(40 * var(--p));
+    height: calc(48 * var(--p));
+  }
+  .fq .is-road .ld-co {
+    --co: calc(80 * var(--p)) !important;
+  }
+  .fq-key {
+    left: var(--edge);
+    width: calc(80 * var(--p));
+  }
+  .fq .is-wallet {
+    width: calc(330 * var(--p));
+    height: calc(188 * var(--p));
+  }
+  .fq .is-wallet .ld-coin {
+    --coin: calc(44 * var(--p)) !important;
+    top: calc(80 * var(--p));
+    left: calc(215 * var(--p));
+  }
+  .fq .is-write,
+  .fq .is-off,
+  .fq .is-real {
+    bottom: calc(44 * var(--p));
+  }
+  .fq .is-real p {
+    font-size: 11em;
+  }
+}

@@ -1,0 +1,56 @@
+---
+/**
+ * A tally: the bill is the top half of every word and the payment is the bottom
+ * half. The reader's scroll slides them together. What fits closes into one word
+ * and goes quiet; the one that does not opens again and stays loud.
+ *
+ * Drawn finished, so without a script the answer is simply there.
+ */
+import Co from '../Co.astro';
+import Coin from '../Coin.astro';
+import { example, weighed } from '../../../lib/landing-page';
+import { OPENING, grouped, shortDay } from '../../../lib/product/reconcile-run';
+import { terms } from '../../../lib/product/route-request';
+
+const { answers, record } = weighed;
+const standing = answers.map((a) => a.standing).join();
+if (standing !== 'on,on,on,off,on' || record.closureReadiness !== 'requires-review' || record.status.timing !== 'late')
+  throw new Error('reconcile: the payment no longer fits in all but its day.');
+const says = (axis: string) => answers.find((a) => a.axis === axis)!.says;
+const name = example.seller.split(' ')[0]!;
+const bands = [
+  { id: 'sum', asked: grouped(terms.requestedReceive.amount), paid: grouped(OPENING.amount), says: says('amount'), also: 'In the coin it asks for' },
+  { id: 'who', asked: name, paid: name, says: 'Right account', also: example.seller },
+  { id: 'day', asked: shortDay(terms.dueDate!), paid: shortDay(OPENING.day), says: says('timing'), also: 'The day it settled' },
+];
+---
+
+<section class="rc-top" aria-labelledby="rc-title" data-tone="solid" data-fit>
+  <div class="rc-pin" data-pin>
+    <div class="ld-w rc-head">
+      <h1 id="rc-title">Does it fit<br /> the bill?</h1>
+      <div class="rc-says">
+        <p data-says><b class="is-bill">The bill</b> is {example.seller}’s, for <span class="rc-nb">{example.invoice}</span>. <b class="is-paid">The payment</b> is {example.buyer}’s, made on Canton. Reconcile holds one against the other.</p>
+        <p data-says data-on>The sum, the coin and the account fit. The day doesn’t. Reconcile keeps the answers apart, says <code>{record.closureReadiness}</code> and leaves the rest to you.</p>
+      </div>
+    </div>
+    <div class="rc-tally">
+      {bands.map((b) => (
+        <div class={`rc-band is-${b.id}`} data-band data-fits={b.id === 'day' ? undefined : ''}>
+          {([['is-bill', b.asked], ['is-paid', b.paid]] as const).map(([half, word]) => (
+            <div class={`rc-half ${half}`} aria-hidden={half === 'is-paid' && b.id !== 'day' ? 'true' : undefined}>
+              <p class="rc-word">{word}{b.id === 'sum' && <Coin bare size="min(0.74em, 108px)" />}{b.id === 'who' && <Co of="northwind" size="0.74em" />}</p>
+              {b.id === 'day' && <p class="rc-said">{half === 'is-bill' ? <b>Due</b> : <><b>{b.says}</b><span>{b.also}</span></>}</p>}
+            </div>
+          ))}
+          {b.id !== 'day' && <p class="rc-said"><b>{b.says}</b><span>{b.also}</span></p>}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initFit } from '../../../lib/landing-reconcile';
+  initFit();
+</script>

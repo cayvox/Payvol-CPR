@@ -1,0 +1,158 @@
+---
+/**
+ * The six modules, one ground each, and each one works where it stands.
+ *
+ * What a reader does to one is what the module does to a payment: the request
+ * changes its carrier, the amount is checked as it is typed, a way to pay is
+ * chosen, an offer is accepted, a payment is held against what was asked. The
+ * amount is checked by `validate()` in the tab (`lib/landing-modules.ts`); every
+ * other answer was given by the packages at build.
+ *
+ * The names, lines and addresses come from the registry. The one that is not
+ * built says so, and has nothing to press.
+ */
+import Icon from './Icon.astro';
+import Co from './Co.astro';
+import Coin from './Coin.astro';
+import { litMarkup } from '../../lib/front-qr';
+import { around } from '../../lib/landing-connect';
+import { type PayvolModule } from '../../lib/product/modules';
+import { OPENING, grouped, weigh, type Asked } from '../../lib/product/reconcile-run';
+import { broken, example, exampleAmount, exampleInput, files, live, offer, options, tag, taken, uri } from '../../lib/landing-page';
+
+interface Props {
+  modules: readonly PayvolModule[];
+}
+const { modules } = Astro.props;
+const body = uri.slice(0, -example.invoice.length);
+const asked = JSON.parse(live) as Asked;
+
+const WAYS: Record<string, string> = { standard: 'Standard', 'same-day': 'Same day' };
+const ways = options.map((o) => {
+  const name = WAYS[o.id];
+  if (!name) throw new Error(`modules: no name for the way "${o.id}".`);
+  return { ...o, name };
+});
+if (ways.length !== 2) throw new Error('modules: the drawing has two ways.');
+
+/** The same invoice, paid with four different sums. */
+const paid = ['1250.00', '1249.99', '1500.00', '625.00'].map((amount) => {
+  const { answers } = weigh(asked, { ...OPENING, amount });
+  const of = (axis: string) => answers.find((a) => a.axis === axis)!;
+  return { amount: grouped(amount), says: of('amount').says, on: of('amount').standing === 'on', timing: of('timing').says };
+});
+const CARRIERS = [
+  { id: 'qr', name: 'A QR code' },
+  { id: 'link', name: 'A link' },
+  { id: 'tap', name: 'A tap' },
+];
+---
+
+<section class="md" id="modules" aria-labelledby="md-h" data-tone="solid">
+  <div class="ld-w md-top">
+    <h2 id="md-h">Six modules,<br /> one payment.</h2>
+    <p>Each does one job in the life of a payment. Try them here, then use one, or use them together.</p>
+  </div>
+
+  <div class="md-wall">
+    {
+      modules.map((m) => (
+        <article class={`md-one is-${m.id}`} data-module={m.id} data-input={m.id === 'verify' ? exampleInput : undefined}>
+          <header>
+            <h3><a href={m.href}>{m.name}<Icon name="arrow" /></a></h3>
+            <p>{m.line}</p>
+          </header>
+
+          {m.id === 'request' && (
+            <>
+              <div class="md-tile" data-show="qr">
+                <div data-carrier="qr" set:html={litMarkup(uri, 3)} />
+                <p class="ld-mono" data-carrier="link">{body}<b>{example.invoice}</b></p>
+                <p class="ld-mono" data-carrier="tap">{tag.map((b, i) => <i class:list={{ 'is-no': i >= tag.length - example.invoice.length }}>{b}</i>)}</p>
+              </div>
+              <div class="md-pick" role="group" aria-label="Carry the request as">
+                {CARRIERS.map((c, i) => <button type="button" data-carry={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
+              </div>
+            </>
+          )}
+
+          {m.id === 'verify' && (
+            <>
+              <label class="md-type"><span class="sr-only">Amount to check</span>
+                <input class="ld-mono" type="text" value={broken.reads} maxlength="9" autocomplete="off" spellcheck="false" inputmode="text" data-amount aria-describedby="md-verdict" aria-invalid="true" /></label>
+              <div class="md-verdict" id="md-verdict" role="status" data-verdict data-bad>
+                <b><i><Icon name="check" /><Icon name="cross" /></i><span class="ld-mono" data-code>{broken.code}</span></b>
+                <p data-why>{broken.message}</p>
+              </div>
+              <div class="md-tries" role="group" aria-label="Try an amount">
+                {['1250.00', '1250,00', '1.25e3', '-1250'].map((a) => <button type="button" class="ld-mono" data-try={a} aria-pressed={a === broken.reads ? 'true' : 'false'}>{a}</button>)}
+              </div>
+            </>
+          )}
+
+          {m.id === 'route' && (
+            <>
+              <div class="md-road" data-way="0">
+                <svg viewBox="0 0 640 260" aria-hidden="true" preserveAspectRatio="none">
+                  <path class="is-bed" d="M-900 130H110C170 130 160 50 220 50H420C480 50 470 130 530 130H1500" />
+                  <path class="is-bed" d="M110 130C170 130 160 210 220 210H420C480 210 470 130 530 130" />
+                  <path class="is-open" data-road="0" pathLength="1" d="M60 130H110C170 130 160 50 220 50H420C480 50 470 130 530 130H580" />
+                  <path class="is-open" data-road="1" pathLength="1" d="M60 130H110C170 130 160 210 220 210H420C480 210 470 130 530 130H580" />
+                </svg>
+                <span class="is-from"><Co of="acme" size="100%" /></span>
+                <span class="is-to"><Co of="northwind" size="100%" /></span>
+                <div role="group" aria-label="Ways to pay">
+                  {ways.map((w, i) => <button type="button" data-choose={i} aria-pressed={i === 0 ? 'true' : 'false'}>{w.name}</button>)}
+                </div>
+              </div>
+              <div class="md-needs" aria-live="polite">
+                {ways.map((w, i) => <ul data-needs={i} hidden={i !== 0}>{w.needs.map((n) => <li><Icon name="check" />{n}</li>)}</ul>)}
+              </div>
+            </>
+          )}
+
+          {m.id === 'observe' && (
+            <>
+              <p class="md-sum" data-sum data-from={offer.arrived} data-to={taken.arrived}><span aria-hidden="true">{offer.arrived}</span><Coin bare size="0.56em" /></p>
+              <div class="md-time">
+                <ol><li><strong>Offered</strong>{offer.offered}</li><li><strong>Settled</strong>{taken.on}</li></ol>
+                <p role="status"><span class="sr-only" data-arrived>{offer.arrived} arrived. </span><span data-told data-first="An offer is not money yet." data-then="Now the money is there.">An offer is not money yet.</span></p>
+                <button type="button" data-accept data-first="Accept it" data-then="Start again">Accept it</button>
+              </div>
+            </>
+          )}
+
+          {m.id === 'reconcile' && (
+            <>
+              <dl class="md-held">
+                <div><dt>Asked</dt><dd>{exampleAmount}</dd></div>
+                <div><dt>Paid</dt><dd data-paid>{paid[0]!.amount}</dd></div>
+              </dl>
+              <p class="md-says" role="status"><b data-says data-off={paid[0]!.on ? undefined : ''}>{paid[0]!.says}</b><b data-off>{paid[0]!.timing}</b></p>
+              <div class="md-tries" role="group" aria-label="Pay another amount">
+                {paid.map((p, i) => <button type="button" data-pay={p.amount} data-answer={p.says} data-on={p.on ? '' : undefined} aria-pressed={i === 0 ? 'true' : 'false'}>{p.amount}</button>)}
+              </div>
+            </>
+          )}
+
+          {m.id === 'connect' && (
+            <>
+              <div class="md-file">
+                <p data-name>{files[0]!.file}</p>
+                {files.map((f, i) => <pre class="ld-mono" data-file={f.id} hidden={i > 0} tabindex="0" aria-label={`The line as ${f.says}`}><code>{around(f.text.trimEnd(), example.invoice).map((t, n) => (n === 1 ? <b>{t}</b> : t))}</code></pre>)}
+              </div>
+              <div class="md-tries" role="group" aria-label="The shape of the file">
+                {files.map((f, i) => <button type="button" data-shape={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.says}</button>)}
+              </div>
+            </>
+          )}
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import { initModules } from '../../lib/landing-modules';
+  initModules();
+</script>

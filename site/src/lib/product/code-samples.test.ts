@@ -86,6 +86,8 @@ const LANGUAGE = new Set([
   'Set',
   'Map',
   'BigInt',
+  'URL',
+  'structuredClone',
   // Typed arrays: `new Uint8Array(...)` is how NDEF bytes are handed around.
   'Uint8Array',
   'TextEncoder',
@@ -127,31 +129,23 @@ function samples(): Sample[] {
   for (const route of routes()) {
     const html = readFileSync(join(DIST, route === '/' ? '' : route, 'index.html'), 'utf8');
     /*
-     * EVERY code surface. `pv-ds-code` is the site's slab; `pva-code` is the
-     * console's; `pv-gs-code` is the get-started card, which every module page
-     * now carries its sample in (ADR-0121) and which this scan had never read. The test was written when only the site rendered code, and the
-     * console renders a prepared transaction and a canonical form. A check that
-     * covers the pages it was written for rather than the pages that exist is
-     * how an invented signature gets in through the door nobody watched.
+     * EVERY code surface: `ld-code` is the site's, `pva-code` the app's. A check
+     * that covers the pages it was written for rather than the pages that exist
+     * is how an invented signature gets in through the door nobody watched.
+     *
+     * CAPTURED OUTPUT IS NOT AN API SURFACE. What a run printed is marked
+     * `is-plain`, and so is a shell line. Reading those as code reports `flags(`
+     * and `byte(` as invented functions; they are checked instead by running the
+     * sample again (`capture-samples --check`).
      */
     for (const m of html.matchAll(
-      /<(?:pre|p)[^>]*class="[^"]*pv(?:-ds-code|a-code|-gs-code)[^"]*"[^>]*>([\s\S]*?)<\/(?:pre|p)>/g,
+      /<pre[^>]*class="((?:ld|pva)-code[^"]*)"[^>]*>([\s\S]*?)<\/pre>/g,
     )) {
-      /*
-       * CAPTURED OUTPUT IS NOT AN API SURFACE. `Sample.astro` renders the code
-       * and the output it produced, and both go through `CodeBlock`, so both
-       * carry `pv-ds-code`. Scanning the output finds `flags(`, `byte(` and
-       * `true(` in printed lines and reports them as invented functions.
-       *
-       * The output block is marked `pv-sample-out` and skipped here. What this
-       * test exists to catch is a page CALLING something the packages do not
-       * export; a page QUOTING what a real run printed is the opposite of that
-       * problem, and it is checked instead by re-running the sample
-       * (`capture-samples --check`).
-       */
-      if ((m[0] as string).includes('pv-sample-out')) continue;
-      const code = (m[1] as string)
-        .replace(/<[^>]*>/g, '')
+      if ((m[1] as string).includes('is-plain')) continue;
+      const code = (m[2] as string)
+        /* A label set beside the code is its own word; `a.<span>b</span>` is not. */
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\.\s+/g, '.')
         .replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'")
         .replace(/&amp;/g, '&')
@@ -163,16 +157,30 @@ function samples(): Sample[] {
   return found;
 }
 
+/** The functions a sample leaves to the reader, by name, so an invented call cannot pass as one. */
+const READERS_OWN = new Set([
+  ...['refuse', 'askMe', 'overMyLimit', 'pay'], // /solutions/agent-payments
+  ...['setAside', 'settledFor'], // /solutions/marketplace-payouts
+  ...['keep', 'offersYouKept'], // /solutions/validator-services
+]);
+
 /** Bare called identifiers, excluding method calls and names the sample declares. */
 function calledNames(code: string): string[] {
   const declared = new Set<string>();
   for (const m of code.matchAll(/(?:const|let|var|function)\s+([A-Za-z0-9_$]+)/g)) {
     declared.add(m[1] as string);
   }
+  for (const m of code.matchAll(/=\s*\(([^()]*)\)\s*=>/g)) {
+    for (const name of (m[1] as string).split(',')) declared.add(name.trim());
+  }
+  /* What it imports from somewhere else is that package's to export. */
+  for (const m of code.matchAll(/import\s*\{([^}]*)\}\s*from\s*'(?!@payvol\/)[^']+'/g)) {
+    for (const name of (m[1] as string).split(',')) declared.add(name.trim());
+  }
   const names = new Set<string>();
-  for (const m of code.matchAll(/(^|[^.\w$])([A-Za-z_$][\w$]*)\s*\(/g)) {
-    const name = m[2] as string;
-    if (LANGUAGE.has(name) || declared.has(name)) continue;
+  for (const m of code.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)) {
+    const name = m[1] as string;
+    if (LANGUAGE.has(name) || READERS_OWN.has(name) || declared.has(name)) continue;
     names.add(name);
   }
   return [...names];
@@ -190,7 +198,7 @@ describe.skipIf(!built)('every function a code sample calls exists', () => {
   });
 
   it('found code samples to check', () => {
-    expect(SAMPLES.length).toBeGreaterThan(0);
+    expect(SAMPLES.length).toBeGreaterThan(50);
   });
 
   it('calls nothing the packages do not export', () => {

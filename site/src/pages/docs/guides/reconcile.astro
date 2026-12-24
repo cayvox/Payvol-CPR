@@ -1,0 +1,65 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+---
+
+<DocsShell current="/docs/guides/reconcile">
+  <p>
+    In the morning you have open invoices on one side and Canton payments on the other.
+    <code>reconcile()</code> takes one request and everything that was paid under its identifier, and
+    tells you where they agree. It closes nothing. That stays with you, or with your books.
+  </p>
+
+  <h2 id="find">Find the invoice first</h2>
+  <p>
+    Keep the identifier beside every invoice you send. A payment that carries one points at a single
+    request, so finding it is a lookup. There is nothing to guess from amounts or names.
+  </p>
+  <Run id="reconcile-morning" />
+  <p>
+    One is paid, one is short, and for the third nothing has come. The payments in the sample are
+    written out by hand so you can read them. Yours come from
+    <a href="/docs/guides/observe">Observe</a>, through <code>toSettlementObservation</code>, which
+    refuses anything that isn’t settled.
+  </p>
+
+  <h2 id="readiness">What to do with the answer</h2>
+  <table>
+    <thead><tr><th><code>closureReadiness</code></th><th>Meaning</th><th>A sensible next step</th></tr></thead>
+    <tbody>
+      <tr><td><code>eligible-for-closure</code></td><td>Everything agreed and nothing was flagged.</td><td>Close it under your own rules.</td></tr>
+      <tr><td><code>requires-review</code></td><td>The money may be there, and something needs a person: late, too much, or a gap in the evidence.</td><td>Put it in a queue with the reason.</td></tr>
+      <tr><td><code>not-satisfied</code></td><td>Short, unpaid, the wrong asset or the wrong account.</td><td>Leave it open.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The reason is always in <code>status</code> and <code>flags</code>. Show them to whoever does the
+    reviewing. <a href="/docs/guides/exceptions">Handle the exceptions</a> goes through each case.
+  </p>
+
+  <h2 id="policy">Your side of the bargain</h2>
+  <p>The fourth argument is what only you can know.</p>
+  <table>
+    <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>allowPartial</code></td><td><code>false</code> makes a short total a broken rule and not only a short total. Several payments that add up are fine either way.</td></tr>
+      <tr><td><code>evidenceWindow</code></td><td>The time you were watching. Without it, finding nothing is never read as “nothing was paid”.</td></tr>
+      <tr><td><code>acceptedConversions</code></td><td>Other assets you agreed to take, each with its rate. The total is converted, but <code>instrument</code> still reads <code>mismatch</code>, so the bill stays <code>not-satisfied</code> until you decide.</td></tr>
+      <tr><td><code>policyEvidence</code></td><td>For each condition in the request, whether you hold proof that it was met.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="again">Run it again</h2>
+  <p>
+    A second payment can arrive tomorrow. Call <code>reconcile()</code> with everything you now have
+    and pass the last record as the fifth argument. The new one names the one it replaces, and you
+    keep both. The same input always gives the same record, down to its id.
+  </p>
+
+  <h2 id="wallets">Payments from a browser wallet</h2>
+  <p>
+    Those carry your reference and not the identifier, so match them on the reference. Check the
+    asset, the amount and the account yourself, because a reference is only text and anybody can type
+    it. <a href="/app/match">Match</a> does this in the browser, on your own view of the ledger.
+  </p>
+</DocsShell>

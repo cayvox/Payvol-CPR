@@ -1,0 +1,48 @@
+---
+/**
+ * The sum hangs over the account and falls into it with the reader's scroll.
+ * Until it is accepted the account says 0.00, which is what the library says.
+ *
+ * The invoice number stands on Northwind's side only: in the 0.2 draft the
+ * ledger carries the request's digest and never its reference.
+ */
+import Coin from '../Coin.astro';
+import { example } from '../../../lib/front';
+import { days, facts } from '../../../lib/product/observe-offer';
+import { see, shown } from '../../../lib/product/observe-run';
+
+const waiting = see(facts, null);
+const settled = see(facts, 'accept');
+const sum = shown(facts.amount);
+if (waiting.lifecycle !== 'offered' || waiting.arrived !== '0.00' || settled.lifecycle !== 'settled' || settled.arrived !== sum)
+  throw new Error('observe: the offer no longer reads as the opening draws it.');
+const short = (d: string) => d.replace(/ \d{4}$/, '');
+---
+
+<section class="ob-top" aria-labelledby="ob-title" data-tone="solid" data-fall>
+  <div class="ob-pin" data-pin>
+    <div class="ld-w ob-head">
+      <h1 id="ob-title">An offer<br /> isn’t money.</h1>
+      <div class="ob-says">
+        <p data-says data-on>{example.buyer} has offered the whole amount. On Canton that still waits for a yes, so Observe records it as <b>{waiting.lifecycle}</b> and counts {waiting.arrived}.</p>
+        <p data-says>{example.seller} said yes on {short(days.ended)}. The coins are there now, and Observe records it as <b>{settled.lifecycle}</b>.</p>
+      </div>
+    </div>
+    <div class="ob-fall">
+      <div class="ob-air">
+        <p class="ob-where"><span>Offered {short(days.offered)}</span></p>
+        <p class="ob-sum">{sum}<Coin bare size="min(0.46em, 104px)" /></p>
+      </div>
+      <div class="ob-land">
+        <p class="ob-where"><span>Arrived at<br /> {example.seller}</span><b class="ob-chip ld-mono">{example.invoice}</b></p>
+        <p class="ob-nought">{waiting.arrived}</p>
+        <p class="ob-sum" aria-hidden="true">{sum}<Coin bare size="min(0.46em, 104px)" /></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initFall } from '../../../lib/landing-observe';
+  initFall();
+</script>

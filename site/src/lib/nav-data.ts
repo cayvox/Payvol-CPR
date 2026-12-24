@@ -1,7 +1,7 @@
 /**
  * The navigation, as data, derived from the registries where it can be.
  *
- * WHY THIS FILE EXISTS. The menus were three arrays inside `Header.astro`, hand
+ * WHY THIS FILE EXISTS. The menus were three arrays inside the old header, hand
  * written and unconnected to anything. That is how they came to carry six dead
  * targets: the landing moved to `/products/request` and took its section anchors
  * with it, and `/#spec`, `/#developers`, `/#conformance`, `/#surface`,
@@ -9,29 +9,20 @@
  * had them. Nothing failed, because a fragment that resolves to nothing scrolls
  * to the top and looks like a design choice.
  *
- * `nav.test.ts` now checks every target against the built output, fragments
- * included.
+ * NO DEAD ENTRIES. An entry is here only when its page is built, so Architecture,
+ * a Changelog and an SDK reference are absent until somebody writes them.
+ * `nav-data.test.ts` checks every target against the built output, fragments
+ * included, so an entry cannot be added ahead of its page.
  *
- * NO DEAD ENTRIES, and that rule bites twice now. The messaging brief asked for
- * an SDK reference, Architecture, Diagrams, a Changelog, About, Contact and a
- * GitHub link. The design package's site map then asked for Architecture,
- * Diagrams and Changelog again, in the Developers and Resources panels. None of
- * them is here, because none of them has a page, and the package ships no mock
- * for any of the three either: they are named in a menu list and drawn nowhere.
- * The repository is also private, so a GitHub entry would be a dead link for
- * every visitor rather than a missing page.
- *
- * Each omission is listed in the build log for the operator, because "add the
- * page" and "drop the entry" are different decisions and neither is mine.
- * `nav-data.test.ts` checks every remaining target against the built output,
- * fragments included, so an entry cannot be added ahead of its page.
- *
- * The Products and Solutions panels get a right rail, which is the one new
- * layout in this change. Everything else is the existing mechanism with
- * different data.
+ * Three menus and one plain link, drawn by `components/landing/menu/`. The phone's
+ * sheet reads the same data.
  */
 import { MODULES } from './product/modules';
-import { SOLUTIONS } from './product/solutions';
+import { SOLUTIONS, type Solution } from './product/solutions';
+import { DOC_SECTIONS } from './docs/nav';
+
+/** The public repository, named once for the bar, the sheet and the footer. */
+export const REPO_URL = 'https://github.com/cayvox/Payvol-CPR';
 
 /** One entry in a menu panel. */
 export interface NavLink {
@@ -39,15 +30,18 @@ export interface NavLink {
   label: string;
   /** One line. An entry without one is not ready to be in the menu. */
   desc: string;
-  /** A name from brand/icons. `Icon.astro` throws at build on an unknown one. */
-  icon: string;
 }
 
-/** The panel's right rail: one destination that frames the column beside it. */
+/** A titled run of entries inside one panel. */
+export interface NavGroup {
+  title: string;
+  links: readonly NavLink[];
+}
+
+/** The panel's own page: the one link that stands for all its entries. */
 export interface NavRail {
   href: string;
   label: string;
-  desc: string;
 }
 
 export interface NavMenu {
@@ -57,15 +51,17 @@ export interface NavMenu {
   /** Marked active when the current path is inside this section. */
   match: string | null;
   rail?: NavRail;
-  /**
-   * Named in the bar, not openable, and marked `soon`.
-   *
-   * A `soon` menu carries NO links, and the invariant below enforces that
-   * rather than leaving it to whoever edits this file. The alternative was a
-   * panel that opens onto entries a visitor cannot use, which is the dead
-   * target this file's header exists to prevent, wearing a different hat.
-   */
-  soon?: true;
+  /** A plain link rather than a menu: no panel, no entries. */
+  href?: string;
+  /** The same entries, titled, for a panel that shows them in columns. */
+  groups?: readonly NavGroup[];
+}
+
+/** A docs page under its own title, so two places cannot name it differently. */
+export function docsLink(href: string): { href: string; label: string } {
+  const page = DOC_SECTIONS.flatMap((s) => s.pages).find((p) => p.href === href);
+  if (!page) throw new Error(`nav: no docs page at "${href}".`);
+  return { href, label: page.title };
 }
 
 /** Products, derived so a new module appears here without a second edit. */
@@ -73,40 +69,51 @@ const products: NavLink[] = MODULES.map((m) => ({
   href: m.href,
   label: m.name,
   desc: m.line,
-  icon: m.icon,
 }));
+
+/**
+ * A situation's one line. The registry's line for the counter says any wallet
+ * can pay the code; a wallet has to read the profile first, which is what that
+ * page itself says. The menus say it that way too.
+ */
+const solutionLine = (s: Solution): string =>
+  s.id === 'merchant-pos' ? 'One code on a counter, for any wallet that reads it' : s.line;
 
 /** Solutions, derived from the same registry the pages read. */
 const solutions: NavLink[] = SOLUTIONS.map((c) => ({
   href: c.href,
   label: c.name,
-  desc: c.line,
-  icon: c.icon,
+  desc: solutionLine(c),
 }));
 
 /*
- * DEVELOPERS AND RESOURCES CARRY NO ENTRIES, and that is the whole change.
- *
- * Both are `soon`: named in the bar so a reader knows they are coming, not
- * openable, and marked. Their entries are deleted rather than commented out,
- * because a commented list is a list somebody uncomments without re-checking
- * whether the targets still exist -- which is exactly how the six dead
- * fragments in this file's header came to ship.
- *
- * Three of the seven entries pointed at routes this change deletes anyway
- * (`/spec`, `/app/spec`, `/app/proof`). Three of the other four are recorded
- * here so the work is not lost when the menus open again; the fourth, Evidence,
- * pointed at a page ADR-0121 deleted:
- *
- *   Quickstart          /products/request#developers
- *   Build a request     /app/request
- *   Verify a request    /app/verify
- *   How it works        /how-it-works
- *
- * Restoring one means checking its target against the built output first;
- * `nav-data.test.ts` does that for whatever is in `MENUS`, and cannot do it for
- * a comment.
+ * DEVELOPERS NAMES THE PAGES ITS PICTURES DRAW, two or three to a section, by
+ * the titles the docs tree gives them. The rest of the docs is one link away.
  */
+const DEV_PAGES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'get-started': {
+    '/docs/quickstart': 'Make one, name it, hand it over.',
+    '/docs/install': 'Packages, versions, what each is for.',
+    '/docs/read-it-back': 'Check it as a wallet would.',
+  },
+  guides: {
+    '/docs/guides/observe': 'Follow the stream, keep the records.',
+    '/docs/guides/localnet': 'On a network you start yourself.',
+    '/docs/guides/cbtc': 'Ask, check and match it on DevNet.',
+  },
+  reference: {
+    '/docs/reference/carriers': 'Three ways a request travels.',
+    '/docs/reference/reason-codes': 'Every refusal, and what causes it.',
+  },
+};
+const devGroups: NavGroup[] = Object.entries(DEV_PAGES).map(([id, pages]) => {
+  const section = DOC_SECTIONS.find((s) => s.id === id);
+  if (!section) throw new Error(`nav: no docs section "${id}".`);
+  return {
+    title: section.title,
+    links: Object.entries(pages).map(([href, desc]) => ({ ...docsLink(href), desc })),
+  };
+});
 
 export const MENUS: readonly NavMenu[] = [
   {
@@ -123,7 +130,6 @@ export const MENUS: readonly NavMenu[] = [
     rail: {
       href: '/products',
       label: 'How the six fit together',
-      desc: 'One payment moves through them in order. Each installs on its own.',
     },
   },
   {
@@ -134,23 +140,28 @@ export const MENUS: readonly NavMenu[] = [
     rail: {
       href: '/solutions',
       label: 'See the capability map',
-      desc: 'Which module carries which situation, and how much of the suite each one does.',
     },
   },
-  { id: 'developers', label: 'Developers', links: [], match: null, soon: true },
-  { id: 'resources', label: 'Resources', links: [], match: null, soon: true },
+  {
+    id: 'developers',
+    label: 'Developers',
+    groups: devGroups,
+    links: devGroups.flatMap((g) => g.links),
+    match: '/docs',
+    rail: {
+      href: '/docs',
+      label: 'All documentation',
+    },
+  },
+  { id: 'how', label: 'How it works', links: [], match: null, href: '/#how' },
 ];
 
 /* A verification that cannot fail is worse than none: an empty menu set renders
    a header with no navigation and reads as a design choice. */
 if (MENUS.length === 0) throw new Error('nav: no menus.');
 for (const menu of MENUS) {
-  if (menu.soon) {
-    /* Both directions, because either one alone is a menu that lies: entries
-       behind a button nobody can press, or a `soon` mark on a menu that opens. */
-    if (menu.links.length > 0) {
-      throw new Error(`nav: menu "${menu.id}" is marked soon and still carries entries.`);
-    }
+  if (menu.href) {
+    if (menu.links.length > 0) throw new Error(`nav: "${menu.id}" is a link and carries entries.`);
     continue;
   }
   if (menu.links.length === 0) throw new Error(`nav: menu "${menu.id}" has no entries.`);

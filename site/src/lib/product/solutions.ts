@@ -52,7 +52,7 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'B2B invoicing',
     href: '/solutions/b2b-invoicing',
     icon: 'invoice',
-    line: 'Send an invoice that matches itself when it is paid',
+    line: 'Send an invoice whose payment says what it is for',
     sentence: 'The invoice and the payment arrive already knowing about each other.',
     situation:
       'You invoice another business. They pay from a wallet you do not control, on their own ' +
@@ -73,7 +73,7 @@ export const SOLUTIONS: readonly Solution[] = [
       },
       {
         title: 'The payment carries your reference',
-        line: "The payer's wallet writes the request's reference into the transfer's metadata, so your invoice number travels with the payment. Whoever can read the transfer can read it, so use a reference you are content to share. Your customer name and the line items stay with you.",
+        line: "The payer's wallet writes the request's reference into the transfer's metadata, so your invoice number travels with the payment. It is visible to whoever can read the transfer. Your customer name and the line items stay with you.",
       },
       {
         title: 'Your own node tells you it arrived',
@@ -90,8 +90,9 @@ export const SOLUTIONS: readonly Solution[] = [
     name: 'Merchant and POS',
     href: '/solutions/merchant-pos',
     icon: 'qr',
-    line: 'One code on a counter, payable from any wallet',
-    sentence: 'The counter shows a code. Any wallet can read it. Nothing is installed.',
+    line: 'One code on a counter, for any wallet that reads it',
+    sentence:
+      'The counter shows a code. A wallet that reads it can pay. Nothing of yours to install.',
     situation:
       'You take payment in person or at a checkout. The customer has a wallet you have never heard ' +
       'of and will not install anything to pay you.',
@@ -211,7 +212,7 @@ export const SOLUTIONS: readonly Solution[] = [
     // first draft of this file was caught asking for a `send` glyph.
     icon: 'wallet',
     line: 'Pay many parties, and know which payout was which',
-    sentence: 'Every payout carries the reason it was made, without publishing it.',
+    sentence: 'Every payout carries a number that ties it to the reason it was made.',
     situation:
       'You pay out to many recipients on a schedule. Each payout answers a different invoice, ' +
       'order or period, and each recipient asks you about theirs.',

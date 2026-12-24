@@ -10,9 +10,8 @@
  * for one feature, and the third reads the real output. `prune-unreferenced.mjs`
  * already establishes the post-build pattern in this repository.
  *
- * WHAT IS CONVERTED. The `<main>` region only, which is the page's own content:
- * the shared header, sidebar and rail are chrome and would be noise in every
- * file. Headings, paragraphs, lists, code blocks, links and inline code survive;
+ * WHAT IS CONVERTED. The `<main>` region, less its `<nav>` and `<aside>`: the
+ * tree, the list of headings and the way onward would be noise in every file. Headings, paragraphs, lists, code blocks, links and inline code survive;
  * everything else is flattened to text.
  *
  * NO DEPENDENCY. The converter is about seventy lines and handles the subset of
@@ -58,6 +57,13 @@ const strip = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** A name and what is said of it are two elements on the page, and need a mark between them here. */
+const joined = (html) =>
+  html.replace(
+    /([^\s>])((?:<\/\w+>)*<\/(?:strong|span)>)\s*(?=<(?:span|b)\b)/g,
+    (_, last, close) => `${last}${close}${/[.?!:,]/.test(last) ? ' ' : ': '}`,
+  );
+
 /** Inline markup: links and code survive, everything else flattens. */
 function inline(html) {
   let s = html;
@@ -96,15 +102,12 @@ function toMarkdown(main) {
   const out = [];
   const callouts = [];
 
-  const prepared = main.replace(
-    /<div class="[^"]*pv-doc-(?:note|red)[^"]*"[^>]*>([\s\S]*?)<\/div>/g,
-    (_, inner) => {
-      const text = inline(inner);
-      if (!text) return '';
-      callouts.push(text);
-      return `<p>@@CALLOUT${callouts.length - 1}@@</p>`;
-    },
-  );
+  const prepared = main.replace(/<div class="dx-note[^"]*"[^>]*>([\s\S]*?)<\/div>/g, (_, inner) => {
+    const text = inline(inner);
+    if (!text) return '';
+    callouts.push(text);
+    return `<p>@@CALLOUT${callouts.length - 1}@@</p>`;
+  });
 
   const blocks = prepared.match(/<(h1|h2|h3|p|ul|ol|pre|table|figure)\b[^>]*>[\s\S]*?<\/\1>/g);
   if (!blocks) return '';
@@ -139,6 +142,15 @@ function toMarkdown(main) {
       const caption = /<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/.exec(block);
       const parts = [];
       if (src) parts.push(`![${alt}](${src.startsWith('/') ? `${SITE}${src}` : src})`);
+      /* What a drawing says in a list is said nowhere else on the page. */
+      const said = (block.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) ?? [])
+        .map((li) => inline(joined(li)))
+        .filter((text) => text.split(' ').length > 2);
+      if (said.length) parts.push(said.map((text) => `- ${text}`).join('\n'));
+      const terms = [
+        ...block.matchAll(/<dt\b[^>]*>([\s\S]*?)<\/dt>\s*<dd\b[^>]*>([\s\S]*?)<\/dd>/g),
+      ].map(([, term, meaning]) => `- ${inline(term)}: ${inline(meaning)}`);
+      if (terms.length) parts.push(terms.join('\n'));
       if (caption && inline(caption[1])) parts.push(`*${inline(caption[1])}*`);
       if (parts.length) out.push(parts.join('\n\n'));
       continue;
@@ -153,7 +165,7 @@ function toMarkdown(main) {
       const marker = (i) => (tag === 'ol' ? `${i + 1}.` : '-');
       const lines = [];
       for (const [i, li] of items.entries()) {
-        const body = li.replace(/<\/?li[^>]*>/g, '');
+        const body = joined(li.replace(/<\/?li[^>]*>/g, ''));
         /*
          * A LIST ITEM CAN CONTAIN BLOCKS, and flattening one loses them.
          *
@@ -197,13 +209,18 @@ function toMarkdown(main) {
 
 const docRoutes = routes().filter((r) => r === '/docs' || r.startsWith('/docs/'));
 let written = 0;
+const index = [];
 
 for (const route of docRoutes) {
   const html = readFileSync(join(DIST, route.slice(1), 'index.html'), 'utf8');
   const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html);
   if (!main) continue;
   const title = strip(/<title[^>]*>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? route);
-  const body = toMarkdown(main[1]);
+  const own = main[1]
+    .replace(/<(nav|aside)\b[\s\S]*?<\/\1>/g, '')
+    /* The words in a drawing are part of the drawing. */
+    .replace(/<(button|footer|svg)\b[\s\S]*?<\/\1>/g, '');
+  const body = toMarkdown(own);
   if (!body) continue;
   const file = `${join(DIST, route.slice(1))}.md`;
   writeFileSync(
@@ -212,17 +229,51 @@ for (const route of docRoutes) {
     'utf8',
   );
   written += 1;
+
+  /* The same text for the docs' own search, cut at the headings, the code apart. */
+  const section = /data-section="([^"]*)"/.exec(html)?.[1];
+  if (!section) continue;
+  const cuts = own.split(/(?=<h2\b)/);
+  index.push({
+    href: route,
+    title: strip(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(own)?.[1] ?? title),
+    section: strip(section),
+    parts: cuts.map((cut) => {
+      const head = /<h2\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/.exec(cut);
+      const words = (html) => strip(html).replace(/\s+/g, ' ').trim();
+      const code = [...cut.matchAll(/<pre\b[\s\S]*?<\/pre>/g)].map((m) => words(m[0])).join(' ');
+      // Of a figure only its caption is a sentence.
+      const said = cut
+        .replace(/<pre\b[\s\S]*?<\/pre>/g, ' ')
+        .replace(/<figure\b[\s\S]*?(<figcaption\b[\s\S]*?<\/figcaption>)?\s*<\/figure>/g, ' $1 ')
+        .replace(/<h([12])\b[\s\S]*?<\/h\1>/g, ' ')
+        .replace(/<\/(p|li|td|th|dt|dd|summary|figcaption)>/g, ' $&');
+      return {
+        id: head?.[1] ?? '',
+        heading: head ? strip(head[2]) : '',
+        text: words(said),
+        code,
+      };
+    }),
+  });
 }
+writeFileSync(join(DIST, 'docs', 'search.json'), JSON.stringify(index), 'utf8');
 
 /* llms.txt: the whole site in one file, in the shape the convention expects.
    Routes are read from what was built, so it cannot list a page that does not
    exist or miss one that does. */
 const all = routes().sort();
-const describe = (route) => {
+const about = (route) => {
   const html = readFileSync(join(DIST, route === '/' ? '' : route.slice(1), 'index.html'), 'utf8');
   const desc = /<meta name="description" content="([^"]*)"/.exec(html);
-  return desc ? strip(desc[1]) : '';
+  const title = strip(/<title[^>]*>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? route);
+  return `[${title.replace(/ \| Payvol$/, '')}](${SITE}${route})${desc ? `: ${strip(desc[1])}` : ''}`;
 };
+
+const read = (path) => readFileSync(join(process.cwd(), path), 'utf8');
+const { version } = JSON.parse(read('../packages/payvol-core/package.json'));
+const contact = /mailto:([^?"']+)/.exec(read('src/pages/docs/operate/security.astro'))?.[1];
+if (!contact) throw new Error('markdown-affordance: no contact address on the security page.');
 
 const groups = [
   ['Documentation', (r) => r === '/docs' || r.startsWith('/docs/')],
@@ -234,10 +285,18 @@ const claimed = new Set();
 const lines = [
   '# Payvol',
   '',
-  '> An open payment layer for Canton: one request format, six modules, and a record that ties',
-  '> every settlement back to the invoice that started it.',
+  '> An open payment request format for the Canton Network, with free npm packages that write',
+  '> requests, check them, and match payments to them. A request says who to pay, how much, in what,',
+  '> and for which invoice.',
   '',
-  'Every documentation URL also serves its Markdown source when `.md` is appended.',
+  `- Made by Cayvox Labs (https://cayvox.com). Contact: ${contact}`,
+  `- Current version on npm: ${version} (@payvol/core, @payvol/qr, @payvol/conformance, @payvol/cli)`,
+  '- Licenses: Apache-2.0 for the code, CC0-1.0 for the specification and the test vectors',
+  '- Source: https://github.com/cayvox/Payvol-CPR',
+  '- Payvol holds no keys and moves no money. The payer signs in their own wallet.',
+  '- Limits today: wallet support is early, so ask which wallet reads the format. A signature on a request is not checked, and a valid request is no proof of who sent it. The app on this site works on DevNet. Profile 0.2 is a draft and can change.',
+  '',
+  'Add `.md` to the address of any documentation page to get it as Markdown.',
   '',
 ];
 for (const [title, match] of groups) {
@@ -246,8 +305,7 @@ for (const [title, match] of groups) {
   lines.push(`## ${title}`, '');
   for (const route of inGroup) {
     claimed.add(route);
-    const d = describe(route);
-    lines.push(`- [${route}](${SITE}${route})${d ? `: ${d}` : ''}`);
+    lines.push(`- ${about(route)}`);
   }
   lines.push('');
 }
@@ -255,8 +313,7 @@ const rest = all.filter((r) => !claimed.has(r));
 if (rest.length) {
   lines.push('## Other pages', '');
   for (const route of rest) {
-    const d = describe(route);
-    lines.push(`- [${route}](${SITE}${route})${d ? `: ${d}` : ''}`);
+    lines.push(`- ${about(route)}`);
   }
   lines.push('');
 }

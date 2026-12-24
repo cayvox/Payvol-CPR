@@ -1,0 +1,48 @@
+---
+/** Friday and Monday in one file: a request each, and a line for each that was paid. */
+import Cmd from '../../Cmd.astro';
+import SolutionOn from '../SolutionOn.astro';
+import { colour } from '../../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../../lib/product/modules';
+import { solutionById } from '../../../../lib/product/solutions';
+
+const s = solutionById('marketplace-payouts');
+const takes = s.modules.map(moduleById);
+const code = `import {
+  validateArtifact, payloadDigest, reconcile,
+  draftPosting, writePostings,
+} from '@payvol/core/draft02';
+
+// Friday: a request for each seller
+export function check(payload) {
+  const result = validateArtifact({ payload });
+  if (!result.valid) setAside(payload, result.code);
+  return result.valid;
+}
+payouts.filter(check).forEach(payFromYourWallet);
+
+// Monday: a line for each one that was paid
+const lines = payouts.flatMap((payload) => {
+  const digest = payloadDigest(payload);
+  const observations = settledFor(digest);
+  const record = reconcile(
+    payload, digest, observations, yourRules);
+  if (!record.aggregate) return [];
+  return draftPosting({ payload, record, observations });
+});
+writePostings(lines, yourColumns);`;
+---
+
+<section class="mk-build" aria-labelledby="mk-build-title" data-tone="ink">
+  <div class="mk-half" id="get-started">
+    <h2 id="mk-build-title">Same time<br /> next Friday.</h2>
+    <p>Your platform knows who is owed what, and your wallet pays. Payvol writes the requests in between, and on Monday it tells you which payment was whose.</p>
+    <div class="mk-get"><Cmd of={takes} /><span data-version>{versionsFor(takes)}</span></div>
+    <a class="ld-btn" href="/app/request">Write one without code</a>
+  </div>
+  <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(code).map((l) => `<span>${l}</span>`).join('')} /></pre>
+</section>
+
+<SolutionOn of={s.id} says={s.sentence} next="Or start with one invoice." guide={{ href: '/docs/guides/exceptions', says: 'Late, short and double payments' }}>
+  The marketplace, its sellers, their sums and the hours are invented. The updates were captured on LocalNet, a test ledger, and carry these shares’ facts in place of the test payment’s. Every verdict, every line for the books and BAD_AMOUNT are what @payvol/core returned, in the 0.2 draft. One file that falls as a whole is a picture of the other way of doing it, not a measurement.
+</SolutionOn>

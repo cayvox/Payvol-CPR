@@ -1,0 +1,808 @@
+/* The bar, its menus and the phone menu.
+   Below 56.25em the bar is the phone's. */
+.ld-nav {
+  --bar: 76px;
+  --on-fg: var(--fg);
+  --on-fg-2: var(--fg-2);
+  --on-soft: rgb(15 23 42 / 0.06);
+  --on-line: rgb(15 23 42 / 0.1);
+  --on-ground: rgb(250 250 249 / 0.82);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 76px;
+  background: transparent;
+  color: var(--on-fg);
+  pointer-events: none;
+}
+.ld-nav > * {
+  pointer-events: auto;
+}
+.ld-nav[data-stuck] {
+  --bar: 62px;
+}
+.ld-nav:is([data-over='ink'], [data-over='blue'], [data-over='ember'], [data-over='pine']) {
+  --on-fg: #fff;
+  --on-fg-2: #f1f3ff;
+  --on-soft: rgb(255 255 255 / 0.15);
+  --on-line: rgb(255 255 255 / 0.16);
+}
+/* Over full colour the light bar lets nothing through, or it turns to milk. */
+.ld-nav[data-over='solid'] {
+  --on-ground: #fafaf9;
+}
+.ld-nav[data-over='ink'] {
+  --on-fg-2: #cdd3de;
+  --on-ground: rgb(11 13 17 / 0.8);
+}
+.ld-nav[data-over='blue'] {
+  --on-ground: rgb(47 81 237 / 0.86);
+}
+.ld-nav[data-over='ember'] {
+  --on-fg-2: #fff;
+  --on-ground: rgb(207 66 11 / 0.9);
+}
+.ld-nav[data-over='pine'] {
+  --on-ground: rgb(13 92 74 / 0.88);
+}
+.ld-nav .ld-bar {
+  height: var(--bar);
+  transition: height 260ms var(--rise);
+}
+/* The bar stands on the page's own ground until something scrolls under it. */
+body:has(> .ld-nav) {
+  background: #fafaf9;
+}
+/* The ground is a layer of its own, so its blur does not trap the menus. */
+.ld-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--bar);
+  border-bottom: 1px solid var(--on-line);
+  background: var(--on-ground);
+  -webkit-backdrop-filter: saturate(1.7) blur(22px);
+  backdrop-filter: saturate(1.7) blur(22px);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease),
+    height 260ms var(--rise),
+    background-color 260ms var(--ease);
+}
+.ld-nav[data-stuck]::before {
+  opacity: 1;
+}
+/* While the first screen holds, nothing scrolls under the bar. */
+.ld-nav[data-clear] {
+  --bar: 76px;
+}
+.ld-nav[data-clear]:not([data-menu])::before {
+  opacity: 0;
+}
+.ld-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 76px;
+}
+.ld-logo {
+  position: relative;
+  flex: none;
+  border-radius: 8px;
+}
+.ld-logo img {
+  display: block;
+  width: 125px;
+  height: auto;
+  max-width: none;
+  transition: opacity 200ms var(--ease);
+}
+.ld-nav .ld-logo :is(.is-ink, .is-blue) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+.ld-nav .ld-logo .is-blue {
+  width: 91px;
+}
+.ld-nav:is([data-over='ink'], [data-over='blue'], [data-over='ember'], [data-over='pine'])
+  .is-light {
+  opacity: 0;
+}
+.ld-nav[data-over='ink'] .is-ink,
+.ld-nav:is([data-over='blue'], [data-over='ember'], [data-over='pine']) .is-blue {
+  opacity: 1;
+}
+.ld-nav nav {
+  margin-left: 32px;
+}
+.ld-nav nav > ul {
+  position: relative;
+  display: flex;
+}
+.ld-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--on-fg-2) !important;
+  font-size: 15.5px !important;
+  font-weight: 550;
+  letter-spacing: -0.014em;
+  cursor: pointer;
+  transition: color 150ms var(--ease);
+}
+.ld-item:hover,
+.ld-item[aria-expanded='true'],
+.ld-item[aria-current] {
+  color: var(--on-fg) !important;
+}
+.ld-item svg {
+  width: 13px;
+  height: 13px;
+  margin-right: -3px;
+  opacity: 0.55;
+  stroke-width: 1.8;
+  transition: transform 260ms var(--rise);
+}
+.ld-item[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.ld-glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--on-soft);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 320ms var(--rise),
+    width 320ms var(--rise),
+    opacity 150ms var(--ease);
+}
+.ld-glide[data-on] {
+  opacity: 1;
+}
+.ld-gh {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0 8px 0 auto;
+  border-radius: 11px;
+  color: var(--on-fg-2) !important;
+  transition: background-color 150ms var(--ease);
+}
+.ld-gh:hover {
+  background: var(--on-soft);
+}
+.ld-gh svg {
+  width: 20px;
+  height: 20px;
+}
+.ld-gh:has(+ .is-npm) {
+  margin-right: 0;
+}
+.ld-gh.is-npm {
+  margin-left: 0;
+}
+.ld-gh.is-npm svg {
+  width: 18px;
+  height: 18px;
+}
+.ld-app {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  white-space: nowrap;
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease);
+}
+.ld-app:hover {
+  background: var(--brand);
+}
+:is([data-over='ink'], [data-over='blue'], [data-over='ember'], [data-over='pine']) .ld-app {
+  background: #fff;
+  color: var(--ink) !important;
+}
+:is([data-over='ink'], [data-over='blue'], [data-over='ember'], [data-over='pine']) .ld-app:hover {
+  background: #dfe5ff;
+}
+.ld-toggle {
+  display: none;
+}
+
+/* ---- a menu ---- */
+.ld-dim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgb(11 15 26 / 0.34);
+  opacity: 0;
+  pointer-events: none !important;
+  transition: opacity 240ms var(--ease);
+}
+.ld-nav[data-menu] .ld-dim {
+  opacity: 1;
+}
+/* Over the dimmed page the bar stands on its own ground, whatever is under it. */
+.ld-nav[data-menu] {
+  --on-fg: var(--fg);
+  --on-fg-2: var(--fg-2);
+  --on-soft: rgb(15 23 42 / 0.07);
+  --on-line: rgb(15 23 42 / 0.1);
+  --on-ground: var(--canvas);
+}
+.ld-nav[data-menu]::before {
+  opacity: 1;
+}
+.ld-nav[data-menu] .ld-logo .is-light {
+  opacity: 1;
+}
+.ld-nav[data-menu] .ld-logo :is(.is-ink, .is-blue) {
+  opacity: 0;
+}
+.ld-nav[data-menu] .ld-app {
+  background: var(--ink);
+  color: #fff !important;
+}
+.ld-menu {
+  position: fixed;
+  top: var(--bar);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 10px 24px 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 120ms var(--ease),
+    visibility 0s 120ms;
+}
+.ld-menu[data-open] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+/* From one menu to the next the card stays where it is: only what is in it moves. */
+[data-moved] .ld-menu {
+  transition: none;
+}
+.ld-card {
+  display: grid;
+  grid-template-columns: 436px minmax(0, 1fr);
+  width: 100%;
+  max-width: 1200px;
+  height: 480px;
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.06),
+    0 40px 90px -24px rgb(6 10 30 / 0.5);
+  overflow: hidden;
+  transform: translateY(-12px) scale(0.985);
+  transform-origin: 50% 0;
+  transition: transform 380ms var(--rise);
+}
+.ld-menu[data-open] .ld-card,
+[data-moved] .ld-card {
+  transform: none;
+}
+[data-moved] .ld-card {
+  transition: none;
+}
+.ld-names {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+.ld-names ul {
+  position: relative;
+}
+/* The ground under the names: one, and it travels. */
+.ld-names ul::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  border-radius: 15px;
+  background: #f0f2f6;
+  transform: translateY(calc(var(--on) * 64px));
+  transition: transform 340ms var(--rise);
+}
+.ld-names li a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 64px;
+  padding: 0 18px;
+  border-radius: 15px;
+  line-height: 64px;
+}
+.ld-names strong {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.036em;
+  white-space: nowrap;
+}
+.is-long strong {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.ld-names li span {
+  color: var(--fg-3);
+  font-size: 17px;
+  letter-spacing: -0.016em;
+  white-space: nowrap;
+}
+.ld-names li svg,
+.ld-all svg {
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 160ms var(--ease),
+    transform 300ms var(--rise);
+}
+.ld-names li [data-on] svg {
+  opacity: 1;
+  transform: none;
+}
+.ld-names li [data-on]:active svg {
+  transform: translateX(3px);
+}
+.ld-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 0 18px;
+  height: 52px;
+  border-radius: 13px;
+  color: var(--brand) !important;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+}
+.ld-all svg {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  opacity: 1;
+  transform: none;
+}
+.ld-all:hover svg {
+  transform: translateX(4px);
+}
+
+/* ---- the stage ---- */
+.ld-scenes {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #0b0d14;
+}
+.ld-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  visibility: hidden;
+  overflow: hidden;
+}
+.ld-scene[data-was] {
+  visibility: visible;
+  z-index: 1;
+}
+.ld-scene[data-on] {
+  visibility: visible;
+  z-index: 2;
+}
+.on-blue {
+  background: var(--brand);
+  color: #fff !important;
+}
+.on-ink {
+  background: #0b0d14;
+  color: #fff !important;
+}
+.on-ember {
+  background: #dd4a10;
+  color: #fff !important;
+}
+.on-pine {
+  background: #0d5c4a;
+  color: #fff !important;
+}
+.on-sky {
+  background: #d5dfff;
+}
+.on-sun {
+  background: #ffc53d;
+}
+.on-plain {
+  background: #eceef2;
+}
+.ld-scene > p {
+  position: absolute;
+  top: 28px;
+  left: 34px;
+  z-index: 3;
+  max-width: 22em;
+  font-size: 25px;
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+/* A scene is drawn once, 764 wide, and drawn smaller where the stage is. */
+.ld-art-in {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 764px;
+  height: 480px;
+  transform-origin: 34px 38%;
+  scale: min(1, tan(atan2(100cqw - 68px, 696px)));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A new scene is uncovered from the side the hand came from. */
+  .ld-menu[data-open] .ld-scenes:has([data-was]) .ld-scene[data-on] {
+    animation: ld-uncover 420ms var(--rise);
+  }
+  .ld-menu[data-open] .ld-scene[data-on] > p {
+    animation: ld-lift 520ms var(--rise) backwards;
+  }
+  /* From menu to menu the next card covers the last one, from the side the hand
+     is going to. The last one stays under it that long, out of reach. */
+  [data-moved] .ld-menu[data-open] {
+    z-index: 1;
+  }
+  [data-moved] .ld-menu[data-open] .ld-card {
+    animation: ld-cover 440ms var(--rise);
+  }
+  [data-moved] .ld-menu[data-was]:not([data-open]) {
+    animation: ld-stay 440ms;
+  }
+}
+@keyframes ld-uncover {
+  from {
+    clip-path: inset(calc(max(0, var(--way)) * 100%) 0 calc(max(0, -1 * var(--way)) * 100%) 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ld-lift {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--way, 1) * 18px));
+  }
+}
+@keyframes ld-cover {
+  from {
+    clip-path: inset(
+      0 calc(max(0, -1 * var(--dir)) * 100%) 0 calc(max(0, var(--dir)) * 100%) round 26px
+    );
+  }
+  to {
+    clip-path: inset(0 round 26px);
+  }
+}
+@keyframes ld-stay {
+  from,
+  to {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* ---- the phone menu ---- */
+.ld-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ld-sheet:not([open]) {
+  display: none;
+}
+.ld-sheet .ld-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--canvas);
+}
+.ld-sheet nav {
+  padding-block: 6px 120px;
+}
+.ld-sheet summary,
+.ld-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  cursor: pointer;
+  list-style: none;
+}
+.ld-sheet summary::-webkit-details-marker {
+  display: none;
+}
+.ld-sheet summary svg,
+.ld-row svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.4;
+  transition: transform 300ms var(--rise);
+}
+.ld-sheet details[open] summary svg {
+  transform: rotate(135deg);
+}
+.ld-m-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 4px 0 20px !important;
+}
+.ld-m-tiles a {
+  display: block;
+  height: 100%;
+  padding: 10px 14px 15px;
+  border-radius: 20px;
+  background: var(--ground, #e6eaf2);
+}
+.ld-m-tiles .ld-thumb {
+  background: none;
+}
+.ld-m-tiles strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+}
+.ld-m-tiles a > span {
+  color: var(--fg-2);
+  font-size: 13.5px;
+}
+.ld-m-tiles .is-all {
+  grid-column: 1 / -1;
+}
+.ld-m-tiles .is-all a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-weight: 600;
+}
+.ld-m-tiles .is-all svg,
+.ld-m-rows svg {
+  width: 18px;
+  height: 18px;
+}
+.ld-m-tiles :is(.is-request, .is-agent-payments) {
+  --ground: #ccd7ff;
+}
+.ld-m-tiles :is(.is-verify, .is-validator-services) {
+  --ground: #d6dce8;
+}
+.ld-m-tiles :is(.is-route, .is-treasury) {
+  --ground: #ffd3c0;
+}
+.ld-m-tiles :is(.is-observe, .is-marketplace-payouts) {
+  --ground: #dce4ff;
+}
+.ld-m-tiles :is(.is-reconcile, .is-b2b-invoicing) {
+  --ground: #bfe3d6;
+}
+.ld-m-tiles .is-merchant-pos {
+  --ground: #ffe09a;
+}
+.ld-m-tiles .is-connect {
+  --ground: #eceef2;
+}
+.ld-m-rows {
+  padding-bottom: 18px !important;
+}
+.ld-m-rows a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: 18px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.ld-m-end {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding-block: 14px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--canvas) 26%);
+}
+.ld-m-end a {
+  width: 100%;
+  height: 56px;
+  border-radius: 16px;
+  font-size: 18px;
+}
+html[data-calm-locked] {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ld-sheet[open] nav > * {
+    animation: ld-lift 520ms var(--rise) backwards;
+  }
+  .ld-sheet[open] nav > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .ld-sheet[open] nav > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .ld-sheet[open] nav > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .ld-sheet[open] nav > :nth-child(n + 5) {
+    animation-delay: 160ms;
+  }
+  .ld-sheet details[open] ul {
+    animation: ld-lift 420ms var(--rise);
+  }
+}
+
+@media (max-width: 1160px) {
+  .ld-card {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  .ld-names strong {
+    font-size: 21px;
+  }
+  .is-long strong {
+    font-size: 17px;
+  }
+  .ld-scene > p {
+    font-size: 22px;
+  }
+}
+@media (max-width: 1000px) {
+  .ld-card {
+    grid-template-columns: 324px minmax(0, 1fr);
+  }
+  .ld-names strong {
+    font-size: 19px;
+  }
+  .ld-names.is-long strong {
+    font-size: 16px;
+  }
+  .is-long li svg {
+    display: none;
+  }
+}
+@media (max-width: 56.25em) {
+  .ld-nav nav,
+  .ld-gh {
+    display: none;
+  }
+  .ld-nav .ld-app {
+    margin-left: auto;
+  }
+  .ld-toggle {
+    position: relative;
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin: 0 -10px 0 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+  }
+  .ld-sheet .ld-toggle {
+    margin-left: auto;
+  }
+  .ld-toggle i::before,
+  .ld-toggle i::after {
+    content: '';
+    position: absolute;
+    left: 11px;
+    width: 22px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--on-fg, var(--fg));
+  }
+  .ld-toggle i::before {
+    top: 16px;
+  }
+  .ld-toggle i::after {
+    top: 25px;
+  }
+  .ld-toggle.is-open i::before,
+  .ld-toggle.is-open i::after {
+    top: 21px;
+  }
+  .ld-toggle.is-open i::before {
+    transform: rotate(45deg);
+  }
+  .ld-toggle.is-open i::after {
+    transform: rotate(-45deg);
+  }
+}
+@media (max-width: 640px) {
+  .ld-nav,
+  .ld-bar {
+    height: 64px;
+  }
+  .ld-nav {
+    --bar: 64px;
+  }
+  .ld-nav[data-stuck] {
+    --bar: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-card,
+  .ld-glide,
+  .ld-names ul::before {
+    transition: none;
+  }
+}
+
+/* Without a script nothing tells the bar where it is, so it stays with the top. */
+@media (scripting: none) {
+  .ld-nav {
+    position: relative;
+  }
+}
+@media (max-width: 640px) {
+  .ld-nav[data-clear] {
+    --bar: 64px;
+  }
+}
+@media (max-width: 22em) {
+  .ld-nav .ld-app {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}

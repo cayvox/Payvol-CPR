@@ -25,9 +25,12 @@ const record = reconcile(payload, requestDigest, observations, policy);
 
 record.status.amount; // 'exact' | 'partial' | 'overpaid' | 'unknown'
 record.status.timing; // 'on-time' | 'late' | 'unknown'
-record.flags; // for example 'duplicate-candidate' or 'missing-evidence'
-record.closureReadiness; // 'eligible-for-closure' | 'requires-review' | 'not-satisfied'
+record.flags; // for example 'duplicate-candidate'
 
-// a later payment produces a new record that supersedes this one
-const next = reconcile(payload, requestDigest, [...observations, later], policy, record);
+// 'eligible-for-closure' | 'requires-review' | 'not-satisfied'
+record.closureReadiness;
+
+// a later payment: a new record, which names this one
+const all = [...observations, later];
+const next = reconcile(payload, requestDigest, all, policy, record);
 next.supersedes; // record.recordId

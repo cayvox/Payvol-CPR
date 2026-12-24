@@ -1,0 +1,49 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Seven from '../../../components/landing/docs/figs/Seven.astro';
+---
+
+<DocsShell current="/docs/concepts/seven-verdicts">
+  <p>
+    A green tick feels like an answer. For a payment request it would be a wrong one, because one of
+    the things it seems to say is something nobody can check today.
+  </p>
+  <Seven />
+
+  <h2 id="tick">What a tick would hide</h2>
+  <p>
+    A person who sees a tick reads: this is real, go ahead. What the software knows is narrower. The
+    request is written correctly. It names an account. Nobody has proved that the account belongs to
+    the name beside it. If that gap disappears behind a tick, it is the payer who finds it.
+  </p>
+
+  <h2 id="states">Three states, not two</h2>
+  <p>
+    Every question ends in <code>pass</code>, <code>fail</code> or <code>not-checked</code>. The
+    third is there because “we didn’t look” and “we looked and it’s fine” must never look alike.
+    <code>not-checked</code> is grey, not green and not red, and it says why.
+  </p>
+
+  <h2 id="gap">The one that stays open</h2>
+  <p>
+    A signature could prove who sent the request. The draft already fixes the exact bytes it has to
+    cover. What is missing is how a Canton party’s key signs those bytes, and until that is settled
+    no wallet can verify one, ours or anyone’s. So the fourth answer is the same for every request,
+    signed or not.
+  </p>
+
+  <h2 id="last">The last answer is about form</h2>
+  <p>
+    The seventh question sums up the others, and even there <code>pass</code> means only that the
+    request is well made. It doesn’t say it is genuine, that it hasn’t been paid already, or that you
+    owe it. Those are for the payer to judge, and showing them all seven gives them something to
+    judge with.
+  </p>
+
+  <h2 id="cost">What it costs</h2>
+  <p>
+    Seven rows take more room than one tick, and a busy payer may not read them. In your own screen,
+    lead with the one that needs attention and keep the rest one press away. Only don’t add them up.
+    <a href="/app/verify">Verify</a> shows how we lay them out.
+  </p>
+</DocsShell>

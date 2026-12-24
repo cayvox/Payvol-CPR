@@ -1,0 +1,52 @@
+---
+/**
+ * The limit, as large as anything on the page. The name is a sign somebody
+ * hung; the reader's scroll draws it aside, and another account is behind it.
+ * The request passes, and the build stops if that is ever untrue.
+ *
+ * The other account's fingerprint is 0123456789abcdef four times over, so it is
+ * visibly nobody's key, as the invoice's row of zeros is.
+ */
+import Co from '../Co.astro';
+import { PAYEE_HINT, PAYEE_PARTY, example } from '../../../lib/front';
+import { input } from '../../../lib/landing-page';
+import { answerWithPayee } from '../../../lib/product/verify-line';
+
+const print = '0123456789abcdef'.repeat(4);
+const other = `${PAYEE_HINT}::1220${print}`;
+const answer = answerWithPayee(input, other);
+if (!answer.valid || answer.warnings.length > 0) throw new Error('verify: another account no longer passes in silence.');
+const fours = (id: string) => id.slice(id.indexOf('::1220') + 6).match(/.{4}/g)!;
+const [theirs, ours] = [fours(other), fours(PAYEE_PARTY)];
+if (theirs.length !== ours.length) throw new Error('verify: the two accounts do not line up.');
+---
+
+<section class="vy-sign" aria-labelledby="vy-sign-title" data-tone="solid" data-sign>
+  <div class="vy-pin" data-pin>
+    <div class="vy-over">
+      <div class="vy-in">
+        <Co of="northwind" size="1em" />
+        <h2 id="vy-sign-title">{example.seller}</h2>
+        <p>This is only a name. Whoever sent the request typed it.</p>
+      </div>
+    </div>
+    <div class="vy-under">
+      <div class="vy-in">
+        <p class="vy-big">It pays someone else.<br /> And it passes.</p>
+        <dl>
+          <div class="is-theirs"><dt>The account in the request</dt><dd class="ld-mono">{theirs.map((f) => <span>{f}</span>)}</dd></div>
+          <div class="is-ours"><dt>{example.seller}’s own account</dt><dd class="ld-mono">{ours.map((f) => <span>{f}</span>)}</dd></div>
+        </dl>
+        <div class="vy-foot">
+          <p class="ld-mono"><span>valid: {String(answer.valid)}</span><span>warnings: []</span></p>
+          <p>Verify can’t know which account is whose. So a wallet shows the account, and a person reads it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initSign } from '../../../lib/landing-verify';
+  initSign();
+</script>

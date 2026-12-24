@@ -1,0 +1,70 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Code from '../../../components/landing/docs/Code.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Note from '../../../components/landing/docs/Note.astro';
+import Email from '../../../components/landing/docs/figs/Email.astro';
+---
+
+<DocsShell current="/docs/guides/invoice">
+  <p>
+    Your billing system already knows who owes what. All it has to add is one link and one picture,
+    and an invoice email becomes something the customer can pay on Canton. Nothing has to be hosted, and
+    the request keeps working when your site is down.
+  </p>
+  <Email />
+
+  <h2 id="fields">From invoice to request</h2>
+  <p>Four values come from the invoice. The other two are yours, and stay the same on every bill.</p>
+  <table>
+    <thead><tr><th>On the invoice</th><th>In the request</th><th>Mind</th></tr></thead>
+    <tbody>
+      <tr><td>Invoice number</td><td><code>reference</code></td><td>This is how you find the payment again. Make it unique.</td></tr>
+      <tr><td>Total</td><td><code>amount</code></td><td>Text with a point: <code>1250.00</code>. No thousands separator, no sign.</td></tr>
+      <tr><td>Due date</td><td><code>dueDate</code></td><td>A plain date. Paying later still works, so compare the dates yourself.</td></tr>
+      <tr><td>Your company name</td><td><code>label</code></td><td>Shown to the payer as your own words, not as a checked fact.</td></tr>
+      <tr><td></td><td><code>recipient</code></td><td>Your full party id.</td></tr>
+      <tr><td></td><td><code>instrument</code></td><td>The registry’s party id, a slash, and the asset’s id.</td></tr>
+    </tbody>
+  </table>
+  <Run id="invoice-email" wrap />
+
+  <h2 id="email">Into the email</h2>
+  <p>
+    Draw the QR code with a library you like. The payload goes in byte mode, because the line has to
+    scan back exactly as written.
+  </p>
+  <Code name="email.mjs" code={`import QRCode from 'qrcode';
+import { linkPayload, qrPayload } from '@payvol/qr';
+
+const picture = await QRCode.toBuffer([{ data: qrPayload(request), mode: 'byte' }]);
+const link = linkPayload(request, { scheme: 'web+canton' }).replaceAll('&', '&amp;');
+
+const html = \`<a href="\${link}">Pay \${request.reference}</a>
+<img src="cid:pay-code" width="220" height="220" alt="The same request as a QR code">\`;`} />
+  <Note tone="sun">
+    <p>
+      <strong>Always send both.</strong> Some mail programs only open links that start with
+      <code>https</code>. The QR code gets through where the link doesn’t, and the line itself can be
+      pasted into a wallet or into <a href="/app/pay">Pay</a>.
+    </p>
+  </Note>
+
+  <h2 id="deadline">Two dates that mean different things</h2>
+  <p>
+    <code>dueDate</code> is when you want the money. <code>expiry</code> is when the request stops
+    being one: after that moment a reader refuses it. Leave a gap between them, or a customer who is
+    a day late can’t pay you at all. The 0.2 draft requires <code>expiry</code>, so it is a good
+    habit to set it now.
+  </p>
+
+  <h2 id="change">When the bill changes</h2>
+  <p>
+    A request can’t be edited or called back once it is in somebody’s inbox. Send a corrected one
+    under a new reference, tell the customer, and watch for payments on the old one until it expires.
+  </p>
+  <p>
+    When the money arrives,
+    <a href="/docs/guides/reconcile#wallets">match it to the invoice by its reference</a>.
+  </p>
+</DocsShell>

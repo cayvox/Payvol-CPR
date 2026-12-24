@@ -1,0 +1,33 @@
+---
+/** Any words at all, sent as the signature. The request passes, and the library says what it did not do. */
+import { input } from '../../../lib/landing-page';
+import { answerWithSignature, asSignature } from '../../../lib/product/verify-line';
+
+const words = 'trust me, it’s fine';
+const answer = answerWithSignature(input, asSignature(words));
+if (!answer.valid || answer.signatureVerified !== 'not-checked') throw new Error('verify: the library now says something else of a signature.');
+---
+
+<section class="vy-sig" aria-labelledby="vy-sig-title" data-tone="solid" data-signature={JSON.stringify(input)}>
+  <div class="vy-write">
+    <h2 id="vy-sig-title">Sign it yourself.</h2>
+    <label>
+      <span>Write anything. It goes in as the signature.</span>
+      <input type="text" value={words} maxlength="48" autocomplete="off" spellcheck="false" style={`--len:${words.length}`} />
+    </label>
+  </div>
+  <div class="vy-bytes">
+    <p>What the request carries</p>
+    <p class="ld-mono" data-bytes>{asSignature(words)}</p>
+  </div>
+  <div class="vy-honest">
+    <p><code>signatureVerified</code></p>
+    <p class="vy-word" data-verified role="status">{answer.signatureVerified}</p>
+    <p>The request is still <code>valid: <span data-valid>{String(answer.valid)}</span></code>, because it is written correctly. Payvol can’t check a signature yet, so it says that instead of passing it.</p>
+  </div>
+</section>
+
+<script>
+  import { initSignature } from '../../../lib/landing-verify';
+  initSignature();
+</script>

@@ -1,0 +1,13 @@
+{
+  "id": "invoice-email",
+  "code": "import { encode } from '@payvol/core';\nimport { linkPayload, qrPayload } from '@payvol/qr';\n\n// What your billing system already knows about INV-0045.\nconst invoice = {\n  number: 'INV-0045',\n  total: '1250.00',\n  due: '2026-08-31',\n  from: 'Northwind Supply',\n};\nconst party = 'northwind-supply::1220' + '0'.repeat(64);\nconst coin = 'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a/Amulet';\n\nconst request = {\n  version: '0.1',\n  type: 'transfer',\n  recipient: party,\n  instrument: coin,\n  amount: invoice.total,\n  reference: invoice.number,\n  dueDate: invoice.due,\n  label: invoice.from,\n};\n\nconst uri = encode(request);\nconsole.log('the line    ', uri.length, 'characters');\nconsole.log('the QR code ', qrPayload(request) === uri ? 'draws the same line' : 'differs');\nconsole.log('the button  ', linkPayload(request, { scheme: 'web+canton' }).slice(0, 34), '…');",
+  "output": "the line     273 characters\nthe QR code  draws the same line\nthe button   web+canton:northwind-supply%3A%3A1 …",
+  "version": "0.4.0",
+  "capturedAt": "2026-12-23",
+  "packages": {
+    "@payvol/core": "0.4.0",
+    "@payvol/qr": "0.4.0",
+    "@payvol/conformance": "0.4.0",
+    "@payvol/cli": "0.4.0"
+  }
+}

@@ -1,0 +1,15 @@
+---
+/** What goes into the hash, in order: length, domain, length, payload. */
+import { DIGEST_DOMAIN, frame, hexOf } from '../../../../lib/docs/framing';
+---
+
+<figure class="df df-frame">
+  <ol>
+    <li class="is-len"><b class="ld-mono">{hexOf(frame.domain)}</b><span>{frame.domain}, in four bytes</span></li>
+    <li class="is-tag"><b class="ld-mono">{DIGEST_DOMAIN}</b><span>What kind of hash this is</span></li>
+    <li class="is-len"><b class="ld-mono">{hexOf(frame.payload)}</b><span>{frame.payload}, in four bytes</span></li>
+    <li class="is-body"><b class="ld-mono">{'{"dueDate":"2026-08-31","executionScope":{"network":"canton-devnet",…'}</b><span>The payload, canonical, as UTF-8</span></li>
+  </ol>
+  <p><span>SHA-256</span><b class="ld-mono">{frame.digest}</b></p>
+  <figcaption>Every byte that is hashed for <code>invoice.json</code>, top to bottom, and what comes out.</figcaption>
+</figure>

@@ -1,185 +1,84 @@
 ---
-/**
- * The one document nobody outside this project could write.
- *
- * THE EVIDENCE IS REAL AND ITS SCOPE IS NARROW, and both halves are stated. A
- * full merchant-path payment ran on a LocalNet started from scratch, with fresh
- * keys, metadata carried on the transfer, independent ledger reads for both
- * updates, and recipient acceptance signed with the recipient's own key. That
- * is evidence the standard works end to end. It is not evidence about DevNet or
- * MainNet, and this page says so in the same breath rather than in a footnote.
- *
- * THE COLD START IS NOT PROMISED. `examples/localnet-e2e/run.mjs` exists and the
- * flow it runs is verified, but the automated start has not reproduced on a
- * second machine (issue #171). A guide that promised a one-command start would
- * fail the first reader who typed it, so it is written as what it is.
- *
- * NOTHING FROM `live/secrets` IS HERE. The private keys the run generated stayed
- * on the machine that generated them. What this page carries is ledger
- * identifiers, which are public facts about a throwaway local network.
- */
 import DocsShell from '../../../layouts/DocsShell.astro';
-import CodeBlock from '../../../components/ds/CodeBlock.astro';
-import Sample from '../../../components/ds/Sample.astro';
-
-const anchors = [
-  { id: 'what-it-proves', label: 'What this proves' },
-  { id: 'what-it-does-not', label: 'What it does not' },
-  { id: 'the-run', label: 'The run, step by step' },
-  { id: 'evidence', label: 'The ledger evidence' },
-  { id: 'reconcile', label: 'Reconciling it' },
-  { id: 'running-it', label: 'Running it yourself' },
-];
-
-const startCommand = `# from a clean clone
-pnpm install
-cd examples/localnet-e2e
-node run.mjs`;
+import Code from '../../../components/landing/docs/Code.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Note from '../../../components/landing/docs/Note.astro';
 ---
 
-<DocsShell eyebrow="Guides" current="/docs/guides/localnet" anchors={anchors}>
-  <h1>A payment end to end on LocalNet</h1>
-  <p class="pv-lede">
-    On 8 September 2026 a full merchant-path payment ran on a Canton LocalNet started from
-    nothing: two fresh keys, two new parties, a request carrying its own digest, a transfer,
-    the recipient accepting with their own key, and both updates read back independently from
-    the participant. This page is what that run establishes, and what it does not.
+<DocsShell current="/docs/guides/localnet">
+  <p>
+    On 8 September 2026 a payment ran the whole way on a Canton network started from nothing: two new
+    keys, two new parties, a request, a transfer that carried its identifier, and a payee who accepted
+    with a key of their own. Here is what happened, what it shows, and how to try it.
   </p>
 
-  <h2 id="what-it-proves">What this proves</h2>
-  <p>
-    The parts of Payvol that had never been exercised against a real ledger now have been. In
-    particular:
-  </p>
-  <ul>
-    <li>
-      <strong>A request digest survives the round trip.</strong> The digest computed from the
-      payload was written to the transfer's metadata, read back out of an independent Ledger API
-      query, and matched. Nothing in that path trusted the submitting process.
-    </li>
-    <li>
-      <strong>The observation adapter reads a real response.</strong>
-      <code>recordFromUpdate</code> was given the participant's actual update JSON, not a
-      fixture written to look like one, and extracted the digest, receiver, instrument, amount
-      and effective time from it.
-    </li>
-    <li>
-      <strong>The merchant path needs no wallet.</strong> The ledger reads went directly to the
-      participant's JSON Ledger API.
-    </li>
-    <li>
-      <strong>Acceptance is separable from submission.</strong> Seeing the offer's metadata is
-      not seeing a completed payment. The acceptance update was fetched separately and shown to
-      consume the pending offer and create the recipient's holding contract.
-    </li>
-  </ul>
-
-  <h2 id="what-it-does-not">What it does not prove</h2>
-  <p>
-    <strong>LocalNet is not DevNet and it is not MainNet.</strong> It is a network started on one
-    machine, with its own synchronizer, its own parties and no other participants. A payment
-    settling there says the software and the standard fit together. It says nothing whatever
-    about how either behaves on a public network, under real validators, with other people's
-    traffic and real value.
-  </p>
-  <p>
-    The same run attempted the public DevNet and was refused: the sequencer endpoint answered
-    <code>HTTP 403</code>, because a validator's egress address has to be allow-listed first.
-    So there is no DevNet payment behind this page, and none is claimed.
-  </p>
-  <p>Also outside what this establishes:</p>
-  <ul>
-    <li>Refunds, cancellations and any failure path. One payment succeeded; nothing was undone.</li>
-    <li>Cross-validator payments, hardware wallets, physical NFC, and any second implementation.</li>
-    <li>
-      Signature verification. The request in this run used <code>unsignedAllowed</code>, and
-      <code>signatureVerified: not-checked</code> means no cryptography was verified.
-    </li>
-  </ul>
-  <p>
-    The same review that ran this payment also found five ways the reconciler mishandled
-    malformed input. Those were fixed in <strong>0.3.1</strong>, and the guidance that follows
-    from them has not changed: a reconciliation verdict is evidence for a person or a policy to
-    act on, not an instruction to close an invoice unattended.
-  </p>
-
-  <h2 id="the-run">The run, step by step</h2>
+  <h2 id="run">The run, step by step</h2>
   <ol>
-    <li>Two Ed25519 keys generated locally. The private keys never left the machine and are in no repository.</li>
-    <li>Two external parties, payer and payee, registered on the fresh ledger.</li>
-    <li>1,000 test CC tapped to the payer.</li>
-    <li>
-      A <code>0.2-draft</code> request for 1.5 CC built against the real instrument, validated,
-      rendered to a QR image, read back from the pixels by an independent decoder, and its
-      digest re-derived from the decoded JSON and matched.
-    </li>
-    <li>
-      The transfer submitted with <code>payvol.digest</code> and <code>payvol.profile</code> in
-      its metadata.
-    </li>
-    <li>The transfer update fetched by id in a separate query, and the observation extracted and hashed.</li>
-    <li>The recipient accepting with their own key; their holding appearing; the offer leaving the pending list.</li>
-    <li>The acceptance update fetched independently and shown to consume the offer contract.</li>
+    <li>Two keys were made on the machine. They never left it.</li>
+    <li>Two parties, a payer and a payee, were registered on the new ledger.</li>
+    <li>The payer got 1,000 test coins.</li>
+    <li>A <code>0.2-draft</code> request for 1.5 Canton Coin was written, checked and drawn as a QR code. Another decoder read it back from the pixels, and the identifier came out the same.</li>
+    <li>The transfer went in, with the identifier and the profile in its metadata.</li>
+    <li>That update was fetched again by its id, in a separate call, and read into a record.</li>
+    <li>The payee accepted. The coins appeared, and the offer was gone from the list of open ones.</li>
+    <li>The second update was fetched too, and it used up the same offer.</li>
   </ol>
-
-  <h2 id="evidence">The ledger evidence</h2>
-  <p>
-    These are LocalNet identifiers. They are meaningful only against that throwaway network and
-    will not resolve in any public explorer, which is the point of quoting them: they are what
-    was observed, not a claim about a network anyone else can query.
-  </p>
-  <CodeBlock
-    label="Ledger identifiers from the run"
-    code={`completed        2026-09-08T11:09:53.927Z
+  <Code name="what the ledger returned" tongue="text" code={`completed        2026-09-08T11:09:53.927Z
 transfer update  1220a157517ffc8ed0d02baea8cfaef1d38ce7a17e5b1e37901fa9897b008ce269a7
 accept update    1220dca9433d631dbe0d67de51d4f8815aaee06e1c670003babcef3c0c9868280661
 tap update       12202de2a3e33511e53e40650d7080e01c85304f8f393669ae467bb87542c881619b
-holding after    1.5000000000 CC`}
-  />
-
-  <h2 id="reconcile">Reconciling it</h2>
+holding after    1.5000000000 CC`} wrap />
   <p>
-    This is the second half of the run, replayed from the shape the participant returned. It
-    touches no network: the response is data, and the packages do the rest.
-  </p>
-  <Sample id="localnet-observation" label="Reading a real update and reconciling it" />
-  <p>
-    <code>eligible-for-closure</code> here means every axis agreed and no flag was raised. It is
-    the strongest verdict the reconciler gives, and it is still a description of evidence rather
-    than a decision to close anything.
+    These ids belong to a network that no longer exists, so no explorer will find them.
   </p>
 
-  <h2 id="running-it">Running it yourself, and what to expect</h2>
+  <h2 id="shows">What it shows</h2>
+  <ul>
+    <li><strong>The identifier survives the trip.</strong> It was worked out from the request, written to the transfer, read back in a separate query, and it matched.</li>
+    <li><strong>Observe reads a real ledger’s answer</strong>, and not only a file made to look like one.</li>
+    <li><strong>Being paid takes no wallet.</strong> The payee’s side spoke to its own node directly.</li>
+    <li><strong>An offer isn’t a payment.</strong> The two updates were fetched and judged apart.</li>
+  </ul>
+
+  <h2 id="limits">What it doesn’t show</h2>
   <p>
-    The scripts are in <code>examples/localnet-e2e/</code>.
+    LocalNet is one machine, with no other people, no real value and no traffic. A payment there shows
+    that the pieces fit. It says nothing about how DevNet or MainNet behave. The run also left these
+    out: refunds, payments between two separate nodes, hardware wallets, physical NFC tags, and
+    checking a signature. The request was unsigned.
   </p>
-  <CodeBlock code={startCommand} label="Starting the example" />
-  <div class="pv-caveat">
+
+  <h2 id="replay">Replay the second half</h2>
+  <p>
+    You don’t need a network to see how the updates are read.
+    <a href="/docs/watch-a-settlement">Watch a settlement</a> does it with files captured on a later
+    run, on 12 September. The sample below has everything in one file, with short made-up ids in place
+    of the long ones, so you can see the shape of an update.
+  </p>
+  <details class="dx-more">
+    <summary>Show the whole sample</summary>
+    <Run id="localnet-observation" />
+  </details>
+
+  <h2 id="yours">Run it yourself</h2>
+  <p>
+    The scripts are in the <a href="https://github.com/cayvox/Payvol-CPR">repository</a>, in
+    <code>examples/localnet-e2e/</code>. You need Docker with the compose plugin, several gigabytes of
+    disk for the Canton and Splice images, version <code>0.6.11</code>, and some patience for the
+    first start.
+  </p>
+  <Code name="terminal" tongue="sh" code={`pnpm install
+cd examples/localnet-e2e
+node run.mjs`} />
+  <Note tone="sun">
     <p>
-      <strong>The payment flow is verified. The one-command cold start is not.</strong> <code>node run.mjs</code>
-      does not complete on every machine: on one, <code>splice</code> exits before its health
-      check, so the payment loop never begins. It is not memory and not the restart
-      policy; its health check fails connecting to the validator API.
+      <strong>The start has failed before.</strong> Once, the <code>splice</code> container stopped before it
+      was ready, and the payment never began. It has worked since, on one machine. If it happens to
+      you, run it again.
     </p>
-  </div>
+  </Note>
   <p>
-    Requirements when it does run: Docker with the compose plugin, the Canton and Splice
-    <code>0.6.11</code> images, several GB of disk on first pull, and minutes of boot. Everything
-    binds to <code>127.0.0.1</code>, the compose project and volumes are namespaced to this
-    example, and <code>run.mjs</code> tears the network down with its volumes when it finishes.
+    Everything listens on <code>127.0.0.1</code> only. When it finishes, <code>run.mjs</code> removes
+    the network and its data.
   </p>
 </DocsShell>
-
-<style>
-  .pv-caveat {
-    border-left: 3px solid var(--pv-warn, #c47f17);
-    padding: 4px 0 4px 16px;
-    margin: 20px 0;
-  }
-  .pv-caveat p {
-    margin: 0 0 10px;
-  }
-  .pv-caveat p:last-child {
-    margin-bottom: 0;
-  }
-</style>

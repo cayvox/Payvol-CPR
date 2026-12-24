@@ -1,0 +1,62 @@
+---
+/** The kit's colours, each copied with one press. The values come from its token file. */
+import Icon from '../Icon.astro';
+import tokens from '../../../../../brand/color/payvol.tokens.json';
+import { contrastOf, rgbOf } from '../../../lib/product/brand-kit';
+
+const { blue, ink, surface, brand, semantic } = tokens;
+const WHITE = surface.white;
+const words = [
+  { name: 'Ink', of: ink['900'], says: 'Words' },
+  { name: 'Night', of: ink['950'], says: 'Dark grounds' },
+  { name: 'Paper', of: surface.paper, says: 'Light grounds' },
+];
+const states = [
+  { name: 'Settle', of: semantic.settle },
+  { name: 'Warn', of: semantic.warn },
+  { name: 'Reject', of: semantic.reject },
+];
+const over = (hex: string): string =>
+  contrastOf(hex, WHITE) > contrastOf(hex, ink['950']) ? WHITE : ink['950'];
+---
+
+<section class="bk-colour" aria-labelledby="bk-colour-title">
+  <div class="ld-w ld-top">
+    <h2 id="bk-colour-title">One of them shouts.</h2>
+    <p>Blue does the talking, on white. Press any colour to copy it.</p>
+  </div>
+  <div class="bk-pair ld-on-dark" data-tone="blue">
+    <button class="bk-blue" type="button" data-copy={brand} aria-label={`Copy Payvol Blue, ${brand}`}>
+      <span>Payvol Blue</span>
+      <strong>{brand}</strong>
+      <span>RGB {rgbOf(brand)}<i>{contrastOf(brand, WHITE)} : 1 against white</i></span>
+    </button>
+    <button class="bk-white" type="button" data-copy={WHITE} aria-label={`Copy White, ${WHITE}`}>
+      <span>White</span><strong>{WHITE}</strong>
+    </button>
+  </div>
+  <ul class="bk-ramp" aria-label="The ten steps of blue">
+    {
+      Object.entries(blue).map(([step, hex]) => (
+        <li><button type="button" data-copy={hex} style={`background:${hex};color:${over(hex)}`} aria-label={`Copy blue ${step}, ${hex}`}><b>{step}</b><span>{hex}</span></button></li>
+      ))
+    }
+  </ul>
+  <ul class="bk-words">
+    {
+      words.map((c) => (
+        <li><button type="button" data-copy={c.of} style={`background:${c.of};color:${over(c.of)}`} aria-label={`Copy ${c.name}, ${c.of}`}><b>{c.name}</b><span>{c.says}</span><span>{c.of}</span></button></li>
+      ))
+    }
+  </ul>
+  <div class="ld-w bk-states">
+    <p>Three more, for the state of a payment and for nothing else.</p>
+    <ul>
+      {
+        states.map((c) => (
+          <li><button type="button" data-copy={c.of} aria-label={`Copy ${c.name}, ${c.of}`}><i style={`background:${c.of}`} /><b>{c.name}</b><span>{c.of}</span><Icon name="copy" class="is-copy" /><Icon name="check" class="is-ok" /></button></li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+/** Six fields that can stand in any order on the left, and what they come to on the right. */
+import { OTHER } from '../../../../lib/landing-agents';
+import { input } from '../../../../lib/landing-page';
+import { FIELDS, ORDERS, identified, jobInput, writtenIn } from '../../../../lib/product/night-jobs';
+
+const job = jobInput(input);
+const all = writtenIn(FIELDS, job);
+const digest = identified(FIELDS, job);
+const short = (v: string) => v.replace(/(::1220\w{4})\w+/, '$1…');
+---
+
+<section class="ag-order" aria-labelledby="ag-order-title" data-tone="solid" data-order={JSON.stringify(job)}>
+  <div class="ag-write">
+    <h2 id="ag-order-title">Any order<br /> you like.</h2>
+    <p>Two programs that never met write the same job. These six fields can stand in {ORDERS} orders.</p>
+    <ul data-fields>
+      {FIELDS.map((f) => <li class={`is-${f}`} data-field={f}><span>{f}</span><b data-value>{short(all[f]!)}</b></li>)}
+    </ul>
+    <div class="ag-do">
+      <button type="button" class="ld-btn" data-mix disabled>Shuffle them</button>
+      <button type="button" class="ld-btn is-quiet" data-turn aria-pressed="false" disabled>Make it {OTHER}</button>
+    </div>
+  </div>
+  <div class="ag-same">
+    <h3>What it comes to</h3>
+    <p class="ag-cells ld-mono" role="img" aria-label={digest}>{[...digest].map((c) => <span data-cell aria-hidden="true">{c}</span>)}</p>
+    <p role="status" data-same>Always these 64 characters.</p>
+  </div>
+</section>
+
+<script>
+  import { initOrder } from '../../../../lib/landing-agents';
+  initOrder();
+</script>

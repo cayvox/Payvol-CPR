@@ -1,0 +1,51 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+---
+
+<DocsShell current="/docs/reference/canonical">
+  <p>
+    The same request can be written in many ways: fields in another order, spaces here and there. A
+    hash would call each of them a different request. So before anything is hashed, the request is
+    written in its one canonical form. That form is JCS, the JSON Canonicalization Scheme, RFC 8785.
+  </p>
+  <Run id="canonical-rules" wrap />
+
+  <h2 id="rules">The rules that matter here</h2>
+  <table>
+    <thead><tr><th>Part</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Field order</td><td>Sorted by name, at every level.</td></tr>
+      <tr><td>Space</td><td>None outside of text.</td></tr>
+      <tr><td>Amounts</td><td>Text, exactly as written. <code>1250.0</code> and <code>1250.00</code> are two requests.</td></tr>
+      <tr><td>Dates</td><td>Text as well. <code>Z</code> and <code>+00:00</code> name the same moment and give two identifiers.</td></tr>
+      <tr><td>Left out</td><td>A field that isn’t there leaves no trace.</td></tr>
+      <tr><td>Empty</td><td><code>""</code> is a value. An empty label isn’t the same as no label.</td></tr>
+      <tr><td>Lists</td><td>Keep their order. Two options swapped make another request.</td></tr>
+      <tr><td>Text</td><td>Not normalised. A letter with an accent can be written in two ways, and they stay different.</td></tr>
+      <tr><td>Broken Unicode</td><td>Refused with <code>MALFORMED</code>. Half a character has no bytes.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="same">Don’t tidy up</h2>
+  <p>
+    If you store requests, store what you received. Reading an amount as a number and writing it back
+    is enough to lose a zero, and with it the identifier. The library never repairs a value for the
+    same reason.
+  </p>
+
+  <h2 id="profiles">Two profiles, two scopes</h2>
+  <p>
+    <code>toCanonical()</code> is for 0.1. It takes the fields that profile knows, leaves the
+    signature out, and drops the rest. <code>toCanonicalPayload()</code> is for the 0.2 draft and
+    takes the payload whole. There, an unknown field has already been refused by the check that comes
+    first. Run <code>validateArtifact()</code> before you hash.
+  </p>
+
+  <h2 id="own">In another language</h2>
+  <p>
+    Use an existing JCS library. Sorting names and joining strings by hand works until the first
+    character outside plain English. The <a href="/docs/reference/vectors">conformance vectors</a>
+    contain exact canonical strings to compare with.
+  </p>
+</DocsShell>

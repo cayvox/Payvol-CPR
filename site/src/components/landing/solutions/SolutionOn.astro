@@ -1,0 +1,31 @@
+---
+/** How a solution page ends: the modules it takes, what is invented, and the next situation. */
+import Icon from '../Icon.astro';
+import { moduleById } from '../../../lib/product/modules';
+import { nextSolution, solutionById } from '../../../lib/product/solutions';
+
+interface Props {
+  of: string;
+  says: string;
+  /** The next situation in a few words, as large as a title. */
+  next: string;
+  /** The documentation page this situation needs first. */
+  guide: { href: string; says: string };
+}
+const { of, says, next, guide } = Astro.props;
+const takes = solutionById(of).modules.map(moduleById);
+const on = nextSolution(of);
+---
+
+<section class="mo-on" aria-label="The modules it takes, and the next situation" data-tone="solid">
+  <div class="ld-w">
+    <p>{says}</p>
+    <ul>
+      {takes.map((m) => <li><a href={m.href}>{m.name} {m.moment}<Icon name="arrow" /></a></li>)}
+      <li><a href={guide.href}>{guide.says}<Icon name="arrow" /></a></li>
+      <li><a href="/solutions">All six situations<Icon name="arrow" /></a></li>
+    </ul>
+    <p class="mo-note"><slot /></p>
+  </div>
+  <a class="mo-next" href={on.href}><span><small>Next: {on.name}</small>{next}</span><Icon name="arrow" /></a>
+</section>

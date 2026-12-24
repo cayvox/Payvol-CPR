@@ -1,69 +1,58 @@
 ---
-/**
- * QR, links and NFC.
- *
- * The boundary this page draws is the one readers get wrong: `@payvol/qr`
- * produces the payload, not the picture, and NDEF bytes are not a tag.
- */
 import DocsShell from '../../../layouts/DocsShell.astro';
-import Sample from '../../../components/ds/Sample.astro';
-
-const anchors = [
-  { id: 'one-string', label: 'One string, three carriers' },
-  { id: 'boundary', label: 'What this package does not do' },
-  { id: 'ndef', label: 'NDEF, and what the reader refuses' },
-  { id: 'size', label: 'Size' },
-];
+import Run from '../../../components/landing/docs/Run.astro';
+import Note from '../../../components/landing/docs/Note.astro';
 ---
 
-<DocsShell eyebrow="Reference" current="/docs/reference/carriers" anchors={anchors}>
-  <h1>QR, links and NFC</h1>
-  <p class="pv-lede">
-    A request is a string. A QR code, a web link and an NFC record are three ways to hand that
-    same string to someone, and none of them changes what it says.
+<DocsShell current="/docs/reference/carriers">
+  <p>
+    A Canton payment request is one line of text. A QR code, a link and an NFC tag are three ways to put that line
+    in somebody’s hand, and none of them changes what it says.
+  </p>
+  <Run id="qr-link-ndef" wrap />
+
+  <h2 id="qr">QR code</h2>
+  <p>
+    <code>qrPayload()</code> returns the line itself. Draw it with a library of your choice, in byte
+    mode, and leave the empty margin around it that scanners need. <code>@payvol/qr</code> doesn’t
+    draw: size, margin and error correction are for you to choose.
+  </p>
+  <p>
+    Shorter lines make bigger squares. Leave out a message nobody needs before you shrink the code.
   </p>
 
-  <h2 id="one-string">One string, three carriers</h2>
-  <Sample id="qr-link-ndef" label="The same request through each carrier" />
+  <h2 id="link">Link</h2>
   <p>
-    The QR payload <em>is</em> the URI: there is no separate QR encoding, which is why the sample
-    can assert equality rather than describe a transformation. The
-    <code>web+canton</code> link exists for contexts that will not follow a custom scheme, and
-    <code>normalizeToUri</code> turns it back into the canonical form.
+    <code>linkPayload()</code> gives <code>canton:…</code>, or <code>web+canton:…</code> when you ask
+    for it. Browsers let a web page handle the second kind and not the first, so use it wherever a
+    website is meant to open the link. <code>normalizeToUri()</code> turns either back into the plain
+    line.
   </p>
 
-  <h2 id="boundary">What this package does not do</h2>
-  <ul>
-    <li>
-      <strong>It does not draw a QR image.</strong> It gives you the string; rendering is your
-      renderer's decision, including error-correction level and quiet zone.
-    </li>
-    <li>
-      <strong>It does not write an NFC tag.</strong> It gives you the NDEF record bytes. Getting
-      them onto hardware is the host application's job, and no physical tag has been written in
-      any test in this repository.
-    </li>
-    <li>
-      <strong>It does not carry the draft profile.</strong> These carriers are defined for the
-      shipped profile. A <code>0.2-draft</code> payload is JSON, and putting it in a QR is a host
-      decision this package does not make for you.
-    </li>
-  </ul>
-
-  <h2 id="ndef">NDEF, and what the reader refuses</h2>
+  <h2 id="nfc">NFC tag</h2>
   <p>
-    The record is a single well-known URI record with both message flags set. The reader is
-    stricter than a permissive parser on purpose: a record with the message flags unset, trailing
-    bytes after the payload, control characters inside the URI, or invalid UTF-8 is refused with a
-    named <code>MALFORMED</code> error rather than half read. The sample above shows the trailing
-    byte case.
+    <code>ndefUriRecord()</code> returns the bytes of a single NDEF URI record, and
+    <code>parseNdefUriRecord()</code> reads one. The reader is strict: extra bytes at the end,
+    missing message flags, control characters or invalid UTF-8 are refused with
+    <code>MALFORMED</code>.
+  </p>
+  <Note>
+    <p>
+      These are the right bytes, and that is as far as we have tested. Writing them is up to the app
+      that holds the tag, and no physical tag has been written in any test in this repository.
+    </p>
+  </Note>
+
+  <h2 id="size">How long it can be</h2>
+  <p>
+    The line may have up to 8,192 characters. Longer ones are refused when you write them, so you
+    find out before your customer does. A QR code and most tags hold far less, and there the limit is
+    the carrier’s.
   </p>
 
-  <h2 id="size">Size</h2>
+  <h2 id="draft">The 0.2 draft</h2>
   <p>
-    The URI has a transport bound, and <code>encode</code> enforces it rather than leaving you to
-    discover it at decode time. A request whose fields are large enough to exceed it is valid JSON
-    and not carryable as a URI, and those are answered separately: JSON validity and URI
-    portability are different questions.
+    These three carry 0.1. The draft is JSON and has no line of its own yet, so how you hand one over
+    is up to you.
   </p>
 </DocsShell>

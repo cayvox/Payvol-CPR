@@ -1,48 +1,21 @@
 ---
 /**
- * The licence page. One of the three destinations B11 promised.
- *
- * TWO LICENCES, AND THE SPLIT IS DELIBERATE. Apache-2.0 on the code so a wallet
- * vendor can ship it with a patent grant; CC0-1.0 on the specification and the
- * vectors so a competing implementation can copy them without attribution, which
- * is what makes conformance testable by anyone.
+ * The license page. Three things and what may be done with each: the rules, the
+ * code and the name. Then what an install brings that is not ours.
  */
 import Base from '../layouts/Base.astro';
+import Three from '../components/landing/licenses/Three.astro';
+import May from '../components/landing/licenses/May.astro';
+import Theirs from '../components/landing/licenses/Theirs.astro';
+import '../styles/landing/page.css';
+import '../styles/landing/licenses.css';
+import '../styles/landing/end.css';
 ---
 
 <Base>
-  <section class="pv-container pv-doc-main" style="padding-block: 96px 128px; max-width: 74ch;">
-    <p class="pv-eyebrow">Licenses</p>
-    <h1 class="pv-h2 mt-4">Two licences, and why they differ.</h1>
-
-    <p class="pv-doc-lead mt-6">
-      A standard nobody may copy is not a standard. A library nobody may ship is not a library.
-      Those need different licences, so they have different ones.
-    </p>
-
-    <h2 class="pv-h3 mt-12">Code: Apache-2.0</h2>
-    <p class="pv-doc-lead">
-      <code>@payvol/core</code>, <code>@payvol/qr</code>, <code>@payvol/conformance</code>,
-      <code>@payvol/cli</code>, this site, and every example. Apache-2.0 rather than MIT for the
-      express patent grant, which is the clause a wallet vendor's counsel asks about.
-    </p>
-
-    <h2 class="pv-h3 mt-12">Specification and vectors: CC0-1.0</h2>
-    <p class="pv-doc-lead">
-      <code>SPEC.md</code> and the conformance vectors. CC0 puts them in the public domain, so a
-      second implementation in any language can copy the rules and the test data outright, with no
-      attribution and no permission. That is the point: conformance you have to ask permission to
-      test is not conformance.
-    </p>
-
-    <h2 class="pv-h3 mt-12">Third-party</h2>
-    <p class="pv-doc-lead">
-      Dependencies keep their own licences; <code>npm ls --long</code> lists them for any install.
-      Brand marks are covered separately on the <a class="pv-underline" href="/brand">brand page</a>.
-    </p>
-
-    <p class="pv-doc-lead mt-12">
-      Questions: <a class="pv-underline" href="mailto:info@cayvox.com">info@cayvox.com</a>.
-    </p>
-  </section>
+  <div class="ld lc">
+    <Three />
+    <May />
+    <Theirs />
+  </div>
 </Base>

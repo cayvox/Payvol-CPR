@@ -1,0 +1,48 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Run from '../../../components/landing/docs/Run.astro';
+import Frame from '../../../components/landing/docs/figs/Frame.astro';
+---
+
+<DocsShell current="/docs/reference/identifier">
+  <p>
+    The identifier of a 0.2 request is a SHA-256 over four things in a row. You can work it out in
+    any language that has the hash, without our package.
+  </p>
+  <Frame />
+  <Run id="derive-identifier" wrap />
+
+  <h2 id="steps">Step by step</h2>
+  <ol>
+    <li>Check the payload. An identifier for a request that breaks the rules means nothing.</li>
+    <li>Write it in <a href="/docs/reference/canonical">canonical form</a>, as UTF-8.</li>
+    <li>Put the domain in front, then the payload. Each one comes after its own length in bytes, written as four bytes with the big end first.</li>
+    <li>Hash the lot with SHA-256 and write the result as 64 lowercase hex characters.</li>
+  </ol>
+
+  <h2 id="domain">Why the domain is in there</h2>
+  <p>
+    <code>payvol.digest.payload.v0.2-draft</code> says what the hash is for. The same payload hashed
+    for another purpose, or under the next profile, gives another result. A hash from one place can’t
+    be passed off in the other.
+  </p>
+
+  <h2 id="lengths">Why the lengths are in there</h2>
+  <p>
+    Two pieces of text put together can be cut in more than one place. With its length in front, each
+    piece can only be read one way, so two different inputs never become the same bytes.
+  </p>
+
+  <h2 id="out">What isn’t in it</h2>
+  <p>
+    The envelope. Signing a request later, or taking the signature off, leaves the identifier as it
+    was. Everything inside the payload counts, down to the note to the payer.
+  </p>
+
+  <h2 id="old">In 0.1</h2>
+  <p>
+    The older profile has no domain and no lengths. Its hash is SHA-256 of the canonical text, and
+    that is all: <code>sha256(toCanonical(request))</code>. The two never match, and one can’t be
+    turned into the other.
+  </p>
+</DocsShell>

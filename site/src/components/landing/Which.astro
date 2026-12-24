@@ -1,0 +1,67 @@
+---
+/**
+ * The problem, put to the reader: four payments nobody could tell apart, and the
+ * one question a seller has about them.
+ *
+ * The four are four sheets lying over one another. They start the same, down to
+ * the payer, the day and the sum. The reader's scroll carries an edge across
+ * them (`lib/landing-which.ts`), and behind it each has its own number and its own
+ * colour; then the one that was asked about takes the room. A click on a sheet
+ * is a guess first, and a question afterwards: any of the four can be asked for.
+ *
+ * As written here the section stands answered, for a reader without JavaScript.
+ */
+import Co from './Co.astro';
+import Icon from './Icon.astro';
+import { example, exampleAmount, fourPayments, taken } from '../../lib/landing-page';
+
+const ours = fourPayments.findIndex((p) => p.number === example.invoice);
+const GROUNDS = ['on-ember', 'on-sky', 'on-blue', 'on-pine'];
+if (fourPayments.length !== GROUNDS.length || ours !== 2)
+  throw new Error('which: the headline says four, and the blue sheet is the third.');
+/** Where each begins once the third has been given its room. */
+const starts = [0, 1 / 6, 2 / 6, 5 / 6];
+const day = taken.on.replace(/ \d{4}$/, '');
+---
+
+<section class="wh" aria-labelledby="wh-h" data-which data-tone="solid" data-ours={ours} data-answered data-told>
+  <div class="wh-pin" data-pin>
+    <div class="ld-w wh-ask">
+      <h2 id="wh-h">Four payments of {exampleAmount}. <span>Which one paid <b data-w="no">{example.invoice}</b>?</span></h2>
+      <div class="wh-say">
+        <p data-w="ask">Same buyer, same day, same amount. {example.seller} would have to write to {example.buyer} and ask. <strong>Take a guess.</strong></p>
+        <p data-w="answer" role="status"><strong data-w="verdict">The one that says so.</strong> The number went out on the request and came back on the payment.</p>
+      </div>
+    </div>
+    <ol class="wh-four" data-w="four">
+      {
+        fourPayments.map((p, i) => (
+          <li data-sheet style={`--i:${i};--f:${starts[i]};--g:${starts[i + 1] ?? 1};--k:${i === ours ? 1 : 0}`}>
+            <div class="wh-sheet is-same" aria-hidden="true">
+              <p class="wh-who"><Co of="acme" size="100%" />{example.buyer}<span>{day}</span></p>
+              <p class="wh-sum">{exampleAmount}</p>
+              <p class="wh-try">This one?</p>
+            </div>
+            <div class={`wh-sheet is-own ${GROUNDS[i]}`}>
+              <p class="wh-who"><Co of="acme" size="100%" />{example.buyer}<span>{day}</span></p>
+              <p class="wh-sum">{exampleAmount}</p>
+              <p class="wh-no">{p.number}</p>
+              <div class="wh-short"><p>Due {p.due.replace(/ \d{4}$/, '')}</p><p>{p.lines[0]!.item.split(',')[0]}</p></div>
+              <div class="wh-full">
+                <dl>{p.lines.map((l) => <div><dt>{l.item}</dt><dd>{l.sum}</dd></div>)}</dl>
+                <p class="wh-end"><span>Due {p.due.slice(0, -5)}<i> {p.due.slice(-4)}</i></span><span class="wh-paid"><Icon name="check" />Paid in full<b class:list={{ 'is-late': p.late }}>{p.timing}</b></span></p>
+              </div>
+              <p class="wh-guess" data-w="guess" hidden>Your guess</p>
+            </div>
+            <button type="button" data-no={p.number} hidden />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initWhich } from '../../lib/landing-which';
+  initWhich();
+</script>

@@ -1,0 +1,30 @@
+---
+/**
+ * How a module page ends: who it is for, the situations it is part of, and the
+ * next moment of the same payment. The note about what is invented is the
+ * page's own.
+ */
+import Icon from './Icon.astro';
+import { MODULES, moduleById } from '../../lib/product/modules';
+import { SOLUTIONS } from '../../lib/product/solutions';
+
+interface Props {
+  of: string;
+  /** Who uses it, one plain sentence. */
+  says: string;
+  /** A documentation page for whoever uses it. */
+  guide?: { href: string; says: string };
+}
+const { of, says, guide } = Astro.props;
+const uses = SOLUTIONS.filter((s) => s.modules.includes(of));
+const next = MODULES[MODULES.findIndex((m) => m.id === moduleById(of).id) + 1];
+---
+
+<section class="mo-on" aria-label="Who it is for, and what comes next" data-tone="solid">
+  <div class="ld-w" id="used-by">
+    <p>{says}</p>
+    <ul>{uses.map((s) => <li><a href={s.href}>{s.name}<Icon name="arrow" /></a></li>)}{guide && <li><a href={guide.href}>{guide.says}<Icon name="arrow" /></a></li>}</ul>
+    <p class="mo-note"><slot /></p>
+  </div>
+  {next && <a class="mo-next" href={next.href}><span><small>Next</small><slot name="next">{next.name} {next.moment}.</slot></span><Icon name="arrow" /></a>}
+</section>

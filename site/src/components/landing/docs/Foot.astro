@@ -1,0 +1,16 @@
+---
+/** What every documentation page ends with. */
+import { NPM_LINK, REPO_LINK, relFor } from '../../../lib/calm-links';
+---
+
+<footer class="ld-w dx-foot" id="site-links">
+  <p>Built by <a href="https://cayvox.com" rel="noopener">Cayvox Labs</a>. Specification CC0, code Apache-2.0.</p>
+  <ul>
+    <li><a href="/">Home</a></li>
+    <li><a href="/products">Modules</a></li>
+    <li><a href="/solutions">Solutions</a></li>
+    <li><a href={REPO_LINK.href} rel={relFor(REPO_LINK.href)}>GitHub</a></li>
+    <li><a href={NPM_LINK.href} rel={relFor(NPM_LINK.href)}>npm</a></li>
+    <li><a href="/llms.txt">llms.txt</a></li>
+  </ul>
+</footer>

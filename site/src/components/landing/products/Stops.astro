@@ -1,0 +1,38 @@
+---
+/** Where each module ends. What it leaves to the reader is said as large as what it does. */
+import Icon from '../Icon.astro';
+import { type PayvolModule } from '../../../lib/product/modules';
+
+interface Props {
+  modules: readonly PayvolModule[];
+}
+const { modules } = Astro.props;
+
+const STOPS: Record<string, { stop: string; so: string }> = {
+  request: { stop: 'It can’t take.', so: 'Money moves when a payer approves it in their own wallet.' },
+  verify: { stop: 'It can’t say who sent it.', so: 'It checks how a request is written. A person reads the account.' },
+  route: { stop: 'It won’t choose.', so: 'It writes the ways down. A wallet or a provider does the paying.' },
+  observe: { stop: 'It fetches nothing.', so: 'Your code asks your own participant and hands over each update.' },
+  reconcile: { stop: 'It closes nothing.', so: 'It answers and hands over. Your system closes the invoice.' },
+  connect: { stop: 'It posts nothing.', so: 'You get a line in your columns. You, or your system, post it.' },
+};
+---
+
+<section class="pd-stops" aria-labelledby="pd-stops-title" data-tone="ink">
+  <div class="ld-w ld-top">
+    <h2 id="pd-stops-title">Each one knows<br /> where to stop.</h2>
+    <p>No module holds a key, keeps your data or needs an account with us. They are functions, and you decide what happens next.</p>
+  </div>
+  <ul>
+    {modules.map((m) => (
+      <li>
+        <a class={`is-${m.id}`} href={m.href}>
+          <span class="pd-who">{m.name}</span>
+          <b>{STOPS[m.id]!.stop}</b>
+          <span class="pd-so">{STOPS[m.id]!.so}</span>
+          <Icon name="arrow" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

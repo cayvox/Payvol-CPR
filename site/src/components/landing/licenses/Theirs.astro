@@ -1,0 +1,45 @@
+---
+/** What an install of the four packages brings that is not ours, counted at build. */
+import Icon from '../Icon.astro';
+import { theirPackages } from '../../../lib/product/license-facts';
+
+/* What `packages/payvol-core/src/canonical.ts` takes from each. */
+const FOR: Record<string, string> = {
+  '@noble/hashes': 'Works out the 64 characters that identify a request.',
+  canonicalize: 'Writes a request the same way every time.',
+};
+const theirs = theirPackages();
+const NUMBER = ['None', 'One', 'Two', 'Three'];
+const said = NUMBER[theirs.length];
+if (!said || theirs.some((p) => !FOR[p.name])) throw new Error('licenses: a package the page has no word for.');
+---
+
+<section class="lc-theirs ld-on-dark" aria-labelledby="lc-theirs-title">
+  <div class="lc-count">
+    <h2 id="lc-theirs-title">{said}.</h2>
+    <p>That is how many packages of other people come with ours, all four together.</p>
+  </div>
+  <ul>
+    {theirs.map((p) => (
+      <li>
+        <code>{p.name}</code>
+        <span>{FOR[p.name]}</span>
+        <b>{p.license}</b>
+      </li>
+    ))}
+  </ul>
+</section>
+<section class="lc-rest">
+  <div class="ld-w">
+    <h2>And the rest</h2>
+    <dl>
+      <div><dt>Typefaces</dt><dd>Inter, JetBrains Mono and Bricolage Grotesque are under the SIL Open Font License 1.1.</dd></div>
+      <div><dt>Other marks</dt><dd>Canton Coin’s mark, CBTC’s and the wallets’ belong to their owners. Neither license covers them.</dd></div>
+      <div><dt>Dependencies</dt><dd>They keep their own licenses. <code>npm ls --long</code> lists them for any install.</dd></div>
+      <div><dt>Questions</dt><dd><a href="mailto:info@cayvox.com">info@cayvox.com</a></dd></div>
+    </dl>
+  </div>
+</section>
+<a class="lc-next ld-on-dark" href="/brand" data-tone="ink">
+  <span><small>Next</small>The name, and how to use it.</span><Icon name="arrow" />
+</a>

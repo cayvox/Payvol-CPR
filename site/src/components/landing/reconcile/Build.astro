@@ -1,0 +1,62 @@
+---
+/** The call, and the two records it leaves when the money comes in two parts. */
+import Cmd from '../Cmd.astro';
+import ModuleOn from '../ModuleOn.astro';
+import { colour, live } from '../../../lib/landing-page';
+import { moduleById, versionsFor } from '../../../lib/product/modules';
+import { apart, grouped, inTwoParts, shortDay, type Asked } from '../../../lib/product/reconcile-run';
+import { sampleFor } from '../../../lib/product/samples';
+
+const mod = moduleById('reconcile');
+const asked = JSON.parse(live) as Asked;
+const parts = [{ amount: '500.00', day: '2026-08-28' }, { amount: '750.00', day: '2026-08-30' }];
+const records = inTwoParts(asked, parts);
+const [first, second] = records;
+if (first?.closureReadiness !== 'not-satisfied' || second?.closureReadiness !== 'eligible-for-closure' || second.supersedes !== first.recordId)
+  throw new Error('reconcile: two part payments no longer leave these two records.');
+const short = apart(first.aggregate!.total, asked.payload.requestedReceive.amount);
+const heads = [`${short} short`, 'In full'];
+const notes = ['Keep this one. Payvol stores nothing.', 'The first record stays as it was. This one names it.'];
+---
+
+<section class="rc-build" aria-labelledby="rc-build-title" data-tone="solid">
+  <div class="ld-w ld-top" id="get-started">
+    <h2 id="rc-build-title">It answers.<br /> You close.</h2>
+    <div>
+      <p>Reconcile closes no invoice and stores nothing. It returns a record, and the same input always returns the same one.</p>
+      <div class="rc-get"><Cmd of={[mod]} /><span data-version>{versionsFor([mod])}</span></div>
+    </div>
+  </div>
+  <div class="rc-both">
+    <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(sampleFor(mod.id)).map((l) => `<span>${l}</span>`).join('')} /></pre>
+    <div class="rc-kept" data-kept="0">
+      <h3>If {asked.payload.reference} came in two parts</h3>
+      <div class="rc-parts" role="group" aria-label="The parts that have arrived">
+        {parts.map((p, i) => <button type="button" data-part={i} aria-pressed={i === 0 ? 'true' : 'false'}><b>{i > 0 && '+ '}{grouped(p.amount)}</b><span>{shortDay(p.day)}</span></button>)}
+      </div>
+      <div role="status">
+        {records.map((r, i) => (
+          <div data-record={i} hidden={i > 0}>
+            <p class="rc-verdict">{heads[i]}</p>
+            <dl class="ld-mono">
+              <div><dt>closureReadiness</dt><dd>{r.closureReadiness}</dd></div>
+              <div><dt>recordId</dt><dd><span class:list={[i === 0 && 'is-id']}>{r.recordId}</span></dd></div>
+              <div><dt>supersedes</dt><dd>{r.supersedes ? <span class="is-id">{r.supersedes}</span> : 'null'}</dd></div>
+            </dl>
+            <p>{notes[i]}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<ModuleOn of={mod.id} says="For finance teams who match incoming money to what asked for it.">
+  The invoice, both companies, the dollar token and the short update ids are invented. Every answer is what reconcile() in @payvol/core returned for them, with the evidence for both of the invoice’s conditions held. Everything here is the 0.2 draft. <a href="/docs/guides/observe">The Observe and Reconcile guide</a>, <a href="/products">all six modules</a>.
+  <Fragment slot="next">Connect writes it.</Fragment>
+</ModuleOn>
+
+<script>
+  import { initKept } from '../../../lib/landing-reconcile';
+  initKept();
+</script>

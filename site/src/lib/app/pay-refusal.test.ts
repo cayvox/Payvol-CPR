@@ -5,21 +5,17 @@
  * TWO INCONSISTENCIES, found in the October 2026 audit (S2):
  *
  *  - A request that states no amount was published as payable with
- *    `amount: ''`. The profile allows an amount-less request and leaves the
- *    amount to the payer, but Pay has no field to enter one, so an empty amount
- *    went to the wallet. The rows said "any amount" and "the amount you enter".
+ *    `amount: ''`, and an empty amount went to the wallet. The profile leaves
+ *    the amount to the payer, so Pay now has a field for it, and nothing is
+ *    payable until it is filled in.
  *  - The chip counted errors and warnings, and the control also counted the
  *    deadline, so an expiry-less request showed "valid" over a refusing control.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { TransferPayvol } from '@payvol/core';
+import { diagnose } from './diagnose';
 import { payRefusal } from './pay';
-import { transferArgs } from './wallet';
-
-const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+import { payControl, transferArgs } from './wallet';
 
 const PAYABLE: TransferPayvol = {
   version: '0.1',
@@ -36,11 +32,17 @@ describe('payRefusal is the one decision', () => {
     expect(payRefusal(PAYABLE, CLEAN)).toBeNull();
   });
 
-  it('refuses a request that states no amount, and says what to do', () => {
+  it('does not refuse one that leaves the amount to the payer, but it is not payable yet', () => {
     const { amount: _omitted, ...noAmount } = PAYABLE;
     void _omitted;
-    expect(payRefusal(noAmount, CLEAN)).toMatch(/states no amount/);
-    expect(payRefusal({ ...PAYABLE, amount: '' }, CLEAN)).toMatch(/states no amount/);
+    expect(payRefusal(noAmount, CLEAN)).toBeNull();
+    const control = payControl({
+      connection: { name: 'w', partyId: 'p', declares: ['transfer'] },
+      request: { kind: 'needs-amount' },
+      phase: 'idle',
+    });
+    expect(control.state).toBe('needs-amount');
+    expect(control.enabled).toBe(false);
   });
 
   it('refuses a request with no deadline', () => {
@@ -56,15 +58,24 @@ describe('payRefusal is the one decision', () => {
     expect(payRefusal(neither, CLEAN)).toMatch(/no expiry/);
     const warned = { tone: 'pass' as const, warnings: [{ code: 'W', field: 'f', message: 'w' }] };
     expect(payRefusal(neither, warned)).toBe('w');
-    expect(payRefusal(neither, { tone: 'error', warnings: [] })).toMatch(/checks against v0\.1/);
+    expect(payRefusal(neither, { tone: 'error', warnings: [] })).toMatch(
+      /does not pass its checks/,
+    );
   });
 });
 
-describe('the screen says nothing about a field it does not have', () => {
-  it('no row promises an amount the payer enters', () => {
-    const pay = readFileSync(join(SRC, 'lib', 'app', 'pay.ts'), 'utf8');
-    expect(pay).not.toContain("'the amount you enter'");
-    expect(pay).not.toContain("'any amount'");
+describe('the reason names what is wrong', () => {
+  const at = async (over: Partial<TransferPayvol>): Promise<string | null> => {
+    const request = { ...PAYABLE, ...over };
+    return payRefusal(request, await diagnose(JSON.stringify(request)));
+  };
+
+  it('a passed date is said to be one', async () => {
+    expect(await at({ expiry: '2026-01-01T00:00:00Z' })).toMatch(/date has passed/);
+  });
+
+  it('and any other failed check brings the package’s own reason', async () => {
+    expect(await at({ expiry: '2999-01-01T00:00:00Z', amount: '1,5' })).toMatch(/plain decimal/);
   });
 });
 

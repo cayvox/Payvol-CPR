@@ -1,0 +1,14 @@
+---
+/** Who does what, with nothing of ours in the row. */
+import Co from '../../Co.astro';
+---
+
+<figure class="df df-stand">
+  <ul>
+    <li class="is-payee"><i><Co of="northwind" size="48px" /></i><strong>The payee</strong><span>Writes the request. Reads its own node. Decides what is closed.</span></li>
+    <li class="is-payer"><i><Co of="acme" size="48px" /></i><strong>The payer’s wallet</strong><span>Reads the request. Shows it. Holds the key and signs.</span></li>
+    <li class="is-ledger"><i></i><strong>The ledger</strong><span>Moves the coins, under the registry’s rules and nobody else’s.</span></li>
+  </ul>
+  <p><b>Payvol</b> is the words they share, and a library for reading them.</p>
+  <figcaption>Take our servers away and nothing in this row changes. We have none in it.</figcaption>
+</figure>

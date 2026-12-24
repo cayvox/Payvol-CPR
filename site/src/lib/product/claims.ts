@@ -58,7 +58,8 @@ export const CLAIMS = {
       'identifier, and a party that took no part reads nothing. The registry is a signatory of the ' +
       'template, so this is structural rather than a choice of ours. Other registries can make ' +
       'further parties of their own able to see a transfer; the reader set belongs to the ' +
-      'instrument, not to Payvol.',
+      'instrument, not to Payvol. Canton Coin transfers are also published by the Super Validators ' +
+      'through the Scan API, so anyone can read those.',
     why: "Payee-only privacy was disproven by measurement, and the measured set is one instrument's. Any wording that implies two readers, or one set for every instrument, is wrong.",
   },
 

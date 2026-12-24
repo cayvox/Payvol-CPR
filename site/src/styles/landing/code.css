@@ -1,0 +1,225 @@
+/* Three calls. The code stands on the light side, what it gave back on the blue
+   one, and the two values set in white are the reader's to change. */
+.cd {
+  container-type: inline-size;
+  background: var(--canvas);
+}
+.cd-get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 20px;
+  color: var(--fg-3);
+  font-size: 14px;
+}
+.cd-run {
+  --p: min(1px, calc((100cqw - 48px) / 1200));
+  --edge: max(24px, calc(50cqw - 600px));
+  color: var(--ink);
+  font-size: calc(16 * var(--p));
+}
+.cd article {
+  display: grid;
+  grid-template-columns:
+    calc(var(--edge) + 246 * var(--p)) calc(420 * var(--p))
+    minmax(0, 1fr);
+  background: #d5dfff;
+}
+.cd article + article {
+  border-top: 1px solid rgb(11 15 26 / 0.16);
+}
+.cd h3 {
+  padding: calc(44 * var(--p)) 0 0 var(--edge);
+  font-size: 2.6em;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.cd pre {
+  padding: calc(46 * var(--p)) 0 calc(38 * var(--p));
+  font-size: max(14px, 1.28em);
+  line-height: 1.72;
+}
+.cd pre code {
+  font: inherit;
+}
+.cd pre b {
+  color: #1f3bc4;
+  font-weight: 700;
+}
+.cd label {
+  cursor: text;
+}
+.cd input {
+  width: calc(var(--ch) * 1ch + 0.72em);
+  height: 1.62em;
+  margin: 0 0.12em;
+  padding: 0 0.36em;
+  border: 0;
+  border-radius: 0.36em;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.cd input[name='reference'] {
+  color: var(--brand);
+}
+.cd input:hover {
+  box-shadow: 0 0 0 2px rgb(47 81 237 / 0.35);
+}
+.cd input:focus {
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--brand);
+}
+.cd article > p {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: calc(176 * var(--p));
+  padding: calc(28 * var(--p)) var(--edge) calc(28 * var(--p)) calc(44 * var(--p));
+  background: var(--brand);
+  color: #fff;
+  transition: background-color 260ms var(--ease);
+}
+.cd article + article > p {
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+  margin-top: -1px;
+}
+.cd article > p > span {
+  min-width: 0;
+  max-width: calc(490 * var(--p));
+  font-size: min(calc(84 * var(--p)), calc(760 * var(--p) / var(--len, 9)));
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.cd .is-line > span {
+  font-size: max(13px, 1.12em);
+  font-weight: 500;
+  line-height: 1.66;
+  letter-spacing: -0.02em;
+  white-space: normal;
+  word-break: break-all;
+}
+.cd .is-line b {
+  padding: 0.16em 0.3em;
+  border-radius: 0.3em;
+  background: #fff;
+  color: var(--brand);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cd article > :is([data-gave='threw'], [data-gave='false']) {
+  background: #cf420b;
+}
+.cd article > [data-gave='threw'] > span {
+  font-family: var(--mono);
+  font-size: min(calc(56 * var(--p)), calc(720 * var(--p) / var(--len, 9)));
+}
+.cd article > :is([data-gave='threw'], [data-gave='false']) > span::before {
+  content: attr(data-over);
+  display: block;
+  margin-bottom: 0.5em;
+  font: 500 max(14px, calc(17 * var(--p))) / 1 var(--sans);
+  letter-spacing: -0.01em;
+}
+.cd article > [data-gave='unrun'] {
+  background: #b3c1f5;
+  color: #3a4568;
+}
+.cd article > [data-gave='unrun'] > span {
+  font-size: calc(30 * var(--p));
+  letter-spacing: -0.035em;
+}
+
+.cd-on {
+  --edge: max(24px, calc(50cqw - 600px));
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  padding: 0 var(--edge) !important;
+  background: #0b0d14;
+  color: #fff;
+}
+.cd-on a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 92px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cd-on svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 320ms var(--rise);
+}
+.cd-on a:hover svg {
+  transform: translateX(5px);
+}
+.cd-on a:focus-visible {
+  outline-color: #fff !important;
+}
+
+@media (max-width: 68em) {
+  .cd-on {
+    grid-template-columns: 1fr 1fr;
+    padding-block: 14px !important;
+  }
+  .cd-on a {
+    min-height: 60px;
+  }
+}
+@media (max-width: 56.25em) {
+  .cd-run {
+    --p: min(1.5px, calc(100cqw / 390));
+    --edge: calc(20 * var(--p));
+  }
+  .cd article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cd h3 {
+    padding: calc(30 * var(--p)) var(--edge) 0;
+    font-size: 2.1em;
+  }
+  .cd pre {
+    padding: calc(12 * var(--p)) var(--edge) calc(28 * var(--p));
+    font-size: 1.06em;
+  }
+  /* A field smaller than 16px makes a phone zoom into the page. */
+  .cd input {
+    font-size: max(16px, 1em);
+  }
+  .cd article > p {
+    min-height: calc(124 * var(--p));
+    padding: calc(24 * var(--p)) var(--edge);
+  }
+  .cd article + article > p {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .cd article > p > span {
+    max-width: calc(350 * var(--p));
+    font-size: min(calc(68 * var(--p)), calc(540 * var(--p) / var(--len, 9)));
+  }
+  .cd .is-line > span {
+    font-size: 0.9em;
+  }
+}
+@media (max-width: 40em) {
+  .cd-on {
+    grid-template-columns: 1fr;
+    padding: 10px 20px !important;
+  }
+  .cd-on a {
+    justify-content: space-between;
+    min-height: 58px;
+  }
+  .cd-on li + li {
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+}

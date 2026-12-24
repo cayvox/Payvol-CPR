@@ -1,0 +1,39 @@
+---
+/**
+ * Two real texts from the same capture: all the metadata of the accepted offer,
+ * and all the metadata of the coins it became. The place where the request stood
+ * is left empty at its own size.
+ *
+ * NOT CLAIMED: that the accepting update never mentions the digest. Two events
+ * inside it still do; the coins it created do not.
+ */
+import Coin from '../Coin.astro';
+import { texts } from '../../../lib/product/observe-capture';
+import { shown } from '../../../lib/product/observe-run';
+
+const { digest, offer, holding } = texts;
+const runs = [0, 16, 32, 48].map((at) => digest.slice(at, at + 16));
+const rest = (meta: Record<string, string>) => Object.entries(meta).filter(([, v]) => v !== digest);
+const tail = (key: string) => key.split('/').at(-1)!;
+---
+
+<section class="ob-forgets" aria-labelledby="ob-forgets-title" data-tone="solid">
+  <div class="ld-w ld-top">
+    <h2 id="ob-forgets-title">Coins don’t<br /> remember.</h2>
+    <p>Once accepted, they no longer say which request they paid. Only the ledger’s history does, and history can be pruned. Observe writes it down while it can still be read.</p>
+  </div>
+  <div class="ob-two">
+    <div class="ob-offer">
+      <p class="ob-name">The offer<span>{shown(offer.amount)} <Coin bare size="0.86em" /></span></p>
+      <p class="ob-asks">The request it pays</p>
+      <p class="ob-block ld-mono">{runs.map((r) => <span>{r}</span>)}</p>
+      <dl class="ld-mono">{rest(offer.meta).map(([k, v]) => <div><dt title={k}>{tail(k)}</dt><dd>{v || 'empty'}</dd></div>)}</dl>
+    </div>
+    <div class="ob-coins">
+      <p class="ob-name">Its coins, a second later<span>{shown(holding.amount)} <Coin bare size="0.86em" /></span></p>
+      <p class="ob-asks">The request they paid</p>
+      <p class="ob-block is-gone">Not written here.</p>
+      <dl class="ld-mono">{rest(holding.meta).map(([k, v]) => <div><dt title={k}>{tail(k)}</dt><dd>{v}</dd></div>)}</dl>
+    </div>
+  </div>
+</section>

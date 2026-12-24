@@ -1,0 +1,54 @@
+---
+/**
+ * The line that is in the code, read along its whole length. It is one strip of
+ * paper, and the ground behind it changes where the line starts to say
+ * something else. Without a script the window onto it scrolls sideways.
+ */
+import Co from '../Co.astro';
+import Coin from '../Coin.astro';
+import { example, exampleAmount, uri } from '../../../lib/landing-page';
+import { lettersOf, said } from '../../../lib/landing-request';
+
+const line = said(uri);
+const letters = lettersOf(uri, example.invoice);
+---
+
+<section class="rq-tape" aria-labelledby="rq-tape-title" data-tape data-tone="solid">
+  <h2 id="rq-tape-title" class="sr-only">The line in the code, read from one end to the other</h2>
+  <div class="rq-pin" data-pin tabindex="0" role="region" aria-label="The line, part by part">
+    <div class="rq-run">
+      <article class="is-payee">
+        <div class="rq-says">
+          <Co of="northwind" size="1em" />
+          <div><h3>Who is paid.</h3><p>{example.seller}’s whole account, written out. Nobody has to look it up, or type it.</p></div>
+        </div>
+        <p class="rq-line ld-mono"><i>{line.payee[0]}</i>{line.payee[1]}</p>
+      </article>
+      <article class="is-asset">
+        <div class="rq-says">
+          <b class="rq-id ld-mono" aria-hidden="true"><Coin bare size="1em" />Amulet</b>
+          <div><h3>In what.</h3><p>Canton Coin, by its id and the registry that keeps it. A name alone would not tell two tokens apart.</p></div>
+        </div>
+        <p class="rq-line ld-mono"><i>{line.asset[0]}</i>{line.asset[1]}</p>
+      </article>
+      <article class="is-amount">
+        <div class="rq-says">
+          <b class="rq-sum" data-rq="sum" style={`--c:${exampleAmount.length}`}>{exampleAmount}</b>
+          <div><h3>How much.</h3><p>An exact amount, to the last decimal. Nothing in it is rounded.</p></div>
+        </div>
+        <p class="rq-line ld-mono"><i>{line.amount[0]}</i><span data-rq="amount-part">{line.amount[1]}</span></p>
+      </article>
+      <article class="is-number">
+        <div class="rq-says">
+          <ol class="rq-letters" data-rq="letters" style={`--n:${letters.length}`} aria-hidden="true">
+            {letters.map((l) => (
+              <li><span class="rq-squares">{l.halves.map((h) => <i>{h.map((dark) => <b class={dark ? 'is-dark' : undefined} />)}</i>)}</span><em>{l.char}</em></li>
+            ))}
+          </ol>
+          <div><h3>And what for.</h3><p>Your invoice number. These are its own squares, taken out of the code above.</p></div>
+        </div>
+        <p class="rq-line ld-mono"><i>{line.number[0]}</i><b data-rq="number-part">{line.number[1]}</b></p>
+      </article>
+    </div>
+  </div>
+</section>

@@ -1,191 +1,30 @@
 ---
 /**
- * Verify: what it does, who it is for, how to start, which package to install.
+ * Verify: what it sees that a person cannot, and what it cannot see.
  *
- * THE PAGE IS THOSE FOUR THINGS (ADR-0121). A comparison against other software
- * and a closing pitch were removed. No stage is stated (ADR-0122): the Get
- * started card says which package to install and at which version, read from
- * the manifest.
- *
- * WHAT IT DOES IS WHAT `validate()` DOES. The earlier "how it works" listed
- * resolving the payee, binding the destination account, asking the registry and
- * handing over a prepared transfer. The package does none of those; a wallet
- * does them around it. The columns now describe the call a visitor installs.
- *
- * The sample is `lib/product/samples/verify.ts`, typechecked against the
- * package, and the install line is derived from the release record.
+ * WHAT THE PAGE CLAIMS IS WHAT THE PACKAGE RETURNS. Every verdict printed here
+ * is computed, at build or in the reader's browser, and a section whose answer
+ * changes stops the build. A pass is never called safe: the tallest section is
+ * a wrong payment that passes.
  */
 import Base from '../../layouts/Base.astro';
-import SectionHead from '../../components/ds/SectionHead.astro';
-import ModuleHero from '../../components/ds/ModuleHero.astro';
-import Bento from '../../components/ds/Bento.astro';
-import BentoCell from '../../components/ds/BentoCell.astro';
-import Figure from '../../components/ds/Figure.astro';
-import ThreeColumn from '../../components/ds/ThreeColumn.astro';
-import Boundaries from '../../components/ds/Boundaries.astro';
-import CodeBlock from '../../components/ds/CodeBlock.astro';
-import UsedBy from '../../components/product/UsedBy.astro';
-import GetStarted from '../../components/product/GetStarted.astro';
-
-import UnknownIsRejection from '../../components/figures/UnknownIsRejection.astro';
-import SignatureNotVerification from '../../components/figures/SignatureNotVerification.astro';
-import DeclareThenCheck from '../../components/figures/DeclareThenCheck.astro';
-
-import { moduleById, installLine, versionsFor } from '../../lib/product/modules';
-import { CLAIMS } from '../../lib/product/claims';
-import { sampleFor } from '../../lib/product/samples';
-
-const module = moduleById('verify');
-const install = installLine([module]);
-const version = versionsFor([module]);
-
-const how = [
-  {
-    n: '01',
-    title: 'Read',
-    points: [
-      'Take the canton: URI from a QR code, a link or an NFC tap',
-      'Refuse input that is too large or does not parse',
-      'Refuse a profile version it does not implement',
-    ],
-  },
-  {
-    n: '02',
-    title: 'Check',
-    points: [
-      "Check every field against the profile's rules",
-      'Check the expiry against the time you evaluate at',
-      'Report the signature as absent or not checked',
-      'Warn about a request that is well formed but unpayable as written',
-    ],
-  },
-  {
-    n: '03',
-    title: 'Answer',
-    points: [
-      'Refuse with the reason code of the rule that failed',
-      'Return a valid request with its warnings',
-      'Leave the decision to your own policy',
-    ],
-  },
-];
-
-const boundaries = [
-  {
-    title: 'It does not decide for the wallet',
-    line: 'Verify produces answers. The thresholds, the trusted origins and the final call belong to the wallet that ships it.',
-  },
-  {
-    title: 'It does not resolve identity',
-    line: 'Mapping a key to a real company is the job of a registry, a credential, or the payer. Verify consumes that answer and never invents it.',
-  },
-  {
-    title: 'It does not verify signatures',
-    line: CLAIMS.signatureNotChecked.text,
-  },
-  {
-    title: 'It does not sign, submit or settle',
-    line: "Signing stays inside the wallet's own flow, and a request that passes every check can still fail at the ledger. Verify describes the request, not the payment.",
-  },
-];
-
-const agreement = `// same request, two independent readers
-reader A -> 9f2c...41a7
-reader B -> 9f2c...41a7
-
-// a disagreement is a failing test, not a bug report`;
+import Twins from '../../components/landing/verify/Twins.astro';
+import Line from '../../components/landing/verify/Line.astro';
+import Sign from '../../components/landing/verify/Sign.astro';
+import Signature from '../../components/landing/verify/Signature.astro';
+import Build from '../../components/landing/verify/Build.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/verify.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
 ---
 
 <Base>
-  <ModuleHero
-    module={module}
-    title="Never ask a payer to trust a green tick."
-    lead="Verify checks a payment request against its profile before a wallet shows it, and names the rule behind every refusal. What it cannot establish, such as whether a signature is genuine, it reports as not checked rather than as a pass."
-    primary={{ href: '#get-started', label: 'Add Verify to a wallet' }}
-    secondary={{ href: '/app/verify', label: 'Try it in the app' }}
-    chips={['@payvol/core', 'runs offline', 'fails closed']}
-  />
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead
-        eyebrow="What it does"
-        title="One checkmark hides the question that matters."
-        lead="A request can have perfect bytes and a perfect signature and still come from the wrong company. Collapse every check into a single green state and the payer cannot tell which part was actually established. Verify keeps the answers apart."
-      />
-
-      <Bento class="mt-12">
-        <BentoCell span={3} title="Unknown is a rejection, not a shrug" icon="sign">
-          <p class="pv-ds-kicker">Fails closed</p>
-          <p>
-            An unrecognised profile, a malformed field, an expired request. Each one stops the
-            request before a pay button can render, with the reason code of the rule it broke.
-          </p>
-          <Figure><UnknownIsRejection /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="A valid signature is not a verified merchant" icon="privacy">
-          <p class="pv-ds-kicker">Identity kept separate</p>
-          <p>
-            Cryptography proves the bytes were not altered by someone without the key. It does not
-            prove whose key it is. Verify keeps those two facts apart and refuses to let the second
-            borrow confidence from the first.
-          </p>
-          <Figure><SignatureNotVerification /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="The request declares, the wallet checks" icon="request">
-          <p class="pv-ds-kicker">Checked at pay time</p>
-          <p>
-            A request states what the receiving side needs. It never carries a claim that those
-            conditions are met, because a request created on Monday cannot know what is true on
-            Thursday.
-          </p>
-          <Figure><DeclareThenCheck /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Two implementations, one verdict" icon="invoice" dark>
-          <p class="pv-ds-kicker">Same answer everywhere</p>
-          <p>
-            The conformance vectors decide what is correct. They are published in
-            @payvol/conformance with a runner, so a second implementation can check that it
-            agrees with this one.
-          </p>
-          <CodeBlock code={agreement} label="Two readers agreeing on one identifier" class="mt-5" />
-        </BentoCell>
-      </Bento>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec soft">
-    <div class="pv-container">
-      <SectionHead eyebrow="How it works" title="Read, check, answer." />
-      <ThreeColumn columns={how} />
-    </div>
-  </section>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead eyebrow="Scope" title="What Verify leaves to the wallet." />
-      <Boundaries items={boundaries} />
-    </div>
-  </section>
-
-  <UsedBy
-    module={module.id}
-    audience="Wallet teams, and any application that shows a payer a request before they sign it."
-  />
-
-  <GetStarted
-    title="Check a request before you show it."
-    lead="Install the package, pass validate the URI you scanned, and act on the answer. It runs inside the wallet: no network calls, no keys, no account."
-    install={install ?? undefined}
-    version={version ?? undefined}
-    code={sampleFor('verify')}
-    links={[
-      { href: '/docs/read-it-back', label: 'Read and validate a request' },
-      { href: '/docs/reference/reason-codes', label: 'Reason codes' },
-      { href: '/app/verify', label: 'Try it in the app' },
-    ]}
-  />
+  <div class="ld vy">
+    <Twins />
+    <Line />
+    <Sign />
+    <Signature />
+    <Build />
+  </div>
 </Base>

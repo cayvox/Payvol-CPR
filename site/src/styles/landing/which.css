@@ -1,0 +1,470 @@
+/* Four payments. Each is a sheet as wide as the screen, laid over the one before
+   it from where it begins (`--f`, a share of the page's width), so a sheet gets
+   more room by the next one moving off it and nothing is ever laid out again.
+
+   `--e` where the edge is, `--t` how much of the room is given over, and on a
+   sheet `--k` how far it is the one that was asked for. */
+.wh {
+  --e: 1;
+  --t: 1;
+  /* The scroll it takes to tell them apart. */
+  --stretch: 130svh;
+  position: relative;
+  container-type: inline-size;
+  background: var(--canvas);
+}
+.wh-pin {
+  --u: min(16px, calc((100cqw - 48px) / 75), calc((100svh - 76px) / 51.5));
+  --edge: max(24px, 50cqw - 600px);
+  --w: min(1200px, 100cqw - 48px);
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: max(600px, 100svh);
+  overflow: hidden;
+  /* Clipped, so that a button given focus cannot scroll what is out of sight. */
+  overflow: clip;
+  font-size: var(--u);
+}
+.js .wh::after {
+  content: '';
+  display: block;
+  height: var(--stretch);
+}
+
+/* ---- the question ---- */
+.wh-ask {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(21.5em, 340px);
+  justify-content: space-between;
+  gap: 2em 3em;
+  align-items: end;
+  padding-top: calc(76px + 2.7em);
+  padding-bottom: 2.4em;
+}
+.wh h2 {
+  margin-left: -0.03em;
+  font-size: 4em;
+  font-weight: 700;
+  line-height: 1.13;
+  letter-spacing: -0.052em;
+}
+.wh h2 {
+  white-space: nowrap;
+}
+.wh h2 > span {
+  display: block;
+}
+.wh h2 b {
+  display: inline-block;
+  padding: 0 0.2em 0 0.18em;
+  border-radius: 0.22em;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+}
+.wh-say {
+  display: grid;
+  color: var(--fg-2);
+  font-size: max(16px, 1.12em);
+  line-height: 1.45;
+  letter-spacing: -0.014em;
+}
+.wh-say p {
+  grid-area: 1 / 1;
+  align-self: end;
+  transition:
+    opacity 260ms var(--ease),
+    transform 420ms var(--rise);
+}
+.wh-say strong {
+  color: var(--fg);
+  font-weight: 650;
+}
+.wh-say p + p strong {
+  display: block;
+  font-size: 1.32em;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.wh[data-answered] .wh-say p:first-child,
+.wh:not([data-answered]) .wh-say p + p {
+  opacity: 0;
+  visibility: hidden;
+}
+.wh:not([data-answered]) .wh-say p + p {
+  transform: translateY(12px);
+}
+
+/* ---- the four ---- */
+.wh-four {
+  position: relative;
+  flex: 1;
+}
+.wh-four li {
+  --x: calc(var(--edge) + var(--f) * var(--w) - 1.75 * var(--u));
+  --in: calc(1.75 * var(--u));
+  --s: calc(1 + 0.9 * var(--k) - 0.37 * (var(--t) - var(--k)));
+  position: absolute;
+  inset: 0 0 -2em;
+  transform: translateX(var(--x));
+  transition: translate 360ms var(--rise);
+}
+/* A sheet shows no further than where the next begins (`--g`), or one that is
+   lifted would stand out above all that lie over it. */
+.wh-four li:not(:last-child) {
+  clip-path: inset(
+    -2em calc(100% + var(--x) + 1.75 * var(--u) - var(--edge) - var(--g) * var(--w)) 0 0
+  );
+}
+.wh-four li:first-child {
+  --x: 0px;
+  --in: var(--edge);
+}
+.wh-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.wh-sheet > * {
+  position: absolute;
+  left: var(--in);
+}
+.wh-sheet.is-same {
+  background: #0b0d14;
+  color: #fff;
+}
+/* Told apart, nothing of the first four shows at an edge. */
+.wh[data-told] .is-same {
+  visibility: hidden;
+}
+.wh-four li + li .is-same {
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.2);
+}
+.wh .on-ember {
+  background: #cf420b;
+}
+/* The edge stands on the screen, wherever the sheet itself has gone. */
+.wh-sheet.is-own {
+  clip-path: inset(0 calc(100cqw + var(--x) - var(--e) * 100cqw) 0 0);
+}
+.on-sky {
+  color: var(--ink);
+}
+.wh-who {
+  top: 1.7em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 15.2em;
+  font-size: max(13px, 1.06em);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.wh-who .ld-co {
+  width: 1.9em;
+  height: 1.9em;
+}
+.wh-who > span:last-child {
+  font-weight: 450;
+  opacity: calc(0.78 - var(--t) * 4);
+  margin-left: auto;
+}
+.is-own .wh-who .ld-co {
+  background: #fff3;
+}
+.on-sky .wh-who .ld-co {
+  background: #d9480f;
+}
+.wh-sum {
+  top: 1.25em;
+  margin-left: -0.05em !important;
+  font-size: 4em;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+}
+.wh-no {
+  --h: 1.56em;
+  top: 0;
+  height: var(--h);
+  padding: 0 0.42em;
+  border-radius: 0.36em;
+  background: #fff;
+  color: var(--brand);
+  font-size: 2.3em;
+  font-weight: 700;
+  line-height: var(--h);
+  letter-spacing: -0.042em;
+  white-space: nowrap;
+  transform: translateY(calc(2.17em + var(--s) * 2.3em)) scale(var(--s));
+  transform-origin: 0 0;
+}
+.wh-short,
+.wh-full {
+  font-size: max(13px, 1em);
+  letter-spacing: -0.014em;
+}
+.wh-short {
+  bottom: calc(3.8 * var(--u));
+  line-height: 1.5;
+  opacity: clamp(0, (var(--t) - var(--k)) * 3 - 2, 1);
+}
+.wh-short p:first-child {
+  font-weight: 650;
+}
+.wh-full {
+  bottom: calc(3.8 * var(--u));
+  width: 33em;
+  opacity: clamp(0, var(--k) * 3 - 2, 1);
+  transform: translateY(calc((1 - var(--k)) * 2em));
+}
+.wh-full dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5em 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+.wh-full dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wh-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.3em;
+  font-weight: 600;
+}
+.wh-end i {
+  font-style: normal;
+}
+.wh-paid {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 2.8em;
+  padding: 0 0.4em 0 0.9em;
+  border-radius: 0.85em;
+  background: var(--ink);
+  color: #fff;
+}
+.wh-paid svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: #6fe0a8;
+  stroke-width: 2.4;
+}
+.wh-paid b {
+  margin-left: 0.3em;
+  padding: 0.32em 0.65em;
+  border-radius: 0.55em;
+  background: #bff0d6;
+  color: var(--ink);
+  font-weight: 650;
+}
+.wh-paid b.is-late {
+  background: #ffc53d;
+}
+.wh-guess {
+  top: auto !important;
+  bottom: calc(8.2 * var(--u));
+  padding: 0.4em 0.75em;
+  border-radius: 0.6em;
+  background: #ffc53d;
+  color: var(--ink);
+  font-size: max(13px, 0.95em);
+  font-weight: 650;
+  opacity: calc(1 - var(--k));
+}
+.wh-end {
+  white-space: nowrap;
+}
+.wh-try {
+  bottom: calc(3.8 * var(--u));
+  padding: 0.62em 1em;
+  border-radius: 0.7em;
+  background: rgb(255 255 255 / 0.14);
+  font-size: max(15px, 1.12em);
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+.wh-four button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.wh-four button:disabled {
+  cursor: default;
+}
+.wh-four button:focus-visible {
+  outline: 0;
+}
+.wh-four li:has(button:focus-visible) {
+  translate: 0 -1.1em;
+}
+.wh-four li:has(button:focus-visible)::after {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: calc(var(--in) - 0.8em);
+  width: 9em;
+  height: 4px;
+  border-radius: 2px;
+  background: #fff;
+}
+.wh-four li:has(button:focus-visible) .wh-try {
+  background: #fff;
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .wh-four li:has(button:enabled:hover) {
+    translate: 0 -1.1em;
+  }
+  .wh-four li:has(button:hover) .wh-try {
+    background: #fff;
+    color: var(--ink);
+  }
+}
+@media (scripting: none) {
+  .wh-pin {
+    position: relative;
+  }
+}
+
+/* ---- the phone: the four lie one under another ---- */
+@media (max-width: 56.25em) {
+  .wh-pin {
+    --edge: 24px;
+    height: 100lvh;
+    --u: min(22px, 4.1cqw, 2.05svh);
+  }
+  .wh-ask {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9em;
+    padding-top: calc(64px + 1.6em);
+    padding-bottom: 1.5em;
+  }
+  .wh h2 {
+    font-size: min(2.35em, 9.4cqw);
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .wh h2 > span {
+    display: inline;
+  }
+  .wh h2 b {
+    white-space: nowrap;
+  }
+  .wh-four {
+    container-type: size;
+  }
+  .wh-four li:nth-child(n) {
+    --x: 0px;
+    --in: var(--edge);
+    --s: calc(1 + 0.5 * var(--k) - 0.3 * (var(--t) - var(--k)));
+    clip-path: none;
+    /* The last of the screen is under the browser's own bar. */
+    transform: translateY(calc(var(--f) * (100cqh - 100lvh + 100svh)));
+  }
+  .wh-four li + li .is-same {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  }
+  .wh-who {
+    top: 1em;
+    width: auto;
+    opacity: calc(1 - (var(--t) - var(--k)) * 2);
+  }
+  .wh-who .ld-co {
+    width: 1.6em;
+    height: 1.6em;
+  }
+  .wh-sum {
+    top: 1.05em;
+    font-size: 2.9em;
+    transform: translateY(calc((var(--t) - var(--k)) * var(--lift, -0.6em))) scale(var(--s));
+  }
+  .wh-no {
+    /* Down first, then across, so it never crosses the sum. */
+    --down: clamp(0, var(--k) * 3, 1);
+    --over: clamp(0, var(--k) * 1.6 - 0.6, 1);
+    left: calc(var(--in) + (1 - var(--over)) * (100cqw - 2 * var(--in)));
+    font-size: 1.85em;
+    transform: translate(
+        calc((var(--over) - 1) * 100%),
+        calc(var(--rise-no, 0.76em) + var(--down) * 3.6em)
+      )
+      scale(calc(0.8 + 0.5 * var(--k)));
+    transform-origin: calc((1 - var(--over)) * 100%) 0;
+  }
+  .wh-short {
+    display: none;
+  }
+  .wh-full {
+    top: 12.6em;
+    bottom: auto;
+    width: calc(100cqw - 2 * var(--in));
+  }
+  .wh-full dl {
+    display: none;
+  }
+  .wh-end i {
+    display: none;
+  }
+  .wh-end {
+    margin-top: 0;
+  }
+  .wh-try {
+    top: calc((100cqh - 100lvh + 100svh) / 8 - 1.3em);
+    right: var(--edge);
+    bottom: auto;
+    left: auto !important;
+  }
+  /* The words above say it; the row has no room to. */
+  .wh-guess {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .wh-pin {
+    --edge: 20px;
+  }
+}
+/* A short screen: less of the bill on a desk, less air on a phone. */
+@media (min-width: 56.26em) and (max-height: 660px) {
+  .wh-full dl {
+    display: none;
+  }
+}
+@media (max-width: 56.25em) and (max-height: 760px) {
+  .wh-ask {
+    gap: 0.6em;
+    padding-top: calc(64px + 0.9em);
+    padding-bottom: 1em;
+  }
+  .wh h2 {
+    font-size: min(2.2em, 9.4cqw);
+  }
+  .wh-sum {
+    --lift: -0.74em;
+  }
+  .wh-no {
+    --rise-no: calc(0.54em + var(--k) * 0.24em);
+  }
+  .wh-full {
+    top: 12em;
+  }
+}

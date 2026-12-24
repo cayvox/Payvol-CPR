@@ -10,11 +10,10 @@
  * it is not a curtain. This script refuses to run under `PAYVOL_HOLDING=1` and
  * removes both files if a previous build left them.
  *
- * `lastmod` IS READ FROM GIT, one commit date per page's own source file. The
- * alternative is the build clock, which would restamp all twenty three routes
- * every time anything shipped and teach a crawler that the dates mean nothing.
- * A file with no commit yet, or a dirty working tree, falls back to today and
- * says so, because a made-up date is worse than a conservative one.
+ * `lastmod` IS READ FROM GIT, the newest commit of what is only this page's (see
+ * `page-dates.mjs`). The build clock would restamp every route each time anything
+ * shipped and teach a crawler that the dates mean nothing. A page that has no
+ * commit yet falls back to today and says so.
  *
  * ROBOTS ALLOWS EVERYTHING, deliberately, and every route is now indexable.
  * The four `/app` routes were opened up by the maintainer's decision on 2026-09-06
@@ -25,12 +24,11 @@
  * the classic way to get a route indexed as a bare URL with no title.
  */
 import { writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pageDates } from './page-dates.mjs';
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ROOT = join(SITE, '..');
 const DIST = join(SITE, 'dist');
 const ORIGIN = 'https://payvol.xyz';
 
@@ -66,43 +64,14 @@ function indexableRoutes() {
   return out;
 }
 
-/** Which source file's history is this route's own. */
-function sourceFor(route) {
-  const P = 'site/src/pages';
-  if (route === '/') return [`${P}/index.astro`];
-  if (route === '/products') return [`${P}/products.astro`];
-  if (route === '/solutions') return [`${P}/solutions/index.astro`];
-  if (route === '/docs') return [`${P}/docs/index.astro`];
-  if (route.startsWith('/solutions/')) {
-    /* Every solution page renders from one template plus its own entry in the
-       content registry, so the later of the two is when this page last moved. */
-    return [`${P}/solutions/[solution].astro`, 'site/src/lib/product/solution-content.ts'];
-  }
-  return [`${P}${route}.astro`];
-}
-
 const today = new Date().toISOString().slice(0, 10);
+const dates = pageDates(indexableRoutes().map((r) => r.route));
 let fellBack = 0;
 
 function lastmod(route) {
-  let newest = null;
-  for (const file of sourceFor(route)) {
-    try {
-      const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', file], {
-        cwd: ROOT,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim();
-      if (out) {
-        const day = out.slice(0, 10);
-        if (newest === null || day > newest) newest = day;
-      }
-    } catch {
-      /* not a git checkout, or the file has no history yet */
-    }
-  }
-  if (newest === null) fellBack += 1;
-  return newest ?? today;
+  const day = dates.get(route);
+  if (!day) fellBack += 1;
+  return day ?? today;
 }
 
 /* ── sitemap ─────────────────────────────────────────────────────────────── */
@@ -151,26 +120,7 @@ writeFileSync(
     'User-agent: *',
     'Allow: /',
     '',
-    '# THIS IS THE FILE VISITORS RECEIVE, measured 2026-09-14: the live',
-    '# robots.txt at payvol.xyz and www.payvol.xyz over https is this file',
-    '# byte for byte, for every user agent tried, and http:// redirects to it.',
-    '# The edge adds nothing to the body.',
-    '#',
-    '# It was not always so. Measured on 2026-09-08 and again on 2026-09-13,',
-    '# Cloudflare prepended a managed block to this file: a',
-    '# `Content-Signal: search=yes,ai-train=no,use=reference` directive and',
-    '# `Disallow: /` for nine AI crawlers that appear nowhere in this source.',
-    '# On 2026-09-14 the zone setting was changed from "instruct AI bots to not',
-    '# scrape" to "Content Signals Policy", and the block disappeared.',
-    '# Cloudflare documents that policy text as displayed for domains that have',
-    '# no robots.txt of their own; this origin has one, and nothing was added.',
-    '#',
-    '# `scripts/robots-drift.mjs` fetches all four forms and reports any line',
-    '# the live file carries that this source did not write, so if the edge',
-    '# starts adding to this file again it is measured rather than assumed.',
-    '#',
-    '# Every route this file lists is indexable, including the four /app routes,',
-    '# opened up by decision on 2026-09-06 and listed in the sitemap below.',
+    '# Every page here is indexable, and every crawler is welcome, for search and for AI.',
     '',
     `Sitemap: ${ORIGIN}/sitemap.xml`,
     '',

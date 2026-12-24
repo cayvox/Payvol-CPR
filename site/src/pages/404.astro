@@ -1,0 +1,31 @@
+---
+/** An address that leads nowhere: a request for nothing, and the ways back. */
+import Base from '../layouts/Base.astro';
+import Coin from '../components/landing/Coin.astro';
+import Icon from '../components/landing/Icon.astro';
+import '../styles/landing/page.css';
+import '../styles/landing/lost.css';
+import '../styles/landing/end.css';
+---
+
+<Base>
+  <section class="ld lo" aria-labelledby="lo-title" data-tone="solid">
+    <div class="ld-w lo-in">
+      <div>
+        <h1 id="lo-title">Nothing<br /> to pay here.</h1>
+        <p>The address has a slip in it, or the page has moved. Try one of these.</p>
+        <ul>
+          <li><a href="/">Home<Icon name="arrow" /></a></li>
+          <li><a href="/products">The six modules<Icon name="arrow" /></a></li>
+          <li><a href="/docs">Documentation<Icon name="arrow" /></a></li>
+          <li><a href="/app">Launch app<Icon name="arrow" /></a></li>
+        </ul>
+      </div>
+      <div class="lo-slip" aria-hidden="true">
+        <p><span>Pay</span><b>Nobody</b></p>
+        <p><span>How much</span><b>0.00<Coin bare size="1em" /></b></p>
+        <p><span>For</span><b class="lo-no">404</b></p>
+      </div>
+    </div>
+  </section>
+</Base>

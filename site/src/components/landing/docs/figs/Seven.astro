@@ -1,0 +1,19 @@
+---
+/** The seven questions, and the answer an ordinary unsigned request gets today. */
+const ASKED = [
+  ['Does it have one exact form?', 'Yes'],
+  ['What is its identifier?', 'Known'],
+  ['Did it need an envelope, and is one there?', 'None needed'],
+  ['Does the signature prove who sent it?', 'Not checked'],
+  ['Does it name who gets paid?', 'Yes'],
+  ['Is the destination an ordinary account?', 'Yes'],
+  ['Taken together, is it well made?', 'Yes'],
+] as const;
+---
+
+<figure class="df df-seven">
+  <ol>
+    {ASKED.map(([q, a]) => <li data-open={a === 'Not checked' ? '' : undefined}><span>{q}</span><b>{a}</b></li>)}
+  </ol>
+  <figcaption>INV-0045, unsigned. Six answers and one gap. A single tick over this list would have hidden the gap.</figcaption>
+</figure>

@@ -1,0 +1,50 @@
+---
+/**
+ * Six real updates from a test ledger, drawn to scale: across is time, a row is
+ * as tall as its amount. It is finished in the HTML; with a script it plays once,
+ * at the ledger's own speed, when it reaches the middle of the screen.
+ */
+import Icon from '../Icon.astro';
+import Coin from '../Coin.astro';
+import { capture } from '../../../lib/product/observe-capture';
+
+const { offers, steps, seconds } = capture;
+if (offers.map((o) => o.outcome).join() !== 'settled,rejected,withdrawn') throw new Error('observe: the strip is drawn for one of each ending.');
+const WORD: Record<string, string> = { settled: 'arrived', rejected: 'rejected', withdrawn: 'taken back' };
+const last = steps.at(-1)!;
+const pct = (n: number) => `${((n / seconds) * 100).toFixed(3)}%`;
+---
+
+<section class="ob-real" aria-labelledby="ob-real-title" data-tone="ink" data-seconds={seconds} data-steps={JSON.stringify(steps)}>
+  <div class="ld-w ld-top">
+    <h2 id="ob-real-title">Three offers.<br /> One arrived.</h2>
+    <p>Seven real seconds from a Canton test ledger, played at their own speed. Observe read six updates and told the money from the promises.</p>
+  </div>
+  <div class="ob-strip" data-strip>
+    <ol>
+      {offers.map((o) => (
+        <li class={`is-${o.outcome}`} style={`--a:${pct(o.opened)};--b:${pct(o.ended)};--h:${o.coins}`} data-ends={o.ended} data-over>
+          <div class="ob-run"><span class="ob-bar" aria-hidden="true"><i></i></span><p><strong>{o.amount}</strong> {WORD[o.outcome]}</p></div>
+        </li>
+      ))}
+    </ol>
+    <span class="ob-now" aria-hidden="true"></span>
+  </div>
+  <div class="ld-w ob-totals">
+    <dl>
+      <div><dt>Offered</dt><dd data-offered>{last.offered}</dd></div>
+      <div><dt>Arrived</dt><dd><span data-arrived>{last.arrived}</span><Coin bare size="0.7em" /></dd></div>
+    </dl>
+    <p class="ld-mono" data-clock>{seconds.toFixed(2)} s</p>
+    <button type="button" data-again><Icon name="replay" />Play it again</button>
+  </div>
+  <details class="ld-w ob-ids">
+    <summary>The six updates, 12 Sep 2026</summary>
+    <ul class="ld-mono">{offers.flatMap((o) => [[o.opened, 'offered', o.offerUpdate], [o.ended, o.outcome, o.endUpdate]] as const).map(([at, what, id]) => <li><span>{at.toFixed(2)} s</span><span>{what}</span><span>{id}</span></li>)}</ul>
+  </details>
+</section>
+
+<script>
+  import { initSeconds } from '../../../lib/landing-observe';
+  initSeconds();
+</script>

@@ -1,0 +1,43 @@
+---
+/**
+ * The first screen: the code itself, as tall as the screen, and the two things
+ * in it a reader can write. The squares that carry the number are blue. While a
+ * field is being written in, the squares of everything else step back.
+ */
+import Coin from '../Coin.astro';
+import { litMarkup } from '../../../lib/front-qr';
+import { countOf, fieldsOf } from '../../../lib/product/request-squares';
+import { example, exampleInput, input, uri } from '../../../lib/landing-page';
+---
+
+<section class="rq-open" aria-labelledby="rq-title" data-request data-input={exampleInput} data-uri={uri} data-tone="solid">
+  <figure class="rq-code">
+    <div data-code set:html={litMarkup(uri, 4)} />
+    <figcaption><i />The blue squares are the invoice number.</figcaption>
+  </figure>
+  <div class="rq-words">
+    <h1 id="rq-title">It’s all in<br /> the code.</h1>
+    <p>A Canton payment request says who is paid, in what, how much and what for. Write your own, and watch the squares take it.</p>
+    <form autocomplete="off">
+      <label class="is-amount">
+        <span>{example.seller} asks for</span>
+        <span class="rq-field"><input class="ld-mono" name="amount" type="text" inputmode="decimal" value={input.amount} spellcheck="false" autocomplete="off" aria-describedby="rq-status" style={`--ch:${input.amount!.length}`} /><Coin size="0.84em" bare /></span>
+      </label>
+      <label class="is-number">
+        <span>on invoice</span>
+        <span class="rq-field"><input class="ld-mono" name="reference" data-rq="input" type="text" value={input.reference} spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="rq-status" style={`--ch:${input.reference!.length}`} /></span>
+      </label>
+      <p class="rq-status" id="rq-status" role="status" data-status data-rq="count">{countOf(fieldsOf(uri).reference, input.reference!.length)}</p>
+    </form>
+    <div class="rq-acts" data-acts>
+      <a class="ld-btn" href="/app/request" data-rq="make">Make it for real</a>
+      <a class="rq-save" href="/app/request" data-rq="save" hidden>Download the code</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initRequest, initTape } from '../../../lib/landing-request';
+  initRequest();
+  initTape();
+</script>

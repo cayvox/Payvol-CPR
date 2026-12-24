@@ -1,0 +1,41 @@
+---
+/** All hundred as parcels on one belt. The one in the middle is the one being asked about. */
+import { NO_LINE } from '../../../../lib/landing-payouts';
+import { ASKER, HEADER, SHARES } from '../../../../lib/product/payout-friday';
+
+const TONES = ['sky', 'ember', 'sun', 'deep'];
+const open = SHARES.findIndex((s) => s.n === ASKER);
+const at = (n: number) => SHARES.findIndex((s) => s.n === n);
+const askers = [ASKER, 318, 342, 355, 371, 326].map(at);
+const asker = SHARES[open]!;
+const told = SHARES.map(({ says, note, line, fate }) => ({ says, note, line, open: fate !== 'paid' }));
+---
+
+<section class="mk-monday" aria-labelledby="mk-monday-title" data-tone="solid" data-strip={JSON.stringify(told)} data-askers={JSON.stringify(askers)} data-open={open} data-unsettled>
+  <div class="ld-w ld-top">
+    <h2 id="mk-monday-title">“Where’s mine?”</h2>
+    <p>That was {asker.seller}. The request’s number finds the share, and Observe and Reconcile say what became of it. Push the belt, or let somebody else ask.</p>
+  </div>
+  <div class="mk-belt">
+    <ol class="mk-rail" tabindex="0" aria-label="The hundred payouts" data-rail>
+      {SHARES.map((s, i) => (
+        <li class={`is-${s.n === ASKER ? 'sun' : TONES[i % 4]}`} data-card data-on={i === open ? '' : undefined} style={`--off:${Math.min(1, Math.abs(i - open))}`}>
+          <p><b class="ld-mono">{s.reference}</b><span>{s.sum}</span></p>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <div class="mk-told">
+    <div class="mk-answer" role="status" data-told>
+      <p class="mk-big" data-says>{asker.says}</p>
+      <p data-note>{asker.note}</p>
+    </div>
+    <button type="button" class="ld-btn" data-next disabled>Somebody else asks</button>
+    <p class="mk-line"><span>Connect’s line for your books</span><code data-line title={HEADER}>{asker.line ?? NO_LINE}</code></p>
+  </div>
+</section>
+
+<script>
+  import { initStrip } from '../../../../lib/landing-payouts';
+  initStrip();
+</script>

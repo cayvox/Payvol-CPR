@@ -1,0 +1,44 @@
+---
+/**
+ * Every bill of the year so far as a lamp. `reconcile()` lights them; the ones
+ * it leaves dark each have their own reason, and one of them is the operator.
+ */
+import Coin from '../../Coin.astro';
+import { DARK, MONTHS, ROWS, accepted, monthName } from '../../../../lib/product/node-bills';
+
+const all = ROWS.flatMap((r) => r.lamps);
+if (DARK.map((d) => d.says).join() !== 'It waits for you,225.00 short,Nothing came') throw new Error(`node: the dark lamps are others now: ${DARK.map((d) => d.says).join()}`);
+const open = all.findIndex((l) => l.says === 'Nothing came');
+const first = all[open]!;
+const told = all.map((l) => ({ reference: l.reference, name: `${l.service}, ${monthName(l.month)}`, sum: l.sum, says: l.says, note: l.note, word: l.word, lit: l.lit, waits: l.waits }));
+---
+
+<section class="nr-lamps" aria-labelledby="nr-lamps-title" data-tone="solid" data-lamps={JSON.stringify(told)} data-after={JSON.stringify(accepted)} data-unlit>
+  <div class="ld-w ld-top">
+    <h2 id="nr-lamps-title">Look for the<br /> dark ones.</h2>
+    <p>Six services, billed every month. Each lamp is a request of its own, and Reconcile lights it once the payment fits. Press any of them.</p>
+  </div>
+  <div class="nr-board" data-board>
+    <p class="nr-months" aria-hidden="true"><span></span>{MONTHS.map((m) => <span>{m}</span>)}</p>
+    {ROWS.map((r, y) => (
+      <div class="nr-line" role="group" aria-label={r.service.name} data-row>
+        <p aria-hidden="true">{r.service.name}</p>
+        {r.lamps.map((l, x) => {
+          const i = all.indexOf(l);
+          return <button type="button" style={`--x:${x};--y:${y}`} data-lamp data-lit={l.lit ? '' : undefined} aria-pressed={i === open ? 'true' : 'false'} aria-label={`${monthName(l.month)}: ${l.lit ? 'lit' : 'dark'}`} disabled />;
+        })}
+        {r.service.until && <p class="nr-left" style={`--x:${r.service.until}`}>Cancelled in {monthName(r.service.until)}. Nobody asked after that.</p>}
+      </div>
+    ))}
+  </div>
+  <div class="nr-told" role="status" data-told>
+    <div><p class="ld-mono" data-ref>{first.reference}</p><p class="nr-what"><span data-name>{told[open]!.name}</span><b><span data-sum>{first.sum}</span> <Coin bare size="0.86em" /></b></p></div>
+    <p class="nr-verdict" data-says>{first.says}</p>
+    <div class="nr-why"><p data-note>{first.note}</p><code data-word>{first.word}</code><button type="button" class="ld-btn" data-yes hidden>Say yes to it</button></div>
+  </div>
+</section>
+
+<script>
+  import { initLamps } from '../../../../lib/landing-node';
+  initLamps();
+</script>

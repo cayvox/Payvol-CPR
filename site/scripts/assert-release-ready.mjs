@@ -170,7 +170,30 @@ const files = built.map((file) => {
  * merely early. It is not waivable when it reports a mistake, which no decision
  * about timing can make correct.
  */
+const older = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  const at = x.findIndex((n, i) => n !== y[i]);
+  return at !== -1 && x[at] < y[at];
+};
+/** Modules whose code first ships in a release this repository has not cut. */
+const modulesSrc = readFileSync(join(SITE, 'src', 'lib', 'product', 'modules.ts'), 'utf8');
+const AHEAD = [...modulesSrc.matchAll(/entry: '(@payvol\/[a-z-]+)[^']*',[^}]*?since: '([\d.]+)'/g)]
+  .map(([, name, since]) => ({ name, since }))
+  .filter(({ name, since }) =>
+    older(WORKSPACE_PACKAGES.find((p) => p.name === name)?.version ?? '0.0.0', since),
+  )
+  .map(({ name, since }) => `${name} ${since}`);
+
 const CHECKS = [
+  {
+    id: 'module-ahead-of-package',
+    waivable: false,
+    applies: () => true,
+    what: 'A module page shows calls that the package on npm does not have yet.',
+    find: () => AHEAD,
+    because:
+      'a module in modules.ts names a `since` newer than its package. Release the package first',
+  },
   {
     id: 'modules-available',
     waivable: true,
@@ -178,11 +201,7 @@ const CHECKS = [
     what: 'A module is marked "Available", which tells a visitor they can install it today.',
     find: () =>
       files
-        .filter(
-          (f) =>
-            f.file.endsWith('index.html') &&
-            /<span class="pv-ds-chip[^"]*">\s*Available\s*<\/span>/.test(f.raw),
-        )
+        .filter((f) => f.file.endsWith('index.html') && />\s*Available\s*</.test(f.raw))
         .map((f) => f.route),
     because: 'RELEASE.packagesPublished is false',
   },

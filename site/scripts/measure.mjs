@@ -41,7 +41,6 @@ const ORIGIN = `http://localhost:${PORT}`;
  */
 const PAGES = [
   '/',
-  '/how-it-works',
   '/products',
   '/products/request',
   '/products/verify',

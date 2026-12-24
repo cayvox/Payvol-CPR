@@ -1,0 +1,458 @@
+/* Connect. The payment on the left, the reader's file on the right, and the
+   file runs off the edge of the page the way the road does everywhere else. */
+.cx > section {
+  container-type: inline-size;
+}
+.cx-open {
+  padding-top: 64px;
+  background: #ffc53d;
+  color: var(--ink);
+}
+.cx-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 380px);
+  justify-content: space-between;
+  gap: 24px 48px;
+  align-items: end;
+  padding-block: 84px 56px;
+}
+.cx-top h1 {
+  margin-left: -0.03em;
+  font-size: clamp(44px, 8cqw, 116px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+.cx-top p {
+  font-size: 19px;
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.cx-run {
+  --edge: max(24px, calc(50cqw - 600px));
+  display: grid;
+  grid-template-columns: calc(var(--edge) + min(560px, 47cqw)) minmax(0, 1fr);
+}
+.cx-rows {
+  padding: 0 32px 72px var(--edge);
+}
+.cx-heads,
+.cx-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 186px;
+  gap: 16px;
+  align-items: center;
+}
+.cx-heads {
+  padding-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cx-row {
+  height: 62px;
+  border-top: 1px solid rgb(11 15 26 / 0.2);
+}
+.cx-keep {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cx-keep [type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+}
+.cx-keep i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+.cx-keep i svg {
+  width: 15px;
+  height: 15px;
+  color: #fff;
+  opacity: 0;
+}
+.cx-keep :checked + i {
+  background: var(--ink);
+}
+.cx-keep :checked + i svg {
+  opacity: 1;
+}
+.cx-keep :focus-visible + i {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.cx-keep span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.cx-keep b {
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-keep b.is-num {
+  justify-self: start;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--brand);
+  color: #fff;
+}
+.cx-row input[type='text'] {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.cx-row .cx-keep input[type='text'] {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+}
+.cx-row input::placeholder {
+  color: #5b6372;
+  font-weight: 500;
+  opacity: 1;
+}
+.cx-row input[type='text']:focus {
+  outline: 3px solid var(--brand);
+  outline-offset: 0;
+}
+.cx-row[data-out-of-it] > input {
+  background: rgb(255 255 255 / 0.42);
+}
+.cx-row[data-out-of-it] .cx-keep b {
+  font-weight: 500;
+}
+.cx-sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 34px 40px 40px;
+  border-radius: 28px 0 0;
+  background: #fff;
+}
+.cx-sheet fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cx-sheet fieldset span {
+  display: block;
+  padding: 10px 15px;
+  border-radius: 11px;
+  background: #eceef3;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cx-sheet fieldset input {
+  position: absolute;
+  opacity: 0;
+}
+.cx-sheet fieldset :checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+.cx-sheet fieldset :focus-visible + span {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+.cx-name {
+  margin-top: 30px;
+  color: var(--fg-2);
+  font-size: 15px;
+}
+.cx-sheet pre {
+  margin-top: 12px;
+  font-size: clamp(15px, 1.5cqw, 20px);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cx-sheet pre:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 6px;
+}
+.cx-sheet pre b {
+  padding: 0.1em 0.28em;
+  border-radius: 0.3em;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+.cx-sheet [data-refused] {
+  color: #b3261e;
+  font-family: var(--font-sans, inherit);
+  font-weight: 600;
+}
+.cx-grid {
+  margin: 34px -40px 0 0;
+  padding-right: 40px;
+  overflow-x: auto;
+}
+.cx-grid:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+}
+.cx-grid p {
+  margin-bottom: 12px;
+  color: var(--fg-2);
+  font-size: 15px;
+}
+.cx-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.cx-grid :is(th, td) {
+  max-width: 190px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #dfe3ea;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-grid th {
+  height: 38px;
+  background: #f3f4f7;
+  font-weight: 600;
+}
+.cx-grid b {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+.cx-take {
+  margin-top: auto;
+  padding-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cx-take .ld-btn {
+  background: var(--ink);
+  color: #fff;
+}
+.cx-take a.ld-btn {
+  background: #eceef3;
+  color: var(--ink);
+}
+.cx-take a:not([href]) {
+  display: none;
+}
+.cx-take :disabled {
+  opacity: 0.4;
+}
+.cx-take .is-done,
+.cx-take [data-copied] .is-copy {
+  display: none;
+}
+.cx-take [data-copied] .is-done {
+  display: inline;
+}
+
+/* ---- where each part comes from ---- */
+.cx-three {
+  --edge: max(24px, calc(50cqw - 600px));
+  display: grid;
+  grid-template-columns: calc(var(--edge) + min(400px, 32cqw)) 1fr 1fr;
+}
+.cx-three article {
+  padding: 44px 32px 52px;
+  color: #fff;
+}
+.cx-three article:first-child {
+  padding-left: var(--edge);
+}
+.cx-three .is-request {
+  background: var(--brand);
+}
+.cx-three .is-payment {
+  background: #0d5c4a;
+}
+.cx-three .is-record {
+  background: #cf420b;
+}
+.cx-three h3 {
+  margin-bottom: 40px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.cx-three dl > div {
+  padding: 15px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+}
+.cx-three dt {
+  font-size: 14px;
+}
+.cx-three dd {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.cx-three dd.is-num {
+  width: fit-content;
+  margin-top: 3px;
+  padding: 1px 9px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--brand);
+}
+
+/* ---- what it never does ---- */
+.cx-never {
+  padding-block: 128px 116px;
+  background: #0b0d14;
+  color: #fff;
+}
+.cx-never h2 {
+  max-width: 15em;
+  font-size: clamp(36px, 5.6cqw, 80px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.054em;
+  text-wrap: balance;
+}
+.cx-never p {
+  max-width: 30em;
+  margin-top: 28px;
+  font-size: 19px;
+  line-height: 1.45;
+}
+.cx-never dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 48px;
+  margin-top: 64px;
+}
+.cx-never dl > div {
+  padding: 24px 0 30px;
+  border-top: 1px solid rgb(255 255 255 / 0.28);
+}
+.cx-never dt {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.cx-never dd {
+  margin-top: 6px;
+  color: #c3c9d6;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* ---- the code ---- */
+.cx-get {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin-top: 20px;
+  color: var(--fg-2);
+  font-size: 14px;
+}
+.cx-for {
+  max-width: 34em;
+  margin-inline: auto;
+  padding-top: 56px;
+  font-size: 21px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.cx-sample {
+  padding: 56px max(24px, calc(50cqw - 600px));
+  background: #0b0d14;
+  color: #e8ebf3;
+}
+.cx-sample pre {
+  overflow-x: auto;
+  font-size: clamp(13px, 1.45cqw, 18px);
+  line-height: 1.75;
+}
+.cx-on {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 36px;
+  padding-block: 28px 20px;
+}
+.cx-on a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.cx-on a:hover {
+  color: var(--brand);
+}
+.cx-on svg {
+  width: 18px;
+  height: 18px;
+}
+.cx-note {
+  padding-bottom: 84px;
+  color: var(--fg-2);
+  font-size: 14px;
+}
+
+@media (max-width: 56.25em) {
+  .cx-top {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 56px 40px;
+  }
+  .cx-run,
+  .cx-three,
+  .cx-never dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cx-rows {
+    padding: 0 24px 44px;
+  }
+  .cx-heads,
+  .cx-row {
+    grid-template-columns: minmax(0, 1fr) 132px;
+    gap: 12px;
+  }
+  .cx-grid {
+    margin-right: -24px;
+    padding-right: 24px;
+  }
+  .cx-sheet {
+    padding: 28px 24px 36px;
+    border-radius: 24px 24px 0 0;
+  }
+  .cx-three article,
+  .cx-three article:first-child {
+    padding: 34px 24px 38px;
+  }
+  .cx-three h3 {
+    margin-bottom: 24px;
+  }
+  .cx-never {
+    padding-block: 80px 72px;
+  }
+}

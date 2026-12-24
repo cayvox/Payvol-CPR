@@ -1,0 +1,48 @@
+---
+/**
+ * Three things that can carry the line, and each gives it to the reader to take
+ * away. All three hold what was written at the top of the page.
+ */
+import Co from '../Co.astro';
+import { litMarkup } from '../../../lib/front-qr';
+import { example, exampleAmount, tag, uri } from '../../../lib/landing-page';
+
+const own = example.invoice.length;
+---
+
+<section class="rq-carry" aria-labelledby="rq-carry-title" data-tone="solid">
+  <div class="ld-w ld-top">
+    <h2 id="rq-carry-title">Print it, send it,<br /> or tap it.</h2>
+    <div><p>A request opens no session, so there is nothing to keep open. It’s the same line on paper, in a message and on a tag.</p></div>
+  </div>
+  <div class="rq-three">
+    <article class="is-paper">
+      <h3>On paper</h3>
+      <p>On the invoice, or on the counter.</p>
+      <div class="rq-sheet" aria-hidden="true">
+        <p><Co of="northwind" size="2.2em" /><strong>{example.seller}</strong></p>
+        <p class="rq-due"><b data-rq="number">{example.invoice}</b><span data-rq="sum">{exampleAmount}</span></p>
+        <div data-paper set:html={litMarkup(uri, 4)} />
+      </div>
+      <a class="ld-btn" href="/app/request" data-rq="save" hidden>Download the code</a>
+    </article>
+    <article class="is-message">
+      <h3>In a message</h3>
+      <p>In a mail, a chat or a button.</p>
+      <div class="rq-chat" aria-hidden="true">
+        <p><b data-rq="number">{example.invoice}</b> is ready, Acme. You can pay it from your own wallet.</p>
+        <p class="ld-mono" data-rq="line">{uri.slice(0, -own)}<b>{example.invoice}</b></p>
+      </div>
+      <button type="button" class="ld-btn" data-copy={uri} data-rq="copy-line"><span class="is-copy">Copy the link</span><span class="is-done">Copied</span></button>
+    </article>
+    <article class="is-tag">
+      <h3>On a tag</h3>
+      <p>In a sticker, a card or a stand.</p>
+      <div class="rq-nfc" aria-hidden="true">
+        <u /><u />
+        <p class="ld-mono" data-rq="bytes" style={`--b:${tag.length}`}>{tag.map((b, i) => <i class={i >= tag.length - own ? 'is-no' : undefined}>{b}</i>)}</p>
+      </div>
+      <button type="button" class="ld-btn" data-copy={tag.join(' ')} data-rq="copy-bytes"><span class="is-copy">Copy the bytes</span><span class="is-done">Copied</span></button>
+    </article>
+  </div>
+</section>

@@ -60,13 +60,23 @@ export interface Example {
  */
 const INSTRUMENT = instrumentString(REGISTRY_SOURCE);
 
+/**
+ * A payee with a whole party id, and a made-up one: the name says example and the
+ * fingerprint is a repeated pair. It was a bare name, so the example that was to
+ * be accepted named a payee no wallet can pay.
+ */
+const PAYEE = `example-merchant::1220${'0f'.repeat(32)}`;
+
+/** Thirty days from when the page is open, so the example does not run out. */
+const LATER = new Date(Date.now() + 30 * 86_400_000).toISOString().replace(/\.\d+Z$/, 'Z');
+
 /** Build a `canton:` URI by hand, deliberately, to model what a person pastes. */
 function uri(params: Record<string, string>): string {
   const query = Object.entries(params)
     .filter(([key]) => key !== 'recipient')
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&');
-  return `canton:${params.recipient}?${query}`;
+  return `canton:${encodeURIComponent(params.recipient ?? '')}?${query}`;
 }
 
 export const EXAMPLES: readonly Example[] = [
@@ -74,10 +84,11 @@ export const EXAMPLES: readonly Example[] = [
     screen: 'verify',
     id: 'accepted',
     uri: uri({
-      recipient: 'payvol-demo-recipient',
+      recipient: PAYEE,
       instrument: INSTRUMENT,
       amount: '1245.40',
       reference: 'INV-2026-0045',
+      expiry: LATER,
     }),
     expectCodes: [],
     expectCanonicalSpelling: true,
@@ -87,7 +98,7 @@ export const EXAMPLES: readonly Example[] = [
     screen: 'verify',
     id: 'two-failures',
     uri: uri({
-      recipient: 'payvol-demo-recipient',
+      recipient: PAYEE,
       instrument: INSTRUMENT,
       amount: '12,45',
       reference: 'INV-2026-0045',
@@ -103,7 +114,7 @@ export const EXAMPLES: readonly Example[] = [
     id: 'not-canonical',
     // a raw `/` and raw `::` in the query: this DECODES, and a conforming wallet
     // accepts it. It is only an advisory, which is the point of including it.
-    uri: `canton:payvol-demo-recipient?instrument=${INSTRUMENT}&amount=1245.40&reference=INV-2026-0045`,
+    uri: `canton:${PAYEE}?instrument=${INSTRUMENT}&amount=1245.40&reference=INV-2026-0045&expiry=${LATER}`,
     expectCodes: [],
     expectCanonicalSpelling: false,
     why: 'accepted but not the spelling the encoder writes, so the advisory fires',

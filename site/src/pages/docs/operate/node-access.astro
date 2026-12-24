@@ -1,0 +1,73 @@
+---
+import DocsShell from '../../../layouts/DocsShell.astro';
+import Note from '../../../components/landing/docs/Note.astro';
+---
+
+<DocsShell current="/docs/operate/node-access">
+  <p>
+    To see payments, your program needs to read what your node knows about one party: yours. It
+    doesn’t need to act for that party, and it should not be able to.
+  </p>
+
+  <h2 id="rights">The right to ask for</h2>
+  <p>
+    A Canton node gives rights to users, party by party. Make a user for this job alone.
+  </p>
+  <table>
+    <thead><tr><th>Right</th><th>Give it?</th><th>What it allows</th></tr></thead>
+    <tbody>
+      <tr><td><code>CanReadAs</code></td><td><strong>Yes</strong>, for the receiving party</td><td>Reading what that party can see.</td></tr>
+      <tr><td><code>CanActAs</code></td><td>No</td><td>Issuing commands in its name, transfers included.</td></tr>
+      <tr><td><code>CanReadAsAnyParty</code></td><td>No</td><td>Reading for every party on the node, customers of yours included.</td></tr>
+    </tbody>
+  </table>
+  <Note tone="ember">
+    <p>
+      <strong>Observe never needs to act.</strong> If a tool asks for the right to act so that it can
+      watch your payments, something is wrong with the tool.
+    </p>
+  </Note>
+
+  <h2 id="calls">What gets called</h2>
+  <table>
+    <thead><tr><th>Call</th><th>What for</th></tr></thead>
+    <tbody>
+      <tr><td><code>POST /v2/updates</code></td><td>Following the stream from where you left off.</td></tr>
+      <tr><td><code>POST /v2/updates/update-by-id</code></td><td>One update, when you know its id.</td></tr>
+      <tr><td><code>GET /v2/state/ledger-end</code></td><td>Where the ledger is now.</td></tr>
+      <tr><td><code>GET /v2/state/latest-pruned-offsets</code></td><td>How far back the node still remembers.</td></tr>
+    </tbody>
+  </table>
+  <p>
+    These belong to Canton’s JSON Ledger API. Your code makes the calls. The Payvol packages open no
+    connection, so they never see the address or the token.
+  </p>
+
+  <h2 id="filter">Ask for the right shape</h2>
+  <p>
+    Use <code>TRANSACTION_SHAPE_LEDGER_EFFECTS</code>, filtered to your party, with the Holding
+    interface view included. Without the view a payment can’t be confirmed.
+    <a href="/docs/guides/observe">Observe settlements on your node</a> has the whole request.
+  </p>
+
+  <h2 id="host">If somebody else runs your node</h2>
+  <p>
+    Ask your operator for a user that can read as your party, and nothing more. Two things to know
+    first: the operator can see what the node holds for you, and it is the operator who decides how
+    long the node remembers.
+  </p>
+
+  <h2 id="no">When the node says no</h2>
+  <p>
+    A <code>403</code> or a “not found” can mean two things: this user may not make that call, or
+    your party had no part in that update. To tell them apart, ask for an update your party is
+    certainly in, such as a payment you received. If that works, the rights are fine and the update
+    just isn’t yours.
+  </p>
+
+  <h2 id="token">Look after the token</h2>
+  <p>
+    It can’t spend anything. It can still show somebody every payment you have received. Keep it out
+    of the browser, out of the repository and out of the logs, and give it an end date.
+  </p>
+</DocsShell>

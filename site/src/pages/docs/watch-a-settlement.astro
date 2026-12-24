@@ -1,0 +1,72 @@
+---
+import DocsShell from '../../layouts/DocsShell.astro';
+import Code from '../../components/landing/docs/Code.astro';
+import Run from '../../components/landing/docs/Run.astro';
+import Offer from '../../components/landing/docs/figs/Offer.astro';
+---
+
+<DocsShell current="/docs/watch-a-settlement">
+  <p>
+    You have made a request and read one back. Now see one paid. On 12 September 2026 a payment ran
+    on LocalNet, a complete Canton network on one machine. We kept what the ledger returned. You are
+    going to read it with the same code that reads a live node.
+  </p>
+
+  <h2 id="files">Get the four files</h2>
+  <p>In the folder from the first page:</p>
+  <Code name="terminal" tongue="sh" code={`npm i @payvol/core
+for f in request offer accept trust; do
+  curl -O https://payvol.xyz/docs/files/$f.json
+done`} />
+  <table>
+    <thead><tr><th>File</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><a href="/docs/files/request.json">request.json</a></td><td>What was asked for: 1.5 Canton Coin.</td></tr>
+      <tr><td><a href="/docs/files/offer.json">offer.json</a></td><td>The ledger’s update when the payer sent the transfer.</td></tr>
+      <tr><td><a href="/docs/files/accept.json">accept.json</a></td><td>The ledger’s update when the payee accepted it.</td></tr>
+      <tr><td><a href="/docs/files/trust.json">trust.json</a></td><td>Which contracts and choices count as a payment on that network.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="read">Read the payment</h2>
+  <Run id="watch-a-settlement" />
+  <p>
+    Two updates went in, and one record came out that names the request, says the coins arrived, and
+    says how close the bill is to closed. Three things in it are worth a second look.
+  </p>
+
+  <h2 id="two">A payment is two updates</h2>
+  <p>
+    After the first update nothing has moved. The payer has made an offer, and the payee can still
+    say no. The coins move in the second one.
+  </p>
+  <Offer />
+  <p>
+    Some payees set up their account to accept in advance, and then the payment takes one step.
+    Observe doesn’t make a record of that kind yet.
+  </p>
+
+  <h2 id="other">The same offer, refused</h2>
+  <p>
+    The run held another payment that ended the other way. Fetch
+    <a href="/docs/files/other-offer.json">other-offer.json</a> and
+    <a href="/docs/files/reject.json">reject.json</a> too, and try to count that one as money.
+  </p>
+  <Run id="watch-a-refusal" wrap />
+  <p>
+    The library won’t. An offer, a refusal and a withdrawal all name your request, and none of them
+    is a payment. Mixing them up is how an unpaid bill gets marked as paid.
+  </p>
+
+  <h2 id="trust">You say what counts</h2>
+  <p>
+    Anyone can put a contract on a ledger and call it a transfer. So the library believes only what
+    <code>trust.json</code> lists: exact contracts, by package id, and the exact choices that mean
+    yes. We ship no default list, because those ids differ between networks. Take that file away and
+    <code>recordFromUpdate</code> gives you no record, only the reason why.
+  </p>
+  <p>
+    You are done with the basics. To point this at your own node, go on to
+    <a href="/docs/guides/observe">Observe settlements on your node</a>.
+  </p>
+</DocsShell>

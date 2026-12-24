@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { readFileSync } from 'node:fs';
-import { ACTIONS, NOT_BUILT, everyBarEntryIsALink } from './nav';
+import { ACTIONS } from './nav';
 import { MODULES } from '../product/modules';
 
 const PAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'pages');
@@ -37,12 +37,8 @@ describe('every tab resolves to a page that exists', () => {
     }
   });
 
-  it('a not-built entry carries no href at all, rather than a disabled link', () => {
-    for (const s of NOT_BUILT) expect(s.href, `${s.id} has an href`).toBeUndefined();
-  });
-
-  it('no id is used twice across the two lists', () => {
-    const ids = [...ACTIONS, ...NOT_BUILT].map((a) => a.id);
+  it('no id is used twice', () => {
+    const ids = ACTIONS.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
@@ -50,7 +46,7 @@ describe('every tab resolves to a page that exists', () => {
 describe('the app names no module the site does not', () => {
   it('every module an action claims is in the site registry', () => {
     const known = new Set(MODULES.map((m) => m.id));
-    for (const a of [...ACTIONS, ...NOT_BUILT]) {
+    for (const a of ACTIONS) {
       for (const id of a.modules) {
         expect(known.has(id), `${a.id} names module "${id}", which the site does not have`).toBe(
           true,
@@ -66,38 +62,29 @@ describe('the app names no module the site does not', () => {
 });
 
 /*
- * NOTHING IN THE BAR IS A NON-LINK (ADR-0057).
- *
- * The bar used to carry two `<span>`s that looked like tabs and went nowhere,
- * which is what made it a promise board. This asserts the rule rather than the
- * current contents, so adding an hrefless entry to the bar fails here.
+ * NOTHING IN THE BAR IS A NON-LINK (ADR-0057). It used to carry two `<span>`s
+ * that looked like tabs and went nowhere.
  */
-describe('the top bar is links only', () => {
-  it('every entry the bar renders has somewhere to go', () => {
-    expect(everyBarEntryIsALink()).toBe(true);
-    for (const a of ACTIONS) {
-      expect(a.href, `${a.id} is in the bar with no href`).toBeDefined();
-      expect(a.href).toMatch(/^\/app\//);
-    }
+describe('the bar', () => {
+  const shell = readFileSync(
+    new URL('../../components/app/AppShell.astro', import.meta.url),
+    'utf8',
+  );
+
+  it('is links only, each into the app', () => {
+    for (const a of ACTIONS) expect(a.href).toMatch(/^\/app\/[a-z]+$/);
   });
 
-  it('the not-built entries are NOT in the bar', () => {
-    const barIds = new Set(ACTIONS.map((a) => a.id));
-    for (const n of NOT_BUILT) {
-      expect(barIds.has(n.id), `${n.id} is still in the bar`).toBe(false);
-    }
+  it('puts what a payer and a payee do first, and Verify apart from it', () => {
+    expect(ACTIONS.map((a) => a.id)).toEqual(['request', 'pay', 'match', 'verify']);
+    expect(ACTIONS.filter((a) => a.apart).map((a) => a.id)).toEqual(['verify']);
   });
 
-  it('the shell renders the not-built entries in the page, not the nav', () => {
-    const shell = readFileSync(
-      new URL('../../components/app/AppShell.astro', import.meta.url),
-      'utf8',
-    );
-    const nav = shell.slice(shell.indexOf('<nav'), shell.indexOf('</nav>'));
-    expect(nav).not.toContain('NOT_BUILT');
-    expect(shell).toContain('pva-notbuilt');
-    /* The wording is a fact about today, not a date we do not have. */
-    expect(shell).toContain('Not built yet');
-    expect(shell).not.toMatch(/\bcoming soon\b/i);
+  it('names nothing as unfinished', () => {
+    expect(shell).not.toMatch(/not built|coming soon|\bsoon\b/i);
+  });
+
+  it('gives each page its own drawn icon, so the phone tabs can be told apart', () => {
+    expect(new Set(ACTIONS.map((a) => a.icon)).size).toBe(ACTIONS.length);
   });
 });

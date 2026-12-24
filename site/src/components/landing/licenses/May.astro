@@ -1,0 +1,77 @@
+---
+/**
+ * What people ask, answered for each of the three.
+ *
+ * Read from the texts: Apache-2.0 sections 2 (copyright), 3 (patents), 4
+ * (redistribution), 6 (trademarks), 7 (no warranty); CC0-1.0 sections 2 (any
+ * purpose, commercial included) and 4 (no trademark or patent rights, as-is).
+ * The name's column is the brand page's own two lists.
+ */
+type Answer = [says: string, note?: string];
+const ASKED: readonly { q: string; rules: Answer; code: Answer; name: Answer }[] = [
+  {
+    q: 'Can I sell what I make with it?',
+    rules: ['Yes'],
+    code: ['Yes'],
+    name: ['Yes', 'You may say that it implements Payvol.'],
+  },
+  {
+    q: 'Can I change it?',
+    rules: ['Yes'],
+    code: ['Yes', 'Say in each file that you changed it.'],
+    name: ['Ask first'],
+  },
+  {
+    q: 'Do I have to credit you?',
+    rules: ['No'],
+    code: ['Keep the notices', 'Pass the license on with the code.'],
+    name: ['No'],
+  },
+  {
+    q: 'Does it cover patents?',
+    rules: ['No', 'CC0 leaves patents out.'],
+    code: ['Yes', 'Every contributor grants theirs, for what they contributed.'],
+    name: ['No'],
+  },
+  {
+    q: 'Is there a warranty?',
+    rules: ['No'],
+    code: ['No'],
+    name: ['No'],
+  },
+];
+const THREE = [
+  ['rules', 'Rules'],
+  ['code', 'Code'],
+  ['name', 'Name'],
+] as const;
+---
+
+<section class="lc-may" aria-labelledby="lc-may-title">
+  <div class="ld-w ld-top">
+    <h2 id="lc-may-title">Can I?</h2>
+    <p>Mostly yes. These are short answers. The text of each license is what counts.</p>
+  </div>
+  <div class="ld-w">
+    <table>
+      <thead>
+        <tr><td></td>{THREE.map(([id, name]) => <th scope="col" class={`is-${id}`}>{name}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          ASKED.map((a) => (
+            <tr>
+              <th scope="row">{a.q}</th>
+              {THREE.map(([id, name]) => (
+                <td class={`is-${id}`} data-of={name}>
+                  <b>{a[id][0]}</b>
+                  {a[id][1] && <span>{a[id][1]}</span>}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

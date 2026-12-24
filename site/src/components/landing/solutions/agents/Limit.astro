@@ -1,0 +1,35 @@
+---
+/** One night's jobs as bars, and a line the reader draws through them. The line is not Payvol's. */
+import Coin from '../../Coin.astro';
+import { restOf, waitsFor } from '../../../../lib/landing-agents';
+import { input } from '../../../../lib/landing-page';
+import { LIMIT, MOST, NIGHT, centsOf, inUnits, jobInput, nightLines, under } from '../../../../lib/product/night-jobs';
+
+nightLines(jobInput(input));
+const { goes, spent, waits } = under(LIMIT);
+---
+
+<section class="ag-limit" aria-labelledby="ag-limit-title" data-tone="ink" data-limit style={`--limit:${LIMIT};--most:${MOST}`}>
+  <div class="ld-w ld-top">
+    <h2 id="ag-limit-title">Give it a limit.</h2>
+    <p>Payvol has no limit to set, and a request cannot raise yours. The line is your code. Drag it, and see what the night costs.</p>
+  </div>
+  <div class="ag-night">
+    <ul aria-label="The jobs of one night">
+      {NIGHT.map(([reference, amount], i) => (
+        <li class={centsOf(amount) > 700 ? 'is-long' : undefined} style={`--is:${centsOf(amount)}`} data-job data-waits={goes[i] ? undefined : ''}><i /><p><span class="ld-mono">{reference}</span><b>{amount}</b></p></li>
+      ))}
+    </ul>
+    <div class="ag-here" aria-hidden="true"><b><span data-line>{inUnits(LIMIT)}</span> a job</b></div>
+    <input type="range" min="0" max={MOST} step="5" value={LIMIT} aria-label="The most it may pay for one job" disabled />
+  </div>
+  <div class="ag-cost">
+    <p><b data-spent>{inUnits(spent)}</b><Coin bare size="0.72em" /></p>
+    <p><strong data-waiting>{waitsFor(waits)}</strong><span data-rest>{restOf(waits)}</span></p>
+  </div>
+</section>
+
+<script>
+  import { initLimit } from '../../../../lib/landing-agents';
+  initLimit();
+</script>

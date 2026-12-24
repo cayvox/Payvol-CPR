@@ -1,0 +1,29 @@
+---
+/**
+ * The brand page: how the mark is made, its files, how small it may be, its
+ * colours and its letters, and what may be done with all of it without asking.
+ *
+ * Files, colours and measures are read from the brand kit at build.
+ */
+import Base from '../../layouts/Base.astro';
+import Mark from '../../components/landing/brand/Mark.astro';
+import Files from '../../components/landing/brand/Files.astro';
+import Room from '../../components/landing/brand/Room.astro';
+import Colour from '../../components/landing/brand/Colour.astro';
+import Letters from '../../components/landing/brand/Letters.astro';
+import Rules from '../../components/landing/brand/Rules.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/brand.css';
+import '../../styles/landing/end.css';
+---
+
+<Base>
+  <div class="ld bk">
+    <Mark />
+    <Files />
+    <Room />
+    <Colour />
+    <Letters />
+    <Rules />
+  </div>
+</Base>

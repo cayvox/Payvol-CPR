@@ -1,0 +1,10 @@
+---
+/**
+ * The home page's code, enormous and pale, running off the corner of an empty
+ * sheet. Cropped and far too faint to scan: it is the ground, not a request.
+ */
+import { uri } from '../../lib/landing-page';
+import { qrMarkup } from '../../lib/front-qr';
+---
+
+<span class="pva-wall" aria-hidden="true" set:html={qrMarkup(uri, 0)} />

@@ -1,0 +1,52 @@
+---
+/**
+ * The two ways as two arrows, and the conditions as gates across them. One
+ * condition is shared, so its gate stands across both. The reader's scroll
+ * opens them. Nothing here says who opens a gate: that is never on the request.
+ *
+ * Without a script, and with reduced motion, both gates stand closed, which is
+ * exactly what the request says.
+ */
+import Co from '../Co.astro';
+import Coin from '../Coin.astro';
+import { example } from '../../../lib/front';
+import { options } from '../../../lib/landing-page';
+import { grouped } from '../../../lib/product/reconcile-run';
+import { terms, PURCHASE_ORDER, SECOND_APPROVER } from '../../../lib/product/route-request';
+
+const [standard, sameDay] = terms.options!;
+if (standard!.requirementRefs.join() !== PURCHASE_ORDER || sameDay!.requirementRefs.join() !== `${PURCHASE_ORDER},${SECOND_APPROVER}` || options.length !== 2)
+  throw new Error('route: the gates are drawn for one shared condition and one of its own.');
+---
+
+<section class="rt-gates" aria-labelledby="rt-title" data-tone="solid" data-gates data-open="0">
+  <div class="rt-pin" data-pin>
+    <div class="ld-w rt-head">
+      <h1 id="rt-title">Two ways<br /> to pay it.</h1>
+      <div class="rt-says">
+        <p data-says data-on>A Canton payment request can offer more than one way, and say what each asks for first. Payvol writes that down. Your wallet or provider does the paying.</p>
+        <p data-says>{example.buyer} quotes its purchase order number. That was all the standard way asked for.</p>
+        <p data-says>A second person at {example.buyer} approves. Now it can go the same day too.</p>
+      </div>
+    </div>
+    <div class="rt-road">
+      <div class="rt-lanes">
+        <div class="rt-lane is-standard"><span class="rt-flow"></span><p><strong>Standard</strong><span>Asks for one thing</span></p></div>
+        <div class="rt-lane is-same"><span class="rt-flow"></span><p><strong>Same day</strong><span>Asks for two</span></p></div>
+        <p class="rt-gate is-first"><span class="is-a">Purchase order</span> <span class="is-b">number</span></p>
+        <p class="rt-gate is-second"><span>Second approval</span></p>
+      </div>
+      <div class="rt-end">
+        <Co of="northwind" size="64px" />
+        <p>{example.seller}</p>
+        <p class="rt-sum">{grouped(terms.requestedReceive.amount)} <Coin bare size="0.92em" /></p>
+        <p><b class="rt-chip ld-mono">{example.invoice}</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initGates } from '../../../lib/landing-route';
+  initGates();
+</script>

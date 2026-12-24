@@ -1,0 +1,82 @@
+---
+/**
+ * The bar, its three menus and the phone menu.
+ *
+ * The bar takes the colour of what is under it (`data-tone` on a section). A
+ * menu is a list and a stage (`menu/Menu.astro`). Without JavaScript every word
+ * is a link to its section and "Menu" goes to the footer.
+ */
+import { APP_LINK, CALM_MENUS, CALM_PAGES, NPM_LINK, REPO_LINK, relFor } from '../../lib/calm-links';
+import Icon from './Icon.astro';
+import Thumb from './Thumb.astro';
+import Menu from './menu/Menu.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href ? 'page' : undefined);
+const last = (href: string) => href.split('/').pop()!;
+---
+
+<header class="ld ld-nav" data-calm-nav data-over={path === '/' ? 'blue' : 'solid'}>
+  <div class="ld-w ld-bar">
+    <a class="ld-logo" href="/">
+      <img class="is-light" src="/logo/payvol-lockup-horizontal.svg" alt="Payvol home" width="125" height="34" />
+      <img class="is-ink" src="/logo/payvol-lockup-horizontal-dark.svg" alt="" width="125" height="34" />
+      <img class="is-blue" src="/logo/payvol-wordmark-white.svg" alt="" width="91" height="34" />
+    </a>
+    <nav aria-label="Main">
+      <ul data-calm-bar data-glide>
+        {
+          CALM_MENUS.map((menu) => (
+            <li data-calm-item>
+              <a class="ld-item" href={menu.overview.href}>{menu.label}<Icon name="chev" /></a>
+              <Menu menu={menu} path={path} />
+            </li>
+          ))
+        }
+        {CALM_PAGES.map((p) => <li><a class="ld-item" href={p.href} aria-current={current(p.href)}>{p.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="ld-gh" href={REPO_LINK.href} rel={relFor(REPO_LINK.href)} aria-label="Payvol on GitHub"><Icon name="github" /></a>
+    <a class="ld-gh is-npm" href={NPM_LINK.href} rel={relFor(NPM_LINK.href)} aria-label="Payvol on npm"><Icon name="npm" /></a>
+    <a class="ld-app" href={APP_LINK.href}>{APP_LINK.label}</a>
+    <a class="ld-toggle" href="#site-links" data-calm-menu><span class="sr-only">Menu</span><i aria-hidden="true"></i></a>
+  </div>
+  <div class="ld-dim" aria-hidden="true"></div>
+</header>
+
+<dialog class="ld ld-sheet" id="calm-sheet" aria-label="Menu" data-calm-sheet>
+  <div class="ld-w ld-bar">
+    <a class="ld-logo" href="/"><img src="/logo/payvol-lockup-horizontal.svg" alt="Payvol home" width="125" height="34" /></a>
+    <button class="ld-toggle is-open" type="button" data-calm-close><span class="sr-only">Close</span><i aria-hidden="true"></i></button>
+  </div>
+  <nav class="ld-w" aria-label="Main">
+    {
+      CALM_MENUS.map((menu) => (
+        <details name="calm-group">
+          <summary>{menu.label}<Icon name="plus" /></summary>
+          {menu.id === 'developers' ? (
+            <ul class="ld-m-rows">
+              {[...menu.links, menu.overview].map((l) => <li><a href={l.href} aria-current={current(l.href)}>{l.label}<Icon name="arrow" /></a></li>)}
+            </ul>
+          ) : (
+            <ul class="ld-m-tiles">
+              {menu.links.map((l) => (
+                <li><a class={`is-${last(l.href)}`} href={l.href} aria-current={current(l.href)}><Thumb of={last(l.href)} /><strong>{l.label}</strong></a></li>
+              ))}
+              <li class="is-all"><a href={menu.overview.href}>{menu.overview.label}<Icon name="arrow" /></a></li>
+            </ul>
+          )}
+        </details>
+      ))
+    }
+    {[...CALM_PAGES, REPO_LINK, NPM_LINK].map((l) => <a class="ld-row" href={l.href} rel={relFor(l.href)} aria-current={current(l.href)}>{l.label}<Icon name="arrow" /></a>)}
+  </nav>
+  <div class="ld-w ld-m-end"><a class="ld-btn is-brand" href={APP_LINK.href}>{APP_LINK.label}</a></div>
+</dialog>
+
+<script>
+  import { initCalmNav } from '../../lib/calm-nav';
+  import { initLandingNav } from '../../lib/landing-nav';
+  initCalmNav();
+  initLandingNav();
+</script>

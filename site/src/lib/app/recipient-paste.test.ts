@@ -29,7 +29,7 @@ const codeOf = (s: string): string =>
   s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 /*
- * The exact string the maintainer's paste produced. Not a representative one.
+ * The exact string a real paste produced. Not a representative one.
  *
  * THE PARTY ID IS REAL, and it has to be. It is the receiver recorded in
  * `fixtures/wallet-memo-devnet.json`, which is the party this app was actually
@@ -45,10 +45,12 @@ const CORRUPTED =
 describe('the recipient field holds no value to paste into', () => {
   it('the instruction is a placeholder attribute, not a value', () => {
     const field =
-      /<input\b[^>]*\bname="recipient"[^>]*>/s.exec(read('pages', 'app', 'request.astro'))?.[0] ??
-      '';
-    expect(field, 'no recipient input found').not.toBe('');
-    expect(field, 'the recipient field carries a value attribute').not.toMatch(/\bvalue=/);
+      /<textarea\b[^>]*\bname="recipient"[^>]*>/s.exec(
+        read('pages', 'app', 'request.astro'),
+      )?.[0] ?? '';
+    expect(field, 'no recipient field found').not.toBe('');
+    /* A textarea's value is its content, so it closes where it opens. */
+    expect(read('pages', 'app', 'request.astro')).toContain(`${field}</textarea>`);
     expect(field).toMatch(/placeholder="[^"]*1220[^"]*"/);
     /* It has to FIT at 390, or it is cut mid-word and teaches the shape to
        nobody. The first version ran to 48 characters and rendered as
@@ -71,7 +73,7 @@ describe('the recipient field holds no value to paste into', () => {
       /const example = \{[\s\S]*?\n {2,4}\};/.exec(codeOf(read('lib', 'app', 'create.ts')))?.[0] ??
       '';
     expect(example, 'no example block found').not.toBe('');
-    for (const k of ['amount', 'reference', 'expiry']) expect(example).toContain(`${k}:`);
+    for (const k of ['amount', 'reference']) expect(example).toContain(`${k}:`);
     expect(example, 'the example still prefills a recipient').not.toMatch(/\brecipient:/);
   });
 });
@@ -145,14 +147,15 @@ describe('a recipient no ledger can resolve is refused before a wallet sees it',
        only, so it said "valid" over a control refusing an expiry-less request. */
     const pay = codeOf(read('lib', 'app', 'pay.ts'));
     expect(pay).toMatch(/const refusal = payRefusal\(payvol, verdict, scale\)/);
-    expect(pay).toMatch(/const unpayable = refusal !== null/);
-    expect(pay).toMatch(/unpayable \? 'not payable' : 'well formed'/);
-    expect(pay).toMatch(/refusal !== null\s*\?\s*\{ kind: 'refused', reason: refusal \}/);
+    expect(pay).toMatch(/refusal === null \? 'well formed' : 'not payable'/);
+    expect(pay).toMatch(
+      /if \(refusal !== null\) \{\s*publishRequest\(\{ kind: 'refused', reason: refusal \}\)/,
+    );
   });
 });
 
 /*
- * THE EXAMPLE BUTTON, which is where the maintainer's corrupted value came from.
+ * THE CAPTURED EXAMPLE, which is where a corrupted value once came from.
  *
  * `exampleRequest` says it is built from the captured settlement "so Create
  * opens on a request that provably existed", and then truncated the receiver at

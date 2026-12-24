@@ -1,0 +1,45 @@
+---
+/**
+ * An empty list, and the day the reader's history begins. The answer is
+ * `windowCovers()`'s for each day, read when the page is built.
+ *
+ * It asks whether the history includes the due date itself, not every day
+ * before it, and the answer says so: a yes here is never "nothing arrived".
+ */
+import { covered } from '../../../lib/product/observe-capture';
+import { example } from '../../../lib/front';
+import { terms } from '../../../lib/product/route-request';
+
+const due = terms.dueDate!;
+const DAY = 86_400_000;
+const days = [-3, -2, -1, 0, 1, 2, 3].map((n) => {
+  const iso = new Date(Date.parse(due) + n * DAY).toISOString().slice(0, 10);
+  return { iso, n: Number(iso.slice(8)), month: iso.slice(5, 7) === '08' ? 'Aug' : 'Sep', due: iso === due, covers: covered(terms, iso) };
+});
+if (days.map((d) => d.covers).join() !== 'true,true,true,true,false,false,false') throw new Error('observe: the history no longer turns on the due date.');
+const start = 1;
+---
+
+<section class="ob-history" aria-labelledby="ob-history-title" data-tone="solid" data-history data-covers="true">
+  <div class="ld-w ld-top">
+    <h2 id="ob-history-title">Nothing there?<br /> Since when?</h2>
+    <p>Say no payment had come for {example.invoice}. An empty list only counts if you were looking on the day it was due. Press the day your history starts.</p>
+  </div>
+  <div class="ob-days" role="group" aria-label="The day your history starts">
+    {days.map((d, i) => (
+      <button type="button" aria-pressed={i === start ? 'true' : 'false'} data-day={String(d.covers)} data-kept={i >= start ? '' : undefined} aria-label={`From ${d.n} ${d.month}${d.due ? ', the due date' : ''}`}>
+        <span class="ob-num">{d.n}</span>
+        <span class="ob-month">{d.month}{d.due && <b>Due</b>}</span>
+      </button>
+    ))}
+  </div>
+  <div class="ob-verdict" role="status">
+    <div class="ld-w" data-answer="true"><p>You were looking.</p><p><code>windowCovers() true</code>So an empty list means something. It checks the due date alone, so keep the whole period.</p></div>
+    <div class="ld-w" data-answer="false" hidden><p>Nobody was looking.</p><p><code>windowCovers() false</code>Your history starts after the due date. An empty list proves nothing about it.</p></div>
+  </div>
+</section>
+
+<script>
+  import { initHistory } from '../../../lib/landing-observe';
+  initHistory();
+</script>

@@ -1,0 +1,26 @@
+---
+/**
+ * Treasury requests: a year on a shelf, a sheet to question, two halves of one
+ * request, and nine days in which it can be paid.
+ */
+import Base from '../../layouts/Base.astro';
+import Shelf from '../../components/landing/solutions/treasury/Shelf.astro';
+import Sheet from '../../components/landing/solutions/treasury/Sheet.astro';
+import Halves from '../../components/landing/solutions/treasury/Halves.astro';
+import Days from '../../components/landing/solutions/treasury/Days.astro';
+import Build from '../../components/landing/solutions/treasury/Build.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/treasury.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
+---
+
+<Base>
+  <div class="ld tr">
+    <Shelf />
+    <Sheet />
+    <Halves />
+    <Days />
+    <Build />
+  </div>
+</Base>

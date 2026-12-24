@@ -1,0 +1,31 @@
+---
+/** The four parties asked, and what the ledger answered each. */
+import Co from '../../Co.astro';
+import Coin from '../../Coin.astro';
+const READERS = [
+  { id: 'payer', who: 'The payer', why: 'Signed the transfer.', gets: 'Reads it' },
+  { id: 'payee', who: 'The payee', why: 'Named on it as the receiver.', gets: 'Reads it' },
+  { id: 'registry', who: 'The registry', why: 'Has to sign for its own coin to move.', gets: 'Reads it' },
+  { id: 'stranger', who: 'A stranger', why: 'Hosted on the same node, took no part.', gets: 'Not found' },
+] as const;
+---
+
+<figure class="df df-readers">
+  <ul>
+    {
+      READERS.map((r) => (
+        <li data-who={r.id}>
+          <i>
+            {r.id === 'payer' && <Co of="acme" size="52px" />}
+            {r.id === 'payee' && <Co of="northwind" size="52px" />}
+            {r.id === 'registry' && <Coin bare size="52px" />}
+          </i>
+          <strong>{r.who}</strong>
+          <span>{r.why}</span>
+          <b>{r.gets}</b>
+        </li>
+      ))
+    }
+  </ul>
+  <figcaption>One Canton Coin payment on DevNet, 27 August 2026, fetched four times, each time as a different party.</figcaption>
+</figure>

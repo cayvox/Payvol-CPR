@@ -1,0 +1,34 @@
+---
+/** A hundred dominoes. Apart, one falls alone. Tied into one file, it takes the rest with it. */
+import { SHARES, SPOILT, SPOILT_WORD } from '../../../../lib/product/payout-friday';
+
+if (SPOILT_WORD !== 'BAD_AMOUNT') throw new Error('payouts: the script says another word than the library.');
+const spoilt = SHARES.map((s, i) => [s.reference, SPOILT[i]!]);
+---
+
+<section class="mk-row" aria-labelledby="mk-row-title" data-tone="solid" data-row={JSON.stringify(spoilt)}>
+  <div class="ld-w ld-top">
+    <h2 id="mk-row-title">Push one over.</h2>
+    <p>Every share is a request of its own, so what’s wrong with one stays with one. Tie them together and see what happens instead.</p>
+  </div>
+  <div class="mk-do">
+    <div role="group" aria-label="How they go out">
+      <button type="button" data-way="apart" aria-pressed="true" disabled>A request each</button>
+      <button type="button" data-way="tied" aria-pressed="false" disabled>All in one file</button>
+    </div>
+    <button type="button" class="ld-btn" data-push disabled>Push one</button>
+    <button type="button" class="ld-btn is-quiet" data-up disabled>Stand them up</button>
+  </div>
+  <div class="mk-dominoes" aria-hidden="true" data-dominoes>
+    {SHARES.map((_, i) => <i data-domino style={`--i:${i};--c:${i % 25};--r:${Math.floor(i / 25)}`} />)}
+  </div>
+  <div class="mk-count" role="status" data-told>
+    <p class="mk-big" data-count>A hundred stand.</p>
+    <p><span data-why>All of them are written correctly.</span><code data-word>valid</code></p>
+  </div>
+</section>
+
+<script>
+  import { initRow } from '../../../../lib/landing-payouts';
+  initRow();
+</script>

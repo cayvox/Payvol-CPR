@@ -1,0 +1,900 @@
+/* Reconcile. Two halves of every word that fit or do not, a day that ends in a
+   millisecond, one payment reported twice, and a sum that waits for a rate.
+   Blue asked, sun paid; what fits turns pine and goes quiet. */
+.rc {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --ember: #cf420b;
+  --sky: #d5dfff;
+  --sun: #ffc53d;
+  --mint: #8fdcb8;
+  --deep: #0b0d14;
+}
+.rc > section {
+  --edge: max(24px, calc(50cqw - 600px));
+
+  container-type: inline-size;
+}
+.rc button {
+  cursor: pointer;
+}
+.rc-nb {
+  white-space: nowrap;
+}
+
+/* ---- the two halves ---- */
+.rc-top {
+  background: var(--pine);
+  color: #fff;
+}
+.rc-pin {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: max(560px, calc(100svh - 76px));
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* The halves start closed, before the script has run as well. */
+  .rc-top {
+    --open: 0;
+  }
+}
+.rc-top[data-held] {
+  height: calc(330svh - 76px);
+}
+.rc-top[data-held] .rc-pin {
+  position: sticky;
+  top: 76px;
+}
+.rc-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 430px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding-block: clamp(26px, 5.4svh, 56px) clamp(18px, 3.4svh, 34px);
+}
+.rc-head h1 {
+  margin-left: -0.03em;
+  font-size: clamp(48px, min(7cqw, 12.4svh), 104px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+}
+.rc-says {
+  display: grid;
+  font-size: 19px;
+  line-height: 1.5;
+  letter-spacing: -0.014em;
+}
+.rc-says p {
+  grid-area: 1 / 1;
+  align-self: end;
+  visibility: hidden;
+  opacity: 0;
+}
+.rc-says [data-on] {
+  visibility: visible;
+  opacity: 1;
+}
+.rc-says b {
+  padding: 1px 8px 2px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.rc-says .is-bill {
+  background: var(--blue);
+}
+.rc-says .is-paid {
+  background: var(--sun);
+  color: var(--ink);
+}
+.rc-says code {
+  font: 600 0.9em var(--mono);
+  letter-spacing: -0.03em;
+}
+.rc-tally {
+  --fs: min(calc((28 - 6.5 * var(--open, 1)) * 1cqh), 15cqw);
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  container-type: size;
+}
+/* The pair that does not fit takes the room the other two give up. */
+.rc-band {
+  position: relative;
+  flex: none;
+  height: calc((100cqh - 28cqh * var(--open, 1)) / 3);
+}
+.rc-band.is-day {
+  height: calc((100cqh + 56cqh * var(--open, 1)) / 3);
+}
+.rc-half {
+  position: relative;
+  height: 50%;
+  overflow: hidden;
+}
+.rc-half.is-bill {
+  background: var(--blue);
+}
+.rc-half.is-paid {
+  background: var(--sun);
+  color: var(--ink);
+}
+[data-fits] .rc-half {
+  background: var(--pine);
+  color: #fff;
+}
+/* One word drawn twice on the seam, each half showing its own side of it. */
+.rc-word {
+  position: absolute;
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  margin-left: -0.05em;
+  font-size: var(--fs);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.062em;
+  white-space: nowrap;
+  transform: translate(calc(var(--at, 0) * 1cqw), -50%);
+}
+.is-bill .rc-word {
+  top: 100%;
+}
+.is-paid .rc-word {
+  top: 0;
+}
+.is-day .is-bill .rc-word {
+  top: calc(100% - 50% * var(--open, 1));
+}
+.is-day .is-paid .rc-word {
+  top: calc(50% * var(--open, 1));
+}
+.is-sum .is-paid .rc-word {
+  --at: var(--sum, 0);
+}
+.is-who .is-paid .rc-word {
+  --at: var(--who, 0);
+}
+.is-day .is-paid .rc-word {
+  --at: var(--day, 0);
+}
+.rc-said {
+  position: absolute;
+  top: 0;
+  right: var(--edge);
+  display: grid;
+  align-content: center;
+  height: 100%;
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.014em;
+  text-align: right;
+}
+.rc-said b {
+  font-size: clamp(20px, 2.1cqw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.rc-band:not(.is-day, [data-fits]) > .rc-said,
+[data-shut] .is-day .rc-said {
+  opacity: 0;
+}
+.is-paid .rc-said b {
+  font-size: clamp(26px, 3.6cqw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.052em;
+}
+/* The seam lights once, as a pair closes. */
+.rc-band::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.5px) 0 auto;
+  height: 3px;
+  background: #fff;
+  opacity: 0;
+}
+
+/* ---- midnight ---- */
+.rc-edge {
+  background: var(--canvas);
+}
+.rc-clock {
+  padding: 34px var(--edge) 40px;
+  background: var(--pine);
+  color: #fff;
+}
+[data-late] .rc-clock {
+  background: var(--sun);
+  color: var(--ink);
+}
+.rc-date {
+  display: flex;
+  gap: 0.3em;
+  font-size: clamp(24px, 2.6cqw, 38px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+.rc-date span {
+  display: grid;
+}
+.rc-date b {
+  grid-area: 1 / 1;
+}
+.rc-edge:not([data-late]) .rc-date b:last-child,
+[data-late] .rc-date b:first-child {
+  display: none;
+}
+.rc-digits {
+  display: flex;
+  width: max-content;
+  margin: 0.04em 0 0.08em -0.04em;
+  font-size: clamp(48px, 13.4cqw, 206px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.04;
+  letter-spacing: 0;
+}
+.rc-digits > span:not(.rc-reel) {
+  width: 0.24em;
+  text-align: center;
+  text-indent: -0.02em;
+}
+.rc-reel {
+  width: 0.575em;
+  height: 1.04em;
+  overflow: hidden;
+}
+.rc-reel i {
+  display: block;
+  height: 1.04em;
+  font-style: normal;
+  text-align: center;
+  text-indent: -0.03em;
+}
+[data-late] .rc-reel i {
+  transform: translateY(-100%);
+}
+.rc-tell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.rc-tell p {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.rc-tell b {
+  font-size: clamp(32px, 4.4cqw, 64px);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.rc code {
+  font-family: var(--mono);
+}
+.rc-tell code {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.rc-tell button {
+  height: 60px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+[data-late] .rc-tell button {
+  background: var(--ink);
+  color: #fff;
+}
+.rc .rc-tell button:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-color: var(--ink);
+  outline-offset: 3px;
+}
+.rc-zones {
+  display: flex;
+  padding-inline: var(--edge);
+  background: var(--deep);
+  color: #fff;
+}
+.rc-zones li {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  padding: 24px 0 28px;
+  color: #c3cad8;
+  font-size: 16px;
+}
+.rc-zones b {
+  color: #fff;
+  font-size: clamp(22px, 2.3cqw, 32px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+.rc-zones .is-yours,
+.rc-zones .is-yours b {
+  color: var(--sun);
+}
+
+/* ---- twice ---- */
+.rc-twice {
+  background: var(--deep);
+  color: #fff;
+  overflow: hidden;
+}
+.rc-twice .ld-top p {
+  color: #c3cad8;
+}
+.rc-picks {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.rc-picks button {
+  height: 46px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 11px;
+  background: #262b3a;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rc-picks button:hover {
+  background: #373e52;
+}
+.rc-picks [aria-pressed='true'] {
+  background: #fff !important;
+  color: var(--ink);
+}
+.rc .rc-twice button:focus-visible {
+  outline-color: #fff;
+}
+.rc-big {
+  font-size: clamp(56px, 11cqw, 172px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.066em;
+  white-space: nowrap;
+}
+.rc-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: clamp(230px, 20cqw, 310px);
+}
+.rc-slab {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  align-content: space-between;
+  padding: 34px 32px 26px var(--edge);
+  background: var(--sun);
+  color: var(--ink);
+}
+.rc-slab .rc-big {
+  font-size: calc((50cqw - var(--edge) - 32px) / 4.3);
+}
+.rc-slab.is-second {
+  padding-inline: 32px var(--edge);
+}
+.rc-slab p:last-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+}
+.rc-slab p:last-child b {
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+/* Seen twice: the second is an outline of the first. Counted once: it is gone. */
+[data-twice='reread'] .is-second {
+  background: transparent;
+  color: var(--sun);
+  box-shadow: inset 0 0 0 4px var(--sun);
+}
+[data-twice='reread'] .rc-slab p:last-child b {
+  background: var(--blue);
+  color: #fff;
+}
+[data-twice='once'] .rc-pair {
+  grid-template-columns: 1fr 0fr;
+}
+[data-twice='once'] .is-second {
+  padding-inline: 0;
+  visibility: hidden;
+}
+[data-twice='once'] .is-first {
+  background: var(--pine);
+  color: #fff;
+}
+.rc-count {
+  border-top: 3px solid var(--deep);
+  background: var(--sky);
+  color: var(--ink);
+}
+[data-twice='once'] .rc-count {
+  background: var(--pine);
+  color: #fff;
+}
+.rc-count > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 430px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding-block: 32px 40px;
+}
+.rc-count small {
+  display: block;
+  margin: 0 0 6px 0.25em;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+.rc-count p:last-child {
+  font-size: 17px;
+  line-height: 1.45;
+}
+.rc-count p:last-child b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.rc-count code {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ---- the rate ---- */
+.rc-rate {
+  background: var(--canvas);
+}
+.rc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 8px 48px;
+  min-height: clamp(150px, 14cqw, 212px);
+  padding: 18px var(--edge);
+}
+.rc-row.is-coin {
+  background: var(--pine);
+  color: #fff;
+}
+.rc-row.is-dollars {
+  background: var(--mint);
+  color: var(--ink);
+}
+.rc-row.is-total {
+  min-height: clamp(190px, 17cqw, 250px);
+  background: var(--ember);
+  color: #fff;
+}
+/* Set in one column, as a sum on paper is. */
+.rc-fig {
+  position: relative;
+  font-size: clamp(60px, 11.4cqw, 176px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.066em;
+  text-align: right;
+  white-space: nowrap;
+}
+.rc-fig i {
+  position: absolute;
+  left: 0;
+  font-style: normal;
+}
+.is-total .rc-fig {
+  font-size: min(
+    clamp(60px, 11.4cqw, 176px),
+    calc((100cqw - 2 * var(--edge)) * 1.06 / var(--len, 8))
+  );
+}
+.rc-unit {
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: -0.014em;
+}
+.is-coin .rc-unit,
+.is-dollars .rc-unit > p {
+  display: flex;
+  align-items: center;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.is-dollars .rc-unit > p {
+  gap: 0.42em;
+}
+.rc-usd {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #07624a;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 700;
+}
+.rc-unit label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-top: 12px;
+}
+.rc-unit input {
+  width: 4.2em;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 4px solid var(--ink);
+  border-radius: 0;
+  outline: 0 !important;
+  background: none;
+  font-size: clamp(30px, 3.6cqw, 52px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+.rc-unit input::placeholder {
+  color: #0d5c4a;
+  opacity: 0.72;
+}
+.rc-unit input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 4px 0 var(--blue);
+}
+.is-total .rc-unit p + p {
+  margin-top: 10px;
+}
+.is-total code {
+  font-size: 0.9em;
+  font-weight: 700;
+}
+
+/* ---- the call ---- */
+.rc-get {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 20px;
+  color: var(--fg-3);
+  font-size: 14px;
+}
+.rc-both {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.rc-both > pre {
+  overflow-x: auto;
+  padding: 52px 36px 56px var(--edge);
+  background: var(--deep);
+  font-size: clamp(13px, 0.92cqw, 14px);
+  line-height: 1.72;
+}
+.rc .rc-both pre:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+}
+.rc-kept {
+  padding: 52px var(--edge) 56px 40px;
+  background: var(--ember);
+  color: #fff;
+}
+.rc-kept[data-kept='1'] {
+  background: var(--pine);
+}
+.rc-kept h3 {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+/* The two parts are as wide as their share of the invoice. */
+.rc-parts {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 3px;
+  margin: 16px 0 34px;
+}
+.rc-parts button {
+  display: grid;
+  gap: 2px;
+  padding: 13px 14px 14px;
+  border: 0;
+  background: rgb(0 0 0 / 0.24);
+  color: #fff;
+  font-size: 15px;
+  text-align: left;
+}
+.rc-parts button:hover {
+  background: rgb(0 0 0 / 0.36);
+}
+.rc-parts b {
+  font-size: clamp(22px, 2.2cqw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+[data-kept='0'] button:first-child,
+[data-kept='1'] .rc-parts button {
+  background: #fff;
+  color: var(--ink);
+}
+.rc .rc-parts button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.rc-verdict {
+  font-size: calc((41.6cqw - var(--edge) - 40px) / 6.1);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+.rc-kept dl {
+  margin: 26px 0 20px;
+  font-size: 14px;
+}
+.rc-kept dl div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-height: 42px;
+  padding-block: 6px;
+  border-top: 1px solid rgb(255 255 255 / 0.36);
+}
+.rc-kept dd {
+  overflow-wrap: anywhere;
+}
+.rc-kept .is-id {
+  padding: 3px 7px 4px;
+  border-radius: 6px;
+  background: var(--blue);
+}
+.rc-kept [role='status'] > div > p:last-child {
+  font-size: 17px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rc-says p,
+  .rc-said {
+    transition: opacity 320ms var(--ease);
+  }
+  .rc-half {
+    transition:
+      background-color 300ms var(--ease),
+      color 300ms var(--ease);
+  }
+  [data-held] [data-fits]::after {
+    animation: rc-seam 620ms var(--rise);
+  }
+  .rc-count,
+  .rc-kept {
+    transition:
+      background-color 360ms var(--ease),
+      color 360ms var(--ease);
+  }
+  .rc-reel i {
+    transition: transform 460ms var(--rise) calc(var(--i) * 24ms);
+  }
+  .rc-pair {
+    transition:
+      grid-template-columns 620ms var(--rise),
+      grid-template-rows 620ms var(--rise);
+  }
+  .rc-slab {
+    transition:
+      background-color 320ms var(--ease),
+      color 320ms var(--ease),
+      box-shadow 320ms var(--ease);
+  }
+  .rc-count [data-new] > *,
+  .rc-fig[data-new] {
+    animation: rc-in 440ms var(--rise);
+  }
+}
+@keyframes rc-seam {
+  from {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes rc-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.2em);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .rc > section {
+    --edge: 20px;
+  }
+  .rc-pin {
+    height: max(520px, calc(100svh - 64px));
+  }
+  .rc-top[data-held] .rc-pin {
+    top: 64px;
+  }
+  .rc-top[data-held] {
+    height: calc(290svh - 64px);
+  }
+  .rc-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 26px 22px;
+  }
+  .rc-head h1 {
+    font-size: min(15cqw, 9.4svh, 88px);
+  }
+  .rc-says {
+    font-size: 16px;
+  }
+  .rc-tally {
+    --fs: min(calc((28 - 6.5 * var(--open, 1)) * 1cqh), 16.6cqw);
+  }
+  .rc-said {
+    align-content: end;
+    padding-bottom: 7px;
+    font-size: 14px;
+  }
+  .rc-said b {
+    font-size: 16px;
+    letter-spacing: -0.03em;
+  }
+  .rc-said span {
+    display: none;
+  }
+  .is-day .rc-said {
+    align-content: center;
+    padding: 0;
+  }
+  .is-day .rc-said b {
+    font-size: 20px;
+  }
+  .rc-verdict {
+    font-size: min(14cqw, 72px);
+  }
+  .rc-clock {
+    padding-block: 24px 26px;
+  }
+  .rc-digits {
+    margin-block: 6px 10px;
+    font-size: 15.2cqw;
+  }
+  .rc-tell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rc-tell p {
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+  .rc-tell code {
+    font-size: 14px;
+  }
+  .rc-zones {
+    display: grid;
+    padding-block: 10px 14px;
+  }
+  .rc-zones li {
+    grid-template-columns: 1fr auto 3.6em;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .rc-zones li > span:last-child {
+    text-align: right;
+  }
+  .rc-zones .is-yours {
+    order: -1;
+  }
+  .rc-picks {
+    gap: 6px;
+  }
+  .rc-picks button {
+    flex: 1;
+    padding: 0 4px;
+    font-size: min(14px, 3.9cqw);
+  }
+  .rc-pair {
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) !important;
+    height: max(304px, 60cqw);
+  }
+  .rc-slab {
+    min-height: 0;
+    padding: 20px 20px 18px !important;
+  }
+  .rc-big,
+  .rc-slab .rc-big {
+    font-size: 18.4cqw;
+  }
+  [data-twice='once'] .rc-pair {
+    grid-template-rows: 1fr 0fr;
+  }
+  [data-twice='once'] .is-second {
+    padding-block: 0 !important;
+  }
+  .rc-count > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 24px 30px;
+  }
+  .rc-count > div > p:last-child {
+    min-height: 10.5em;
+  }
+  .rc-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding-block: 24px 26px;
+  }
+  .rc-fig {
+    font-size: 19cqw;
+  }
+  .is-total .rc-fig {
+    font-size: min(19cqw, calc(160cqw / var(--len, 8)));
+  }
+  .rc-unit input {
+    width: 3.9em;
+    font-size: 28px;
+  }
+  .rc-unit label {
+    gap: 4px 9px;
+    font-size: 16px;
+  }
+  .is-total .rc-unit {
+    min-height: 8.6em;
+  }
+  .rc-both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rc-both > pre,
+  .rc-kept {
+    padding: 36px 20px 40px;
+  }
+}
+
+/* A short phone has no room for the words under the two that fit. */
+@container (max-height: 420px) and (max-width: 56.25em) {
+  .rc-band:not(.is-day) > .rc-said {
+    display: none;
+  }
+}
+
+/* Without a script each section shows its first answer, and offers no other. */
+@media (scripting: none) {
+  .rc-tell button,
+  .rc-picks {
+    display: none;
+  }
+}

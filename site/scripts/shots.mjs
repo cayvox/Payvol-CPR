@@ -253,13 +253,16 @@ const STATES = [
     },
   },
   {
-    label: 'request-example-loaded',
+    label: 'request-filled',
     routes: ['/app/request'],
     width: 1440,
     apply: async (driver) => {
-      const btn = await driver.findElements(By.css('[data-create="example"]'));
-      if (btn.length === 0) return false;
-      await driver.executeScript('arguments[0].click();', btn[0]);
+      /* The captured payee of the draft profile's LocalNet run, not a made-up party. */
+      const field = await driver.findElements(By.css('#c-recipient'));
+      if (field.length === 0) return false;
+      await field[0].sendKeys(
+        'payvol-e2e-payee::122033278ba73730cef099d0747b74bc40ccb223bf8e003ea70edf793b56da3b9fd4',
+      );
       return true;
     },
   },

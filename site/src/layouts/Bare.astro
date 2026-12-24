@@ -2,12 +2,10 @@
 /**
  * Bare layout: head, one slot, nothing else.
  *
- * The holding page needs a page that says NOTHING, and the normal layout
- * cannot give it that: `Base` ships the header with both mega dropdowns and
- * the footer with its link columns and status block, so a holding build using
- * `Base` published the entire information architecture next to the words
- * "launching soon", and every nav link pointed at a section that page does not
- * contain.
+ * The holding page needs a page that says NOTHING, and the normal layout cannot
+ * give it that: `Base` ships the header with its menus and the footer with its
+ * link columns, so a holding build using it would publish the entire information
+ * architecture next to the words "coming soon".
  *
  * This layout also carries `noindex`. The holding page is a curtain, not a
  * destination: it should not be the thing that gets indexed and then replaced.
@@ -44,9 +42,7 @@ const { title, description } = Astro.props;
 
     <script>
       import { initGlobe } from '../lib/globe';
-      // Ambient only: the world turns, nothing else runs. No nav, no receipt,
-      // no reveals, no pinned sequence.
-      initGlobe(undefined, { ambient: true });
+      initGlobe();
     </script>
   </body>
 </html>

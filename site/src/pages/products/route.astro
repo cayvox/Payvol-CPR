@@ -1,185 +1,32 @@
 ---
 /**
- * Route: what it does, who it is for, how to start, which package to install.
+ * Route: the ways a request may be paid and what each one asks for. It has no
+ * field for a choice, for a yes, or for a rate, and the page tries all three.
  *
- * WHAT IT DOES IS WHAT THE DRAFT PROFILE EXPRESSES. The earlier "how it works"
- * read "Read what the payer actually holds", "Drop any option whose conditions
- * cannot be met" and "Build the Token Standard transfer for the chosen option".
- * Nothing in the packages lists holdings, evaluates a condition or prepares a
- * transaction (see the Route entry in `modules.ts`). A request declares options
- * and the conditions they reference; `validateArtifact()` refuses a route a payer
- * could not evaluate. The columns now say that, and the executing side is named
- * as somebody else, which is the module's whole position.
- *
- * No stage is stated (ADR-0122). The sample is
- * `lib/product/samples/route.ts`, typechecked against the package.
+ * WHAT THE PAGE CLAIMS IS WHAT THE PACKAGE RETURNS, at build or in the reader's
+ * browser, and a section whose answer changes stops the build. Payvol writes a
+ * route down and never runs one: no provider, price or time of arrival is drawn.
  */
 import Base from '../../layouts/Base.astro';
-import ModuleHero from '../../components/ds/ModuleHero.astro';
-import SectionHead from '../../components/ds/SectionHead.astro';
-import Bento from '../../components/ds/Bento.astro';
-import BentoCell from '../../components/ds/BentoCell.astro';
-import Figure from '../../components/ds/Figure.astro';
-import ThreeColumn from '../../components/ds/ThreeColumn.astro';
-import Boundaries from '../../components/ds/Boundaries.astro';
-import UsedBy from '../../components/product/UsedBy.astro';
-import GetStarted from '../../components/product/GetStarted.astro';
-
-import RouteOverview from '../../components/figures/RouteOverview.astro';
-import AmountOnePlace from '../../components/figures/AmountOnePlace.astro';
-import RequirementsReferenced from '../../components/figures/RequirementsReferenced.astro';
-import DescribeNotExecute from '../../components/figures/DescribeNotExecute.astro';
-import SameFiveThings from '../../components/figures/SameFiveThings.astro';
-
-import { moduleById, installLine, versionsFor } from '../../lib/product/modules';
-import { sampleFor } from '../../lib/product/samples';
-
-const module = moduleById('route');
-const install = installLine([module]);
-const version = versionsFor([module]);
-
-const how = [
-  {
-    n: '01',
-    title: 'Declare',
-    points: [
-      'State once what the payee must receive',
-      'Define each condition once, with an id and a kind',
-      'List the settlement options, each referencing the conditions it needs',
-    ],
-  },
-  {
-    n: '02',
-    title: 'Validate',
-    points: [
-      'Options and conditions are checked against closed sets of fields',
-      'A repeated id is refused with DUPLICATE_REQUIREMENT_ID',
-      'A reference to an undefined condition is refused with UNRESOLVED_REQUIREMENT_REF',
-    ],
-  },
-  {
-    n: '03',
-    title: 'Execute elsewhere',
-    points: [
-      'A wallet or provider reads the options it can run',
-      'It checks the referenced conditions when the payer decides',
-      'Settlement runs through the Token Standard, outside Payvol',
-    ],
-  },
-];
-
-const boundaries = [
-  {
-    title: 'No pricing, ever',
-    line: "Payvol does not quote a rate, imply a rate, or assume that two assets are worth the same. When a conversion happens, the provider's quote is the only number in play.",
-  },
-  {
-    title: 'No liquidity, no inventory',
-    line: 'Nothing is held, pooled or fronted. Route describes a path that somebody else has the assets to walk.',
-  },
-  {
-    title: 'No atomicity promise',
-    line: 'Where a path is atomic, it is atomic because the Token Standard and the provider make it so. Payvol reports that guarantee rather than issuing it.',
-  },
-  {
-    title: 'No engine',
-    line: 'Route never matches, selects or submits. Whoever executes a route runs their own engine and carries the responsibility for it.',
-  },
-];
+import Gates from '../../components/landing/route/Gates.astro';
+import Identifier from '../../components/landing/route/Identifier.astro';
+import Words from '../../components/landing/route/Words.astro';
+import Vouch from '../../components/landing/route/Vouch.astro';
+import Owed from '../../components/landing/route/Owed.astro';
+import Build from '../../components/landing/route/Build.astro';
+import '../../styles/landing/page.css';
+import '../../styles/landing/route.css';
+import '../../styles/landing/module-on.css';
+import '../../styles/landing/end.css';
 ---
 
 <Base>
-  <ModuleHero
-    module={module}
-    title="Say how a payment settles. Let somebody else run it."
-    lead="Route lets a request list the ways it may be settled and the conditions each way depends on, in a shape every module downstream reads. It does not price, hold liquidity, or execute anything."
-    primary={{ href: '#get-started', label: 'Read a route' }}
-    secondary={{ href: '/docs/install', label: 'Install the packages' }}
-    chips={['@payvol/core/draft02', 'expresses, never executes']}
-  >
-    <Figure><RouteOverview /></Figure>
-  </ModuleHero>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead
-        eyebrow="What it does"
-        title="A route precise enough for anyone to execute."
-        lead="A payment layer that runs its own matching engine makes everyone downstream depend on that engine being up, fair and in business. Route takes the other side: the request says how it may be settled, and whoever runs the settlement does the rest."
-      />
-
-      <Bento class="mt-12">
-        <BentoCell span={3} title="The amount lives in exactly one place" icon="invoice">
-          <p class="pv-ds-kicker">One truth</p>
-          <p>
-            What the payee must receive is stated once, on the request. An option never carries an
-            amount of its own, so there is no second copy to drift the first time somebody edits
-            one.
-          </p>
-          <Figure><AmountOnePlace /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Declared once, referenced per option" icon="request">
-          <p class="pv-ds-kicker">No repetition</p>
-          <p>
-            The conditions a payment depends on are defined at the top of the request and
-            referenced by the options that need them. Different paths need different conditions,
-            and none of them repeat the definition.
-          </p>
-          <Figure><RequirementsReferenced /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Payvol describes, providers execute" icon="settle">
-          <p class="pv-ds-kicker">Where the line sits</p>
-          <p>
-            Payvol never quotes a price, never holds inventory, never guarantees atomicity. Those
-            belong to whoever runs the settlement, along with the responsibility when one of them
-            fails.
-          </p>
-          <Figure><DescribeNotExecute /></Figure>
-        </BentoCell>
-
-        <BentoCell span={3} title="Every route comes back in the same shape" icon="reconcile" dark>
-          <p class="pv-ds-kicker">One shape back</p>
-          <p>
-            Whatever path a payment took, Reconcile answers it on the same five axes. A direct
-            transfer and a conversion are read the same way downstream.
-          </p>
-          <Figure><SameFiveThings /></Figure>
-        </BentoCell>
-      </Bento>
-    </div>
-  </section>
-
-  <section class="pv-ds-sec soft">
-    <div class="pv-container">
-      <SectionHead eyebrow="How it works" title="Declare, validate, execute elsewhere." />
-      <ThreeColumn columns={how} />
-    </div>
-  </section>
-
-  <section class="pv-ds-sec">
-    <div class="pv-container">
-      <SectionHead eyebrow="Scope" title="What Route leaves to the executor." />
-      <Boundaries items={boundaries} />
-    </div>
-  </section>
-
-  <UsedBy
-    module={module.id}
-    audience="Wallets and settlement providers that need to know how a request may be paid, and anyone issuing requests that offer more than one way to pay."
-  />
-
-  <GetStarted
-    title="Read the routes a request declares."
-    lead="Install the package and validate the artifact. A valid result carries the options and the conditions they reference; a refusal names the rule it broke."
-    install={install ?? undefined}
-    version={version ?? undefined}
-    code={sampleFor('route')}
-    links={[
-      { href: '/docs/install', label: 'Install the packages' },
-      { href: '/docs/reference/reason-codes', label: 'Reason codes' },
-      { href: '/products/reconcile', label: 'What comes back after settlement' },
-    ]}
-  />
+  <div class="ld rt">
+    <Gates />
+    <Identifier />
+    <Words />
+    <Vouch />
+    <Owed />
+    <Build />
+  </div>
 </Base>

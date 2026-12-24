@@ -1,0 +1,65 @@
+---
+/**
+ * For developers: three calls, and what each gives back, run in the page as the
+ * two values in the sample are edited. Below them, the way on.
+ */
+import Icon from './Icon.astro';
+import Cmd from './Cmd.astro';
+import { input } from '../../lib/landing-page';
+import { cutAtNumber, tellCalls, wordWidth } from '../../lib/landing-code';
+import { MODULES, versionsFor } from '../../lib/product/modules';
+
+const gave = tellCalls(input, input.amount!, input.reference!);
+if (gave.some((g) => g.is !== 'gives')) throw new Error('quickstart: the sample does not run.');
+const [line, number] = cutAtNumber(gave[0]!.text);
+
+const LINKS = [
+  { href: '/docs/quickstart', label: 'Make your first request' },
+  { href: '/docs/read-it-back', label: 'Read it back from a payment' },
+  { href: '/app/verify', label: 'Check a request in the browser' },
+  { href: '/docs', label: 'All documentation' },
+];
+---
+
+<section class="cd" id="developers" aria-labelledby="ld-dev" data-tone="solid">
+  <div class="ld-w ld-top">
+    <h2 id="ld-dev">Three calls,<br /> and you are in.</h2>
+    <div>
+      <p>Two small TypeScript packages. No server, no session and no account with us.</p>
+      <div class="cd-get"><Cmd /><span>{versionsFor(MODULES)}</span></div>
+    </div>
+  </div>
+
+  <div class="cd-run" data-code-run data-input={JSON.stringify(input)}>
+    <article>
+      <h3>Write it</h3>
+      <pre class="ld-mono"><code><b>encode</b>({'{'}
+  ...invoice,
+  amount: <label><span class="sr-only">Amount in the sample</span>'<input name="amount" type="text" value={input.amount} maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" style={`--ch:${input.amount!.length}`} />'</label>,
+  reference: <label><span class="sr-only">Invoice number in the sample</span>'<input name="reference" type="text" value={input.reference} maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" style={`--ch:${input.reference!.length}`} />'</label>,
+{'}'})</code></pre>
+      <p data-gave="gives" class="is-line ld-mono"><span data-out>{line}<b>{number}</b></span></p>
+    </article>
+    <article>
+      <h3>Read it</h3>
+      <pre class="ld-mono"><code><b>decode</b>(uri)
+  .reference</code></pre>
+      <p data-gave="gives" role="status"><span data-out style={`--len:${wordWidth(gave[1]!.text)}`}>{gave[1]!.text}</span></p>
+    </article>
+    <article>
+      <h3>Check it</h3>
+      <pre class="ld-mono"><code><b>validate</b>(request)
+  .valid</code></pre>
+      <p data-gave="gives"><span data-out style={`--len:${wordWidth(gave[2]!.text)}`}>{gave[2]!.text}</span></p>
+    </article>
+  </div>
+
+  <ul class="cd-on">
+    {LINKS.map((l) => <li><a href={l.href}>{l.label}<Icon name="arrow" /></a></li>)}
+  </ul>
+</section>
+
+<script>
+  import { initCode } from '../../lib/landing-code';
+  initCode();
+</script>

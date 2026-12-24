@@ -1,0 +1,16 @@
+---
+/** What to know before the first customer, hung in the door. The words are kept as they were. */
+import { COUNTER_CAVEATS } from '../../../../lib/product/counter-caveats';
+
+if (COUNTER_CAVEATS.length !== 4) throw new Error('counter: four signs hang in the door.');
+---
+
+<section class="ps-door" aria-labelledby="ps-door-title" data-tone="solid">
+  <div class="ld-w ld-top">
+    <h2 id="ps-door-title">Before you<br /> open the door.</h2>
+    <p>Four things a counter should know first.</p>
+  </div>
+  <ul>
+    {COUNTER_CAVEATS.map((c) => <li><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M20 60 100 0l80 60" vector-effect="non-scaling-stroke" /></svg><div><h3>{c.title}</h3><p>{c.line}</p></div></li>)}
+  </ul>
+</section>

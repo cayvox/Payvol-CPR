@@ -1,0 +1,33 @@
+{
+  "version": "0.2-draft",
+  "type": "transfer",
+  "executionScope": {
+    "network": "canton-devnet",
+    "synchronizerPolicy": "any"
+  },
+  "payee": {
+    "party": "northwind-supply::12200000000000000000000000000000000000000000000000000000000000000000",
+    "displayName": "Northwind Supply"
+  },
+  "requestedReceive": {
+    "instrument": {
+      "admin": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+      "id": "Amulet"
+    },
+    "amount": "1250.00",
+    "destination": {
+      "owner": "northwind-supply::12200000000000000000000000000000000000000000000000000000000000000000",
+      "provider": "DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a",
+      "id": ""
+    }
+  },
+  "securityRequirement": {
+    "mode": "unsignedAllowed",
+    "allowedSuites": [
+      "ed25519-raw"
+    ]
+  },
+  "reference": "INV-0045",
+  "expiry": "2026-09-30T23:59:59Z",
+  "dueDate": "2026-08-31"
+}

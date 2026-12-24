@@ -1,0 +1,675 @@
+/* The Modules page. One number in one place, and six grounds that rise out of
+   their keys. A module keeps its colour all the way down the page. */
+.pd {
+  --blue: var(--pv-blue-600);
+  --pine: #0d5c4a;
+  --ember: #cf420b;
+  --sky: #d5dfff;
+  --sun: #ffc53d;
+  --deep: #0b0d14;
+}
+.pd > section {
+  --edge: max(24px, calc(50cqw - 600px));
+
+  container-type: inline-size;
+}
+.pd button {
+  cursor: pointer;
+}
+:where(.pd) :where(.pd-ground, .pd-keys a, .pd-bars li, .pd-stops a) {
+  --on: #fff;
+}
+.pd .is-request {
+  --of: var(--blue);
+}
+.pd .is-verify {
+  --of: var(--deep);
+}
+.pd .is-route {
+  --of: var(--ember);
+}
+.pd .is-observe {
+  --of: var(--sky);
+  --on: var(--ink);
+}
+.pd .is-reconcile {
+  --of: var(--pine);
+}
+.pd .is-connect {
+  --of: var(--sun);
+  --on: var(--ink);
+}
+.pd .is-start {
+  --of: var(--canvas);
+  --on: var(--ink);
+}
+
+/* ---- the scene ---- */
+.pd-follow {
+  --keys: 104px;
+}
+.pd-ground {
+  position: relative;
+  display: grid;
+  grid-template-rows: clamp(150px, 31svh, 262px) minmax(0, 1fr) clamp(52px, 9.6svh, 76px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  height: max(540px, calc(100svh - 76px - var(--keys)));
+  padding-inline: var(--edge);
+  overflow: hidden;
+  background: var(--of);
+  color: var(--on);
+}
+.pd-ground header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 390px);
+  align-items: end;
+  align-self: end;
+  justify-content: space-between;
+  gap: 14px 48px;
+}
+.pd-ground :is(h1, h2) {
+  margin-left: -0.03em;
+  font-size: clamp(44px, min(7cqw, 11.6svh), 104px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+}
+.pd-ground h2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18em;
+}
+.pd-ground h2 svg {
+  width: 0.56em;
+  height: 0.56em;
+}
+.pd-ground header p {
+  padding-bottom: 0.3em;
+  font-size: 19px;
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.pd .pd-ground a:focus-visible {
+  outline: 4px solid currentcolor;
+  outline-offset: 4px;
+}
+.pd-foot {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+.pd-foot:not(:has(span + span)) {
+  justify-content: flex-start;
+  gap: 0.4em;
+}
+
+/* Held: the opening stays, and the six lie over it, each clipped to its key. */
+.pd-follow[data-held] {
+  height: calc(100svh - 76px + 400svh);
+}
+.pd-follow[data-held] .pd-pin {
+  position: sticky;
+  /* The bar is this tall once the page has moved. */
+  top: 62px;
+  height: max(540px, calc(100svh - 62px));
+  overflow: hidden;
+}
+.pd-follow[data-held] .pd-ground {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  padding-bottom: var(--keys);
+}
+.pd-follow[data-held] [data-ground] {
+  clip-path: inset(
+    calc((1 - var(--up, 0)) * 100%) calc((5 - var(--i)) / 6 * (1 - var(--out, 0)) * 100%) 0
+      calc(var(--i) / 6 * (1 - var(--out, 0)) * 100%)
+  );
+}
+.pd-follow[data-held] .pd-keys {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+}
+
+/* ---- the keys ---- */
+.pd-keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  height: var(--keys);
+}
+.pd-keys a {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  padding-inline: 20px 8px;
+  background: var(--of);
+  color: var(--on);
+  font-size: 15px;
+  line-height: 1.3;
+}
+.pd-keys b {
+  font-size: clamp(18px, 1.7cqw, 25px);
+  letter-spacing: -0.045em;
+}
+.pd .pd-keys a:focus-visible {
+  outline: 4px solid var(--on);
+  outline-offset: -9px;
+}
+.pd-keys [aria-current] b {
+  text-decoration: underline 0.1em;
+  text-underline-offset: 0.2em;
+}
+
+/* ---- the number ---- */
+.pd-num {
+  --n: min(calc((100cqw - 2 * var(--edge)) / 4.8), 31.6svh);
+
+  position: relative;
+  display: flex;
+  width: max-content;
+  font: 700 var(--n) / 1 var(--mono);
+  letter-spacing: 0;
+}
+.pd-row {
+  position: relative;
+  display: block;
+  width: 2.4em;
+  height: 1em;
+  white-space: nowrap;
+}
+.is-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0.015em -18px;
+  border-radius: 0.13em;
+  background: var(--blue);
+}
+.is-chip {
+  color: #fff;
+}
+.is-squares svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentcolor;
+}
+.is-letters .pd-row {
+  display: flex;
+}
+.is-letters i {
+  position: relative;
+  width: 0.6em;
+  border-left: 1px solid rgb(255 255 255 / 0.34);
+  font-style: normal;
+}
+.is-letters .pd-row:last-child i:last-child {
+  box-shadow: 1px 0 rgb(255 255 255 / 0.34);
+}
+.is-letters small {
+  position: absolute;
+  inset: auto 0 -14px;
+  font: 500 14px/1 var(--mono);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+/* Two ways under one number: the upper half of it is one, the lower the other. */
+.is-ways {
+  color: var(--ink);
+}
+.pd-way {
+  position: absolute;
+  left: calc(-1 * var(--edge));
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  height: calc(0.5em + 8px);
+  padding-left: var(--edge);
+  background: var(--sun);
+  clip-path: polygon(0 0, calc(100% - 0.22em) 0, 100% 50%, calc(100% - 0.22em) 100%, 0 100%);
+}
+.pd-way:first-child {
+  bottom: 50%;
+  width: calc((100cqw - 0.6em) * (0.4 + 0.6 * var(--done, 1)));
+  padding-top: 7px;
+}
+.pd-way:nth-child(2) {
+  top: 50%;
+  align-items: flex-end;
+  width: calc((100cqw - 0.1em) * (0.4 + 0.6 * var(--done, 1)));
+  padding-bottom: 8px;
+  background: var(--sky);
+}
+.pd-way :is(b, span) {
+  font: 500 16px/1.3 var(--sans);
+  letter-spacing: -0.014em;
+}
+.pd-way b {
+  font-weight: 700;
+}
+/* An outline is an offer. It fills when the money is there. */
+.is-filled i,
+.is-halves i {
+  position: absolute;
+  inset: 0;
+  font-style: normal;
+}
+.is-filled i:first-child {
+  color: var(--sky);
+  -webkit-text-stroke: 0.036em var(--pine);
+  paint-order: stroke fill;
+}
+.is-filled i:last-child {
+  color: var(--pine);
+  -webkit-text-stroke: 0.036em var(--pine);
+  clip-path: inset(calc(87% - 75% * var(--done, 1)) -0.1em -0.1em);
+}
+.is-halves i:first-child {
+  clip-path: inset(0 -100cqw 50%);
+}
+.is-halves i:last-child {
+  color: var(--sun);
+  clip-path: inset(50% -100cqw 0);
+  transform: translateX(calc((1 - var(--done, 1)) * 1.1em));
+}
+.is-cell {
+  color: var(--blue);
+}
+.is-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0.015em auto 0.015em calc(-1 * var(--edge));
+  width: 100cqw;
+  border-block: 3px solid var(--ink);
+  background: #fff;
+}
+
+/* ---- under the number ---- */
+.pd-foot.is-tape {
+  justify-content: flex-end;
+  height: 42px;
+  margin-inline: calc(-1 * var(--edge));
+  padding-right: var(--edge);
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.is-tape b {
+  color: var(--blue);
+}
+.pd-foot.is-answers {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.is-answers b {
+  padding: 5px 12px 6px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.16);
+  font-weight: 600;
+}
+.is-answers [data-off] {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+/* ---- where each one stops ---- */
+.pd-stops {
+  background: var(--deep);
+  color: #fff;
+}
+.pd-stops .ld-top p {
+  color: #c3cad8;
+}
+.pd-stops a {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.5fr) minmax(0, 7.2fr) minmax(0, 3.3fr) 28px;
+  align-items: center;
+  gap: 8px 28px;
+  min-height: 106px;
+  padding: 18px var(--edge);
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+}
+.pd-stops b {
+  margin-left: -0.03em;
+  font-size: clamp(30px, 3.8cqw, 58px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.058em;
+}
+.pd-who {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.pd-so {
+  color: #c3cad8;
+  font-size: 16px;
+  line-height: 1.42;
+}
+.pd-stops svg {
+  width: 24px;
+  height: 24px;
+}
+.pd-stops a:is(:hover, :focus-visible) {
+  background: var(--of);
+  color: var(--on);
+}
+.pd-stops a.is-verify:is(:hover, :focus-visible) {
+  background: #262b3a;
+}
+.pd-stops a:is(:hover, :focus-visible) .pd-so {
+  color: inherit;
+}
+.pd .pd-stops a:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: -8px;
+}
+
+/* ---- which ones ---- */
+.pd-need {
+  background: var(--canvas);
+}
+.pd-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #e8ecf6;
+}
+.pd-list {
+  display: grid;
+}
+.pd-list button {
+  min-height: 78px;
+  padding: 0 28px 0 var(--edge);
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  background: none;
+  font-size: clamp(24px, 2.7cqw, 38px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.052em;
+  text-align: left;
+}
+.pd-list button:last-child {
+  border-bottom: 0;
+}
+.pd-list button:hover {
+  color: var(--blue);
+}
+.pd-list [aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff !important;
+}
+.pd .pd-list button:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: -8px;
+}
+.pd-bars {
+  display: flex;
+}
+.pd-bars li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--of);
+  color: var(--on);
+}
+.pd-bars li[data-off] {
+  flex-grow: 0.09;
+}
+.pd-bars b {
+  margin-right: auto;
+  margin-left: auto;
+  font-size: clamp(28px, 3.4cqw, 50px);
+  line-height: 1;
+  letter-spacing: -0.052em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.pd-bars b {
+  padding: 24px 0 0;
+}
+.pd-bars [data-off] b {
+  opacity: 0;
+}
+.pd-take {
+  background: #fff;
+}
+.pd-take > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px 48px;
+  min-height: 210px;
+  padding-block: 38px 42px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+.pd-take > div > div:first-child {
+  max-width: 560px;
+}
+.pd-count {
+  margin: 0 0 10px -0.03em;
+  font-size: clamp(38px, 5cqw, 72px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.058em;
+}
+.pd-get {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 12px 14px;
+  color: var(--fg-3);
+  font-size: 14px;
+}
+.pd-get a {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+.pd-get svg {
+  width: 16px;
+  height: 16px;
+}
+.pd-note {
+  padding-block: 40px 96px;
+  color: var(--fg-2);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pd-stops a {
+    transition:
+      background-color 220ms var(--ease),
+      color 220ms var(--ease);
+  }
+  .pd-stops svg,
+  .pd-ground h2 svg {
+    transition: transform 320ms var(--rise);
+  }
+  .pd :is(.pd-stops a, .pd-ground h2 a):hover svg {
+    transform: translateX(6px);
+  }
+  .pd-bars li {
+    transition: flex-grow 620ms var(--rise);
+  }
+  .pd-bars b {
+    transition: opacity 260ms var(--ease);
+  }
+  .pd-list button {
+    transition: background-color 200ms var(--ease);
+  }
+}
+@media (scripting: none) {
+  .pd-pick button:not([aria-pressed='true']) {
+    color: var(--fg-2);
+  }
+}
+
+@media (max-width: 56.25em) {
+  .pd > section {
+    --edge: 20px;
+  }
+  .pd-follow {
+    --keys: 96px;
+  }
+  .pd-ground {
+    grid-template-rows: 214px minmax(0, 1fr) 58px;
+    height: max(500px, calc(100svh - 64px - var(--keys)));
+  }
+  .pd-follow[data-held] {
+    height: calc(100svh - 64px + 340svh);
+  }
+  .pd-follow[data-held] .pd-pin {
+    top: 64px;
+    height: max(500px, calc(100svh - 64px));
+  }
+  .pd-ground header {
+    grid-template-columns: minmax(0, 1fr);
+    align-self: start;
+    padding-top: 24px;
+    align-content: start;
+  }
+  .pd-ground :is(h1, h2) {
+    font-size: min(11cqw, 8.4svh, 76px);
+  }
+  .pd-ground header p {
+    font-size: 16px;
+  }
+  .pd-foot {
+    font-size: min(15px, 3.5cqw);
+    white-space: nowrap;
+  }
+  .is-connect .pd-foot {
+    font-size: min(12px, 3.1cqw);
+  }
+  .is-letters .pd-row i:last-child {
+    box-shadow: 1px 0 rgb(255 255 255 / 0.34);
+  }
+  .pd-num {
+    --n: min(calc((100cqw - 2 * var(--edge)) / 2.4), 17svh);
+
+    flex-direction: column;
+    row-gap: 0.06em;
+  }
+  .is-letters small {
+    inset-block-end: -3px;
+    font-size: 11px;
+  }
+  .is-chip::before {
+    inset: -0.02em -8px;
+  }
+  .pd-way {
+    height: 1.03em;
+    gap: 8px;
+  }
+  .pd-way :is(b, span) {
+    font-size: 12px;
+  }
+  .pd-way:first-child {
+    padding-top: 1px;
+  }
+  .pd-way:nth-child(2) {
+    padding-bottom: 1px;
+  }
+  .pd-foot.is-tape {
+    font-size: 14px;
+  }
+  .pd-foot.is-answers {
+    gap: 5px;
+  }
+  .is-answers b {
+    padding: 3px min(8px, 1.7cqw) 4px;
+    font-size: min(13px, 3.2cqw);
+  }
+  /* Six keys side by side on a phone: the names stand on their feet. */
+  .pd-keys a {
+    align-content: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .pd-keys b {
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .pd-keys span {
+    display: none;
+  }
+  .pd-stops a {
+    grid-template-columns: minmax(0, 1fr) 22px;
+    gap: 6px 14px;
+    padding-block: 22px 24px;
+  }
+  .pd-stops :is(.pd-who, b, .pd-so) {
+    grid-column: 1;
+  }
+  .pd-stops b {
+    font-size: 36px;
+  }
+  .pd-who {
+    font-size: 16px;
+  }
+  .pd-stops svg {
+    grid-area: 2 / 2;
+    width: 20px;
+    height: 20px;
+  }
+  .pd-pick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pd-list button {
+    min-height: 56px;
+  }
+  .pd-bars {
+    flex-direction: column;
+    height: 324px;
+  }
+  .pd-bars li {
+    align-items: center;
+    padding-left: 20px;
+  }
+  .pd-bars b {
+    margin: 0;
+    padding: 0 !important;
+    font-size: 28px;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .pd-take > div {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 330px;
+    align-content: start;
+    padding-block: 28px 30px;
+    font-size: 16px;
+  }
+  .pd-get {
+    grid-template-columns: auto;
+    justify-content: start;
+    gap: 8px;
+  }
+  .pd-get .ld-cmd {
+    font-size: min(13px, 3.4cqw);
+  }
+  .pd-get .ld-cmd > span {
+    padding-inline: 12px;
+  }
+}

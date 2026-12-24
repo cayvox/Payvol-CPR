@@ -1,0 +1,37 @@
+---
+/** The call, and what it gave for INV-0045. */
+import Cmd from '../Cmd.astro';
+import ModuleOn from '../ModuleOn.astro';
+import { colour } from '../../../lib/landing-page';
+import { dayShown } from '../../../lib/product/route-day';
+import { moduleById, versionsFor } from '../../../lib/product/modules';
+import { SAMPLE_CLOCK } from '../../../lib/product/request-shape';
+import { returnedText } from '../../../lib/product/route-request';
+import { sampleFor } from '../../../lib/product/samples';
+import { returned } from '../../../lib/product/samples/route';
+
+const mod = moduleById('route');
+const asOf = dayShown(SAMPLE_CLOCK.toISOString());
+---
+
+<section class="rt-build" aria-labelledby="rt-build-title" data-tone="solid">
+  <div class="ld-w ld-top" id="get-started">
+    <h2 id="rt-build-title">One call<br /> reads the terms.</h2>
+    <div>
+      <p>You get the ways to pay and what each one asks for, or the one rule that was broken.</p>
+      <div class="rt-get"><Cmd of={[mod]} /><span data-version>{versionsFor([mod])}</span></div>
+    </div>
+  </div>
+  <div class="rt-both">
+    <pre class="ld-code" tabindex="0" aria-label="Code sample"><code set:html={colour(sampleFor(mod.id)).map((l) => `<span>${l}</span>`).join('')} /></pre>
+    <div class="rt-back">
+      <h3>What comes back</h3>
+      <pre tabindex="0" aria-label="What the sample returns"><code>{returnedText(returned)}</code></pre>
+    </div>
+  </div>
+</section>
+
+<ModuleOn of={mod.id} says="For anyone who puts conditions on a payment, and the wallets that read them.">
+  Both invoices, both companies and the wording of the conditions are invented. The answers are what @payvol/core returned, read as of {asOf} with the 0.2 draft. That draft has no code or link form yet, so these terms travel as JSON. <a href="/docs/reference/reason-codes">Every reason code</a>, <a href="/products">all six modules</a>.
+  <Fragment slot="next">Observe sees it.</Fragment>
+</ModuleOn>

@@ -1,0 +1,11 @@
+---
+/** Canton Coin by its own mark, with its name unless `bare`. */
+import coin from '../../assets/canton-coin.png';
+interface Props {
+  bare?: boolean;
+  size?: string;
+}
+const { bare = false, size = '1.25em' } = Astro.props;
+---
+
+<span class="ld-coin" style={`--coin:${size}`}><img src={coin.src} width="40" height="40" alt={bare ? 'Canton Coin' : ''} decoding="async" />{!bare && 'Canton Coin'}</span>

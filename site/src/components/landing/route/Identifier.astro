@@ -1,0 +1,46 @@
+---
+/**
+ * The request's own identifier, drawn to its 64 values. Choosing a way leaves it
+ * where it is; changing what a way asks for moves nearly all of it.
+ */
+import { heightsOf } from '../../../lib/landing-route';
+import { PURCHASE_ORDER, SECOND_APPROVER, terms, termsDigest } from '../../../lib/product/route-request';
+
+const NAME: Record<string, string> = { standard: 'Standard', 'same-day': 'Same day', [PURCHASE_ORDER]: 'Purchase order number', [SECOND_APPROVER]: 'Second approval' };
+const heights = heightsOf(termsDigest);
+---
+
+<section class="rt-same" aria-labelledby="rt-same-title" data-tone="solid" data-identifier={JSON.stringify(terms)}>
+  <div class="ld-w ld-top">
+    <h2 id="rt-same-title">Choose a way.<br /> Nothing moves.</h2>
+    <p>Every request has one identifier, made from what it says. Below are its 64 characters, each as tall as its value.</p>
+  </div>
+  <div class="rt-hands">
+    <div class="rt-pay" role="group" aria-label="Choose a way to pay">
+      <p>Pay it</p>
+      {terms.options!.map((o) => <button type="button" aria-pressed="false" data-way={o.id}>{NAME[o.id]}</button>)}
+    </div>
+    <div class="rt-write">
+      <p>Or rewrite what each way asks for</p>
+      {terms.options!.map((o) => (
+        <div role="group" aria-label={`${NAME[o.id]} asks for`}>
+          <strong>{NAME[o.id]}</strong>
+          {terms.requirementDefs!.map((d) => <button type="button" data-of={o.id} data-need={d.id} aria-pressed={o.requirementRefs.includes(d.id) ? 'true' : 'false'}>{NAME[d.id]}</button>)}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="rt-sky">
+    <div class="ld-w rt-moved" data-said role="status">
+      <p data-head>64 characters.</p>
+      <p data-why>The ways and what they ask for are part of it. The way somebody takes is not.</p>
+    </div>
+    <p class="sr-only">Identifier: <span data-digest>{termsDigest}</span></p>
+    <div class="rt-bars ld-mono" aria-hidden="true" data-bars>{heights.map((h, i) => <i style={`--h:${h.toFixed(3)};--i:${i}`}>{termsDigest[i]}</i>)}</div>
+  </div>
+</section>
+
+<script>
+  import { initIdentifier } from '../../../lib/landing-route';
+  initIdentifier();
+</script>
