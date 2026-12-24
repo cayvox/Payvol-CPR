@@ -352,8 +352,10 @@ transfer-instruction path, the `AmuletTransferInstruction` carrying the digest d
 | instrument admin / registry | **yes — it is a signatory, so this is structural** |
 | a party that took no part | **no** — `UPDATE_NOT_FOUND`, 0 contracts |
 
-For Canton Coin, metadata written to `Transfer.meta.values` is therefore
-**counterparty-plus-registry** visible. It is **not public**, and it is **not payee-private**.
+On a participant node, Canton Coin metadata written to `Transfer.meta.values` is therefore
+**counterparty-plus-registry** visible. Canton Coin transfers are also **visible to everyone**: the
+Super Validators publish them, metadata included, through the
+[Scan API](https://docs.canton.network/sdks-tools/api-reference/splice-scan-api).
 
 **The reader set is a property of the instrument's registry, not of this profile.** Each registry
 defines its own transfer-instruction and holding templates, and with them their stakeholders. The
@@ -394,13 +396,13 @@ to*.
 - The artifact lives **off-ledger**; the resulting transfer is **private** under Canton's
   sub-transaction privacy. "Private" here means the reader set in §8.2. For Canton Coin that set
   is measured as **counterparty-plus-registry**: the payer, the payee and the instrument's registry
-  admin, the last of these because it is a signatory. For other instruments it is whatever that
+  admin, the last of these because it is a signatory. Canton Coin transfers are also published
+  through Scan, so they are visible to everyone. For other instruments it is whatever that
   instrument's registry makes it, and it can include further parties the registry adds. It does
   **not** mean payee-private, and §8 records the measurement that disproved that reading.
 - Reconciliation is **private-by-design**: the requester correlates fulfilment via `reference` by
-  querying its **own** ledger / ACS (or a callback it controls), **not** by scanning a public index.
-  This is a deliberate departure from transparent-ledger schemes (Solana Pay, EIP-681) and a
-  genuine Canton-native improvement.
+  querying its **own** ledger / ACS (or a callback it controls), without needing a
+  public index.
 - A standardized fulfilment callback/notification (the `pain.014` analogue) is **`OPEN`** (Q5, M2).
 - **What `allowPartial` enforces.** `allowPartial: false` means a total short of the requested
   amount does not satisfy the request; multiple payments that together reach it do. A
